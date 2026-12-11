@@ -59,8 +59,31 @@
       }
     },
     {
+      "name": "check_payee",
+      "description": "Use before an agent pays an address: one call screens the payee address against OFAC SDN, UK and EU wallet entries (sanctions lists), adds the rule-based wallet risk (EVM). Returns the paid x402 request for your input (GET /check/payee, $0.005 per call; schema linked). Call that URL with an x402 or MPP client to get the data. Bad input is refused before any charge. One payee address (0x EVM or Solana): sanctions wallet entries plus, for EVM, the rule-based wallet risk; for a list of addresses use sanctions_screening_batch. First call each day returns the data itself, free; later calls return the paid request.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "minLength": 32,
+            "maxLength": 66,
+            "description": "The address you are about to pay: 0x EVM address or Solana address"
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2048,
+            "description": "Optional endpoint URL: probed once to see if it answers 402 paying that same address"
+          }
+        },
+        "required": [
+          "address"
+        ]
+      }
+    },
+    {
       "name": "check_email_address",
-      "description": "Use when you need to check an email address before sending, signing up a user or adding a lead: syntax (IDN-aware), MX records with A/AAAA fallback, null MX, and disposable, role (info@, sales@). Returns the paid x402 request for your input (GET /v1/email/verify, $0.01 per call; schema linked). Call that URL with an x402 or MPP client to get the data. Bad input is refused before any charge. Checks one mailbox; for a list use check_email_batch; for a whole domain (DNS, SPF, DMARC) on the general /mcp server use domain_report. First call each day returns the data itself, free; later calls return the paid request.",
+      "description": "Use when you need to verify an email address before sending, signing up a user or adding a lead (a domain-level deliverability check): syntax (IDN-aware), MX records with A/AAAA fallback, null MX. Returns the paid x402 request for your input (GET /v1/email/verify, $0.01 per call; schema linked). Call that URL with an x402 or MPP client to get the data. Bad input is refused before any charge. Checks one mailbox; for a list use check_email_batch; for a whole domain (DNS, SPF, DMARC) on the general /mcp server use domain_report. First call each day returns the data itself, free; later calls return the paid request.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -77,7 +100,7 @@
     },
     {
       "name": "sanctions_screening",
-      "description": "Use when you need to screen a wallet address or a person/company name against sanctions lists before paying or trading: OFAC SDN, UK, EU, Canada and US CSL in one call (UK and Canada: organisations and wallets only). Returns the paid x402 request for your input (GET /sanctions/check, $0.005 per call; schema linked). Call that URL with an x402 or MPP client to get the data. Bad input is refused before any charge. Sanctions lists only (OFAC SDN, UK, EU, Canada, US CSL; UK and Canada: organisations and wallets only). Send address or name, not both. For a broader rule-based risk label use wallet_risk (addresses) or token_risk (tokens); for a list of addresses use sanctions_screening_batch. First call each day returns the data itself, free; later calls return the paid request.",
+      "description": "Use when you need to screen a wallet address or a person/company name against sanctions lists before paying or trading: OFAC SDN, UK, EU, Canada and US CSL in one call (UK and Canada: organisations and wallets only). Returns the paid x402 request for your input (GET /sanctions/check, $0.005 per call; schema linked). Call that URL with an x402 or MPP client to get the data. Bad input is refused before any charge. Sanctions lists only (OFAC SDN, UK, EU, Canada, US CSL; UK and Canada: organisations and wallets only). Send address or name, not both. For a broader rule-based risk label use wallet_risk (addresses) or token_risk (tokens); for a list of addresses use sanctions_screening_batch; for a payee address before paying use check_payee. First call each day returns the data itself, free; later calls return the paid request.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -160,7 +183,7 @@
     },
     {
       "name": "wallet_balance",
-      "description": "Use when you need a wallet's token balances on several chains in one call: native coin plus USDC, USDT, DAI, WETH, WBTC/cbBTC on Ethereum, Base, Arbitrum and Polygon. Returns the paid x402 request for your input (GET /wallet/balance, $0.003 per call; schema linked). Call that URL with an x402 or MPP client to get the data. Bad input is refused before any charge. For one token on one chain use evm_erc20_balance; for the native coin on one chain use evm_native_balance; for many wallets use wallet_balance_batch. First call each day returns the data itself, free; later calls return the paid request.",
+      "description": "Use when you need the token balances of a wallet address on several chains in one call: native coin plus USDC, USDT, DAI, WETH, WBTC/cbBTC on Ethereum, Base, Arbitrum and Polygon. Returns the paid x402 request for your input (GET /wallet/balance, $0.003 per call; schema linked). Call that URL with an x402 or MPP client to get the data. Bad input is refused before any charge. For one token on one chain use evm_erc20_balance; for the native coin on one chain use evm_native_balance; for many wallets use wallet_balance_batch. First call each day returns the data itself, free; later calls return the paid request.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -259,7 +282,7 @@
     },
     {
       "name": "wallet_risk",
-      "description": "Use for a rule-based risk label on an EVM address before paying it: exact sanctions match (OFAC SDN, UK and EU), contract or plain account (Base, Ethereum), outgoing transactions. Returns the paid x402 request for your input (GET /wallet/risk, $0.01 per call; schema linked). Call that URL with an x402 or MPP client to get the data. Bad input is refused before any charge. For an ERC-20 token use token_risk; for the sanctions match of many addresses (all screened lists) use sanctions_screening_batch. First call each day returns the data itself, free; later calls return the paid request.",
+      "description": "Use for a rule-based risk label on an EVM address before paying it: exact sanctions match (OFAC SDN, UK and EU), contract or plain account (Base, Ethereum), outgoing transactions. Returns the paid x402 request for your input (GET /wallet/risk, $0.01 per call; schema linked). Call that URL with an x402 or MPP client to get the data. Bad input is refused before any charge. For an ERC-20 token use token_risk; for the sanctions match of many addresses (all screened lists) use sanctions_screening_batch; for one payee address before paying, including Solana, use check_payee. First call each day returns the data itself, free; later calls return the paid request.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -674,6 +697,218 @@
       }
     },
     {
+      "name": "token_price",
+      "description": "Use when you need the USD price of a crypto token (ETH, BTC, USDT, DAI, LINK, UNI, AAVE, PEPE, AERO, DEGEN, BRETT and more, up to 20 per call). Returns the paid x402 request for your input (GET /token/price, $0.002 per call; schema linked). Call that URL with an x402 or MPP client to get the data. Bad input is refused before any charge. USD prices of listed tokens computed from Uniswap v3 pools (spot and 30-min TWAP); for a token balance use evm_erc20_balance, for the risk of a token contract use token_risk. First call each day returns the data itself, free; later calls return the paid request.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "symbols": {
+            "type": "string",
+            "description": "Comma-separated symbols, up to 20: AAVE,AERO,BRETT,BTC,CBBTC,DAI,DEGEN,ENA,ETH,LDO,LINK,ONDO,PEPE,TOSHI,UNI,USDC,USDT,WSTETH (WETH = ETH, WBTC = BTC); unknown ones are refused before any charge"
+          },
+          "symbol": {
+            "type": "string",
+            "description": "One symbol instead of symbols"
+          },
+          "pair": {
+            "type": "string",
+            "description": "Instead of symbols: BASE/USD, e.g. ETH/USD (comma-separated for several)"
+          },
+          "chain": {
+            "type": "string",
+            "enum": [
+              "ethereum",
+              "base"
+            ],
+            "description": "Read every symbol on this chain only; default: each symbol where its pool is deepest"
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "geocode",
+      "description": "Use when you need latitude/longitude for a city name, or the nearest city to a point (forward and reverse geocoding): country, US state, population, distance. Returns the paid x402 request for your input (GET /v1/geocode, $0.02 per call; schema linked). Call that URL with an x402 or MPP client to get the data. Bad input is refused before any charge. City-level coordinates from an offline GeoNames table (cities of 50,000+ people and capitals). First call each day returns the data itself, free; later calls return the paid request.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "City name for forward geocoding, e.g. Paris, Austin, TX or Lyon, France; in an address only the city part is matched"
+          },
+          "lat": {
+            "type": "string",
+            "description": "Latitude in decimal degrees, with lon, for reverse geocoding (nearest cities)"
+          },
+          "lon": {
+            "type": "string",
+            "description": "Longitude in decimal degrees, with lat, for reverse geocoding"
+          },
+          "maxItems": {
+            "type": "string",
+            "default": "5",
+            "description": "Number of items, 1 to 40 (default 5)"
+          },
+          "country": {
+            "type": "string",
+            "description": "Forward only: ISO country code (e.g. FR) or English country name to narrow the match"
+          },
+          "state": {
+            "type": "string",
+            "description": "Forward only: two-letter US state code (e.g. TX)"
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "insider_trades",
+      "description": "Use when you need live insider trades from SEC Form 4 filings, market-wide, one row per transaction: issuer, ticker, insider, role, code (P buy, S sell, A award, M exercise...), shares, price, value. Returns the paid x402 request for your input (GET /v1/insider-trades, $0.02 per call; schema linked). Call that URL with an x402 or MPP client to get the data. Bad input is refused before any charge. Form 4 insider transactions only; for 8-K, IPO and other filing events use sec_events, for one company's filing list and financials use sec_filings. First call each day returns the data itself, free; later calls return the paid request.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "since": {
+            "type": "string",
+            "description": "ISO 8601 UTC, unix seconds, or the cursor (c:...) from a previous answer; only items after it, oldest first, paged: follow `cursor` while `more` is true. Omitted: the newest items"
+          },
+          "ticker": {
+            "type": "string",
+            "description": "one company by ticker (SEC's company tickers list)"
+          },
+          "cik": {
+            "type": "string",
+            "description": "one company by SEC CIK"
+          },
+          "codes": {
+            "type": "string",
+            "description": "comma list of Form 4 transaction codes (P=buy, S=sell, A=award, M=exercise...) or 'all'",
+            "default": "P,S"
+          },
+          "min_value": {
+            "type": "string",
+            "description": "minimum transaction value in USD (shares x price)"
+          },
+          "limit": {
+            "type": "string",
+            "description": "1-200 (one acceptance second stays on one page)",
+            "default": "50"
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "sec_events",
+      "description": "Use when you need live SEC filing events market-wide from EDGAR: every new 8-K (earnings, executive changes, deals, by item code), Form 4 insider filings and IPO filings (S-1, F-1, 424B4). Returns the paid x402 request for your input (GET /v1/sec-events, $0.02 per call; schema linked). Call that URL with an x402 or MPP client to get the data. Bad input is refused before any charge. Filing events (8-K items, Form 4, S-1/F-1/424B4) without transaction detail; for insider buys and sells row by row use insider_trades, for one company's financials use sec_filings. First call each day returns the data itself, free; later calls return the paid request.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "since": {
+            "type": "string",
+            "description": "ISO 8601 UTC, unix seconds, or the cursor (c:...) from a previous answer; only items after it, oldest first, paged: follow `cursor` while `more` is true. Omitted: the newest items"
+          },
+          "forms": {
+            "type": "string",
+            "description": "comma list from 8-K,4,S-1,F-1,424B4 (amendments ride with their base form)",
+            "default": "8-K"
+          },
+          "items": {
+            "type": "string",
+            "description": "comma list of 8-K item codes, e.g. 2.02,5.02"
+          },
+          "ticker": {
+            "type": "string",
+            "description": "one company by ticker (SEC's company tickers list)"
+          },
+          "cik": {
+            "type": "string",
+            "description": "one company by SEC CIK"
+          },
+          "limit": {
+            "type": "string",
+            "description": "1-200 (one acceptance second stays on one page)",
+            "default": "50"
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "company_fr",
+      "description": "French company lookup by SIREN, SIRET or name in the official registry. Returns the paid x402 request for your input (GET /v1/company/fr, $0.054 per call; schema linked). Call that URL with an x402 or MPP client to get the data. Bad input is refused before any charge. French register only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "siren": {
+            "type": "string",
+            "description": "9-digit SIREN (14 digits: SIRET)"
+          },
+          "siret": {
+            "type": "string",
+            "description": "14-digit SIRET"
+          },
+          "q": {
+            "type": "string",
+            "description": "company name"
+          },
+          "company_name": {
+            "type": "string",
+            "description": "alias of q"
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "dns_propagation",
+      "description": "Use when you need to check DNS propagation of a record: the same query (A, AAAA, CNAME, MX, NS, TXT, SOA or CAA) asked at three public resolvers. Returns the paid x402 request for your input (GET /v1/dns-propagation, $0.03 per call; schema linked). Call that URL with an x402 or MPP client to get the data. Bad input is refused before any charge. One record type at three public resolvers with TTLs and an agreement flag; for DNS, SPF, DMARC and registration of a domain in one report use domain_report. First call each day returns the data itself, free; later calls return the paid request.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string",
+            "maxLength": 253,
+            "description": "Domain name, e.g. example.com (a URL is accepted; only its host is used). IP addresses and private or local names are refused"
+          },
+          "record_type": {
+            "type": "string",
+            "enum": [
+              "A",
+              "NS",
+              "CNAME",
+              "SOA",
+              "MX",
+              "TXT",
+              "AAAA",
+              "CAA"
+            ],
+            "default": "A",
+            "description": "Record type to check; default A"
+          }
+        },
+        "required": [
+          "domain"
+        ]
+      }
+    },
+    {
+      "name": "whois_bulk",
+      "description": "Use when you need registration (WHOIS/RDAP) data for a list of domains: up to 10 per call, each with registrar, created, updated and expiry dates, status codes, nameservers. Returns the paid x402 request for your input (GET /v1/whois-bulk, $0.05 per call; schema linked). Call that URL with an x402 or MPP client to get the data. Bad input is refused before any charge. Registration only; for one domain with DNS, SPF, DMARC and HTTPS in one report use domain_report. First call each day returns the data itself, free; later calls return the paid request.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "domains": {
+            "type": "string",
+            "maxLength": 4096,
+            "description": "Comma list of up to 10 domains, e.g. example.com,wikipedia.org"
+          }
+        },
+        "required": [
+          "domains"
+        ]
+      }
+    },
+    {
       "name": "util_uuid",
       "description": "Use when you need fresh UUIDs: n (1-100) cryptographically random v4 or time-sortable v7 identifiers, no external call. Returns the paid x402 request for your input (GET /util/uuid, $0.001 per call; schema linked). Call that URL with an x402 or MPP client to get the data. Bad input is refused before any charge. First call each day returns the data itself, free; later calls return the paid request.",
       "inputSchema": {
@@ -733,10 +968,16 @@
     },
     {
       "name": "util_ip",
-      "description": "Use when an agent needs to know how it is seen from outside: its public IP plus the country, region, city, ASN, AS organization. Returns the paid x402 request for your input (GET /util/ip, $0.001 per call; schema linked). Call that URL with an x402 or MPP client to get the data. Bad input is refused before any charge. First call each day returns the data itself, free; later calls return the paid request.",
+      "description": "Use when you need an ASN lookup for an IP address or your own public IP as seen from outside. Returns the paid x402 request for your input (GET /util/ip, $0.001 per call; schema linked). Call that URL with an x402 or MPP client to get the data. Bad input is refused before any charge. First call each day returns the data itself, free; later calls return the paid request.",
       "inputSchema": {
         "type": "object",
-        "properties": {},
+        "properties": {
+          "ip": {
+            "type": "string",
+            "maxLength": 45,
+            "description": "Optional public IPv4/IPv6 address to look up; omit for your own connection"
+          }
+        },
         "required": []
       }
     },
@@ -812,8 +1053,84 @@
       }
     },
     {
+      "name": "iban_validate",
+      "description": "Use when you need to check an IBAN before a payment or onboarding: country format, length, BBAN structure and ISO 7064 mod-97 checksum for 85 countries, with country, check digits, BBAN. Returns the paid x402 request for your input (GET /validate/iban, $0.054 per call; schema linked). Call that URL with an x402 or MPP client to get the data. Bad input is refused before any charge. Format, length and mod-97 checksum only: does not prove the account exists; for the BIC of a transfer use bic_validate.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "iban": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "IBAN, spaces allowed (e.g. GB29 NWBK 6016 1331 9268 19)"
+          }
+        },
+        "required": [
+          "iban"
+        ]
+      }
+    },
+    {
+      "name": "bic_validate",
+      "description": "Use when you need to check a BIC/SWIFT code before an international transfer: ISO 9362 structure (8 or 11 characters), ISO 3166 country, and the bank, country, location and branch parts split out. Returns the paid x402 request for your input (GET /validate/bic, $0.0324 per call; schema linked). Call that URL with an x402 or MPP client to get the data. Bad input is refused before any charge. Structure and country only, no BIC directory; for the account number use iban_validate, before paying a wallet use check_payee. First call each day returns the data itself, free; later calls return the paid request.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "swift": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "BIC/SWIFT code, 8 or 11 characters (bic= is accepted too)"
+          }
+        },
+        "required": [
+          "swift"
+        ]
+      }
+    },
+    {
+      "name": "phone_validate",
+      "description": "Use when you need to check or format a phone number: valid for its national numbering plan, possible length, E.164, national and international formats, country and line type. Returns the paid x402 request for your input (GET /validate/phone, $0.0216 per call; schema linked). Call that URL with an x402 or MPP client to get the data. Bad input is refused before any charge. Numbering-plan check and formatting only: does not prove the number is in service; to check an email address use check_email_address. First call each day returns the data itself, free; later calls return the paid request.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone_number": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "Phone number in any format; with a leading + or 00 the country comes from it"
+          },
+          "country_code": {
+            "type": "string",
+            "description": "ISO 3166 two-letter country for numbers without a leading + (e.g. US)"
+          }
+        },
+        "required": [
+          "phone_number"
+        ]
+      }
+    },
+    {
+      "name": "vat_validate",
+      "description": "Use when you need to check the format of an EU VAT number (27 member states, XI Northern Ireland, GB) against the country patterns published with VIES: country, expected format and format result. Returns the paid x402 request for your input (GET /validate/vat, $0.0216 per call; schema linked). Call that URL with an x402 or MPP client to get the data. Bad input is refused before any charge. Format only (no VIES or registry query); to screen the company against sanctions lists use sanctions_screening, for its bank account use iban_validate. First call each day returns the data itself, free; later calls return the paid request.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "vat_number": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "VAT number with its country prefix (EL for Greece; GR is mapped to EL)"
+          },
+          "country_code": {
+            "type": "string",
+            "description": "Country prefix when vat_number has none (e.g. FR)"
+          }
+        },
+        "required": [
+          "vat_number"
+        ]
+      }
+    },
+    {
       "name": "kv_put",
-      "description": "Returns the paid x402 request that would store your value (POST /kv/put, $0.001 per call; schema linked); this call stores nothing, and a value is stored only if your own client pays that request. Use when an agent needs memory between runs without an account: store value (text or JSON, up to 8 KB) under key in a private namespace keyed to the wallet that pays. POST that JSON body to the URL with an x402 or MPP client to store it. Bad input is refused before any charge. Overwrites an existing key; the key expires after ttl (60 s to 90 days, default 30 days) and there is no delete. Values are stored unencrypted: do not store secrets. Read back with kv_get or kv_list.",
+      "description": "Returns the paid x402 request that would store your value (POST /kv/put, $0.001 per call; schema linked); unpaid, this call stores nothing; a value is stored only once you pay, in this call (x402 MCP payment) or by paying that request with your own client. Use when an agent needs memory between runs without an account: store value (text or JSON, up to 8 KB) under key in a private namespace keyed to the wallet that pays. POST that JSON body to the URL with an x402 or MPP client to store it. Bad input is refused before any charge. Overwrites an existing key; the key expires after ttl (60 s to 90 days, default 30 days) and there is no delete. Values are stored unencrypted: do not store secrets. Read back with kv_get or kv_list.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -940,6 +1257,172 @@
       }
     },
     {
+      "name": "usgs_quakes",
+      "description": "Use when you need recent earthquakes from the USGS catalog: magnitude, place, time, depth, coordinates and tsunami flag, filtered by minimum magnitude. Returns the paid x402 request for your input (GET /v1/usgs-quakes, $0.01 per call; schema linked). Call that URL with an x402 or MPP client to get the data. Bad input is refused before any charge. Earthquake list from the USGS catalog by magnitude, time window and optional radius. First call each day returns the data itself, free; later calls return the paid request.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "minmagnitude": {
+            "type": "string",
+            "description": "Minimum magnitude, -1..10 (default 2.5)"
+          },
+          "starttime": {
+            "type": "string",
+            "description": "ISO date or date-time in UTC (default: 24 hours ago; window at most 366 days)"
+          },
+          "endtime": {
+            "type": "string",
+            "description": "ISO date or date-time in UTC (default: now)"
+          },
+          "latitude": {
+            "type": "string",
+            "description": "Radius search centre latitude, -90..90 (needs longitude and maxradiuskm)"
+          },
+          "longitude": {
+            "type": "string",
+            "description": "Radius search centre longitude, -180..180"
+          },
+          "maxradiuskm": {
+            "type": "string",
+            "description": "Radius in km, above 0 and at most 20001.6"
+          },
+          "limit": {
+            "type": "string",
+            "description": "Number of earthquakes, 1..1000 (default 50)"
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "recalls",
+      "description": "Use when you need US product recalls by search text: FDA food, drug and medical device recalls with recall number, date, product, reason, company, class, severity and status, newest first. Returns the paid x402 request for your input (GET /v1/recalls, $0.02 per call; schema linked). Call that URL with an x402 or MPP client to get the data. Bad input is refused before any charge. FDA food, drug and device recalls by search text (CPSC and NHTSA not covered); for FDA adverse event reports or one product type with an openFDA field query use fda. First call each day returns the data itself, free; later calls return the paid request.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "Search text, e.g. salmonella or a brand (empty: latest recalls)"
+          },
+          "agency": {
+            "type": "string",
+            "enum": [
+              "fda",
+              "cpsc",
+              "nhtsa",
+              "all"
+            ],
+            "description": "fda or all (default all; both answer FDA recalls). cpsc and nhtsa are not covered and are refused before payment"
+          },
+          "limit": {
+            "type": "string",
+            "description": "Number of recalls, 1..1000 (default 25)"
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "fda",
+      "description": "Use when you need openFDA records: drug, medical device or food recalls (enforcement reports) or adverse event reports, by plain text or an openFDA field query, newest first, with total matches. Returns the paid x402 request for your input (GET /v1/fda, $0.02 per call; schema linked). Call that URL with an x402 or MPP client to get the data. Bad input is refused before any charge. openFDA recalls or adverse event reports for one product type (drug, device, food); for recalls across all three FDA types by plain text use recalls. First call each day returns the data itself, free; later calls return the paid request.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "drug",
+              "device",
+              "food"
+            ],
+            "description": "drug, device or food (default drug)"
+          },
+          "report": {
+            "type": "string",
+            "enum": [
+              "recall",
+              "event"
+            ],
+            "description": "recall or event (default recall)"
+          },
+          "search": {
+            "type": "string",
+            "description": "Plain text (searched as a phrase) or an openFDA field query such as reason_for_recall:\"contamination\""
+          },
+          "limit": {
+            "type": "string",
+            "description": "Number of records, 1..1000 (default 20)"
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "papers",
+      "description": "Use when you need research papers: search arXiv by keywords, a phrase or arXiv query syntax, with optional category. Returns the paid x402 request for your input (GET /v1/papers, $0.02 per call; schema linked). Call that URL with an x402 or MPP client to get the data. Bad input is refused before any charge. arXiv only: no citation counts or full text. First call each day returns the data itself, free; later calls return the paid request.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "Keywords, \"phrase\" or arXiv syntax (ti:, au:, AND)"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "all",
+              "arxiv"
+            ],
+            "description": "Both search arXiv"
+          },
+          "category": {
+            "type": "string",
+            "description": "arXiv category (cs.LG) or archive (math)"
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "relevance",
+              "recency"
+            ],
+            "description": "Default relevance"
+          },
+          "maxItems": {
+            "type": "string",
+            "description": "1..50 (default 20)"
+          },
+          "year_from": {
+            "type": "string",
+            "description": "Earliest submission year"
+          },
+          "year_to": {
+            "type": "string",
+            "description": "Latest submission year"
+          }
+        },
+        "required": [
+          "q"
+        ]
+      }
+    },
+    {
+      "name": "website_audit",
+      "description": "Use when you need an SEO, security and accessibility audit of one web page: HTTPS and redirect chain, status, response time, HTML size, security headers. Returns the paid x402 request for your input (GET /v1/website-audit, $0.08 per call; schema linked). Call that URL with an x402 or MPP client to get the data. Bad input is refused before any charge. One page, links counted not opened; for DNS, SPF, DMARC and registration use domain_report; for uptime only use url_uptime_ping.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "maxLength": 2048,
+            "description": "Page URL (http or https), e.g. https://example.com"
+          }
+        },
+        "required": [
+          "url"
+        ]
+      }
+    },
+    {
       "name": "x402_test_purchase",
       "description": "Use when you test an x402 or MPP client, wallet, SDK, facilitator or CI: a test target for x402/MPP clients, use it in your integration tests. Returns the paid x402 request for your input (GET /x402/test, $0.001 per call; schema linked). Call that URL with an x402 or MPP client to get the data. Bad input is refused before any charge.",
       "inputSchema": {
@@ -960,7 +1443,7 @@
     },
     {
       "name": "buy_lead_list",
-      "description": "Returns the paid x402 request for your order of Verified B2B contact list, 200 contacts (POST /buy/leads, $390 in one payment; schema linked); this call places and charges nothing, and an order exists only if your own client pays that request. POST that JSON body to the URL with an x402 or MPP client; the order id and status link come back with the receipt. Bad input is refused before any charge. Paying the request charges at once and skips the free check; the free check is a separate, optional call: POST the same body plus your email to /buy/leads/check (email required there). If not delivered as described: full refund on request (/refunds). 200 contacts, delivered within 3 days of payment (up to 2 more days if the list is short); for domain alerts use buy_brandwatch.",
+      "description": "Returns the paid x402 request for your order of Verified B2B contact list, 200 contacts (POST /buy/leads, $390 in one payment; schema linked); unpaid, this call places and charges nothing; an order exists only once you pay, in this call (x402 MCP payment) or by paying that request with your own client. POST that JSON body to the URL with an x402 or MPP client; the order id and status link come back with the receipt. Bad input is refused before any charge. Paying the request charges at once and skips the free check; the free check is a separate, optional call: POST the same body plus your email to /buy/leads/check (email required there). If not delivered as described: full refund on request (/refunds). 200 contacts, delivered within 3 days of payment (up to 2 more days if the list is short); for domain alerts use buy_brandwatch.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1025,7 +1508,7 @@
     },
     {
       "name": "buy_discovery_listing",
-      "description": "Returns the paid x402 request for your order of Agent discovery listing (POST /buy/listing, $290 in one payment; schema linked); this call places and charges nothing, and an order exists only if your own client pays that request. POST that JSON body to the URL with an x402 or MPP client; the order id and status link come back with the receipt. Bad input is refused before any charge. Paying the request charges at once and skips the free check; the free check is a separate, optional call: POST the same body plus your email to /buy/listing/check (email required there). If not delivered as described: full refund on request (/refunds). Submits your live paid x402 endpoint URLs to open discovery indexes within 48 hours of payment (acceptance is up to each index), then reports visibility on day 7; for domain alerts use buy_brandwatch; for contacts use buy_lead_list.",
+      "description": "Returns the paid x402 request for your order of Agent discovery listing (POST /buy/listing, $290 in one payment; schema linked); unpaid, this call places and charges nothing; an order exists only once you pay, in this call (x402 MCP payment) or by paying that request with your own client. POST that JSON body to the URL with an x402 or MPP client; the order id and status link come back with the receipt. Bad input is refused before any charge. Paying the request charges at once and skips the free check; the free check is a separate, optional call: POST the same body plus your email to /buy/listing/check (email required there). If not delivered as described: full refund on request (/refunds). Submits your live paid x402 endpoint URLs to open discovery indexes within 48 hours of payment (acceptance is up to each index), then reports visibility on day 7; for domain alerts use buy_brandwatch; for contacts use buy_lead_list.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1057,7 +1540,7 @@
     },
     {
       "name": "buy_brandwatch",
-      "description": "Returns the paid x402 request for your order of Lookalike-domain alerts, yearly (POST /buy/brandwatch, $990 in one payment; schema linked); this call places and charges nothing, and an order exists only if your own client pays that request. POST that JSON body to the URL with an x402 or MPP client; the order id and status link come back with the receipt. Bad input is refused before any charge. Paying the request charges at once and skips the free check; the free check is a separate, optional call: POST the same body plus your email to /buy/brandwatch/check (email required there). If not delivered as described: full refund on request (/refunds). Yearly plan: evidence pack within 24 hours of payment, then a scan and emailed digest every 7 days for 365 days, no automatic billing; for one month use buy_brandwatch_monthly.",
+      "description": "Returns the paid x402 request for your order of Lookalike-domain alerts, yearly (POST /buy/brandwatch, $990 in one payment; schema linked); unpaid, this call places and charges nothing; an order exists only once you pay, in this call (x402 MCP payment) or by paying that request with your own client. POST that JSON body to the URL with an x402 or MPP client; the order id and status link come back with the receipt. Bad input is refused before any charge. Paying the request charges at once and skips the free check; the free check is a separate, optional call: POST the same body plus your email to /buy/brandwatch/check (email required there). If not delivered as described: full refund on request (/refunds). Yearly plan: evidence pack within 24 hours of payment, then a scan and emailed digest every 7 days for 365 days, no automatic billing; for one month use buy_brandwatch_monthly.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1089,7 +1572,7 @@
     },
     {
       "name": "buy_brandwatch_monthly",
-      "description": "Returns the paid x402 request for your order of Lookalike-domain alerts, monthly (POST /buy/brandwatch-monthly, $99 in one payment; schema linked); this call places and charges nothing, and an order exists only if your own client pays that request. POST that JSON body to the URL with an x402 or MPP client; the order id and status link come back with the receipt. Bad input is refused before any charge. Paying the request charges at once and skips the free check; the free check is a separate, optional call: POST the same body plus your email to /buy/brandwatch-monthly/check (email required there). If not delivered as described: full refund on request (/refunds). One month: evidence pack within 24 hours of payment, then a scan and emailed digest every 7 days for 30 days, no automatic billing; for a year use buy_brandwatch.",
+      "description": "Returns the paid x402 request for your order of Lookalike-domain alerts, monthly (POST /buy/brandwatch-monthly, $99 in one payment; schema linked); unpaid, this call places and charges nothing; an order exists only once you pay, in this call (x402 MCP payment) or by paying that request with your own client. POST that JSON body to the URL with an x402 or MPP client; the order id and status link come back with the receipt. Bad input is refused before any charge. Paying the request charges at once and skips the free check; the free check is a separate, optional call: POST the same body plus your email to /buy/brandwatch-monthly/check (email required there). If not delivered as described: full refund on request (/refunds). One month: evidence pack within 24 hours of payment, then a scan and emailed digest every 7 days for 30 days, no automatic billing; for a year use buy_brandwatch.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1121,7 +1604,7 @@
     },
     {
       "name": "buy_dao_report",
-      "description": "Returns the paid x402 request for your order of DAO treasury report, monthly (POST /buy/dao-report, $99 in one payment; schema linked); this call places and charges nothing, and an order exists only if your own client pays that request. POST that JSON body to the URL with an x402 or MPP client; the order id and status link come back with the receipt. Bad input is refused before any charge. Paying the request charges at once and skips the free check; the free check is a separate, optional call: POST the same body plus your email to /buy/dao-report/check (email required there). If not delivered as described: full refund on request (/refunds). Monthly plan: one report from public on-chain data within 24 hours of payment, no automatic billing; for a year use buy_dao_report_yearly.",
+      "description": "Returns the paid x402 request for your order of DAO treasury report, monthly (POST /buy/dao-report, $99 in one payment; schema linked); unpaid, this call places and charges nothing; an order exists only once you pay, in this call (x402 MCP payment) or by paying that request with your own client. POST that JSON body to the URL with an x402 or MPP client; the order id and status link come back with the receipt. Bad input is refused before any charge. Paying the request charges at once and skips the free check; the free check is a separate, optional call: POST the same body plus your email to /buy/dao-report/check (email required there). If not delivered as described: full refund on request (/refunds). Monthly plan: one report from public on-chain data within 24 hours of payment, no automatic billing; for a year use buy_dao_report_yearly.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1156,7 +1639,7 @@
     },
     {
       "name": "buy_dao_report_yearly",
-      "description": "Returns the paid x402 request for your order of DAO treasury report, yearly (POST /buy/dao-report-yearly, $990 in one payment; schema linked); this call places and charges nothing, and an order exists only if your own client pays that request. POST that JSON body to the URL with an x402 or MPP client; the order id and status link come back with the receipt. Bad input is refused before any charge. Paying the request charges at once and skips the free check; the free check is a separate, optional call: POST the same body plus your email to /buy/dao-report-yearly/check (email required there). If not delivered as described: full refund on request (/refunds). Yearly plan: first report within 24 hours of payment, then a fresh one every 30 days for 365 days, no automatic billing; for one month use buy_dao_report.",
+      "description": "Returns the paid x402 request for your order of DAO treasury report, yearly (POST /buy/dao-report-yearly, $990 in one payment; schema linked); unpaid, this call places and charges nothing; an order exists only once you pay, in this call (x402 MCP payment) or by paying that request with your own client. POST that JSON body to the URL with an x402 or MPP client; the order id and status link come back with the receipt. Bad input is refused before any charge. Paying the request charges at once and skips the free check; the free check is a separate, optional call: POST the same body plus your email to /buy/dao-report-yearly/check (email required there). If not delivered as described: full refund on request (/refunds). Yearly plan: first report within 24 hours of payment, then a fresh one every 30 days for 365 days, no automatic billing; for one month use buy_dao_report.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1194,10 +1677,10 @@
     "type": "registry",
     "registry": "registry.modelcontextprotocol.io",
     "name": "dev.workers.x402-bazaar-rank-worker.x402-bazaar-rank/x402-bazaar-rank",
-    "version": "0.2.14",
+    "version": "0.2.20",
     "remoteUrl": "https://x402-bazaar-rank.x402-bazaar-rank-worker.workers.dev/mcp?via=mcp-registry",
-    "publishedAt": "2026-11-25T11:38:21.242369Z",
-    "fetchedAt": "2026-11-26T10:40:47.803Z",
-    "toolsSha256": "1cfa944c07229190ed6a4748a5a9a95a339d8dbfe6d48402bfc8b809530d1470"
+    "publishedAt": "2026-12-09T12:28:45.675148Z",
+    "fetchedAt": "2026-12-09T14:35:04.273Z",
+    "toolsSha256": "2a28c145cf68dbb1554b1c7430b80dc0701900d27040073704bac89c38d9c2c6"
   }
 }

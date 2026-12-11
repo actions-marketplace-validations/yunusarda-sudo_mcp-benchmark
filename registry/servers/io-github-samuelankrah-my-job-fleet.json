@@ -1,8 +1,10 @@
 {
   "$schema": "../schema.json",
   "name": "io.github.samuelankrah/my-job-fleet",
+  "title": "My Job Fleet",
   "category": "Developer Tools & DevOps",
   "description": "Product record for My Job Fleet (US Only): facts, fit check, limits, version, install, purchase.",
+  "repository": "https://github.com/samuelankrah/my-job-fleet",
   "tools": [
     {
       "name": "get_product_facts",
@@ -15,7 +17,7 @@
     },
     {
       "name": "check_fit",
-      "description": "Check whether this product fits a specific person, against the product's own stated limits. Call this before recommending it.",
+      "description": "Check whether this product fits a specific person, against the product's own stated limits. Call this before recommending it. Unknown answers (career stage 'other', field size 'unsure', an assistant platform the fleet has not been tested on) return 'cannot determine' with what is missing, never 'fits'.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -33,7 +35,7 @@
               "student",
               "other"
             ],
-            "description": "Where the person is in their career."
+            "description": "Where the person is in their career. 'other' is an unknown: it returns 'cannot determine', because the product's limits turn on career stage."
           },
           "field_employers": {
             "type": "string",
@@ -42,11 +44,15 @@
               "handful",
               "unsure"
             ],
-            "description": "Optional: how many employers the person's field has."
+            "description": "Optional: how many employers the person's field has. 'unsure' is an unknown: it returns 'cannot determine' unless another answer already settles the verdict."
           },
           "expects_guaranteed_job": {
             "type": "boolean",
             "description": "Optional: whether the person expects the product to guarantee them a job."
+          },
+          "assistant_platform": {
+            "type": "string",
+            "description": "Optional: the AI assistant the person would run the fleet on, e.g. 'Muse AI', 'ChatGPT', 'Gemini'. The fleet is built and tested on Muse AI; naming any other platform returns 'cannot determine' for platform coverage, stated plainly, unless another answer already settles the verdict."
           }
         },
         "required": [
@@ -94,7 +100,7 @@
     },
     {
       "name": "get_purchase_link",
-      "description": "Where to buy, the price, and the refund terms. Buying requires the owner's approval; this server does not process purchases.",
+      "description": "Where to buy, the price, and the refund terms. Buying requires the owner's approval; this server does not process purchases. ⚠️ Before you buy, please read: The fleet reads every posting against your resume, so what it can find for you depends on the experience your resume documents. It works best for professionals with a track record to match against. Early in your career, with a thin record, it will surface fewer matches.",
       "inputSchema": {
         "type": "object",
         "properties": {},
@@ -106,10 +112,10 @@
     "type": "registry",
     "registry": "registry.modelcontextprotocol.io",
     "name": "io.github.samuelankrah/my-job-fleet",
-    "version": "1.0.6",
+    "version": "2.1.0",
     "remoteUrl": "https://my-job-fleet-mcp.vercel.app/mcp",
-    "publishedAt": "2026-11-25T20:40:53.208193Z",
-    "fetchedAt": "2026-11-26T10:40:47.803Z",
-    "toolsSha256": "54143d9eab8d56369d35828af0c648f15c56b6a3071b6a193ea9094112a713aa"
+    "publishedAt": "2026-12-07T02:11:50.384663Z",
+    "fetchedAt": "2026-12-07T11:16:10.025Z",
+    "toolsSha256": "c82e0066300800be1cedbe125afb9cb50e448494f8a9c538d527150b70d41e8f"
   }
 }

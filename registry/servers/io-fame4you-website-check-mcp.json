@@ -1,0 +1,68 @@
+{
+  "$schema": "../schema.json",
+  "name": "io.fame4you/website-check-mcp",
+  "title": "Fame4You SEO & GEO Website Check",
+  "category": "Travel, Maps & Navigation",
+  "description": "Free live SEO & GEO website audit, competitor duel & 2026 DACH SME benchmark (N=86).",
+  "repository": "https://github.com/Keystroke-droid/fame4you-geo-mcp",
+  "tools": [
+    {
+      "name": "check_website_seo_geo",
+      "description": "Runs a live technical SEO and GEO (Generative Engine Optimization / AI search visibility) audit on any public website URL. Evaluates robots.txt rules for 25 search & AI crawlers (Googlebot, Bingbot, OAI-SearchBot, GPTBot, PerplexityBot, ClaudeBot, etc.), canonicals (homepage + sitemap subpage sample), sitemap freshness, JSON-LD entities (Organization/LocalBusiness/Person/FAQPage), SSR HTML readability, and compares results against the 2026 Ruhrgebiet SME Benchmark (N=86).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Public website URL or domain to audit (e.g. 'https://www.example.de' or 'example.de')."
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_ruhrgebiet_geo_benchmark_2026",
+      "description": "Returns the verified empirical summary statistics from Fame4You's 2026 Ruhrgebiet SME AI-Visibility (GEO) Study (86 reachable business websites across Herne, Bochum, Dortmund, Essen, and Gelsenkirchen; open data CC-BY-4.0).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "compare_websites_seo_geo",
+      "description": "Audits two public websites in parallel and returns a structured head-to-head SEO & GEO (AI-Search visibility) comparison across 25 search/AI crawlers, JSON-LD entities, canonicals, sitemaps, SSR HTML readability, freshness, and prioritized gap recommendations.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url_a": {
+            "type": "string",
+            "description": "Primary website URL or domain (e.g. 'https://www.your-company.de')."
+          },
+          "url_b": {
+            "type": "string",
+            "description": "Competitor website URL or domain (e.g. 'https://www.competitor.de')."
+          }
+        },
+        "required": [
+          "url_a",
+          "url_b"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "io.fame4you/website-check-mcp",
+    "version": "1.1.0",
+    "remoteUrl": "https://www.fame4you.io/api/mcp",
+    "publishedAt": "2026-12-10T02:48:11.097898Z",
+    "fetchedAt": "2026-12-10T16:40:53.980Z",
+    "toolsSha256": "053779de2592af8735a4093f82f060c4ac91b913c1d4dd7b5b614f96efd9aa97"
+  }
+}

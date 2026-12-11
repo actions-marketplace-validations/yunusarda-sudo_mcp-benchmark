@@ -1,0 +1,527 @@
+{
+  "$schema": "../schema.json",
+  "name": "org.litote/errance",
+  "title": "Errance",
+  "category": "Travel, Maps & Navigation",
+  "description": "Hosted MCP App, public transport worldwide powered by Transitous: journeys, boards, real time, maps",
+  "repository": "https://github.com/Litote/motis-mcp-app",
+  "tools": [
+    {
+      "name": "search_places",
+      "description": "Use this when the user asks for stops, stations, addresses or places themselves (e.g. \"which stations are\nthere in Lyon?\", \"what is near me?\"). Searches them by name, or lists what is near a 'lat,lon'. Returns the\nid of each stop and the 'lat,lon' of the other places, which the other tools accept.\nNot needed before planning a journey or showing departures: those tools take the place names directly.",
+      "inputSchema": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "Name to search (e.g. 'Lyon Part-Dieu'), or 'lat,lon' for reverse geocoding."
+          },
+          "types": {
+            "type": "array",
+            "description": "Restricts the result types.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "STOP",
+                "ADDRESS",
+                "PLACE"
+              ]
+            }
+          },
+          "near": {
+            "type": "string",
+            "description": "'lat,lon' to favor results near this position."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum number of results (default 10).",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "language": {
+            "type": "string",
+            "description": "Preferred language of the names, as ISO 639-1 code (e.g. fr, de). The names of the stations are translated in fr, es, en, nl, de and it (\"Gérone\" for Girona in fr)."
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "server_info",
+      "description": "Use this only when the user asks about the server itself: its version, whether real-time data and shared\nvehicles are available, its limits and default map position. Not needed before the other tools.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object"
+      }
+    },
+    {
+      "name": "explore_area",
+      "description": "Use this when the user asks which public transport stops and lines there are around a place, or whether\npublic transport data is available somewhere. Shows the stops and lines of the area (a place and a radius,\nor bounds) on a map. Returns the 'routeIdx' of each line, for route_details, and the 'stopId' of each stop,\nfor departures.\nNot for a journey (plan_journey) nor for shared bikes, scooters and cars (rentals).",
+      "inputSchema": {
+        "properties": {
+          "place": {
+            "type": "string",
+            "description": "Center of the area: place name, stop name or 'lat,lon'."
+          },
+          "radiusKm": {
+            "type": "number",
+            "description": "Radius around 'place' in km (default 1.5, max 50.0)."
+          },
+          "minLat": {
+            "type": "number",
+            "description": "South bound (instead of place/radiusKm)."
+          },
+          "minLon": {
+            "type": "number",
+            "description": "West bound (instead of place/radiusKm)."
+          },
+          "maxLat": {
+            "type": "number",
+            "description": "North bound (instead of place/radiusKm)."
+          },
+          "maxLon": {
+            "type": "number",
+            "description": "East bound (instead of place/radiusKm)."
+          },
+          "modes": {
+            "type": "array",
+            "description": "Only the stops and routes of these modes.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "TRANSIT",
+                "TRAM",
+                "SUBWAY",
+                "FERRY",
+                "AIRPLANE",
+                "BUS",
+                "COACH",
+                "RAIL",
+                "HIGHSPEED_RAIL",
+                "LONG_DISTANCE",
+                "NIGHT_RAIL",
+                "REGIONAL_FAST_RAIL",
+                "REGIONAL_RAIL",
+                "SUBURBAN",
+                "FUNICULAR",
+                "AERIAL_LIFT",
+                "OTHER",
+                "METRO",
+                "CABLE_CAR"
+              ]
+            }
+          },
+          "language": {
+            "type": "string",
+            "description": "Preferred language of the names, as ISO 639-1 code (e.g. fr, de). The names of the stations are translated in fr, es, en, nl, de and it (\"Gérone\" for Girona in fr)."
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "route_details",
+      "description": "Use this when the user asks about a line found by explore_area: shows it on a map with its path and all its\nstops. 'routeIdx' comes from explore_area.",
+      "inputSchema": {
+        "properties": {
+          "routeIdx": {
+            "type": "integer",
+            "description": "Route index returned by explore_area.",
+            "minimum": 0
+          },
+          "language": {
+            "type": "string",
+            "description": "Preferred language of the names, as ISO 639-1 code (e.g. fr, de). The names of the stations are translated in fr, es, en, nl, de and it (\"Gérone\" for Girona in fr)."
+          }
+        },
+        "required": [
+          "routeIdx"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "reachability",
+      "description": "Use this when the user asks how far they can go by public transport within a given time (e.g. \"where can I\ngo in 30 minutes from here?\"), or, with arriveBy, from where a place can be reached within that time.\nReturns the reachable stops with their travel time, shown on a map colored by travel time.\nNot for a journey to a given destination (plan_journey).",
+      "inputSchema": {
+        "properties": {
+          "place": {
+            "type": "string",
+            "description": "Origin: place name, stop name, stop id or 'lat,lon'."
+          },
+          "maxTravelTimeMinutes": {
+            "type": "integer",
+            "description": "Maximum travel time in minutes (default 30).",
+            "minimum": 1,
+            "maximum": 240
+          },
+          "time": {
+            "type": "string",
+            "description": "Departure (or arrival) date-time, ISO-8601: with offset, or in the local time of the place. Default: now."
+          },
+          "arriveBy": {
+            "type": "boolean",
+            "description": "true: places from which 'place' can be reached."
+          },
+          "maxTransfers": {
+            "type": "integer",
+            "description": "Maximum number of transfers.",
+            "minimum": 0,
+            "maximum": 10
+          },
+          "modes": {
+            "type": "array",
+            "description": "Allowed transit modes (default: all).",
+            "items": {
+              "type": "string",
+              "enum": [
+                "TRANSIT",
+                "TRAM",
+                "SUBWAY",
+                "FERRY",
+                "AIRPLANE",
+                "BUS",
+                "COACH",
+                "RAIL",
+                "HIGHSPEED_RAIL",
+                "LONG_DISTANCE",
+                "NIGHT_RAIL",
+                "REGIONAL_FAST_RAIL",
+                "REGIONAL_RAIL",
+                "SUBURBAN",
+                "FUNICULAR",
+                "AERIAL_LIFT",
+                "OTHER",
+                "METRO",
+                "CABLE_CAR"
+              ]
+            }
+          },
+          "language": {
+            "type": "string",
+            "description": "Preferred language of the origin name, as ISO 639-1 code (e.g. fr, de)."
+          }
+        },
+        "required": [
+          "place"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "departures",
+      "description": "Use this when the user asks for the next departures or arrivals of a stop or station (timetable, delays,\ntracks). Give the stop name in 'stop', or its 'stopId' when another result gave it. Returns the departures\nwith real-time delays, cancellations and tracks when available, shown as a departure board.\nFor a railway station, the first answer also lists the lines of the whole station (its stops within 200 m),\nand the board shows its trains, metros and buses in tabs: call it without 'station', 'modes' and 'lines',\nunless the user asks for some modes or lines (e.g. the trains, metro line 14): then give 'station' true and\nthose 'modes' or 'lines'. For the trains to (or from, with 'arriveBy') a place, give it in 'via'.\nNot for a journey between two places (plan_journey), nor for the lines and stops around a place on a map\n(explore_area).\nService alerts (disruptions, works, closed lines or elevators) active at the time of a leg or departure are numbered after it, e.g. 'alerts [1]', and listed at the end: tell the user briefly about those of the options you propose. The itineraries do not avoid the lines with an alert: warn when one says the service is interrupted (NO_SERVICE).",
+      "inputSchema": {
+        "properties": {
+          "stopId": {
+            "type": "string",
+            "description": "Exact stop id."
+          },
+          "stop": {
+            "type": "string",
+            "description": "Stop name, resolved by geocoding (used when stopId is missing)."
+          },
+          "time": {
+            "type": "string",
+            "description": "Start date-time, ISO-8601: with offset, or in the local time of the stop. Default: now."
+          },
+          "arriveBy": {
+            "type": "boolean",
+            "description": "true: arrivals instead of departures."
+          },
+          "count": {
+            "type": "integer",
+            "description": "Number of departures (default 20).",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "modes": {
+            "type": "array",
+            "description": "Only these transit modes, when the user asks for them.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "TRANSIT",
+                "TRAM",
+                "SUBWAY",
+                "FERRY",
+                "AIRPLANE",
+                "BUS",
+                "COACH",
+                "RAIL",
+                "HIGHSPEED_RAIL",
+                "LONG_DISTANCE",
+                "NIGHT_RAIL",
+                "REGIONAL_FAST_RAIL",
+                "REGIONAL_RAIL",
+                "SUBURBAN",
+                "FUNICULAR",
+                "AERIAL_LIFT",
+                "OTHER",
+                "METRO",
+                "CABLE_CAR"
+              ]
+            }
+          },
+          "station": {
+            "type": "boolean",
+            "description": "true: departures of all the stops of the station (within 200 m), not only of this stop."
+          },
+          "lines": {
+            "type": "array",
+            "description": "Only these lines of the station (names listed in the station lines), with 'station' true.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "via": {
+            "type": "string",
+            "description": "Only the trips stopping at this station after the stop (before it with arriveBy): its name, e.g. a city or a stop of a departure."
+          },
+          "pageCursor": {
+            "type": "string",
+            "description": "Cursor returned by a previous call, to get the next or previous page."
+          },
+          "language": {
+            "type": "string",
+            "description": "Preferred language of the names, as ISO 639-1 code (e.g. fr, de). The names of the stations are translated in fr, es, en, nl, de and it (\"Gérone\" for Girona in fr)."
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "trip_details",
+      "description": "Use this when the user asks for all the stops and times of a train, bus or other vehicle of a departures or\nplan_journey result (e.g. \"where does this train stop?\"). 'tripId' comes from those results.\nService alerts (disruptions, works, closed lines or elevators) active at the time of a leg or departure are numbered after it, e.g. 'alerts [1]', and listed at the end: tell the user briefly about those of the options you propose. The itineraries do not avoid the lines with an alert: warn when one says the service is interrupted (NO_SERVICE).",
+      "inputSchema": {
+        "properties": {
+          "tripId": {
+            "type": "string",
+            "description": "Trip id, from departures or plan_journey."
+          },
+          "realTimeTripId": {
+            "type": "string",
+            "description": "The realTimeTripId of the departure, if it has one: the same train in another data source, which gives its real time."
+          },
+          "language": {
+            "type": "string",
+            "description": "Preferred language of the names, as ISO 639-1 code (e.g. fr, de). The names of the stations are translated in fr, es, en, nl, de and it (\"Gérone\" for Girona in fr)."
+          }
+        },
+        "required": [
+          "tripId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "plan_journey",
+      "description": "Use this when the user asks how to get from one place to another by public transport (itineraries, times,\ntransfers). Give the places as the user said them: names, addresses, stop ids or 'lat,lon'. Returns\nitineraries with their walking legs, transfers and real-time delays when available, shown as a list and on\na map. When a name is ambiguous, it fails with the candidates: call it again with the right one.\nBetween two city names (e.g. 'Paris' to 'Nantes'), the itineraries go from station to station, without the\nlocal legs; give an address for door to door. The itineraries may not all leave from or arrive at the same\nstation: give the station, local time and track of the departure and of the arrival of each one.\nNot for the area reachable within a time (reachability) nor for the departures of a stop (departures).\nService alerts (disruptions, works, closed lines or elevators) active at the time of a leg or departure are numbered after it, e.g. 'alerts [1]', and listed at the end: tell the user briefly about those of the options you propose. The itineraries do not avoid the lines with an alert: warn when one says the service is interrupted (NO_SERVICE).",
+      "inputSchema": {
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "Origin: place name, stop id or 'lat,lon'. Default: 'position'."
+          },
+          "to": {
+            "type": "string",
+            "description": "Destination: place name, stop id or 'lat,lon'. Names are searched near the origin."
+          },
+          "position": {
+            "type": "string",
+            "description": "Position of the user, 'lat,lon', only when the user gave or shared it: origin when 'from' is missing, else favors the places near it."
+          },
+          "time": {
+            "type": "string",
+            "description": "Departure (or arrival with arriveBy) date-time, ISO-8601: with offset, or in the local time of the origin. Default: now."
+          },
+          "arriveBy": {
+            "type": "boolean",
+            "description": "true: 'time' is the latest arrival time."
+          },
+          "modes": {
+            "type": "array",
+            "description": "Allowed transit modes (default: all).",
+            "items": {
+              "type": "string",
+              "enum": [
+                "TRANSIT",
+                "TRAM",
+                "SUBWAY",
+                "FERRY",
+                "AIRPLANE",
+                "BUS",
+                "COACH",
+                "RAIL",
+                "HIGHSPEED_RAIL",
+                "LONG_DISTANCE",
+                "NIGHT_RAIL",
+                "REGIONAL_FAST_RAIL",
+                "REGIONAL_RAIL",
+                "SUBURBAN",
+                "FUNICULAR",
+                "AERIAL_LIFT",
+                "OTHER",
+                "METRO",
+                "CABLE_CAR"
+              ]
+            }
+          },
+          "maxTransfers": {
+            "type": "integer",
+            "description": "Maximum number of transfers.",
+            "minimum": 0,
+            "maximum": 10
+          },
+          "maxWalkMinutes": {
+            "type": "integer",
+            "description": "Maximum walk (or bike ride) to the first stop and from the last stop, in minutes (default 25): lower for a user who walks little.",
+            "minimum": 1,
+            "maximum": 60
+          },
+          "walkingSpeed": {
+            "type": "string",
+            "description": "Walking speed (default NORMAL, about 4.3 km/h).",
+            "enum": [
+              "SLOW",
+              "NORMAL",
+              "FAST"
+            ]
+          },
+          "wheelchair": {
+            "type": "boolean",
+            "description": "true: accessible paths for a wheelchair user."
+          },
+          "transferMargin": {
+            "type": "string",
+            "description": "COMFORTABLE: 5 more minutes reserved for each transfer (default NORMAL).",
+            "enum": [
+              "NORMAL",
+              "COMFORTABLE"
+            ]
+          },
+          "bike": {
+            "type": "string",
+            "description": "Bike of the user: TO_STATION (ridden to the first stop, then left there), ON_BOARD (carried on board, ridden at both ends; only trips allowing bikes). Default NONE.",
+            "enum": [
+              "NONE",
+              "TO_STATION",
+              "ON_BOARD"
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "description": "Minimum number of itineraries (default 5).",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "pageCursor": {
+            "type": "string",
+            "description": "Cursor returned by a previous call, for earlier or later itineraries."
+          },
+          "language": {
+            "type": "string",
+            "description": "Preferred language of the names, as ISO 639-1 code (e.g. fr, de). The names of the stations are translated in fr, es, en, nl, de and it (\"Gérone\" for Girona in fr)."
+          }
+        },
+        "required": [
+          "to"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "rentals",
+      "description": "Use this when the user looks for shared bikes, scooters or cars around a place, or asks whether some are\navailable there (e.g. \"are there shared bikes near Châtelet?\", \"where can I rent a scooter?\"). Gives the\nreal-time availability, which you cannot know without it: the sharing providers of the area (e.g. Vélib',\nLime), their stations with the vehicles and free docks available now, and the free-floating vehicles,\nshown on a map. Not for public transport stops and lines (explore_area).",
+      "inputSchema": {
+        "properties": {
+          "place": {
+            "type": "string",
+            "description": "Center of the area: place name, stop name or 'lat,lon'."
+          },
+          "radiusKm": {
+            "type": "number",
+            "description": "Radius around 'place' in km (default 1.5, max 50.0)."
+          },
+          "minLat": {
+            "type": "number",
+            "description": "South bound (instead of place/radiusKm)."
+          },
+          "minLon": {
+            "type": "number",
+            "description": "West bound (instead of place/radiusKm)."
+          },
+          "maxLat": {
+            "type": "number",
+            "description": "North bound (instead of place/radiusKm)."
+          },
+          "maxLon": {
+            "type": "number",
+            "description": "East bound (instead of place/radiusKm)."
+          },
+          "providers": {
+            "type": "array",
+            "description": "Only these provider ids.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "withVehicles": {
+            "type": "boolean",
+            "description": "Include free-floating vehicles (default true)."
+          },
+          "language": {
+            "type": "string",
+            "description": "Preferred language of the place name, as ISO 639-1 code (e.g. fr, de)."
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "data_sources",
+      "description": "Use this when the user asks where the data comes from: which open data feeds and transport operators cover\na place, who provides the shared vehicles there, or the licenses and attributions of the data and maps.\nWithout a place, lists the sources of the server; with a place, also the feeds, operators and shared\nmobility providers of the area.\nNot for the lines or stops themselves (explore_area).",
+      "inputSchema": {
+        "properties": {
+          "place": {
+            "type": "string",
+            "description": "Center of the area: place name, stop name or 'lat,lon'."
+          },
+          "radiusKm": {
+            "type": "number",
+            "description": "Radius around 'place' in km (default 1.5, max 50.0)."
+          },
+          "minLat": {
+            "type": "number",
+            "description": "South bound (instead of place/radiusKm)."
+          },
+          "minLon": {
+            "type": "number",
+            "description": "West bound (instead of place/radiusKm)."
+          },
+          "maxLat": {
+            "type": "number",
+            "description": "North bound (instead of place/radiusKm)."
+          },
+          "maxLon": {
+            "type": "number",
+            "description": "East bound (instead of place/radiusKm)."
+          }
+        },
+        "type": "object"
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "org.litote/errance",
+    "version": "0.2.0",
+    "remoteUrl": "https://errance.litote.org/mcp",
+    "publishedAt": "2026-11-30T12:37:18.508897Z",
+    "fetchedAt": "2026-12-01T18:58:59.288Z",
+    "toolsSha256": "a31441315c946ee110c84cb3450d07b415e7523697a042a517634df33540c2ca"
+  }
+}

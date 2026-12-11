@@ -1,0 +1,236 @@
+{
+  "$schema": "../schema.json",
+  "name": "co.sonki/sonki-public",
+  "title": "Sonki (public catalog)",
+  "category": "E-Commerce & Retail",
+  "description": "Search Sonki's online music teachers, prices and open times without signing in.",
+  "tools": [
+    {
+      "name": "search_teachers",
+      "description": "Lists online music teachers on Sonki filtered by instrument (piano, guitar, voice, violin, drums, music theory, and more), lesson language, price, free trial availability, child-friendly teaching, and open days or times of day in a given timezone. Returns each teacher's slug (the identifier accepted by get_teacher and get_availability), lowest rate in USD cents, rating, and profile URL.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "description": "nextCursor from the previous result, to get the next page.",
+            "type": "string"
+          },
+          "days": {
+            "description": "Days of the week with open availability.",
+            "items": {
+              "enum": [
+                "mon",
+                "tue",
+                "wed",
+                "thu",
+                "fri",
+                "sat",
+                "sun"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "instrument": {
+            "description": "Instrument or subject slug or name in English or Spanish (e.g. \"piano\", \"guitarra\", \"canto\"), matching values from list_instruments.",
+            "type": "string"
+          },
+          "kids": {
+            "description": "When true, includes only teachers who teach children.",
+            "type": "boolean"
+          },
+          "language": {
+            "description": "Lesson language as a 2-letter ISO code (en, es, pt, fr, de, it, ro, ru…) or language name.",
+            "type": "string"
+          },
+          "limit": {
+            "default": 20,
+            "description": "How many to return (at most 50).",
+            "maximum": 50,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "maxPriceCents": {
+            "description": "Maximum lowest lesson price in USD cents (2500 = US$25).",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "minPriceCents": {
+            "description": "Minimum lowest lesson price in USD cents (1500 = US$15).",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "sort": {
+            "default": "recommended",
+            "description": "Result sort order: recommended, popular, rating, or lowest price.",
+            "enum": [
+              "recommended",
+              "popular",
+              "rating",
+              "price"
+            ],
+            "type": "string"
+          },
+          "times": {
+            "description": "Time-of-day windows in `timezone`: morning 06:00-12:00, afternoon 12:00-18:00, evening 18:00-24:00, afterschool 15:00-18:00.",
+            "items": {
+              "enum": [
+                "morning",
+                "afternoon",
+                "evening",
+                "afterschool"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "timezone": {
+            "description": "IANA timezone for interpreting days and times (e.g. America/Bogota).",
+            "type": "string"
+          },
+          "trial": {
+            "description": "When true, includes only teachers offering a free trial lesson.",
+            "type": "boolean"
+          }
+        },
+        "required": [],
+        "type": "object"
+      }
+    },
+    {
+      "name": "list_instruments",
+      "description": "Returns every instrument and music subject in Sonki's catalog along with its slug, parent category, and active teacher count. Slugs and names correspond to the `instrument` filter of search_teachers.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_teacher",
+      "description": "Returns a teacher's full profile: bio, teaching style, instruments, languages, rating, timezone, lesson prices by length in USD cents, free trial durations, and package discounts (such as 10% off 10 lessons). Open time slots are returned separately by get_availability.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "teacher": {
+            "description": "The teacher's slug from search_teachers (e.g. \"ana-gomez\"), or their profile URL.",
+            "examples": [
+              "ana-gomez"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "teacher"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_availability",
+      "description": "Returns bookable start/end times for a teacher and lesson duration as UTC ISO-8601 timestamps (plus formatted local strings when `timezone` is provided). Slots require minimum advance notice.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "description": "nextCursor from the previous result, to get the next page.",
+            "type": "string"
+          },
+          "days": {
+            "default": 7,
+            "description": "Number of days after `from` to inspect (1 to 31).",
+            "maximum": 31,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "durationMin": {
+            "default": 30,
+            "description": "Lesson length in minutes (15, 30, 45, 60, or 90).",
+            "enum": [
+              15,
+              30,
+              45,
+              60,
+              90
+            ],
+            "type": "integer"
+          },
+          "from": {
+            "description": "Earliest UTC start timestamp to search from (defaults to current time).",
+            "examples": [
+              "2026-12-15T15:00:00Z"
+            ],
+            "format": "date-time",
+            "type": "string"
+          },
+          "limit": {
+            "default": 20,
+            "description": "How many to return (at most 50).",
+            "maximum": 50,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "teacher": {
+            "description": "The teacher's slug from search_teachers (e.g. \"ana-gomez\"), or their profile URL.",
+            "examples": [
+              "ana-gomez"
+            ],
+            "type": "string"
+          },
+          "timezone": {
+            "description": "IANA timezone for formatted local slot strings, e.g. America/Mexico_City.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "teacher"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "start_booking",
+      "description": "Returns the public sonki.co booking URL and published lesson rates for a teacher, where a student can sign in or sign up and pay via Mercado Pago. Direct in-account booking is exposed on the authenticated /mcp server via book_lesson.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "lang": {
+            "default": "en",
+            "description": "Language of the booking page (en or es).",
+            "enum": [
+              "en",
+              "es"
+            ],
+            "type": "string"
+          },
+          "teacher": {
+            "description": "The teacher's slug from search_teachers (e.g. \"ana-gomez\"), or their profile URL.",
+            "examples": [
+              "ana-gomez"
+            ],
+            "type": "string"
+          },
+          "trial": {
+            "description": "When true, points the URL to the teacher's free trial booking option.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "teacher"
+        ],
+        "type": "object"
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "co.sonki/sonki-public",
+    "version": "1.0.1",
+    "remoteUrl": "https://sonki.co/mcp/public",
+    "publishedAt": "2026-12-06T18:45:19.218986Z",
+    "fetchedAt": "2026-12-07T11:16:10.025Z",
+    "toolsSha256": "babe4e05b2db682fc5ccd9f0ef52d264e7c06c02dce23154cc603fe578e40b95"
+  }
+}

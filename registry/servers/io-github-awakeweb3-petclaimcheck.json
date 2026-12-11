@@ -1,0 +1,225 @@
+{
+  "$schema": "../schema.json",
+  "name": "io.github.AwakeWeb3/petclaimcheck",
+  "title": "PetClaimCheck",
+  "category": "Developer Tools & DevOps",
+  "description": "Sourced pet insurance denial rules, appeal steps and escalation paths for the US and Australia.",
+  "repository": "https://github.com/AwakeWeb3/petclaimcheck-mcp-public",
+  "tools": [
+    {
+      "name": "list_insurers",
+      "description": "List the pet insurers PetClaimCheck covers in a market, with each one's underwriter (sourced), insurer guide URL and free-check URL.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "market": {
+            "type": "string",
+            "enum": [
+              "us",
+              "au"
+            ],
+            "description": "us for the United States, au for Australia"
+          }
+        },
+        "required": [
+          "market"
+        ]
+      }
+    },
+    {
+      "name": "get_insurer_rules",
+      "description": "Use when the owner names one insurer. Returns that insurer's rules from its own published wording: how it defines a pre-existing condition, how it treats cured or temporary conditions, bilateral (other-side) conditions and waiting periods, and its review and escalation path, plus extra sourced sections where we have them (what records it reads and how far back, its claim process, AFCA complaint figures in Australia), the guide's own FAQ, common traps, the guide's last-updated date, its URL and a free-check URL. Each fact has its source URL and the date it was read; where the insurer publishes no rule, the fact says so. To set every insurer side by side on one rule, use compare_insurers. An insurer we don't cover returns a short note and the free-check URL, not an error.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "market": {
+            "type": "string",
+            "enum": [
+              "us",
+              "au"
+            ],
+            "description": "us for the United States, au for Australia"
+          },
+          "insurer": {
+            "type": "string",
+            "description": "Insurer id or brand name as the owner writes it, e.g. trupanion, Healthy Paws, lemonade, bupa, medibank. list_insurers gives every id."
+          }
+        },
+        "required": [
+          "market",
+          "insurer"
+        ]
+      }
+    },
+    {
+      "name": "get_escalation_path",
+      "description": "The steps to dispute a denied or declined pet insurance claim in a market (state department of insurance in the US; IDR then AFCA in Australia), with sourced time limits. In the US, pass state to add that state's own complaint route (sourced from the regulator's page; California, Texas, Florida, New York and New Jersey so far, the NAIC state directory otherwise).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "market": {
+            "type": "string",
+            "enum": [
+              "us",
+              "au"
+            ],
+            "description": "us for the United States, au for Australia"
+          },
+          "state": {
+            "type": "string",
+            "description": "US only: state name or two-letter code, e.g. California or CA"
+          }
+        },
+        "required": [
+          "market"
+        ]
+      }
+    },
+    {
+      "name": "get_documents_needed",
+      "description": "What an owner needs before a free check (the denial or decision letter, the pet's full vet history, the policy wording if they have it), accepted file types, how long files are kept, and a ready message to ask the vet clinic for the full history.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "market": {
+            "type": "string",
+            "enum": [
+              "us",
+              "au"
+            ],
+            "description": "us for the United States, au for Australia"
+          }
+        },
+        "required": [
+          "market"
+        ]
+      }
+    },
+    {
+      "name": "get_glossary",
+      "description": "Use to explain a term from a denial letter or policy. Returns every glossary term for the market (for example pre-existing, chronic, curable and temporary conditions, bilateral and related conditions, waiting period, underwriter, burden of proof, and complaint routes such as a state department of insurance, IDR or AFCA), each as term, plain-English definition, its glossary page URL and the source it comes from (publisher, title, URL, date read).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "market": {
+            "type": "string",
+            "enum": [
+              "us",
+              "au"
+            ],
+            "description": "us for the United States, au for Australia"
+          }
+        },
+        "required": [
+          "market"
+        ]
+      }
+    },
+    {
+      "name": "get_product_info",
+      "description": "What PetClaimCheck does, what it costs, its guarantee and its limits, and the URL where an owner can start a free check themselves.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "market": {
+            "type": "string",
+            "enum": [
+              "us",
+              "au"
+            ],
+            "description": "us for the United States, au for Australia"
+          }
+        },
+        "required": [
+          "market"
+        ]
+      }
+    },
+    {
+      "name": "get_faq",
+      "description": "Answers to common questions about PetClaimCheck itself, as on its FAQ page: what the free check shows, what the appeal packet contains, what happens if nothing is worth appealing, whether the vet has to sign, whether a lawyer is needed, how it differs from a general chatbot, privacy and more.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "market": {
+            "type": "string",
+            "enum": [
+              "us",
+              "au"
+            ],
+            "description": "us for the United States, au for Australia"
+          }
+        },
+        "required": [
+          "market"
+        ]
+      }
+    },
+    {
+      "name": "compare_insurers",
+      "description": "Compare every insurer PetClaimCheck covers in a market on one rule: how each defines a pre-existing condition (definition), treats cured or temporary conditions (cure), bilateral or other-side conditions (bilateral), waiting periods (waiting), or its review and complaint route (review). Each insurer's facts come with the source URL and the date read; where an insurer publishes no rule, the fact says so. The same data is on the /facts page and as a CSV.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "market": {
+            "type": "string",
+            "enum": [
+              "us",
+              "au"
+            ],
+            "description": "us for the United States, au for Australia"
+          },
+          "topic": {
+            "type": "string",
+            "enum": [
+              "definition",
+              "cure",
+              "bilateral",
+              "waiting",
+              "review"
+            ],
+            "description": "definition, cure, bilateral, waiting or review"
+          }
+        },
+        "required": [
+          "market",
+          "topic"
+        ]
+      }
+    },
+    {
+      "name": "get_guide",
+      "description": "One plain-English guide or news explainer (for example what counts as a pre-existing condition, cured or curable conditions, bilateral (other-side) denials, cruciate (CCL) denials, allergy, skin and ear-infection denials, dental (tartar, gum disease, broken tooth) denials, pre-existing without a diagnosis, waiting periods, how to appeal or dispute, how to complain to a US state insurance department, which US states have pet insurance laws, which insurers cover cured conditions or review them after 18 months, can ChatGPT write my appeal), with every sourced fact, sourced comparison tables, its FAQ, its last-updated date and links to read next. Call without slug to list the available guides.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "market": {
+            "type": "string",
+            "enum": [
+              "us",
+              "au"
+            ],
+            "description": "us for the United States, au for Australia"
+          },
+          "slug": {
+            "type": "string",
+            "description": "The guide's slug, from the list this tool returns without one"
+          }
+        },
+        "required": [
+          "market"
+        ]
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "io.github.AwakeWeb3/petclaimcheck",
+    "version": "1.6.1",
+    "remoteUrl": "https://checkmypetclaim.com/api/mcp",
+    "publishedAt": "2026-12-08T17:13:34.71616Z",
+    "fetchedAt": "2026-12-09T14:35:04.273Z",
+    "toolsSha256": "c38450b7bf01c11c10a31b01bf8b61dceb3dbd85070fa1d7956afa702e9c2c26"
+  }
+}

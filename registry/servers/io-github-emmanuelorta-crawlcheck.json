@@ -102,6 +102,7 @@
           },
           "field": {
             "type": "string",
+            "description": "Business fact to verify: phone, address, hours, or service_area.",
             "enum": [
               "phone",
               "address",
@@ -142,7 +143,8 @@
         ],
         "properties": {
           "domain": {
-            "type": "string"
+            "type": "string",
+            "description": "Domain whose capability evidence to look up."
           },
           "verified_only": {
             "type": "boolean",
@@ -153,7 +155,7 @@
     },
     {
       "name": "mcp_servers",
-      "description": "Lists the remote MCP servers the official MCP Registry shows for a domain and what each endpoint answered to a handshake: initialized, auth_required or unreachable, tool count and tool-list drift. Use before connecting to an MCP server on that domain. For a go/no-go decision on connecting use preflight with action connect; to check your own release use mcp_precheck.",
+      "description": "Lists a domain's MCP endpoints from the official MCP Registry with recorded handshake status, tool count and tool-list drift. Missing observations, observations older than the registry listing, or observations over seven days old can queue fresh remote checks. Use before connecting. For a go/no-go decision use preflight with action connect; for your own release use mcp_precheck.",
       "inputSchema": {
         "type": "object",
         "required": [
@@ -201,7 +203,8 @@
         ],
         "properties": {
           "domain": {
-            "type": "string"
+            "type": "string",
+            "description": "Domain whose robots.txt rules to evaluate for the supplied path."
           },
           "path": {
             "type": "string",
@@ -220,7 +223,8 @@
         ],
         "properties": {
           "domain": {
-            "type": "string"
+            "type": "string",
+            "description": "Domain whose published content-use rights to check."
           },
           "path": {
             "type": "string",
@@ -243,7 +247,8 @@
         ],
         "properties": {
           "domain": {
-            "type": "string"
+            "type": "string",
+            "description": "Domain to check against malware and phishing listings."
           }
         }
       }
@@ -258,7 +263,8 @@
         ],
         "properties": {
           "domain": {
-            "type": "string"
+            "type": "string",
+            "description": "Domain whose public pages should inform the llms.txt draft."
           }
         }
       }
@@ -273,7 +279,8 @@
         ],
         "properties": {
           "domain": {
-            "type": "string"
+            "type": "string",
+            "description": "Domain whose robots.txt should be inspected for a proposed fix."
           }
         }
       }
@@ -288,7 +295,8 @@
         ],
         "properties": {
           "domain": {
-            "type": "string"
+            "type": "string",
+            "description": "Domain whose public evidence should inform the EntityMap draft."
           }
         }
       }
@@ -340,10 +348,12 @@
         ],
         "properties": {
           "domain": {
-            "type": "string"
+            "type": "string",
+            "description": "Domain to inspect for embedded videos and VideoObject markup."
           },
           "handle": {
-            "type": "string"
+            "type": "string",
+            "description": "Optional YouTube channel handle to compare its uploads with the videos found on the site."
           }
         }
       }
@@ -375,7 +385,8 @@
         ],
         "properties": {
           "domain": {
-            "type": "string"
+            "type": "string",
+            "description": "Domain whose recorded or live crawler responses to compare."
           },
           "agent": {
             "type": "string",
@@ -411,7 +422,8 @@
         "type": "object",
         "properties": {
           "domain": {
-            "type": "string"
+            "type": "string",
+            "description": "Domain whose homepage to fetch when no stored report ID is supplied."
           },
           "id": {
             "type": "string",
@@ -422,12 +434,13 @@
     },
     {
       "name": "fix_stale_cache",
-      "description": "Returns a fix plan for the STALE_CACHE_SERVED finding, read from the homepage fetched now. It gives the Age, each cache layer named in the headers in purge order, the declared HTML lifetime, a fresh-read comparison, and whether a purge clears the finding. It purges nothing. Give domain or a report id. For why other findings fired use explain_finding.",
+      "description": "Returns a read-only fix plan for STALE_CACHE_SERVED using current homepage responses. It reports Age, named cache layers, suggested purge order and HTML lifetime. Purge outcomes are predictions; it purges nothing. When Age exceeds one hour, it compares two cache-busting reads with the served response. Give domain or a report id. For why other findings fired use explain_finding.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "domain": {
-            "type": "string"
+            "type": "string",
+            "description": "Domain whose current homepage cache headers to inspect."
           },
           "id": {
             "type": "string",
@@ -472,7 +485,8 @@
             "description": "Finding code, e.g. STALE_CACHE_SERVED (with domain)"
           },
           "path": {
-            "type": "string"
+            "type": "string",
+            "description": "Page path to identify the finding when looking it up by domain and code."
           }
         }
       }
@@ -484,10 +498,12 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "description": "Report ID, d1: decision ID, f1: finding ID, or manifest SHA-256 for a stored record."
           },
           "domain": {
-            "type": "string"
+            "type": "string",
+            "description": "Domain whose most recent stored machine record to return."
           }
         }
       }
@@ -519,16 +535,38 @@
           }
         }
       }
+    },
+    {
+      "name": "search_docs",
+      "description": "Searches crawlcheck.io's own published pages (guides, API reference, specifications, glossary) and returns the passages that answer a question, an endpoint path or a tool name, best first, each with the address of the section it came from. An empty list means the site does not cover it. Use it to find how to call or verify something on CrawlCheck; the passages are documentation, not observations about any site (for those use resolve_domain or preflight).",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "q"
+        ],
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "The question, endpoint path or tool name, up to 400 characters"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "Passages to return, default 6"
+          }
+        }
+      }
     }
   ],
   "source": {
     "type": "registry",
     "registry": "registry.modelcontextprotocol.io",
     "name": "io.github.emmanuelorta/crawlcheck",
-    "version": "1.2.6",
+    "version": "1.2.9",
     "remoteUrl": "https://crawlcheck.io/mcp",
-    "publishedAt": "2026-11-25T23:43:29.417831Z",
-    "fetchedAt": "2026-11-26T10:40:47.803Z",
-    "toolsSha256": "21b2b3b43c8771eca2949a4ebcd679e21bebb4ccf11db5bfd33bbea7d375fcba"
+    "publishedAt": "2026-12-02T22:57:46.813732Z",
+    "fetchedAt": "2026-12-03T00:12:04.473Z",
+    "toolsSha256": "4e94f1f2f48aa80145e491c4f016d3cf7d1c136de96813bc317c9e5c230e6b19"
   }
 }

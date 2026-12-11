@@ -48,7 +48,7 @@
     },
     {
       "name": "check_spf",
-      "description": "Look up and validate the SPF record for a domain. Lists all IP addresses and third-party senders authorised to send email on behalf of the domain, flags syntax errors, and shows the trust surface (which mail servers are whitelisted). Use when you need to know who is permitted to send email as a domain. Part of scan_domain.",
+      "description": "Look up and validate the SPF record for a domain. Lists the third-party senders authorised to send email on behalf of the domain, flags syntax errors and broad ranges of IP addresses, and shows the trust surface (which mail servers are whitelisted). Use to learn who is permitted to send email as a domain. Part of scan_domain.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1192,7 +1192,7 @@
     },
     {
       "name": "get_benchmark",
-      "description": "Get industry benchmark data: shows what percentile a domain's security score ranks at within its sector or country cohort, the mean score, and the most common DNS security failures across the industry. Use when asked how a score compares to the industry average, what percentile a score is in, or what the most common security failures are in an industry or sector.",
+      "description": "Get benchmark data for one scoring profile (default mail_enabled): score distribution with cumulative percentiles, mean and median, and the most common failing check categories. Takes no domain, sector or country, so it does not rank a domain itself. Use when asked how a score compares to the industry average, what percentile a score falls in, or the most common security failures.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1423,7 +1423,7 @@
           },
           "baseline": {
             "default": "cached",
-            "description": "Prior ScanScore JSON string, or \"cached\" (default) for the last cached scan. Not a policy object.",
+            "description": "Prior scan_domain or ScanScore JSON, or \"cached\" (default) for the last cached scan. Not a policy.",
             "type": "string",
             "minLength": 1,
             "maxLength": 50000
@@ -1562,6 +1562,51 @@
       }
     },
     {
+      "name": "list_certificates_issued",
+      "description": "List names on certificates issued for a domain between two dates (since inclusive, until exclusive), from the owned CT index, paged by cursor with no silent cap. The index is forward-only (from 2026-10-17): `window.status` says if the window is covered, and an empty result outside coverage is not looked at, never none issued. Names are not certificates.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 253,
+            "description": "Domain whose certificates to list (e.g., example.com). Names under it are included."
+          },
+          "since": {
+            "description": "Window start, inclusive: ISO date (2026-11-01) or UTC timestamp. Give since, until or both.",
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 40
+          },
+          "until": {
+            "description": "Window end, exclusive: ISO timestamp, or a bare date that includes that whole UTC day.",
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 40
+          },
+          "cursor": {
+            "description": "nextCursor of the previous page, with the same domain, since and until. Omit for page one.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "format": {
+            "description": "compact: less text",
+            "type": "string",
+            "enum": [
+              "full",
+              "compact"
+            ]
+          }
+        },
+        "required": [
+          "domain"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "map_compliance",
       "description": "Map scan findings to compliance frameworks: NIST 800-177, PCI DSS 4.0, SOC 2, CIS Controls. Shows pass/fail/partial status per control.",
       "inputSchema": {
@@ -1665,37 +1710,6 @@
     {
       "name": "simulate_attack_paths",
       "description": "Analyze current DNS posture and enumerate specific attack paths an adversary could exploit, with severity, feasibility, steps, and mitigations.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "domain": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 253,
-            "description": "e.g. example.com"
-          },
-          "force_refresh": {
-            "description": "Skip cache.",
-            "type": "boolean"
-          },
-          "format": {
-            "description": "compact: less text",
-            "type": "string",
-            "enum": [
-              "full",
-              "compact"
-            ]
-          }
-        },
-        "required": [
-          "domain"
-        ],
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "check_dbl",
-      "description": "Check domain reputation against DNS-based Domain Block Lists (Spamhaus DBL, URIBL, SURBL). Returns listing status with decoded return codes.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2133,7 +2147,7 @@
     },
     {
       "name": "check_root_server_set",
-      "description": "Query a rotating sample of 3 root servers per call and compare the priming NS set, glue, SOA serials, and cross-root consistency against the embedded official root hints. Uses BV_INFRA_PROBE when available; without it, returns the embedded hints as reference data only.",
+      "description": "Query a rotating sample of 3 root servers per call and compare the priming NS set, glue, SOA serials, and cross-root consistency against the embedded official root hints. Uses the live infra probe when available; without it, returns the embedded hints as reference data only.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2997,7 +3011,7 @@
     },
     {
       "name": "osint_investigation_report",
-      "description": "Retrieve the final report of a completed OSINT investigation by investigationId. For a deep_infrastructure investigation the report also composes discover_subdomains for the target (a cached CT sample under `ctDiscovery`, never an inventory). Operator-deploy only; degrades to info when unprovisioned or not yet complete.",
+      "description": "Retrieve the final report of a completed OSINT investigation by investigationId. For a deep_infrastructure or supply_chain investigation the report also composes discover_subdomains for the target (a cached CT sample under `ctDiscovery`, never an inventory). Operator-deploy only; degrades to info when unprovisioned or not yet complete.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3019,10 +3033,10 @@
     "type": "registry",
     "registry": "registry.modelcontextprotocol.io",
     "name": "com.blackveilsecurity/dns",
-    "version": "3.120.0",
+    "version": "3.126.0",
     "remoteUrl": "https://dns-mcp.blackveilsecurity.com/mcp",
-    "publishedAt": "2026-11-26T06:49:51.4505Z",
-    "fetchedAt": "2026-11-26T10:40:47.803Z",
-    "toolsSha256": "79e074ec6213a7bf2eaac55e6e8c66c11a900574a560efaac7496f6c2c91f671"
+    "publishedAt": "2026-12-09T05:29:01.070974Z",
+    "fetchedAt": "2026-12-09T14:35:04.273Z",
+    "toolsSha256": "659d2322b724437260cb8eefad4a26b3530ec20fbe41e278e1fba07f58f417cd"
   }
 }

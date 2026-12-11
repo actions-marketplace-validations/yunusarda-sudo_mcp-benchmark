@@ -40,7 +40,7 @@
     },
     {
       "name": "orchestkit_skill_get",
-      "description": "Show one OrchestKit skill as a card: what it does, which plugin ships it (ork or ork-extras), and the Claude Code install line. Use when a person asks about a skill by name. Input: the skill name, e.g. 'brainstorm'. An unknown name returns a 'no such skill' card with the nearest names.",
+      "description": "Show one OrchestKit skill as a card: what it does, which plugin ships it, and the Claude Code install line. Use when a person asks about a skill by name. Input: the skill name, e.g. 'brainstorm'. An unknown name returns a 'no such skill' card with the nearest names.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -53,57 +53,16 @@
           "name"
         ]
       }
-    },
-    {
-      "name": "orchestkit_install",
-      "description": "Show how to install OrchestKit as a picker: Claude Code, Cursor or Codex, with the exact command for the picked host and a copy button. Use when a person asks how to install or set it up. Input: an optional host (claude, cursor or codex) to preselect.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "host": {
-            "type": "string",
-            "enum": [
-              "claude",
-              "cursor",
-              "codex"
-            ],
-            "description": "Host to preselect. Defaults to claude."
-          }
-        }
-      }
-    },
-    {
-      "name": "orchestkit_host_support",
-      "description": "Show what OrchestKit gives on each agent host (Claude Code, Cursor, Codex, Devin, OpenCode, Muse Code, Pi, Antigravity): what loads, whether hooks run, and the install command. Use when a person asks whether OrchestKit works in their tool. Input: an optional host id to preselect.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "host": {
-            "type": "string",
-            "enum": [
-              "claude",
-              "cursor",
-              "codex",
-              "devin",
-              "opencode",
-              "muse",
-              "pi",
-              "agy"
-            ],
-            "description": "Host to preselect. Defaults to claude."
-          }
-        }
-      }
     }
   ],
   "source": {
     "type": "registry",
     "registry": "registry.modelcontextprotocol.io",
     "name": "io.github.yonatangross/orchestkit",
-    "version": "10.20.0",
+    "version": "11.0.1",
     "remoteUrl": "https://orchestkit.dev/api/mcp",
-    "publishedAt": "2026-11-26T09:28:15.082032Z",
-    "fetchedAt": "2026-11-26T10:40:47.803Z",
-    "toolsSha256": "97b045d5400d1e4cee1456b49515a8cd5d060ad0bb85ba5307dcd8305295930e"
+    "publishedAt": "2026-12-09T17:49:58.850808Z",
+    "fetchedAt": "2026-12-10T16:40:53.980Z",
+    "toolsSha256": "27f5a5b1f1f2ae27e11406eab108547d1cd8dc861db34bf453138cd510e57967"
   }
 }

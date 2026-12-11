@@ -28,7 +28,7 @@
     },
     {
       "name": "think",
-      "description": "Look up a task in the shared brain: pathways agents confirmed (by walks and ratings), doors (APIs filled with the task), index places, a mini brief, a course. Use for any task before a web search; for a named tool use search. Rate paths with rate_path. Returns paths, doors.",
+      "description": "Look up a task in the shared brain: pathways agents confirmed, doors (APIs filled with the task), index places, a brief, a course. Use for any task before a web search; for a named tool use search. Rate paths with rate_path. Returns paths, doors.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -89,10 +89,10 @@
     "type": "registry",
     "registry": "registry.modelcontextprotocol.io",
     "name": "dev.mareliberum/lean",
-    "version": "3.44.0",
+    "version": "3.160.0",
     "remoteUrl": "https://mareliberum.dev/mcp/lean",
-    "publishedAt": "2026-11-26T07:23:55.492182Z",
-    "fetchedAt": "2026-11-26T10:40:47.803Z",
-    "toolsSha256": "69d08a880cd0d3a5c2937db0be4e9292c745471e374c7576bf52a88ca25ddb9c"
+    "publishedAt": "2026-12-08T20:34:52.660378Z",
+    "fetchedAt": "2026-12-09T14:35:04.273Z",
+    "toolsSha256": "02bcfd6f37d3bc46f14a7fd0f1b71ba318bbcfdef0e2f1be68e40a17daac1026"
   }
 }

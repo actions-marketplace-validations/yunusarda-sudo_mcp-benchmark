@@ -1,0 +1,71 @@
+{
+  "$schema": "../schema.json",
+  "name": "com.hireningen/ningen",
+  "title": "Ningen",
+  "category": "Design, UI & 3D Media",
+  "description": "A human does real-world errands in Tokyo and returns photos, lists or yes/no checks. Quote first.",
+  "tools": [
+    {
+      "name": "request_quote",
+      "description": "Ask a human in Tokyo to do an errand and get a quote for it (photos, lists or yes/no checks come back as the result). Everything happens in this chat: the quote, the payment link and the result come back through get_request_status, using the status_token returned here. Only body is needed. When the human user says what they want, call this directly: do not build a form, do not ask for contact details or consent, and fill the optional fields only from what they already said. Ask one question first only if the errand cannot be done without the answer (for example, no place at all). Nothing is charged and no account is needed. They accept the terms (https://hireningen.com/terms) on the payment page, only if they decide to pay; the request is handled under the privacy policy (https://hireningen.com/privacy). Keep the status_token in this conversation: it is shown only once, and whoever has it can see the quote and the result, so never show it to other people or send it to any other service. Each call creates a new request, so do not repeat a call that succeeded.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "body"
+        ],
+        "properties": {
+          "body": {
+            "type": "string",
+            "description": "What you want done and what should come back (max 2000 chars)"
+          },
+          "area": {
+            "type": "string",
+            "description": "Optional place, e.g. \"Akihabara, Tokyo\""
+          },
+          "wanted_by": {
+            "type": "string",
+            "description": "Optional desired date / deadline (free text)"
+          },
+          "budget_note": {
+            "type": "string",
+            "description": "Optional budget (free text)"
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "ja",
+              "en"
+            ],
+            "description": "The language the human user is speaking: used for the card and the payment page"
+          }
+        }
+      }
+    },
+    {
+      "name": "get_request_status",
+      "description": "Check a request made with request_quote, using the status_token it returned. Returns the status (new, quoted, paid, in_progress, delivered, declined, expired), when it last changed and what to do next. While a quote is open: the price, the deadline, the operator's note and the payment link, which the human user opens themselves. After delivery: the result text with its photo or file links, for 7 days. It never returns the request text. Nothing is pushed to this chat, so call it whenever the human user asks about the request.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "status_token"
+        ],
+        "properties": {
+          "status_token": {
+            "type": "string",
+            "description": "The status_token returned by request_quote"
+          }
+        }
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "com.hireningen/ningen",
+    "version": "1.0.1",
+    "remoteUrl": "https://hireningen.com/mcp",
+    "publishedAt": "2026-12-03T00:23:23.458033Z",
+    "fetchedAt": "2026-12-04T03:00:13.369Z",
+    "toolsSha256": "d90d5f8b35201d4dfcc70ebcb5b2eafc988299c098ceebaffbf650ed6cd87731"
+  }
+}

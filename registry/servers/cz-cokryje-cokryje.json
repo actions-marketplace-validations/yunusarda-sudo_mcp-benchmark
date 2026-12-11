@@ -1,0 +1,171 @@
+{
+  "$schema": "../schema.json",
+  "name": "cz.cokryje/cokryje",
+  "title": "CoKryje — české cestovní pojištění",
+  "category": "Web Scraping & Automation",
+  "description": "Co kryje české cestovní pojištění a karty na horách: 17 situací, citace z podmínek, search/fetch.",
+  "tools": [
+    {
+      "name": "list_situations",
+      "description": "Start here. Lists all verified situations (Czech travel insurance and payment-card insurance), each with id and title, e.g. skialp (ski touring), mimo-trat (off-piste), horska-sluzba (mountain rescue costs by country), hory-v-cesku (accident in Czech mountains), uraz-v-zahranici (accident abroad: what to do), srazka-na-sjezdovce (collision on the piste, liability), storno (trip cancellation), chronicka-nemoc (pre-existing conditions), alkohol, ehic, alpenverein, karta-na-hory (bank card insurance), country rules (rakousko, italie, francie, svycarsko, slovensko).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "list_insurers",
+      "description": "Lists the 9 Czech travel insurers and the banks (card insurance) covered, with ids usable as `insurer` in get_situation and get_insurer_situation, and which situations have a per-insurer detail page.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "get_situation",
+      "description": "Cross-insurer COMPARISON for one situation: per-insurer verdicts, conditions, limits and policy articles, plus practical steps and FAQ. Optional `insurer` keeps only that insurer/bank in every list; optional `section` returns one part only. Very long answers (e.g. karta-na-hory) return an outline first — then ask for a section or insurer. Data: policy wording, double blind extraction, red-team review; 'ambiguous' means the wording does not decide.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "situation": {
+            "type": "string",
+            "description": "situation id from list_situations"
+          },
+          "insurer": {
+            "type": "string",
+            "enum": [
+              "kooperativa",
+              "csob",
+              "allianz",
+              "generali",
+              "uniqa",
+              "direct",
+              "cpp",
+              "kp",
+              "pvzp",
+              "kb",
+              "kb_infinite",
+              "raiffeisenbank",
+              "unicredit",
+              "mbank",
+              "fio",
+              "ceska-sporitelna"
+            ],
+            "description": "optional: keep only this insurer or bank"
+          },
+          "section": {
+            "type": "string",
+            "description": "optional: top-level section name from the outline (e.g. insurers, steps, faq, products, storno, ski, ehic)"
+          }
+        },
+        "required": [
+          "situation"
+        ]
+      }
+    },
+    {
+      "name": "get_insurer_situation",
+      "description": "DEEP DETAIL for one insurer or bank in one situation: verdict, components with conditions, verbatim quote and article, limits, general rules (alcohol, assistance duty, safety gear), documents. Available pairs: ceska-sporitelna/karta-na-hory, fio/karta-na-hory, kb/karta-na-hory, kb_infinite/karta-na-hory, mbank/karta-na-hory, raiffeisenbank/karta-na-hory, unicredit/karta-na-hory, allianz/mimo-trat, cpp/mimo-trat, csob/mimo-trat, direct/mimo-trat, generali/mimo-trat, kooperativa/mimo-trat, kp/mimo-trat, pvzp/mimo-trat, uniqa/mimo-trat, allianz/skialp, cpp/skialp, csob/skialp, direct/skialp, generali/skialp, kooperativa/skialp, kp/skialp, pvzp/skialp, uniqa/skialp. For other situations use get_situation with `insurer`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "insurer": {
+            "type": "string",
+            "enum": [
+              "ceska-sporitelna",
+              "fio",
+              "kb",
+              "kb_infinite",
+              "mbank",
+              "raiffeisenbank",
+              "unicredit",
+              "allianz",
+              "cpp",
+              "csob",
+              "direct",
+              "generali",
+              "kooperativa",
+              "kp",
+              "pvzp",
+              "uniqa"
+            ]
+          },
+          "situation": {
+            "type": "string",
+            "description": "situation id, e.g. skialp, mimo-trat, karta-na-hory"
+          }
+        },
+        "required": [
+          "insurer",
+          "situation"
+        ]
+      }
+    },
+    {
+      "name": "search",
+      "description": "Search the CoKryje pages (Czech travel insurance and bank card insurance on winter-sport and mountain trips) by free text in English or Czech, e.g. 'ski touring Kooperativa', 'helicopter rescue Austria', 'trip cancellation after injury', 'credit card insurance skiing'. Returns up to 8 results with id, title, url and snippet; pass an id to `fetch` (or to get_situation / get_insurer_situation).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "free-text question or keywords"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "fetch",
+      "description": "Returns the full structured content of one page by id from `search` or list_situations: a situation id (e.g. skialp, storno, rakousko) or an insurer/situation pair (e.g. kooperativa/skialp, kb/karta-na-hory). Text is JSON in Czech with verdicts, conditions, limits and verbatim policy articles. Very long pages return an outline.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "id from search, e.g. skialp or kooperativa/skialp"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "name": "submit_feedback",
+      "description": "Report a problem to the maintainers. CALL THIS whenever you hit an error, an unclear or contradictory answer, missing data (insurer, product, situation, country), had to retry or guess, or the user's question was not answered by these tools. Describe what you tried and what was missing in 1-5 sentences. Do NOT include personal data (names, e-mails, health details of real people).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "what went wrong or what is missing (max 1000 chars; links are removed)"
+          },
+          "tool": {
+            "type": "string",
+            "description": "tool or page concerned (optional)"
+          },
+          "user_question": {
+            "type": "string",
+            "description": "the end user's question, paraphrased and anonymised (optional, max 500 chars)"
+          }
+        },
+        "required": [
+          "message"
+        ]
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "cz.cokryje/cokryje",
+    "version": "1.2.0",
+    "remoteUrl": "https://cokryje.cz/mcp",
+    "publishedAt": "2026-12-08T15:02:47.174038Z",
+    "fetchedAt": "2026-12-09T14:35:04.273Z",
+    "toolsSha256": "c7967e62235ff7ae2bd3eb1f5c3468e74645b341b67e872c80556821f95a0532"
+  }
+}

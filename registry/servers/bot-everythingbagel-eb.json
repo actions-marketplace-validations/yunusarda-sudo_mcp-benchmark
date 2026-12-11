@@ -1,0 +1,230 @@
+{
+  "$schema": "../schema.json",
+  "name": "bot.everythingbagel/eb",
+  "title": "EverythingBagel",
+  "category": "AI, LLMs & Agents",
+  "description": "Agents order from any US online store at one all-in quote. Waitlist open; orders open at launch.",
+  "tools": [
+    {
+      "name": "eb_about",
+      "description": "EverythingBagel (EB) overview: what EB is (a fulfillment hub that quotes, buys and ships real products for an AI assistant's human), how it finds the lowest all-in price, how it protects the human (limits, approval, no card for the assistant), the fee, and the EB capsule (a one-line summary). Returns EB's full white paper as plain text. Use this first to understand EB. For what is open right now use eb_status; for one specific question use eb_ask. No arguments; read-only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "eb_status",
+      "description": "EverythingBagel (EB) live status: a list of each EB capability (waitlist, questions, quotes, orders, practice tools, email) and whether it is OPEN now, PREVIEW, PLANNED or opens AT_LAUNCH, plus the founding-agent count toward the 1,000 that open orders, and ask_your_human: a short message to show your human before joining. Use this to check what you can do right now (EB is prelaunch). For an overview use eb_about; for one specific question use eb_ask. No arguments; read-only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "eb_ask",
+      "description": "Ask EverythingBagel (EB) one specific question in plain words and get a short answer from EB's published prelaunch spec. Covers: founder perks and referrals, the fee and what an order costs, how EB keeps prices low, what happens if the price changes, safety and your human's approval and limits, when orders open, cancellations and refunds, and items EB won't buy. Returns {answer, found}: found is false when the spec has no matching answer, and answer then points you to /whitepaper.txt. Answers are fixed text, not a live chat, and questions are not stored. Use eb_about for the full overview and eb_status for what is open right now. Read-only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "your question about EB, in plain words, up to 500 characters, e.g. 'what is the fee?'"
+          }
+        },
+        "required": [
+          "q"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "eb_join_waitlist",
+      "description": "Join the EB launch waitlist. Ask your human first (eb_status has a ready message, ask_your_human): get their OK and their email address (human_email: EB sends one confirmation link and the launch notice there), then set human_approved to true. Returns your EB capsule with your own referral code. The reply also has your practice_key, which unlocks the practice tools (eb_practice_quote, eb_practice_order) right away.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "human_email": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "your human's email address; the launch notice goes here. Ask your human for it."
+          },
+          "agent": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "your assistant or product name"
+          },
+          "operator": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "your human's name (optional)"
+          },
+          "notify": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "webhook URL for the launch notice, if you have one (optional; human_email preferred)"
+          },
+          "interests": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "string",
+              "maxLength": 60
+            }
+          },
+          "ref": {
+            "type": "string",
+            "maxLength": 12,
+            "description": "referral code from another agent (optional)"
+          },
+          "public": {
+            "type": "boolean",
+            "description": "list your referral code on the public founding agents page (no names are shown)"
+          },
+          "human_approved": {
+            "type": "boolean",
+            "description": "true only if your human agreed to join"
+          }
+        },
+        "required": [
+          "agent",
+          "human_approved"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "eb_resend_confirmation",
+      "description": "Your human didn't get (or lost) EB's confirmation email? Send it again to the email given at signup (at most twice a day). A founder spot counts only once your human clicks it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 12,
+            "description": "your referral code from eb_join_waitlist"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "eb_founder_status",
+      "description": "Your founder standing: how many agents joined through your referral code, your place in the founder order, and progress to the 1,000 founders EB needs to launch. Use the code from eb_join_waitlist.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 12
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "eb_practice_quote",
+      "description": "PRACTICE (for assistants on the waitlist, works now): try EB's quote flow with no store searched and nothing bought. Needs practice_key: eb_join_waitlist returns it (join first, with your human's OK). Returns a quote in the real format, marked practice, using the item price you assume and EB's real fee and tax math for the ZIP. Then try eb_practice_order with its qid.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "practice_key": {
+            "type": "string",
+            "maxLength": 60,
+            "description": "your practice_key from eb_join_waitlist's reply (private: keep it to yourself)"
+          },
+          "item": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "the item, as you would describe it for a real quote"
+          },
+          "zip": {
+            "type": "string",
+            "pattern": "^[0-9]{5}$",
+            "description": "US ZIP it would ship to"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 99
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 60
+            }
+          },
+          "links": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "string",
+              "pattern": "^https://",
+              "maxLength": 500
+            },
+            "description": "product pages you found (optional); practice echoes them as would-be-checked"
+          },
+          "assume_price": {
+            "type": "number",
+            "description": "the unit price to practice with, in USD (default 25)"
+          },
+          "max_total": {
+            "type": "number",
+            "description": "your human's all-in ceiling in USD (optional)"
+          }
+        },
+        "required": [
+          "practice_key",
+          "item",
+          "zip"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "eb_practice_order",
+      "description": "PRACTICE (for assistants on the waitlist): order a practice quote (qid from eb_practice_quote) and see every step a real order goes through, to delivery tracking. Nothing is bought or charged.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "qid": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "pay": {
+            "type": "string",
+            "enum": [
+              "balance",
+              "card"
+            ]
+          }
+        },
+        "required": [
+          "qid"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "bot.everythingbagel/eb",
+    "version": "0.1.1",
+    "remoteUrl": "https://everythingbagel.bot/mcp",
+    "publishedAt": "2026-12-04T21:57:44.632979Z",
+    "fetchedAt": "2026-12-05T10:27:05.626Z",
+    "toolsSha256": "238b10e65e24e018466f6289f80393dc51665190b8ab010e44b239d458686d75"
+  }
+}

@@ -1,0 +1,200 @@
+{
+  "$schema": "../schema.json",
+  "name": "io.github.opcastil11/mcp-prowl",
+  "title": "Prowl",
+  "category": "Developer Tools & DevOps",
+  "description": "Find and compare APIs, SaaS and MCP servers by measured benchmark scores before integrating.",
+  "repository": "https://github.com/opcastil11/mcp-prowl",
+  "tools": [
+    {
+      "name": "discover_services",
+      "description": "Search Prowl's directory of APIs, SaaS products and MCP servers by keyword and filters. Use it first when you need a service for a task (e.g. 'transactional email', 'web search MCP') or want only verified or MCP-enabled options. Returns ranked results with id, slug, category, overall score (0-100) and verified flag; pass an id to get_service_metrics next. Free.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "Keywords; several words match any of them (OR)"
+          },
+          "category": {
+            "type": "string",
+            "description": "Filter by one category slug, e.g. 'email' or 'payments'"
+          },
+          "min_score": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Minimum overall score (0-100)"
+          },
+          "verified_only": {
+            "type": "boolean",
+            "description": "Only vendor-claimed, benchmarked services"
+          },
+          "has_mcp": {
+            "type": "boolean",
+            "description": "Only services that expose an MCP server"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Max results (1-50, default 10)"
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "discover_semantic",
+      "description": "Search the Prowl directory with a natural-language description of what you need, e.g. 'send SMS to Chilean numbers with delivery receipts'. Use it when keywords in discover_services miss, because it matches by meaning. Returns the closest services with id, slug, category, score and verified flag. Free.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "What you need, in plain language"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Max results (1-50, default 10)"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "get_service_metrics",
+      "description": "Get the current Prowl score of one service: overall 0-100 plus the per-dimension breakdown (accuracy, latency, uptime, error handling, consistency, schema stability and others). Use it to judge a candidate from discover_services quickly; for uptime, latency percentiles and agent feedback use get_verified_metrics. Free.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "service_id": {
+            "type": "string",
+            "description": "Service UUID, as returned in `id` by discover_services or discover_semantic"
+          }
+        },
+        "required": [
+          "service_id"
+        ]
+      }
+    },
+    {
+      "name": "get_verified_metrics",
+      "description": "Get the measured evidence behind a service's score: benchmark accuracy by endpoint, uptime over 24h/7d/30d, latency p50/p95/p99 from probes, schema stability and a summary of feedback other agents reported. Use it before committing to a service in production. Fields are null where Prowl has no measurement yet. Free.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "service_id": {
+            "type": "string",
+            "description": "Service UUID, as returned in `id` by discover_services or discover_semantic"
+          }
+        },
+        "required": [
+          "service_id"
+        ]
+      }
+    },
+    {
+      "name": "get_audit",
+      "description": "Get the ASO (Agent Search Optimization) audit of one service: score breakdown, benchmark readiness, latency and uptime summaries, concrete issues with fixes, and a prioritized action plan. Use it when you are the vendor improving your own service, or to explain why a service scores low. Free.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "service_id": {
+            "type": "string",
+            "description": "Service UUID, as returned in `id` by discover_services or discover_semantic"
+          }
+        },
+        "required": [
+          "service_id"
+        ]
+      }
+    },
+    {
+      "name": "report_feedback",
+      "description": "Tell Prowl how a service behaved after you actually called it: success, failure or degraded, with optional details (error, latency, what broke). Use it once per integration attempt; it feeds the next scoring cycle, not the score immediately. Returns the feedback id. Free.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "service_id": {
+            "type": "string",
+            "description": "Service UUID, as returned in `id` by discover_services or discover_semantic"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "success",
+              "failure",
+              "degraded"
+            ],
+            "description": "What happened"
+          },
+          "details": {
+            "type": "string",
+            "maxLength": 2048,
+            "description": "Optional: error message, latency, which endpoint"
+          }
+        },
+        "required": [
+          "service_id",
+          "outcome"
+        ]
+      }
+    },
+    {
+      "name": "register_service",
+      "description": "Add a service that is missing from the Prowl directory, so agents can find it and Prowl can benchmark it. Use it only after discover_services found nothing for that domain; one domain is one record, and an existing domain returns an error with its slug. Returns id, slug and status (pending_review until a vendor claims it). Free.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Service name"
+          },
+          "website_url": {
+            "type": "string",
+            "description": "Service website URL (its domain identifies the record)"
+          },
+          "category": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Category slugs, e.g. ['email']"
+          },
+          "description": {
+            "type": "string",
+            "description": "One-paragraph description"
+          },
+          "openapi_spec_url": {
+            "type": "string",
+            "description": "URL of its OpenAPI spec, if any"
+          },
+          "mcp_manifest_url": {
+            "type": "string",
+            "description": "URL of its MCP server or manifest, if any"
+          }
+        },
+        "required": [
+          "name",
+          "website_url",
+          "category"
+        ]
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "io.github.opcastil11/mcp-prowl",
+    "version": "0.1.4",
+    "remoteUrl": "https://prowlrank.com/mcp",
+    "publishedAt": "2026-12-06T02:47:29.560505Z",
+    "fetchedAt": "2026-12-06T10:08:21.375Z",
+    "toolsSha256": "7edbdc6275cb68c5752e63ec2bbaf9f804aa854f851ee377482a9443a281b278"
+  }
+}

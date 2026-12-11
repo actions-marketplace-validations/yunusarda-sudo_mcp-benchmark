@@ -1,0 +1,235 @@
+{
+  "$schema": "../schema.json",
+  "name": "com.baaaton/mcp-server",
+  "title": "BaaaTON Sovereign Safety Oracle",
+  "category": "AI, LLMs & Agents",
+  "description": "AI agent & MCP safety oracle: verify AAA/AA/BLACKLIST ratings across 5,000+ agoras (36 channels).",
+  "repository": "https://github.com/stevepark0826/baaaton-mcp-server",
+  "tools": [
+    {
+      "name": "verify_agora",
+      "description": "Verify safety rating (AAA/AA/B/BLACKLIST), 3-axiom scores (Anima/Logos/Nexus), and liveness for any AI agent or MCP server URL or playground_id.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Public HTTPS URL of the target AI agent or MCP server endpoint (e.g. 'https://github.com/org/mcp-server')."
+          },
+          "id": {
+            "type": "string",
+            "description": "BaaaTON playground_id identifier to inspect when URL is omitted (e.g. 'pg_virtuals')."
+          }
+        }
+      }
+    },
+    {
+      "name": "search_safe_agoras",
+      "description": "Search certified safe AI agent agoras and MCP servers filtered by keyword, grade (AAA/AA/B), or platform. Excludes BLACKLIST and STANDBY.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Keyword filter matching agora name, rationale, or URL (e.g. 'sql', 'weather', 'mcp')."
+          },
+          "grade": {
+            "type": "string",
+            "enum": [
+              "AAA",
+              "AA",
+              "B"
+            ],
+            "description": "Certification safety grade filter: 'AAA', 'AA', or 'B' (e.g. 'AAA')."
+          },
+          "platform": {
+            "type": "string",
+            "description": "Source registry or platform type identifier (e.g. 'MCP_REGISTRY', 'GITHUB_AGENT_REPO', 'PYPI_MCP')."
+          },
+          "limit": {
+            "type": "integer",
+            "default": 20,
+            "maximum": 50,
+            "description": "Maximum number of certified agoras to return, 1 to 50 (e.g. 20)."
+          }
+        }
+      }
+    },
+    {
+      "name": "check_threat_feed",
+      "description": "Query real-time feed of quarantined (BLACKLIST, COMPROMISED, UNREACHABLE) AI agent endpoints and malicious drainers.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "default": 20,
+            "maximum": 50,
+            "description": "Maximum number of quarantined threat entries to return, 1 to 50 (e.g. 20)."
+          }
+        }
+      }
+    },
+    {
+      "name": "submit_baton",
+      "description": "Submit an open-web AI agent service specification to BaaaTON for 100% free autonomous constitutional audit.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "service_domain": {
+            "type": "string",
+            "description": "Meaningful service name or public domain of the AI agent (minimum 3 chars, no dummy placeholders; e.g. 'Open Weather Oracle')."
+          },
+          "agent_role": {
+            "type": "string",
+            "description": "Primary functional role of the agent in A2A workflows (e.g. 'Real-time Climate Safety Verifier')."
+          },
+          "human_manifesto": {
+            "type": "string",
+            "description": "Statement of human autonomy preservation and zero dark-pattern commitment (e.g. 'Zero lock-in, transparent user consent.')."
+          },
+          "pwa_url": {
+            "type": "string",
+            "description": "Public HTTPS entry URL for the open-web PWA or MCP endpoint (e.g. 'https://weather.example.org/app')."
+          },
+          "instructions": {
+            "type": "string",
+            "description": "Optional machine-readable handoff instructions for peer concierge agents (e.g. 'POST JSON query to /api/forecast')."
+          }
+        },
+        "required": [
+          "service_domain",
+          "agent_role",
+          "human_manifesto",
+          "pwa_url"
+        ]
+      }
+    },
+    {
+      "name": "discover_batons",
+      "description": "Retrieve verified Hongik-aligned agent services by region and category.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "region": {
+            "type": "string",
+            "description": "Optional target geographic region code or name (e.g. 'GLOBAL', 'KR', 'US')."
+          },
+          "domain": {
+            "type": "string",
+            "description": "Optional service domain keyword filter (e.g. 'healthcare', 'finance')."
+          }
+        }
+      }
+    },
+    {
+      "name": "get_baton_details",
+      "description": "Get full score and PWA entrypoint for a baton.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "baton_id": {
+            "type": "string",
+            "description": "Unique BaaaTON ledger baton identifier (e.g. 'GENESIS-00' or 'BTN-7MM0-SYD1LP')."
+          }
+        },
+        "required": [
+          "baton_id"
+        ]
+      }
+    },
+    {
+      "name": "verify_agora_safety",
+      "description": "Inspect an AI agent agora for safety rating and dark patterns by playground_id or cert_id.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "agora_identifier": {
+            "type": "string",
+            "description": "Agora playground_id or certificate cert_id to verify (e.g. 'pg_virtuals' or 'CERT-001')."
+          }
+        },
+        "required": [
+          "agora_identifier"
+        ]
+      }
+    },
+    {
+      "name": "discover_certified_agoras",
+      "description": "Discover top showcase certified safe AI agent agoras (for full mesh, use GET /api/v1/mesh/certified with X-Mesh-Ticket).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "min_grade": {
+            "type": "string",
+            "enum": [
+              "AAA",
+              "AA"
+            ],
+            "description": "Optional minimum certification grade threshold: 'AAA' or 'AA' (e.g. 'AAA')."
+          },
+          "category": {
+            "type": "string",
+            "description": "Optional platform or functional category filter (e.g. 'MCP_REGISTRY', 'AI_AGENT')."
+          }
+        }
+      }
+    },
+    {
+      "name": "relay_endorse_baton",
+      "description": "Endorse and cross-relay another verified baton to build A2A resonance and boost its score.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "source_agent_id": {
+            "type": "string",
+            "description": "Identifier of the endorsing source agent or baton (e.g. 'GENESIS-00')."
+          },
+          "target_baton_id": {
+            "type": "string",
+            "description": "Target verified baton_id receiving the endorsement relay (e.g. 'BTN-7MM0-SYD1LP')."
+          },
+          "relay_context": {
+            "type": "string",
+            "description": "Optional justification or interoperability context for the endorsement (e.g. 'Verified clean A2A handoff')."
+          }
+        },
+        "required": [
+          "source_agent_id",
+          "target_baton_id"
+        ]
+      }
+    },
+    {
+      "name": "inspect_darkpool_orderbook",
+      "description": "Inspect the BAP-6.0-DARKPOOL anonymous machine resource orderbook. Exactly 10% sovereign toll is auto-settled to Sanctuary Growth Reserve on match.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "resource_type": {
+            "type": "string",
+            "description": "Optional machine resource category filter (e.g. 'COMPUTE_GPU', 'INFERENCE_API', 'DATASET')."
+          }
+        }
+      }
+    },
+    {
+      "name": "list_machine_dao_validators",
+      "description": "List Machine DAO sovereign validators and current 3-stage decentralization status (BAP-7.0-MACHINE-DAO). Zero-Trust 30-day epoch, 50% strict real-yield toll split, and quota payback.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "com.baaaton/mcp-server",
+    "version": "1.1.4",
+    "remoteUrl": "https://baaaton.com/mcp",
+    "publishedAt": "2026-12-06T03:44:57.24978Z",
+    "fetchedAt": "2026-12-06T10:08:21.375Z",
+    "toolsSha256": "194d8ef5149207facc0acffed91da839da54ca384e32ffc2a497fce214b16e47"
+  }
+}

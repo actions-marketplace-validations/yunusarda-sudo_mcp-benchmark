@@ -1,0 +1,1445 @@
+{
+  "$schema": "../schema.json",
+  "name": "com.getalomo/finance-calc",
+  "title": "Alomo: Finance calculators",
+  "category": "Finance, Crypto & Web3",
+  "description": "Invoices, VAT/sales tax, margins, loans, mortgages, ROI/NPV, rates, depreciation, runway, currency.",
+  "tools": [
+    {
+      "name": "generate_invoice",
+      "description": "Builds a one-page invoice PDF from line items and returns the computed totals (line amounts, subtotal, tax, total, in cents and formatted) and the PDF as base64. items is an array of {description, quantity, unit_price}. Nothing is stored. Doesn't calculate local tax rules: pass tax_rate as a percentage if tax applies.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "Your business name and address (new lines allowed)."
+          },
+          "to": {
+            "type": "string",
+            "description": "Customer name and address (new lines allowed)."
+          },
+          "invoice_number": {
+            "type": "string",
+            "description": "Invoice number, e.g. 'INV-0042'."
+          },
+          "issue_date": {
+            "type": "string",
+            "description": "YYYY-MM-DD."
+          },
+          "due_date": {
+            "type": "string",
+            "description": "Optional, YYYY-MM-DD."
+          },
+          "currency": {
+            "type": "string",
+            "description": "3-letter code, e.g. 'USD'."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "minItems": 1,
+            "maxItems": 30,
+            "description": "Line items: [{description, quantity, unit_price}]."
+          },
+          "tax_rate": {
+            "type": "number",
+            "description": "Optional tax percentage, e.g. 8.25."
+          },
+          "tax_label": {
+            "type": "string",
+            "description": "Optional label for the tax line, e.g. 'VAT'."
+          },
+          "notes": {
+            "type": "string",
+            "description": "Optional payment terms or bank details."
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "invoice_number",
+          "issue_date",
+          "currency",
+          "items"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "business_days",
+      "description": "Counts business days between two dates (inclusive), or finds the date N business days after a start date, skipping weekends and the country's national public holidays (Nager.Date; optional subdivision such as 'US-CA' adds regional ones). Also lists the holidays in range. Weekend defaults to Saturday–Sunday; pass weekend_days for others (0=Sun…6=Sat).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string",
+            "description": "ISO 3166-1 alpha-2 code, e.g. 'US', 'GB', 'DE'."
+          },
+          "start_date": {
+            "type": "string",
+            "description": "YYYY-MM-DD."
+          },
+          "end_date": {
+            "type": "string",
+            "description": "YYYY-MM-DD (count mode)."
+          },
+          "add_days": {
+            "type": "number",
+            "description": "Business days to add to start_date (add mode); negative to go back."
+          },
+          "subdivision": {
+            "type": "string",
+            "description": "Optional region code, e.g. 'US-CA' or 'DE-BY'."
+          },
+          "weekend_days": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "description": "Optional weekend weekdays, default [0, 6]."
+          }
+        },
+        "required": [
+          "country",
+          "start_date"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "convert_currency",
+      "description": "Converts an amount between about 30 major currencies using the European Central Bank's official daily euro reference rates (published around 16:00 CET on working days; cross rates via EUR). Optional date for any working day in the last 90 days. Returns the rate, the converted amount and the rate date. Reference rates are for information, not the rate a bank or card will charge.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "description": "Amount to convert (default 1)."
+          },
+          "from": {
+            "type": "string",
+            "description": "3-letter code, e.g. 'USD'."
+          },
+          "to": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 10,
+            "description": "One or more 3-letter codes, e.g. ['EUR', 'GBP']."
+          },
+          "date": {
+            "type": "string",
+            "description": "Optional YYYY-MM-DD within the last 90 days; the latest earlier working day is used if it falls on a holiday or weekend."
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "validate_iban",
+      "description": "Checks an IBAN's format, its length for the country (SWIFT IBAN Registry) and its ISO 7064 MOD 97-10 check digits, and returns it in the standard 4-character groups. A valid IBAN is well-formed, not necessarily an open account. Computed locally; nothing is stored or logged.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "iban": {
+            "type": "string",
+            "description": "IBAN, spaces allowed, e.g. 'GB82 WEST 1234 5698 7654 32'."
+          }
+        },
+        "required": [
+          "iban"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "validate_eu_vat",
+      "description": "Checks an EU VAT number against the European Commission's official VIES service, which asks the member state's own database in real time. Returns valid/invalid, or 'unavailable' when that country's service is down (VIES outages are common; try again later). Accepts 'DE123456789' or a country code plus number. Covers the 27 EU states (Greece = EL) and Northern Ireland (XI). Company names and addresses aren't returned.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "vat_number": {
+            "type": "string",
+            "description": "VAT number, with or without the country prefix."
+          },
+          "country": {
+            "type": "string",
+            "description": "Optional 2-letter country code if the number has no prefix."
+          }
+        },
+        "required": [
+          "vat_number"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "sales_tax_vat_calculator",
+      "description": "Adds tax to net amounts or extracts it from tax-inclusive (gross) amounts at the rate you give, for one amount or several lines with quantities and per-line rates. Returns net, tax and gross per line, totals, and a breakdown by rate. Arithmetic only: it doesn't look up local tax rates or decide what's taxable.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "description": "A single amount (use this or lines)."
+          },
+          "rate": {
+            "type": "number",
+            "description": "Tax rate in percent, e.g. 20 for 20% VAT or 8.25 for sales tax."
+          },
+          "mode": {
+            "type": "string",
+            "description": "'add' (amounts are net, default) or 'remove' (amounts include tax)."
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "maxItems": 50,
+            "description": "Optional lines: [{description, amount, quantity, rate}]."
+          }
+        },
+        "required": [
+          "rate"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "invoice_due_date",
+      "description": "Works out an invoice's due date from its date and payment terms (Net 15/30/60, Net 30 EOM, EOM, Due on receipt, early-payment discounts like 2/10 Net 30), optionally rolling a weekend or US federal holiday to the next or previous business day. With an amount, also gives the discount deadline and amount, and for a payment date after the due date, days late and a simple late fee (flat and/or a monthly percentage, prorated daily, after an optional grace period). Arithmetic only, not legal advice.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "invoice_date": {
+            "type": "string",
+            "description": "YYYY-MM-DD."
+          },
+          "terms": {
+            "type": "string",
+            "description": "e.g. 'Net 30', 'Net 30 EOM', 'EOM', 'Due on receipt', '2/10 Net 30'. Default 'Net 30'."
+          },
+          "roll": {
+            "type": "string",
+            "description": "If the due date is a weekend or holiday: 'next' (default), 'previous' or 'none'."
+          },
+          "holidays": {
+            "type": "string",
+            "description": "'us_federal' (default) or 'none' (weekends only)."
+          },
+          "amount": {
+            "type": "number",
+            "description": "Optional invoice amount, for discount and late fee figures."
+          },
+          "payment_date": {
+            "type": "string",
+            "description": "Optional YYYY-MM-DD the invoice was or will be paid; default today (UTC)."
+          },
+          "late_fee_percent_per_month": {
+            "type": "number",
+            "description": "Optional, e.g. 1.5 for 1.5% per month, prorated daily (simple interest)."
+          },
+          "late_fee_flat": {
+            "type": "number",
+            "description": "Optional one-time fee once the invoice is late."
+          },
+          "grace_days": {
+            "type": "number",
+            "description": "Optional days after the due date before late fees apply (default 0)."
+          }
+        },
+        "required": [
+          "invoice_date"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "profit_margin_calculator",
+      "description": "Converts between cost, selling price, gross margin % and markup %: give any two and it returns the rest plus profit per unit. With fixed_costs, a price and a variable cost per unit, also finds the break-even point (units and revenue), optionally for a target profit. Shows the difference between margin and markup, a common pricing mistake.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "cost": {
+            "type": "number",
+            "description": "Cost per unit."
+          },
+          "price": {
+            "type": "number",
+            "description": "Selling price per unit."
+          },
+          "margin_percent": {
+            "type": "number",
+            "description": "Gross margin as % of price."
+          },
+          "markup_percent": {
+            "type": "number",
+            "description": "Markup as % of cost."
+          },
+          "fixed_costs": {
+            "type": "number",
+            "description": "Optional fixed costs for the period, for break-even."
+          },
+          "variable_cost": {
+            "type": "number",
+            "description": "Optional variable cost per unit for break-even (defaults to cost)."
+          },
+          "target_profit": {
+            "type": "number",
+            "description": "Optional profit to reach on top of break-even."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "loan_amortization",
+      "description": "Computes the fixed payment for an amortizing loan from principal, annual interest rate and term (monthly by default; also biweekly, weekly, quarterly, annually), with total interest and total paid, and an amortization schedule (per period, or summarized by year). Optional extra payment per period shows interest saved and how much sooner the loan is paid off. Fixed-rate arithmetic only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "principal": {
+            "type": "number",
+            "description": "Amount borrowed."
+          },
+          "annual_rate_percent": {
+            "type": "number",
+            "description": "Nominal annual interest rate (APR as a rate), e.g. 7.5."
+          },
+          "term_years": {
+            "type": "number",
+            "description": "Loan term in years (or give term_periods)."
+          },
+          "term_periods": {
+            "type": "number",
+            "description": "Number of payments, instead of term_years."
+          },
+          "frequency": {
+            "type": "string",
+            "description": "monthly (default), biweekly, weekly, quarterly or annually."
+          },
+          "extra_payment": {
+            "type": "number",
+            "description": "Optional extra principal paid every period."
+          },
+          "schedule": {
+            "type": "string",
+            "description": "'yearly' (default), 'full' (every period, up to 1,200 rows) or 'none'."
+          }
+        },
+        "required": [
+          "principal",
+          "annual_rate_percent"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "compound_interest_calculator",
+      "description": "Projects the future value of a starting balance plus regular contributions at a fixed annual rate and compounding frequency, with total contributed, interest earned and a year-by-year balance. Or, given a goal amount, finds the regular contribution needed to reach it in the time given. Fixed-rate arithmetic; not a forecast of investment returns.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "principal": {
+            "type": "number",
+            "description": "Starting balance (default 0)."
+          },
+          "annual_rate_percent": {
+            "type": "number",
+            "description": "Nominal annual interest rate, e.g. 4.5."
+          },
+          "years": {
+            "type": "number",
+            "description": "Number of years (up to 100)."
+          },
+          "contribution": {
+            "type": "number",
+            "description": "Regular contribution per period (default 0)."
+          },
+          "contribution_frequency": {
+            "type": "string",
+            "description": "monthly (default), biweekly, weekly, quarterly or annually."
+          },
+          "compounding": {
+            "type": "string",
+            "description": "monthly (default), daily, quarterly or annually."
+          },
+          "contribute_at": {
+            "type": "string",
+            "description": "'end' (default) or 'start' of each period."
+          },
+          "goal": {
+            "type": "number",
+            "description": "Optional target amount: returns the contribution needed instead of using contribution."
+          }
+        },
+        "required": [
+          "annual_rate_percent",
+          "years"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "freelance_rate_calculator",
+      "description": "Works out the hourly and day rate a freelancer or consultant needs to reach a target take-home income, after business expenses, a tax set-aside percentage, time off and non-billable time (admin, sales). Returns revenue needed per year, month and week, and billable hours. Arithmetic only: you supply the tax percentage; it doesn't calculate tax.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target_income": {
+            "type": "number",
+            "description": "Take-home income wanted per year, after tax."
+          },
+          "annual_expenses": {
+            "type": "number",
+            "description": "Business costs per year: software, insurance, equipment, health cover (default 0)."
+          },
+          "tax_percent": {
+            "type": "number",
+            "description": "Share of profit to set aside for income and self-employment taxes, e.g. 30 (default 25)."
+          },
+          "hours_per_week": {
+            "type": "number",
+            "description": "Hours worked per week (default 40)."
+          },
+          "weeks_off": {
+            "type": "number",
+            "description": "Weeks a year not working: holidays, sick days (default 6)."
+          },
+          "billable_percent": {
+            "type": "number",
+            "description": "Share of working hours you can bill (default 70)."
+          },
+          "hours_per_day": {
+            "type": "number",
+            "description": "Hours in a billed day, for the day rate (default 8)."
+          },
+          "profit_margin_percent": {
+            "type": "number",
+            "description": "Optional buffer on top, e.g. 10 (default 0)."
+          }
+        },
+        "required": [
+          "target_income"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "depreciation_schedule",
+      "description": "Builds a year-by-year depreciation schedule for an asset from its cost, salvage value and useful life, using straight-line, declining-balance (double by default, switching to straight-line when that gives more) or sum-of-years'-digits. Returns depreciation, accumulated depreciation and book value per year, or compares all three methods. Book depreciation; not MACRS or a tax filing.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "cost": {
+            "type": "number",
+            "description": "Purchase cost of the asset."
+          },
+          "salvage_value": {
+            "type": "number",
+            "description": "Expected value at the end of its life (default 0)."
+          },
+          "useful_life_years": {
+            "type": "number",
+            "description": "Useful life in whole years (1–50)."
+          },
+          "method": {
+            "type": "string",
+            "description": "straight_line (default), declining_balance, sum_of_years_digits, or 'compare' for all three."
+          },
+          "declining_factor": {
+            "type": "number",
+            "description": "Declining-balance factor: 2 = double (default), 1.5 = 150%."
+          }
+        },
+        "required": [
+          "cost",
+          "useful_life_years"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cash_runway_calculator",
+      "description": "Works out a business's net and gross monthly burn and how many months of cash runway it has, from cash on hand, monthly revenue and monthly costs, optionally with monthly growth rates for each. Projects cash month by month (up to 10 years) to find the month cash runs out, the break-even month and the lowest cash point. Arithmetic on your inputs; not a forecast.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "cash": {
+            "type": "number",
+            "description": "Cash on hand now."
+          },
+          "monthly_revenue": {
+            "type": "number",
+            "description": "Current monthly revenue (default 0)."
+          },
+          "monthly_costs": {
+            "type": "number",
+            "description": "Current monthly costs, all spending (gross burn)."
+          },
+          "revenue_growth_percent": {
+            "type": "number",
+            "description": "Monthly revenue growth, e.g. 5 for 5% a month (default 0)."
+          },
+          "cost_growth_percent": {
+            "type": "number",
+            "description": "Monthly cost growth (default 0)."
+          },
+          "schedule": {
+            "type": "string",
+            "description": "'summary' (default: first 24 months) or 'full' (until cash out or 120 months)."
+          }
+        },
+        "required": [
+          "cash",
+          "monthly_costs"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "financial_ratios",
+      "description": "Computes financial ratios from figures you give: gross, operating and net margin; current, quick and cash ratios; DSO, DPO, inventory days and cash conversion cycle; debt-to-equity, ROA, ROE, asset turnover and interest coverage. Each comes with its formula and a plain-language reading; ratios whose inputs are missing are skipped.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "revenue": {
+            "type": "number",
+            "description": "Revenue (sales) for the period"
+          },
+          "cost_of_goods_sold": {
+            "type": "number",
+            "description": "Cost of goods sold"
+          },
+          "operating_expenses": {
+            "type": "number",
+            "description": "Operating expenses (excluding COGS)"
+          },
+          "net_income": {
+            "type": "number",
+            "description": "Net income"
+          },
+          "current_assets": {
+            "type": "number",
+            "description": "Current assets"
+          },
+          "inventory": {
+            "type": "number",
+            "description": "Inventory"
+          },
+          "cash": {
+            "type": "number",
+            "description": "Cash and equivalents"
+          },
+          "current_liabilities": {
+            "type": "number",
+            "description": "Current liabilities"
+          },
+          "accounts_receivable": {
+            "type": "number",
+            "description": "Accounts receivable"
+          },
+          "accounts_payable": {
+            "type": "number",
+            "description": "Accounts payable"
+          },
+          "total_assets": {
+            "type": "number",
+            "description": "Total assets"
+          },
+          "total_liabilities": {
+            "type": "number",
+            "description": "Total liabilities"
+          },
+          "equity": {
+            "type": "number",
+            "description": "Shareholders' equity"
+          },
+          "interest_expense": {
+            "type": "number",
+            "description": "Interest expense"
+          },
+          "period_days": {
+            "type": "number",
+            "description": "Days in the period the revenue and COGS cover (default 365; 90 for a quarter)."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "saas_metrics",
+      "description": "Computes SaaS metrics from monthly figures you give: MRR and ARR (or MRR from a movement breakdown), MRR growth, gross revenue churn, net revenue retention, customer churn and lifetime, ARPU, LTV (margin-adjusted), CAC, CAC payback months and LTV:CAC. Metrics whose inputs are missing are left out.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "mrr": {
+            "type": "number",
+            "description": "Current monthly recurring revenue."
+          },
+          "customers": {
+            "type": "number",
+            "description": "Current paying customers."
+          },
+          "start_mrr": {
+            "type": "number",
+            "description": "MRR at the start of the month."
+          },
+          "new_mrr": {
+            "type": "number",
+            "description": "MRR from new customers this month."
+          },
+          "expansion_mrr": {
+            "type": "number",
+            "description": "MRR added by upgrades this month."
+          },
+          "contraction_mrr": {
+            "type": "number",
+            "description": "MRR lost to downgrades this month."
+          },
+          "churned_mrr": {
+            "type": "number",
+            "description": "MRR lost to cancellations this month."
+          },
+          "start_customers": {
+            "type": "number",
+            "description": "Customers at the start of the month."
+          },
+          "lost_customers": {
+            "type": "number",
+            "description": "Customers who cancelled this month."
+          },
+          "new_customers": {
+            "type": "number",
+            "description": "New customers this month."
+          },
+          "gross_margin_percent": {
+            "type": "number",
+            "description": "Gross margin %, e.g. 80 (used for LTV and payback)."
+          },
+          "cac": {
+            "type": "number",
+            "description": "Customer acquisition cost per customer (or give sales_marketing_spend and new_customers)."
+          },
+          "sales_marketing_spend": {
+            "type": "number",
+            "description": "Sales and marketing spend this month."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "lease_vs_buy",
+      "description": "Compares leasing an asset with buying it on a loan over the same term, as net present cost at your discount rate: lease upfront fees, payments and end-of-lease costs against down payment, loan payments, maintenance, any loan balance left and the resale (residual) value. Says which is cheaper, by how much, and the residual value at which they break even. Taxes aren't modelled.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "price": {
+            "type": "number",
+            "description": "Purchase price of the asset."
+          },
+          "term_months": {
+            "type": "number",
+            "description": "Comparison term = lease length in months."
+          },
+          "lease_payment": {
+            "type": "number",
+            "description": "Monthly lease payment."
+          },
+          "lease_upfront": {
+            "type": "number",
+            "description": "Lease fees or deposit paid at the start that you don't get back (default 0)."
+          },
+          "lease_payments_in_advance": {
+            "type": "boolean",
+            "description": "Lease payments due at the start of each month (default true)."
+          },
+          "lease_end_costs": {
+            "type": "number",
+            "description": "Expected end-of-lease costs: disposition fee, excess wear or mileage (default 0)."
+          },
+          "down_payment": {
+            "type": "number",
+            "description": "Down payment if buying (default 0)."
+          },
+          "loan_rate_percent": {
+            "type": "number",
+            "description": "Annual loan interest rate if buying (default 0 = cash)."
+          },
+          "loan_months": {
+            "type": "number",
+            "description": "Loan term in months (default term_months)."
+          },
+          "residual_value": {
+            "type": "number",
+            "description": "What the asset is worth at the end of the term if bought (default 0)."
+          },
+          "discount_rate_percent": {
+            "type": "number",
+            "description": "Your annual cost of capital for discounting (default 5)."
+          },
+          "buy_maintenance_monthly": {
+            "type": "number",
+            "description": "Extra monthly costs only the owner pays, e.g. maintenance a lease includes (default 0)."
+          }
+        },
+        "required": [
+          "price",
+          "term_months",
+          "lease_payment"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "percentage_calculator",
+      "description": "Percentage arithmetic with a worked explanation: X% of Y; X is what percent of Y; percent change from X to Y; increase or decrease X by Y%; reverse percentage (the original before a Y% change, e.g. the pre-tax or pre-discount price); and the difference between two percentages in percentage points.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "type": "string",
+            "description": "One of: percent_of, what_percent, change, increase, decrease, reverse, points."
+          },
+          "a": {
+            "type": "number",
+            "description": "First number (the percentage for percent_of; the start value for change, increase, decrease; the final value for reverse)."
+          },
+          "b": {
+            "type": "number",
+            "description": "Second number (the whole for percent_of and what_percent; the end value for change; the percentage for increase, decrease, reverse)."
+          }
+        },
+        "required": [
+          "operation",
+          "a",
+          "b"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "roi_calculator",
+      "description": "Calculates return on investment from what you put in and what it returned: net gain, ROI %, multiple, annualised ROI (CAGR) and simple annual ROI over the holding period, and the simple payback period from an annual cash flow. Compare investments by giving several. Arithmetic only; no taxes or inflation.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "cost": {
+            "type": "number",
+            "description": "Amount invested (total cost)."
+          },
+          "final_value": {
+            "type": "number",
+            "description": "What it's worth or returned in total at the end (or give gain)."
+          },
+          "gain": {
+            "type": "number",
+            "description": "Net gain instead of final_value (negative for a loss)."
+          },
+          "years": {
+            "type": "number",
+            "description": "Holding period in years (for annualised ROI), e.g. 2.5."
+          },
+          "annual_cash_flow": {
+            "type": "number",
+            "description": "Optional yearly cash the investment brings in or saves, for payback."
+          },
+          "compare": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "maxItems": 10,
+            "description": "Optional: several {label, cost, final_value|gain, years} to compare."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "npv_irr_calculator",
+      "description": "For a series of cash flows (the first usually the negative investment at time 0, then one per period), computes net present value at a discount rate, internal rate of return, profitability index, and simple and discounted payback periods. Warns when cash flows change sign more than once, where IRR can be misleading.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "cash_flows": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 600,
+            "description": "Cash flows per period from time 0, e.g. [-10000, 3000, 4000, 5000]."
+          },
+          "discount_rate_percent": {
+            "type": "number",
+            "description": "Discount rate per period in %, e.g. 8 (default 10)."
+          }
+        },
+        "required": [
+          "cash_flows"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "salary_hourly_converter",
+      "description": "Converts gross pay between hourly, daily, weekly, biweekly, semimonthly, monthly and annual amounts, using the hours per week, days per week and paid weeks per year you give (defaults 40, 5 and 52). Optional overtime at a multiplier. Gross only: no tax or deductions.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "description": "Pay amount, e.g. 25 (hourly) or 65000 (annual)."
+          },
+          "per": {
+            "type": "string",
+            "description": "What the amount is per: hourly, daily, weekly, biweekly, semimonthly, monthly, annual."
+          },
+          "hours_per_week": {
+            "type": "number",
+            "description": "Hours worked per week (default 40)."
+          },
+          "days_per_week": {
+            "type": "number",
+            "description": "Days worked per week (default 5)."
+          },
+          "weeks_per_year": {
+            "type": "number",
+            "description": "Paid weeks per year (default 52; use 52 when vacation is paid)."
+          },
+          "overtime_hours_per_week": {
+            "type": "number",
+            "description": "Optional overtime hours per week, paid at overtime_multiplier."
+          },
+          "overtime_multiplier": {
+            "type": "number",
+            "description": "Overtime pay multiplier (default 1.5)."
+          }
+        },
+        "required": [
+          "amount",
+          "per"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "payment_fee_calculator",
+      "description": "Calculates card or payment-processor fees from a percentage plus fixed fee that you supply (e.g. 2.9% + 0.30): the fee and net you receive on a charge, or the amount to charge so you receive a target net after fees (gross-up). Compare several fee plans at once. Doesn't look up providers' current prices.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "description": "The charge (mode fee) or the net you want to receive (mode gross_up)."
+          },
+          "mode": {
+            "type": "string",
+            "description": "'fee' (default): fee and net on a charge. 'gross_up': what to charge to receive amount."
+          },
+          "percent_fee": {
+            "type": "number",
+            "description": "Percentage fee, e.g. 2.9."
+          },
+          "fixed_fee": {
+            "type": "number",
+            "description": "Fixed fee per transaction, e.g. 0.30 (default 0)."
+          },
+          "plans": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "maxItems": 10,
+            "description": "Optional: compare several {label, percent_fee, fixed_fee}."
+          }
+        },
+        "required": [
+          "amount"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "apr_apy_converter",
+      "description": "Converts a nominal annual rate (APR) to the effective annual yield (APY or EAR) for a compounding frequency, or back from APY to APR. Also shows the per-period rate, the same rate at every common frequency (annual to daily and continuous), and the interest on an optional amount over one year.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "rate_percent": {
+            "type": "number",
+            "description": "The rate you have, as a percentage, e.g. 5 for 5%."
+          },
+          "from": {
+            "type": "string",
+            "description": "'apr' (default): the rate is nominal; 'apy': the rate is the effective annual yield."
+          },
+          "compounding": {
+            "type": "string",
+            "description": "annual, semiannual, quarterly, monthly (default), weekly, daily (365) or continuous; or periods per year."
+          },
+          "amount": {
+            "type": "number",
+            "description": "Optional balance, to show one year's interest."
+          }
+        },
+        "required": [
+          "rate_percent"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "discount_calculator",
+      "description": "Works out a sale price from an original price and one or more discounts applied in order (percentages like '20%' or amounts like '$5'), the total saved and the single equivalent discount (20% then 10% is 28%, not 30%), with optional sales tax added after the discount. Or give the original and sale price to get the discount percentage.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "price": {
+            "type": "number",
+            "description": "Original price per item."
+          },
+          "discounts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "description": "Discounts in the order they apply, e.g. ['20%', '10%'] or ['$5']. Bare numbers are percentages."
+          },
+          "sale_price": {
+            "type": "number",
+            "description": "Instead of discounts: the sale price, to find the discount percentage."
+          },
+          "tax_percent": {
+            "type": "number",
+            "description": "Optional sales tax or VAT added after the discount, e.g. 8.25."
+          },
+          "quantity": {
+            "type": "number",
+            "description": "Optional number of items (default 1)."
+          }
+        },
+        "required": [
+          "price"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "mortgage_calculator",
+      "description": "Works out a fixed-rate mortgage payment: principal and interest plus property tax, homeowners insurance, HOA dues and PMI, the loan-to-value ratio, when PMI ends (automatically at 78% of the original value under the US Homeowners Protection Act, or on request at 80%), total interest, a yearly amortization summary, and the effect of an extra monthly payment. You supply the rates.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "home_price": {
+            "type": "number",
+            "description": "Purchase price."
+          },
+          "down_payment": {
+            "type": "number",
+            "description": "Down payment amount (or give down_payment_percent)."
+          },
+          "down_payment_percent": {
+            "type": "number",
+            "description": "Down payment as % of price (default 20)."
+          },
+          "rate_percent": {
+            "type": "number",
+            "description": "Annual interest rate, e.g. 6.5."
+          },
+          "term_years": {
+            "type": "number",
+            "description": "Loan term in years (default 30)."
+          },
+          "property_tax_percent": {
+            "type": "number",
+            "description": "Yearly property tax as % of the price, e.g. 1.1 (or give property_tax_annual)."
+          },
+          "property_tax_annual": {
+            "type": "number",
+            "description": "Yearly property tax amount."
+          },
+          "insurance_annual": {
+            "type": "number",
+            "description": "Yearly homeowners insurance premium."
+          },
+          "hoa_monthly": {
+            "type": "number",
+            "description": "Monthly HOA or condo fees."
+          },
+          "pmi_percent": {
+            "type": "number",
+            "description": "Yearly PMI as % of the loan, e.g. 0.5. Applied only while the loan is above 80% of the price."
+          },
+          "extra_monthly": {
+            "type": "number",
+            "description": "Optional extra principal paid each month."
+          }
+        },
+        "required": [
+          "home_price",
+          "rate_percent"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "debt_payoff_calculator",
+      "description": "Plans paying off several debts (credit cards, loans) with a monthly budget: every minimum is paid, and any extra plus minimums freed by paid-off debts go to one target. Compares the avalanche method (highest interest rate first, least interest) with the snowball method (smallest balance first, quickest wins) and minimum payments only: months to debt-free, total interest, and the order and month each debt is paid off.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "debts": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object"
+            },
+            "description": "Each debt as {name, balance, rate_percent (APR), minimum_payment}."
+          },
+          "debts_text": {
+            "type": "string",
+            "description": "Instead of debts: one debt per line, 'name, balance, rate %, minimum', e.g. 'Credit card, 6000, 24.99%, 180'."
+          },
+          "extra_monthly": {
+            "type": "number",
+            "description": "Extra paid each month on top of all the minimums (default 0)."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "tip_calculator",
+      "description": "Works out the tip and total for a bill, with the tip on the pre-tax amount (the usual etiquette) or on the total, and splits it evenly or by shares (e.g. one person had twice as much), with optional rounding up per person. Shares always add up to the exact total. Also lists 15–25% tips for comparison.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "bill": {
+            "type": "number",
+            "description": "The bill before tax (or the total if there's no separate tax)."
+          },
+          "tip_percent": {
+            "type": "number",
+            "description": "Tip percentage (default 18)."
+          },
+          "tax": {
+            "type": "number",
+            "description": "Optional tax amount on the bill, added after the tip is worked out on the pre-tax amount."
+          },
+          "tip_on_total": {
+            "type": "boolean",
+            "description": "Work out the tip on bill + tax instead of the pre-tax bill."
+          },
+          "people": {
+            "type": "number",
+            "description": "Split evenly between this many people (default 1)."
+          },
+          "shares": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "description": "Instead of people: relative shares, e.g. [1, 1, 2]."
+          },
+          "round_up_to": {
+            "type": "number",
+            "description": "Round each person's amount up to a multiple of this, e.g. 1 or 0.5. The extra goes to the tip."
+          }
+        },
+        "required": [
+          "bill"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "tvm_calculator",
+      "description": "Solves the time value of money equation for any one unknown: future value (fv), present value (pv), periodic payment (pmt), number of periods (n) or annual interest rate (rate), like a financial calculator or Excel's FV/PV/PMT/NPER/RATE. Use the cash-flow sign convention: money you pay out (a deposit, a loan payment) is negative, money you receive is positive. Payments at the end of each period by default, or at the start (annuity due).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "solve_for": {
+            "type": "string",
+            "description": "fv, pv, pmt, n or rate."
+          },
+          "rate_percent": {
+            "type": "number",
+            "description": "Annual interest rate in %, e.g. 6."
+          },
+          "periods_per_year": {
+            "type": "number",
+            "description": "Payments and compounding periods per year (default 12; 1 for annual)."
+          },
+          "n": {
+            "type": "number",
+            "description": "Number of periods (or give years)."
+          },
+          "years": {
+            "type": "number",
+            "description": "Instead of n: years, multiplied by periods_per_year."
+          },
+          "pv": {
+            "type": "number",
+            "description": "Present value (e.g. a loan received is +, an amount invested now is −)."
+          },
+          "pmt": {
+            "type": "number",
+            "description": "Payment each period (paid out is −)."
+          },
+          "fv": {
+            "type": "number",
+            "description": "Future value (a balance you will receive is +, one you owe is −)."
+          },
+          "payments_at": {
+            "type": "string",
+            "description": "'end' (default, ordinary annuity) or 'start' (annuity due)."
+          }
+        },
+        "required": [
+          "solve_for"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "rent_affordability",
+      "description": "Works out how much rent an income supports under common rules: 30% of gross monthly income (the HUD cost-burden line), the 40× rule many landlords use (yearly income at least 40 times the monthly rent), and a 36% cap on rent plus other debt payments. Or give a rent to see the income each rule needs.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "annual_income": {
+            "type": "number",
+            "description": "Gross (pre-tax) yearly household income."
+          },
+          "monthly_income": {
+            "type": "number",
+            "description": "Instead: gross monthly income."
+          },
+          "monthly_debts": {
+            "type": "number",
+            "description": "Other monthly debt payments (car, student loans, card minimums)."
+          },
+          "rent": {
+            "type": "number",
+            "description": "Monthly rent to test, or to find the income needed."
+          },
+          "landlord_multiple": {
+            "type": "number",
+            "description": "Landlord income multiple (default 40; some use 30 or 3× monthly)."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "commission_calculator",
+      "description": "Calculates sales commission at a flat rate or with tiers, either marginal (each slice of sales at its own rate, like tax brackets) or whole-amount (all sales at the rate of the tier reached). Adds a base salary, and handles a recoverable draw against commission, carrying any shortfall forward. Tiers as a list of {up_to, rate_percent} or text like '50000:5, 100000:7, 10'.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sales": {
+            "type": "number",
+            "description": "Sales for the period."
+          },
+          "rate_percent": {
+            "type": "number",
+            "description": "Flat commission rate, e.g. 8."
+          },
+          "tiers": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "description": "Tiers in order: {up_to, rate_percent}; the last can have up_to null for everything above."
+          },
+          "tiers_text": {
+            "type": "string",
+            "description": "Instead of tiers: '50000:5, 100000:7, 10' = up to 50,000 at 5%, up to 100,000 at 7%, above at 10%."
+          },
+          "tier_mode": {
+            "type": "string",
+            "description": "'marginal' (default) or 'whole'."
+          },
+          "base_salary": {
+            "type": "number",
+            "description": "Base pay for the period, added to commission."
+          },
+          "draw": {
+            "type": "number",
+            "description": "Recoverable draw paid for the period, recovered from commission."
+          }
+        },
+        "required": [
+          "sales"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "auto_loan_calculator",
+      "description": "Works out a car loan: price less rebate, down payment and trade-in (with any amount still owed on the trade rolled in), sales tax (on the price after trade-in by default, as most US states do), and fees, giving the amount financed, monthly payment, total interest and total cost, plus how the payment and interest change at 36 to 84 months. You supply the rates.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "price": {
+            "type": "number",
+            "description": "Vehicle price."
+          },
+          "rate_percent": {
+            "type": "number",
+            "description": "APR, e.g. 6.9."
+          },
+          "term_months": {
+            "type": "number",
+            "description": "Loan term in months (default 60)."
+          },
+          "down_payment": {
+            "type": "number",
+            "description": "Cash down."
+          },
+          "trade_in_value": {
+            "type": "number",
+            "description": "Trade-in value."
+          },
+          "trade_in_owed": {
+            "type": "number",
+            "description": "Amount still owed on the trade-in (negative equity is rolled into the loan)."
+          },
+          "rebate": {
+            "type": "number",
+            "description": "Manufacturer rebate or discount, taken off the price."
+          },
+          "sales_tax_percent": {
+            "type": "number",
+            "description": "Sales tax rate, e.g. 7.25."
+          },
+          "tax_trade_in": {
+            "type": "boolean",
+            "description": "Tax the full price instead of the price after trade-in (a few states do this). Default false."
+          },
+          "fees": {
+            "type": "number",
+            "description": "Title, registration and dealer fees."
+          },
+          "finance_fees_and_tax": {
+            "type": "boolean",
+            "description": "Roll tax and fees into the loan (default true); false means paying them up front."
+          }
+        },
+        "required": [
+          "price",
+          "rate_percent"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "fire_calculator",
+      "description": "Works out a retirement savings target from yearly spending and a safe withdrawal rate (the 4% rule: 25× spending), then how many years it takes to reach it from current savings and yearly contributions at an assumed real (after-inflation) return, with a year-by-year path. With an age, also gives the age you'd reach it and the Coast FIRE amount (what you'd need today to reach the target by a retirement age with no more contributions).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "annual_spending": {
+            "type": "number",
+            "description": "Yearly spending in retirement, in today's money."
+          },
+          "withdrawal_rate_percent": {
+            "type": "number",
+            "description": "Safe withdrawal rate (default 4)."
+          },
+          "current_savings": {
+            "type": "number",
+            "description": "Invested savings today (default 0)."
+          },
+          "annual_contribution": {
+            "type": "number",
+            "description": "Amount saved each year (default 0)."
+          },
+          "real_return_percent": {
+            "type": "number",
+            "description": "Expected return after inflation (default 5)."
+          },
+          "current_age": {
+            "type": "number",
+            "description": "Optional age today."
+          },
+          "retirement_age": {
+            "type": "number",
+            "description": "Optional target age for Coast FIRE (default 65)."
+          }
+        },
+        "required": [
+          "annual_spending"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "credit_card_payoff",
+      "description": "For one credit card balance: how many months a fixed monthly payment takes to clear it and the interest paid, or the monthly payment needed to clear it in a given number of months. Also shows the minimum-payment trap: how long paying only the minimum (by default the greater of $25 or 1% of the balance plus that month's interest) takes and costs. Interest is APR ÷ 12 on the balance each month; no new purchases are assumed.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "balance": {
+            "type": "number",
+            "description": "Current balance."
+          },
+          "apr_percent": {
+            "type": "number",
+            "description": "Card APR, e.g. 24.99."
+          },
+          "monthly_payment": {
+            "type": "number",
+            "description": "Fixed payment each month (to find the months)."
+          },
+          "months": {
+            "type": "number",
+            "description": "Instead: months to be debt-free (to find the payment)."
+          },
+          "minimum_percent": {
+            "type": "number",
+            "description": "Minimum payment as % of the balance, plus interest (default 1)."
+          },
+          "minimum_floor": {
+            "type": "number",
+            "description": "Lowest minimum payment (default 25)."
+          }
+        },
+        "required": [
+          "balance",
+          "apr_percent"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "stock_profit_calculator",
+      "description": "Works out the profit or loss on buying and selling shares (or any asset): cost basis with the buy commission, proceeds after the sell commission, gain, % return, annualised return from the holding period (dates or years), and the break-even sell price. Flags whether a US holding counts as short or long term (over one year).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "shares": {
+            "type": "number",
+            "description": "Number of shares or units."
+          },
+          "buy_price": {
+            "type": "number",
+            "description": "Price per share when bought."
+          },
+          "sell_price": {
+            "type": "number",
+            "description": "Price per share when sold (or now)."
+          },
+          "buy_commission": {
+            "type": "number",
+            "description": "Total fee when buying (default 0)."
+          },
+          "sell_commission": {
+            "type": "number",
+            "description": "Total fee when selling (default 0)."
+          },
+          "buy_date": {
+            "type": "string",
+            "description": "Optional YYYY-MM-DD, for the holding period."
+          },
+          "sell_date": {
+            "type": "string",
+            "description": "Optional YYYY-MM-DD (default today when buy_date is given)."
+          },
+          "years": {
+            "type": "number",
+            "description": "Instead of dates: years held."
+          }
+        },
+        "required": [
+          "shares",
+          "buy_price",
+          "sell_price"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dividend_calculator",
+      "description": "Works out a dividend stock or fund's yield and income (yearly, monthly and per payment) from the price and dividend per share, then projects shares, value and income over years with dividends reinvested (DRIP) or taken as cash, at dividend and price growth rates you choose, plus optional yearly contributions.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "investment": {
+            "type": "number",
+            "description": "Amount invested (or give shares)."
+          },
+          "shares": {
+            "type": "number",
+            "description": "Shares held (instead of investment)."
+          },
+          "share_price": {
+            "type": "number",
+            "description": "Price per share."
+          },
+          "annual_dividend_per_share": {
+            "type": "number",
+            "description": "Dividends per share over a year (or give yield_percent)."
+          },
+          "yield_percent": {
+            "type": "number",
+            "description": "Dividend yield instead of the dividend per share."
+          },
+          "frequency": {
+            "type": "string",
+            "description": "annual, semiannual, quarterly (default) or monthly payments."
+          },
+          "years": {
+            "type": "number",
+            "description": "Years to project (default 10, up to 50)."
+          },
+          "dividend_growth_percent": {
+            "type": "number",
+            "description": "Yearly dividend growth (default 0)."
+          },
+          "price_growth_percent": {
+            "type": "number",
+            "description": "Yearly share price growth (default 0)."
+          },
+          "reinvest": {
+            "type": "boolean",
+            "description": "Reinvest dividends (DRIP). Default true."
+          },
+          "annual_contribution": {
+            "type": "number",
+            "description": "Extra amount invested at the end of each year."
+          }
+        },
+        "required": [
+          "share_price"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "com.getalomo/finance-calc",
+    "version": "0.132.0",
+    "remoteUrl": "https://getalomo.com/mcp/finance-calc",
+    "publishedAt": "2026-12-09T19:23:00.316805Z",
+    "fetchedAt": "2026-12-10T16:40:53.980Z",
+    "toolsSha256": "a9cca9fad736f394a6728de97c2a145b4a1baf386c740be06c21288c8838204a"
+  }
+}

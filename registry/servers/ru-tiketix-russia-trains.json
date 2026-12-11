@@ -1,0 +1,75 @@
+{
+  "$schema": "../schema.json",
+  "name": "ru.tiketix/russia-trains",
+  "title": "Russia Trains (RZD) — search & prices",
+  "category": "E-Commerce & Retail",
+  "description": "Search Russian railway trains in any language: schedule, prices, free seats, car schemes.",
+  "repository": "https://github.com/agnuk4-svg/russia-trains-mcp",
+  "tools": [
+    {
+      "name": "search_trains",
+      "description": "Search trains on Russian railways between two cities for one date. Returns train numbers, departure/arrival times, duration, car classes with prices in RUB and free-seat counts, sorted by price. Each result has a buy_url to open for booking.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "Departure city: Russian (Москва), English (Moscow), de/fr/es/it/pt/tr (Moskau/Moscou/Moscova/Moskova), ja/zh/ko (モスクワ/莫斯科/모스크바) or slug"
+          },
+          "to": {
+            "type": "string",
+            "description": "Arrival city in Russian or slug"
+          },
+          "date": {
+            "type": "string",
+            "description": "Travel date, YYYY-MM-DD. Omit for tomorrow."
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ]
+      }
+    },
+    {
+      "name": "get_car_scheme",
+      "description": "Get carriage layout summary for one train: cars, class, price from, free place counts and free place numbers (lower/upper when known). Use after search_trains when the user asks about a specific train, wagon, seats, or 'схема вагона'. Still show buy_url for seat picking.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "Departure city (Russian or slug)"
+          },
+          "to": {
+            "type": "string",
+            "description": "Arrival city (Russian or slug)"
+          },
+          "train": {
+            "type": "string",
+            "description": "Train number from search_trains, e.g. '130Х' or '2Г'"
+          },
+          "date": {
+            "type": "string",
+            "description": "Travel date, YYYY-MM-DD. Omit for tomorrow."
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "train"
+        ]
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "ru.tiketix/russia-trains",
+    "version": "1.1.0",
+    "remoteUrl": "https://tiketix.ru/mcp",
+    "publishedAt": "2026-12-08T07:03:28.353721Z",
+    "fetchedAt": "2026-12-08T13:00:22.341Z",
+    "toolsSha256": "6604e6d3dd6ff8e0b5baf90395984a30ebf2ad38bb66e3b0f0ab150683f36c8b"
+  }
+}

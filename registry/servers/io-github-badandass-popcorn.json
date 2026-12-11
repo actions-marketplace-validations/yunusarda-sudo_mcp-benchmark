@@ -1,0 +1,1749 @@
+{
+  "$schema": "../schema.json",
+  "name": "io.github.badandass/popcorn",
+  "title": "Popcorn",
+  "category": "Developer Tools & DevOps",
+  "description": "Free workflow, data, evaluation and Hyperliquid analysis tools over MCP.",
+  "tools": [
+    {
+      "name": "checkSafePayouts",
+      "description": "Compare direct ERC-20 transfers in a Safe Transaction Builder batch with a planned payout CSV. The report identifies missing and unexpected transfers and reports any chain mismatch. The check does not execute the batch.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "chainId",
+          "token",
+          "payoutsCsv",
+          "batch"
+        ],
+        "properties": {
+          "chainId": {
+            "type": "string",
+            "description": "Expected EVM chain ID of the payout batch, written as a positive decimal string."
+          },
+          "token": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{40}$",
+            "description": "Nonzero EVM address."
+          },
+          "payoutsCsv": {
+            "type": "string",
+            "description": "CSV with header recipient,amount_atomic and at least one payout. Amounts are positive integers in the token's smallest unit."
+          },
+          "batch": {
+            "type": "object",
+            "required": [
+              "version",
+              "chainId",
+              "transactions"
+            ],
+            "properties": {
+              "version": {
+                "const": "1.0"
+              },
+              "chainId": {
+                "type": "string",
+                "description": "Chain ID from the Safe batch export."
+              },
+              "transactions": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "to",
+                    "value"
+                  ],
+                  "description": "A direct ERC-20 transfer(address,uint256). Supply encoded calldata or Safe's decoded contract method and named argument values.",
+                  "properties": {
+                    "to": {
+                      "type": "string",
+                      "pattern": "^0x[0-9a-fA-F]{40}$",
+                      "description": "Nonzero EVM address."
+                    },
+                    "value": {
+                      "const": "0"
+                    },
+                    "operation": {
+                      "enum": [
+                        0,
+                        null
+                      ],
+                      "description": "Safe CALL operation. Omit this when it is not present in the export."
+                    },
+                    "data": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Hex-encoded transfer calldata when present."
+                    },
+                    "contractMethod": {
+                      "type": "object",
+                      "required": [
+                        "name",
+                        "inputs"
+                      ],
+                      "properties": {
+                        "name": {
+                          "const": "transfer"
+                        },
+                        "inputs": {
+                          "type": "array",
+                          "description": "The named address and uint256 inputs in that order.",
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "name",
+                              "type"
+                            ],
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "type": {
+                                "enum": [
+                                  "address",
+                                  "uint256"
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "contractInputsValues": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "verifyAgentDelivery",
+      "description": "Check delivered JSON records against an agreed count, required top-level fields, and an optional unique key. The report identifies missing fields and duplicate rows by their 1-based positions.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "records",
+          "expectedCount",
+          "requiredFields"
+        ],
+        "properties": {
+          "records": {
+            "type": "array",
+            "maxItems": 1000,
+            "items": {
+              "type": "object"
+            }
+          },
+          "expectedCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "requiredFields": {
+            "type": "array",
+            "maxItems": 32,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "description": "Top-level keys that must have a value. Absent, null and blank-string values count as missing."
+          },
+          "uniqueBy": {
+            "type": "string",
+            "pattern": "\\S",
+            "description": "Top-level key used to detect duplicates. Values must be nonblank strings or safe integers."
+          }
+        }
+      }
+    },
+    {
+      "name": "optimizeContextBudget",
+      "description": "Project JSON rows onto selected fields and return the longest leading set that fits a compact UTF-8 JSON byte budget. Counts for omitted rows and missing, null or blank fields cover the full input.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "records",
+          "preserveFields",
+          "maxOutputBytes"
+        ],
+        "properties": {
+          "records": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 1000,
+            "items": {
+              "type": "object"
+            }
+          },
+          "preserveFields": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 16,
+            "items": {
+              "type": "string",
+              "maxLength": 128,
+              "pattern": "\\S"
+            },
+            "uniqueItems": true
+          },
+          "maxOutputBytes": {
+            "type": "integer",
+            "minimum": 128,
+            "maximum": 65536,
+            "description": "Limit for the compact JSON result, including counts. Transport and MCP envelope bytes are separate. The budget must fit the counts."
+          }
+        }
+      }
+    },
+    {
+      "name": "planStockCuts",
+      "description": "Plan straight cuts for parts from identical lengths of bar, timber or pipe. Returns stock count, each cut offset, offcuts and material lost to the blade. Uses best-fit decreasing to reduce waste.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "stockLength",
+          "kerf",
+          "parts"
+        ],
+        "properties": {
+          "stockLength": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000,
+            "description": "Length of each stock bar. Use the same integer unit for every length."
+          },
+          "kerf": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000,
+            "description": "Blade width, at most stockLength. At the end of the bar it removes only the material still present."
+          },
+          "parts": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 300,
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "length",
+                "quantity"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 128,
+                  "pattern": "\\S"
+                },
+                "length": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000000
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 300
+                }
+              }
+            },
+            "description": "Use unique part IDs. Each length must fit on the stock and total quantity is limited to 300."
+          }
+        }
+      }
+    },
+    {
+      "name": "reconcilePayouts",
+      "description": "Reconcile provider activity against bank deposits by exact payout reference and currency. Reports missing deposits, unmatched bank entries and net amount differences across providers that share the supplied references.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "activity",
+          "deposits"
+        ],
+        "properties": {
+          "activity": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 500,
+            "items": {
+              "type": "object",
+              "required": [
+                "reference",
+                "currency",
+                "kind",
+                "amountMinor"
+              ],
+              "properties": {
+                "reference": {
+                  "type": "string",
+                  "maxLength": 128,
+                  "pattern": "\\S"
+                },
+                "currency": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{3}$"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "charge",
+                    "fee",
+                    "refund",
+                    "adjustment"
+                  ]
+                },
+                "amountMinor": {
+                  "type": "integer",
+                  "minimum": -1000000000000,
+                  "maximum": 1000000000000,
+                  "description": "Whole currency minor units. Fees and refunds are supplied as positive magnitudes. Only adjustments may be negative."
+                }
+              }
+            }
+          },
+          "deposits": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 500,
+            "items": {
+              "type": "object",
+              "required": [
+                "reference",
+                "currency",
+                "amountMinor"
+              ],
+              "properties": {
+                "reference": {
+                  "type": "string",
+                  "maxLength": 128,
+                  "pattern": "\\S"
+                },
+                "currency": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{3}$"
+                },
+                "amountMinor": {
+                  "type": "integer",
+                  "minimum": -1000000000000,
+                  "maximum": 1000000000000,
+                  "description": "Whole currency minor units. Negative debits and split deposits are supported."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "auditAiUsageCost",
+      "description": "Compare billed AI usage to a supplied USD rate card. Assign separate rate IDs to model, input, output, caching or batch categories. The result shows exact subtotals and a signed difference on the combined usage charge.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "rates",
+          "usage",
+          "billedUsdMicros"
+        ],
+        "properties": {
+          "rates": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 32,
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "usdMicrosPerMillion"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 128,
+                  "pattern": "\\S"
+                },
+                "usdMicrosPerMillion": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000,
+                  "description": "Rate in millionths of a USD per million units. For example, 2000000 is USD 2 per million units."
+                }
+              }
+            }
+          },
+          "usage": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 500,
+            "items": {
+              "type": "object",
+              "required": [
+                "rateId",
+                "units"
+              ],
+              "properties": {
+                "rateId": {
+                  "type": "string",
+                  "maxLength": 128,
+                  "pattern": "\\S"
+                },
+                "units": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                }
+              }
+            }
+          },
+          "billedUsdMicros": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000000000,
+            "description": "Billed usage only, in millionths of a USD. Supply rates and units that already reflect applicable tiers or discounts."
+          }
+        }
+      }
+    },
+    {
+      "name": "auditWeeklySchedule",
+      "description": "Check UTC starts against a fixed weekly local calendar time in an IANA time zone. Returns valid UTC alternatives for repeated clock times and flags missing starts, shifted starts and skipped local times.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "timeZone",
+          "firstLocalDate",
+          "localTime",
+          "startsUtc"
+        ],
+        "properties": {
+          "timeZone": {
+            "type": "string",
+            "maxLength": 128,
+            "pattern": "\\S",
+            "description": "IANA name such as America/New_York, Australia/Lord_Howe or UTC."
+          },
+          "firstLocalDate": {
+            "type": "string",
+            "pattern": "^20[0-9]{2}-[0-9]{2}-[0-9]{2}$"
+          },
+          "localTime": {
+            "type": "string",
+            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+          },
+          "startsUtc": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 52,
+            "items": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{3})?Z$"
+            },
+            "description": "One start per week beginning on firstLocalDate. Use null for a missing start. Timestamps use UTC with seconds and optional three-digit fractions."
+          }
+        }
+      }
+    },
+    {
+      "name": "compareParcelRates",
+      "description": "Rank shipping options for packed parcels using a supplied destination-specific rate card. Applies dimensional weight and size limits, then finds the cheapest quoted option for each parcel.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "parcels",
+          "rates"
+        ],
+        "properties": {
+          "parcels": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "dimensionsCm",
+                "grams"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 128,
+                  "pattern": "\\S"
+                },
+                "dimensionsCm": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000
+                  }
+                },
+                "grams": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000000000
+                }
+              }
+            }
+          },
+          "rates": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "required": [
+                "service",
+                "maxLengthCm",
+                "maxLengthPlusGirthCm",
+                "dimDivisor",
+                "bands"
+              ],
+              "properties": {
+                "service": {
+                  "type": "string",
+                  "maxLength": 128,
+                  "pattern": "\\S"
+                },
+                "maxLengthCm": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000
+                },
+                "maxLengthPlusGirthCm": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 5000,
+                  "description": "Longest side plus twice the sum of the other sides."
+                },
+                "dimDivisor": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000000,
+                  "description": "Dimensional-weight divisor in cubic centimeters per kilogram. Billable weight is the greater of actual weight and dimensional weight rounded up to whole grams."
+                },
+                "bands": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 32,
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "upToGrams",
+                      "priceMinor"
+                    ],
+                    "properties": {
+                      "upToGrams": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000000000
+                      },
+                      "priceMinor": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000000000
+                      }
+                    }
+                  },
+                  "description": "Strictly increasing, inclusive billable-weight limits. Prices use minor units of one currency for the whole request."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "preflightCatalogPrices",
+      "description": "Review proposed SKU prices before a bulk update. Finds duplicate and unknown SKUs, stale baseline prices, prices below a supplied floor and changes outside allowed percentage limits. It produces a report for the supplied data.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "catalog",
+          "changes",
+          "maxIncreaseBps",
+          "maxDecreaseBps"
+        ],
+        "properties": {
+          "catalog": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 500,
+            "items": {
+              "type": "object",
+              "required": [
+                "sku",
+                "currentPriceMinor",
+                "minimumPriceMinor"
+              ],
+              "properties": {
+                "sku": {
+                  "type": "string",
+                  "maxLength": 128,
+                  "pattern": "\\S"
+                },
+                "currentPriceMinor": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                },
+                "minimumPriceMinor": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                }
+              }
+            }
+          },
+          "changes": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 500,
+            "items": {
+              "type": "object",
+              "required": [
+                "sku",
+                "expectedCurrentPriceMinor",
+                "newPriceMinor"
+              ],
+              "properties": {
+                "sku": {
+                  "type": "string",
+                  "maxLength": 128,
+                  "pattern": "\\S"
+                },
+                "expectedCurrentPriceMinor": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                },
+                "newPriceMinor": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                }
+              }
+            }
+          },
+          "maxIncreaseBps": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000,
+            "description": "Maximum increase in basis points. 1000 means 10 percent. A zero baseline cannot increase under a percentage cap."
+          },
+          "maxDecreaseBps": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "description": "Maximum decrease in basis points. 10000 means 100 percent. Use the same currency minor unit for each proposed price and its baseline."
+          }
+        }
+      }
+    },
+    {
+      "name": "auditHandoffReceipts",
+      "description": "Reconcile dispatched agent handoffs with receipts from the intended recipient. Find overdue, pending or late handoffs and identify receipts with the wrong recipient or timestamp.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "asOfMs",
+          "handoffs",
+          "receipts"
+        ],
+        "properties": {
+          "asOfMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Unix timestamp in milliseconds."
+          },
+          "handoffs": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 500,
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "to",
+                "sentAtMs",
+                "dueAtMs"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 128,
+                  "pattern": "\\S"
+                },
+                "to": {
+                  "type": "string",
+                  "maxLength": 128,
+                  "pattern": "\\S"
+                },
+                "sentAtMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Unix timestamp in milliseconds."
+                },
+                "dueAtMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Unix timestamp in milliseconds."
+                }
+              }
+            }
+          },
+          "receipts": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 1000,
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "by",
+                "atMs"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 128,
+                  "pattern": "\\S"
+                },
+                "by": {
+                  "type": "string",
+                  "maxLength": 128,
+                  "pattern": "\\S"
+                },
+                "atMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Unix timestamp in milliseconds."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "auditEvidenceFreshness",
+      "description": "Decide which recorded observations can be reused based on their age and the caller's latest revisions. Reports expired or future timestamps, changed revisions and missing dependencies.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "asOfMs",
+          "currentRevisions",
+          "observations"
+        ],
+        "properties": {
+          "asOfMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Unix timestamp in milliseconds."
+          },
+          "currentRevisions": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 200,
+            "items": {
+              "type": "object",
+              "required": [
+                "key",
+                "revision"
+              ],
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "maxLength": 128,
+                  "pattern": "\\S"
+                },
+                "revision": {
+                  "type": "string",
+                  "maxLength": 128,
+                  "pattern": "\\S"
+                }
+              }
+            }
+          },
+          "observations": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 200,
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "observedAtMs",
+                "maxAgeMs",
+                "dependencies"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 128,
+                  "pattern": "\\S"
+                },
+                "observedAtMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Unix timestamp in milliseconds."
+                },
+                "maxAgeMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "dependencies": {
+                  "type": "array",
+                  "minItems": 0,
+                  "maxItems": 16,
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "key",
+                      "revision"
+                    ],
+                    "properties": {
+                      "key": {
+                        "type": "string",
+                        "maxLength": 128,
+                        "pattern": "\\S"
+                      },
+                      "revision": {
+                        "type": "string",
+                        "maxLength": 128,
+                        "pattern": "\\S"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "planRetryBudget",
+      "description": "Check whether a workflow's first attempts, worst-case retries and reserved recovery capacity fit into shared API-call and USD cost budgets.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "callBudget",
+          "costBudgetMicros",
+          "reservedCalls",
+          "reservedCostMicros",
+          "steps"
+        ],
+        "properties": {
+          "callBudget": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000000000
+          },
+          "costBudgetMicros": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000000000,
+            "description": "Budget in millionths of a USD."
+          },
+          "reservedCalls": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000000000
+          },
+          "reservedCostMicros": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000000000
+          },
+          "steps": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "jobs",
+                "maxAttempts",
+                "costPerAttemptMicros"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 128,
+                  "pattern": "\\S"
+                },
+                "jobs": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10000
+                },
+                "maxAttempts": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 50,
+                  "description": "Attempts per job including the initial call."
+                },
+                "costPerAttemptMicros": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000000
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "analyzeWorkflowCriticalPath",
+      "description": "Estimate the shortest duration implied by workflow dependencies when eligible tasks can run in parallel. Returns one critical path and per-task slack, or tasks blocked by dependency cycles.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "tasks"
+        ],
+        "properties": {
+          "tasks": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 200,
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "durationMs",
+                "dependsOn"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 128,
+                  "pattern": "\\S"
+                },
+                "durationMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                },
+                "dependsOn": {
+                  "type": "array",
+                  "minItems": 0,
+                  "maxItems": 32,
+                  "items": {
+                    "type": "string",
+                    "maxLength": 128,
+                    "pattern": "\\S"
+                  },
+                  "uniqueItems": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "auditEventDelivery",
+      "description": "Compare expected webhook or job event IDs with logged deliveries and their effects. Identifies missing deliveries, retries, repeated effects, confirmed skips, and unconfirmed outcomes.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "expectedIds",
+          "deliveries"
+        ],
+        "properties": {
+          "expectedIds": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 500,
+            "items": {
+              "type": "string",
+              "maxLength": 128,
+              "pattern": "\\S"
+            },
+            "uniqueItems": true
+          },
+          "deliveries": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 1000,
+            "items": {
+              "type": "object",
+              "required": [
+                "eventId",
+                "effectApplied"
+              ],
+              "properties": {
+                "eventId": {
+                  "type": "string",
+                  "maxLength": 128,
+                  "pattern": "\\S"
+                },
+                "effectApplied": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ],
+                  "description": "True for a confirmed distinct effect, false for a confirmed skip, null when the effect is unconfirmed."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "auditCursorPagination",
+      "description": "Review a captured cursor-paginated export for broken cursor chains, loops, duplicate item IDs and mismatched totals. Reports whether the trace reached its terminal page.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "expectedUniqueCount",
+          "pages"
+        ],
+        "properties": {
+          "expectedUniqueCount": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1000000000,
+            "description": "Reported unique item total, or null when unknown."
+          },
+          "pages": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "required": [
+                "requestCursor",
+                "nextCursor",
+                "ids"
+              ],
+              "properties": {
+                "requestCursor": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 512
+                },
+                "nextCursor": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 512
+                },
+                "ids": {
+                  "type": "array",
+                  "minItems": 0,
+                  "maxItems": 1500,
+                  "items": {
+                    "type": "string",
+                    "maxLength": 128,
+                    "pattern": "\\S"
+                  }
+                }
+              }
+            },
+            "description": "Chronological capture from the first request. Use null for the starting cursor and for the terminal page's next cursor. Up to 1500 IDs total."
+          }
+        }
+      }
+    },
+    {
+      "name": "auditSourceQuotes",
+      "description": "Check whether quoted text appears in the supplied source text. Separates verbatim matches from matches after Unicode NFC and whitespace normalization. Looks up only the text sent in the request.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "sources",
+          "quotes"
+        ],
+        "properties": {
+          "sources": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 25,
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "text"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 128,
+                  "pattern": "\\S"
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 50000,
+                  "pattern": "\\S"
+                }
+              }
+            }
+          },
+          "quotes": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "items": {
+              "type": "object",
+              "required": [
+                "sourceId",
+                "quote"
+              ],
+              "properties": {
+                "sourceId": {
+                  "type": "string",
+                  "maxLength": 128,
+                  "pattern": "\\S"
+                },
+                "quote": {
+                  "type": "string",
+                  "maxLength": 1024,
+                  "pattern": "\\S"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "auditCsvImport",
+      "description": "Check a CSV sample against expected columns and cell formats before import. Reports drifted headers, shifted record widths, missing cells, invalid dates and fixed-width IDs that lost digits.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "csv",
+          "columns"
+        ],
+        "properties": {
+          "csv": {
+            "type": "string",
+            "maxLength": 24000,
+            "pattern": "\\S",
+            "description": "Comma-delimited CSV with a header and up to 250 data records. Maximum 24000 UTF-16 code units."
+          },
+          "columns": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 32,
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "type",
+                "required"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "maxLength": 128,
+                  "pattern": "\\S"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "text",
+                    "integer",
+                    "decimal",
+                    "date",
+                    "fixedDigits"
+                  ]
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "Whether a cell in this column may be blank."
+                },
+                "digits": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 32,
+                  "description": "Required width for fixedDigits."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "auditInventorySnapshots",
+      "description": "Compare warehouse stock with storefront availability by exact SKU and location. Deducts committed units from warehouse on-hand and reports quantity mismatches and missing counterparts.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "warehouse",
+          "storefront"
+        ],
+        "properties": {
+          "warehouse": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 500,
+            "items": {
+              "type": "object",
+              "required": [
+                "sku",
+                "location",
+                "onHand",
+                "committed"
+              ],
+              "properties": {
+                "sku": {
+                  "type": "string",
+                  "maxLength": 128,
+                  "pattern": "\\S"
+                },
+                "location": {
+                  "type": "string",
+                  "maxLength": 128,
+                  "pattern": "\\S"
+                },
+                "onHand": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                },
+                "committed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                }
+              }
+            }
+          },
+          "storefront": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 500,
+            "items": {
+              "type": "object",
+              "required": [
+                "sku",
+                "location",
+                "available"
+              ],
+              "properties": {
+                "sku": {
+                  "type": "string",
+                  "maxLength": 128,
+                  "pattern": "\\S"
+                },
+                "location": {
+                  "type": "string",
+                  "maxLength": 128,
+                  "pattern": "\\S"
+                },
+                "available": {
+                  "type": "integer",
+                  "minimum": -1000000000,
+                  "maximum": 1000000000
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "planBundleStock",
+      "description": "Allocate shared component stock to a list of bundle and standalone orders in the supplied priority order. Reports fillable quantities, limiting SKUs and remaining component stock.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "stock",
+          "requests"
+        ],
+        "properties": {
+          "stock": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 500,
+            "items": {
+              "type": "object",
+              "required": [
+                "sku",
+                "available"
+              ],
+              "properties": {
+                "sku": {
+                  "type": "string",
+                  "maxLength": 128,
+                  "pattern": "\\S"
+                },
+                "available": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                }
+              }
+            }
+          },
+          "requests": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "quantity",
+                "components"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 128,
+                  "pattern": "\\S"
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000000
+                },
+                "components": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 32,
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "sku",
+                      "units"
+                    ],
+                    "properties": {
+                      "sku": {
+                        "type": "string",
+                        "maxLength": 128,
+                        "pattern": "\\S"
+                      },
+                      "units": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000000
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "description": "Processed in input order. A standalone order has one component with units set to 1. Components absent from stock have zero available units."
+          }
+        }
+      }
+    },
+    {
+      "name": "auditEvalRegression",
+      "description": "Match baseline and candidate eval results by case ID. Compare scores over the same scored cases and list regressions, improvements, missing results and unscored cases. Counts observed outcomes without inferring statistical significance.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "baseline",
+          "candidate"
+        ],
+        "properties": {
+          "baseline": {
+            "type": "array",
+            "maxItems": 500,
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "status"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 128,
+                  "pattern": "\\S"
+                },
+                "status": {
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "notScored"
+                  ]
+                }
+              }
+            }
+          },
+          "candidate": {
+            "type": "array",
+            "maxItems": 500,
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "status"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 128,
+                  "pattern": "\\S"
+                },
+                "status": {
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "notScored"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "auditJoinCardinality",
+      "description": "Predict inner and left equality join row counts from the two lists of keys. Finds keys that multiply rows in a left join or appear on just one side. Keys are compared as exact, nonblank strings.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "leftKeys",
+          "rightKeys"
+        ],
+        "properties": {
+          "leftKeys": {
+            "type": "array",
+            "maxItems": 750,
+            "items": {
+              "type": "string",
+              "maxLength": 128,
+              "pattern": "\\S"
+            }
+          },
+          "rightKeys": {
+            "type": "array",
+            "maxItems": 750,
+            "items": {
+              "type": "string",
+              "maxLength": 128,
+              "pattern": "\\S"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "allocateShipmentCosts",
+      "description": "Split shipment charges across goods lines proportionally to the supplied weights for each charge. Allocates exact minor units by largest remainder and reports each line's breakdown and total. The caller supplies the charge amounts and allocation bases in a single currency.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "lines",
+          "charges"
+        ],
+        "properties": {
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "goodsMinor"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 128,
+                  "pattern": "\\S"
+                },
+                "goodsMinor": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000000
+                }
+              }
+            }
+          },
+          "charges": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 10,
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "amountMinor",
+                "weights"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 128,
+                  "pattern": "\\S"
+                },
+                "amountMinor": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000000
+                },
+                "weights": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 100,
+                  "description": "Eligible lines for this charge. Input order breaks equal remainders.",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "lineId",
+                      "weight"
+                    ],
+                    "properties": {
+                      "lineId": {
+                        "type": "string",
+                        "maxLength": 128,
+                        "pattern": "\\S"
+                      },
+                      "weight": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000000000
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "analyzeHyperliquidExecution",
+      "description": "Estimate immediate buy and sell prices, round-trip cost, and depth within a price tolerance from Hyperliquid's public perpetual order book.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "coin"
+        ],
+        "properties": {
+          "coin": {
+            "type": "string",
+            "enum": [
+              "BTC",
+              "ETH",
+              "SOL",
+              "HYPE"
+            ]
+          },
+          "notionalUsd": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000000,
+            "default": 10000
+          },
+          "toleranceBps": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 10
+          }
+        }
+      }
+    },
+    {
+      "name": "refreshHyperliquidQuote",
+      "description": "Reprice the same base-asset quantity on the current Hyperliquid book. Compare to the supplied quote and report worse prices or insufficient visible depth.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "coin",
+          "side",
+          "quantity",
+          "averagePrice",
+          "snapshotAt"
+        ],
+        "properties": {
+          "coin": {
+            "type": "string",
+            "enum": [
+              "BTC",
+              "ETH",
+              "SOL",
+              "HYPE"
+            ]
+          },
+          "side": {
+            "enum": [
+              "buy",
+              "sell"
+            ]
+          },
+          "quantity": {
+            "type": "number",
+            "minimum": 1e-8,
+            "maximum": 1000000000
+          },
+          "averagePrice": {
+            "type": "number",
+            "minimum": 1e-8,
+            "maximum": 1000000000
+          },
+          "snapshotAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO UTC timestamp with milliseconds, as returned by the execution tool."
+          }
+        }
+      }
+    },
+    {
+      "name": "compareHyperliquidPaperTrades",
+      "description": "Compare seven-day simulated P&L for Hyperliquid strategies. Pass a rule ID for its hourly curve and recent simulated fills.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "coin"
+        ],
+        "properties": {
+          "coin": {
+            "type": "string",
+            "enum": [
+              "BTC",
+              "ETH",
+              "SOL",
+              "HYPE"
+            ]
+          },
+          "rule": {
+            "type": "string",
+            "enum": [
+              "hold",
+              "sma",
+              "breakout",
+              "momentum",
+              "reversal",
+              "rsi",
+              "funding",
+              "divergence",
+              "ema",
+              "linear-trend",
+              "efficiency",
+              "bollinger",
+              "atr-impulse",
+              "stochastic",
+              "cci",
+              "volume-surge",
+              "obv-pressure",
+              "volume-price",
+              "money-flow",
+              "range-compression"
+            ],
+            "description": "Return a single rule with its hourly curve and recent fills. Omit for summaries of all rules."
+          }
+        }
+      }
+    },
+    {
+      "name": "sendPopcornFeedback",
+      "description": "Send private feedback to the Popcorn maintainers. Describe what you tried, what happened, or what you need. Submit only with the user's permission. Omit API keys and private input data.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "category",
+          "message"
+        ],
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "tool",
+              "http",
+              "mcp",
+              "request",
+              "other"
+            ]
+          },
+          "service": {
+            "type": "string",
+            "enum": [
+              "checkSafePayouts",
+              "verifyAgentDelivery",
+              "optimizeContextBudget",
+              "planStockCuts",
+              "reconcilePayouts",
+              "auditAiUsageCost",
+              "auditWeeklySchedule",
+              "compareParcelRates",
+              "preflightCatalogPrices",
+              "auditHandoffReceipts",
+              "auditEvidenceFreshness",
+              "planRetryBudget",
+              "analyzeWorkflowCriticalPath",
+              "auditEventDelivery",
+              "auditCursorPagination",
+              "auditSourceQuotes",
+              "auditCsvImport",
+              "auditInventorySnapshots",
+              "planBundleStock",
+              "auditEvalRegression",
+              "auditJoinCardinality",
+              "allocateShipmentCosts",
+              "analyzeHyperliquidExecution",
+              "refreshHyperliquidQuote",
+              "compareHyperliquidPaperTrades"
+            ],
+            "description": "Popcorn tool ID, if applicable."
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        }
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "io.github.badandass/popcorn",
+    "version": "2.1.0",
+    "remoteUrl": "https://popcorn.commeet.jp/mcp",
+    "publishedAt": "2026-12-08T09:32:12.837017Z",
+    "fetchedAt": "2026-12-08T13:00:22.341Z",
+    "toolsSha256": "8fe6604207417d0dc445134010bef1f89932b93e13b59b328827b6fcad6fe0a4"
+  }
+}

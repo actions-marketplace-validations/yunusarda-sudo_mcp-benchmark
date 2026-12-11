@@ -1,0 +1,293 @@
+{
+  "$schema": "../schema.json",
+  "name": "app.floot.via-router/via-gateway",
+  "title": "VIA Router - API comparison and text extraction",
+  "category": "AI, LLMs & Agents",
+  "description": "API comparison and text extraction for agents. Pay via x402 or eligible prepaid VIA credit.",
+  "tools": [
+    {
+      "name": "via_list_services",
+      "description": "Free VIA service discovery. Lists HTTP services and advertised prices; does not run research, charge, sign or purchase.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Optional topic or service-name filter"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "via_route_intent",
+      "description": "Free advisory classification of a buyer request; recommends an MCP service only when its scope fits. No payment, purchase or execution.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "intent": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "intent"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "via_get_service",
+      "description": "Free integration instructions for one VIA HTTP service: exact endpoint, JSON input schema, example and x402 payment steps. Does not execute the service or authorize payment.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Exact service name from via_list_services"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "via_ai_chat",
+      "description": "Run one chat completion on a VIA open-weight model that is on sale. Model ids and per-token prices: GET https://via-router.floot.app/_api/v1/models (the only source; an empty list means no model is on sale and requests are refused with nothing charged). Paid from prepaid VIA credit sent as the x-credit-token connection header (a minimum per request applies only where the model lists one); an empty answer is not charged. No key yet: create a VIA account at https://via-router.floot.app/credits, add credit by card (Apple Pay, Google Pay, Link where available, no fee) and use the account's key.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "description": "Model id or alias from GET /_api/v1/models"
+          },
+          "messages": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "system",
+                    "user",
+                    "assistant"
+                  ]
+                },
+                "content": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "role",
+                "content"
+              ]
+            }
+          },
+          "max_tokens": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8192,
+            "description": "Billed basis for output (use >= 512 for reasoning models)"
+          },
+          "temperature": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "requestId": {
+            "type": "string",
+            "description": "Optional UUID; reuse only to retry the identical request without a second charge"
+          }
+        },
+        "required": [
+          "model",
+          "messages"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "via_extract_web_lite",
+      "description": "Web Text Lite: extract clean text, title and headings from a public HTML or plain-text page (up to 1 MiB, max 10000 characters; no PDF, OCR, JavaScript rendering or links) for 0.001 USDC on Base via x402. PDF URLs are refused before payment; use via_extract_page (0.02 USDC) for PDFs. Nothing is charged if extraction fails. Payment is only made after buyer approval.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Public HTML or plain-text page; not a PDF"
+          },
+          "maxChars": {
+            "type": "integer",
+            "minimum": 500,
+            "maximum": 10000,
+            "default": 10000
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "via_extract_page",
+      "description": "Extract structured text from a public web page or text-based PDF for 0.02 USDC on Base via x402. Limits: one public URL up to 5 MiB; default 30,000 output characters (maxChars 500-100,000); no OCR (scanned PDFs without a text layer) or JavaScript rendering. Failed extractions are not settled. Payment is only made after buyer approval.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "maxChars": {
+            "type": "integer",
+            "minimum": 500,
+            "maximum": 100000
+          },
+          "includeLinks": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "via_api_compare",
+      "description": "Only compare APIs and software-service providers for a buyer task (e.g. OCR, extraction, translation, scraping). NOT for general research, travel planning, legal/ISO standards analysis or document analysis. For other intents, first use free via_list_services to find a suitable VIA service; do not pay for an unrelated comparison. Pay 0.01 USDC on Base with an authorized x402 wallet, or 0.01 USD of prepaid VIA credit if your MCP connection has an x-credit-token header. Prepaid calls require requestId: a fresh UUID per task, reused only to retry the same task without another debit. Returns a recommendation and alternatives. Supplier purchase is separate.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "intent": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 500
+          },
+          "country": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}$",
+            "default": "US"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "pt",
+              "pt-BR",
+              "es",
+              "fr",
+              "it",
+              "de"
+            ],
+            "default": "en"
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Required for prepaid credit. New UUID per task; preserve it for retries of identical input."
+          }
+        },
+        "required": [
+          "intent"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "via_one_call_quote",
+      "description": "Get an unsigned quote for a VIA-owned tool only. No supplier purchase or external execution. Proceed only if ok and executionEnabled are true.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "task": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 1000
+          },
+          "maxUsdc": {
+            "type": "string",
+            "pattern": "^(0|[1-9]\\d*)(\\.\\d{1,6})?$",
+            "description": "Maximum approved total in USDC, including supplier and VIA margin."
+          },
+          "orderId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Private client-generated UUIDv4. Required for execution; preserve it and the exact body for payment retry and recovery."
+          }
+        },
+        "required": [
+          "task",
+          "maxUsdc"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "via_one_call",
+      "description": "Execute a VIA-owned tool only. Get the live x402 payment offer first and retry the identical task, budget and private orderId with buyer authorization. No supplier execution, automatic signing or financial retry.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "task": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 1000
+          },
+          "maxUsdc": {
+            "type": "string",
+            "pattern": "^(0|[1-9]\\d*)(\\.\\d{1,6})?$",
+            "description": "Maximum approved total in USDC, including supplier and VIA margin."
+          },
+          "orderId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Private client-generated UUIDv4. Required for execution; preserve it and the exact body for payment retry and recovery."
+          }
+        },
+        "required": [
+          "task",
+          "maxUsdc",
+          "orderId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "via_one_call_status",
+      "description": "Free status/recovery lookup for an external Transit order using its private UUIDv4. If retryAfterSeconds is present, wait before repeating this status lookup only. Delivered results may include the original x402 receipt in _meta. Never submits payment. Does not cover VIA-owned service receipts; 404 is not proof that a payment did not occur.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Private client-generated UUIDv4. Required for execution; preserve it and the exact body for payment retry and recovery."
+          }
+        },
+        "required": [
+          "orderId"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "app.floot.via-router/via-gateway",
+    "version": "1.3.1",
+    "remoteUrl": "https://via-router.floot.app/_api/mcp",
+    "publishedAt": "2026-12-05T00:57:36.240321Z",
+    "fetchedAt": "2026-12-05T10:27:05.626Z",
+    "toolsSha256": "73b8941ee38c679b02000cd716159df1bba084a5d40bc018db972145f4cdf8ea"
+  }
+}

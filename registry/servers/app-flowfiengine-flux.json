@@ -1,0 +1,101 @@
+{
+  "$schema": "../schema.json",
+  "name": "app.flowfiengine/flux",
+  "title": "FLUX by FlowFi",
+  "category": "AI, LLMs & Agents",
+  "description": "Solana token safety check before a trade, what's moving, Early Radar. Agents pay per answer (x402).",
+  "repository": "https://github.com/flowfiengine/Flowfi-Public",
+  "tools": [
+    {
+      "name": "whats_moving",
+      "description": "The projects on FlowFi's LIVE map right now, ranked by capital flow in the last hour, with the Firewall's verdict on each. Solana. Free: 15 minutes delayed.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "How many projects (1-10, default 5)."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "check_project",
+      "description": "FlowFi's three checks on one Solana project by its contract address: capital flow, social attention and security check (the Firewall's verdict), plus liquidity against market cap.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "description": "The project's Solana contract address (mint)."
+          }
+        },
+        "required": [
+          "address"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "results",
+      "description": "FlowFi's track record as the Results page shows it: CAUGHT, then LIVE on the map, then 2x+ from FlowFi's first detection (LIVE projects only; rugs excluded).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "early_radar",
+      "description": "Projects on FlowFi's Early Radar, before they reach the LIVE map, real-time. Paid: a FlowFi API key or $0.01 over x402.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "How many projects (1-10, default 5)."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "check_trade",
+      "description": "Safety check before buying a Solana token: GO, CAUTION or STOP for this size, with the reasons (mint and freeze authority, holder concentration, liquidity, price impact of the size on Jupiter's best route, FlowFi's exclusion list and project check). Real-time, read only: it never places a trade. Paid: a FlowFi API key or $0.02 over x402.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "description": "The token's Solana contract address (mint)."
+          },
+          "amount_usd": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100000,
+            "description": "The buy size in US dollars, 1 to 100000 (default 100; outside that range it is clamped, and the answer's amountUsd says which size was checked)."
+          }
+        },
+        "required": [
+          "address"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "app.flowfiengine/flux",
+    "version": "1.0.2",
+    "remoteUrl": "https://flowfiengine.app/api/mcp",
+    "publishedAt": "2026-12-02T15:47:49.910938Z",
+    "fetchedAt": "2026-12-03T00:12:04.473Z",
+    "toolsSha256": "fdd55c617b913ca673c72ed5e6e502e14f12fa3313d9ed906166f6dde7000815"
+  }
+}

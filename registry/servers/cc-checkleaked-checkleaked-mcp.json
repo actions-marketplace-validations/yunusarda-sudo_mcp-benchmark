@@ -4,54 +4,99 @@
   "title": "CheckLeaked",
   "category": "Databases & Storage",
   "description": "Search breach databases, crack hashes, run OSINT lookups, and monitor accounts via CheckLeaked.cc.",
+  "repository": "https://github.com/eduair94/CheckLeakedCC",
   "tools": [
     {
-      "name": "checkleaked_site_faq",
-      "description": "CheckLeaked.cc FAQ: how the service works, plans, payments, API keys, accounts, privacy. Optional keyword query. No API key needed.",
+      "name": "checkleaked_site_info_get",
+      "description": "Facts about the CheckLeaked.cc service itself, chosen with `topic`: about (default) = { stats: { searches, indexedRecords }, pages: [{ name, url, what }] }: two public counters and the site's pages (search, pricing, FAQ, LeakRadar, Deep Search, developers and AI setup, bots, breach catalog, news, changelog, redeem, contact) with what each is for. plans = { plans: [{ plan, name, priceUSD, durationDays, lookupsPerDay, trackingSlots, searchTypes, subscription }], pricingPage }, to tell a user which plan a search type or volume needs (the connected account's own plan comes from checkleaked_account_get). faq = FAQ answers (how searches work, payments, API keys, accounts, privacy) best matching `query`, at most 8: { matches: [{ q, a }], faqPage }. briefing = the latest daily cybersecurity briefing, security news rather than breach data: { date, title, summary, keyTakeaways, stories, url }, translated with `lang`. changelog = recent product changes to CheckLeaked, newest first: { entries: [{ date, kind, area, title, body }], changelogPage }, `limit` 1-10. Breach data lives in checkleaked_site_breach_search / checkleaked_site_breach_get. No API key, no credits.",
       "inputSchema": {
         "type": "object",
         "properties": {
+          "topic": {
+            "type": "string",
+            "enum": [
+              "about",
+              "plans",
+              "faq",
+              "briefing",
+              "changelog"
+            ],
+            "description": "about (default), plans, faq, briefing or changelog"
+          },
           "query": {
             "type": "string",
             "maxLength": 200,
-            "description": "Keywords to look for (optional)"
+            "description": "faq: keywords to look for (optional; omit for the first 8 answers)"
+          },
+          "lang": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 5,
+            "description": "briefing: language code (es, fr, de, ...) for a translated briefing"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "changelog: how many entries, 1-10 (default 5)"
           }
         },
         "additionalProperties": false,
         "$schema": "http://json-schema.org/draft-07/schema#"
-      }
-    },
-    {
-      "name": "checkleaked_site_plans",
-      "description": "CheckLeaked.cc plans and prices (USD): daily lookups, duration, tracking slots, search types. No API key needed.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {}
       }
     },
     {
       "name": "checkleaked_site_breach_search",
-      "description": "Search the PUBLIC breach catalog by company name or domain (metadata only, never anyone's data). No API key needed.",
+      "description": "Find breaches in the public breach catalog (which companies were breached, when, how many accounts, which data types). Filter by company name or domain, or omit `query` and sort to list e.g. the largest (sortBy=PwnCount) or most recently added (sortBy=AddedDate) breaches. Paginated; returns { total, page, items: [{ name, title, domain, breachDate, addedDate, accounts, dataClasses, sources, url, summary }] }; the full record of one comes from checkleaked_site_breach_get. Catalog metadata only: to check whether a specific email, username or password was exposed use checkleaked_leaks_search or checkleaked_exposure_check. No API key, no credits.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "query": {
             "type": "string",
-            "minLength": 2,
             "maxLength": 80,
-            "description": "Company name or domain, e.g. linkedin"
+            "description": "Company name or domain to match, e.g. linkedin or adobe.com. Omit to list the whole catalog in `sortBy` order"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "1-based page (default 1)"
+          },
+          "itemsPerPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Breaches per page, max 50 (default 10)"
+          },
+          "sortBy": {
+            "type": "string",
+            "enum": [
+              "ModifiedDate",
+              "BreachDate",
+              "AddedDate",
+              "PwnCount",
+              "Name",
+              "Domain"
+            ],
+            "description": "Sort field: PwnCount = size, BreachDate = when it happened, AddedDate = when it was catalogued (default ModifiedDate)"
+          },
+          "sortDesc": {
+            "type": "boolean",
+            "description": "Descending order (default true)"
+          },
+          "lang": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 5,
+            "description": "Language code (es, fr, de, …) for translated descriptions where cached"
           }
         },
-        "required": [
-          "query"
-        ],
         "additionalProperties": false,
         "$schema": "http://json-schema.org/draft-07/schema#"
       }
     },
     {
-      "name": "checkleaked_site_breach",
-      "description": "Details of one PUBLIC breach by its catalog name (from checkleaked_site_breach_search): dates, accounts, exposed data types, description. No API key needed.",
+      "name": "checkleaked_site_breach_get",
+      "description": "Full public record of ONE catalogued breach by its exact catalog name (as returned by checkleaked_site_breach_search, or a `sources` Name in a checkleaked_leaks_search result): { name, title, domain, breachDate, addedDate, accounts, dataClasses, sources, verified, description, url }. No API key, no credits.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -59,852 +104,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 120,
-            "description": "Breach name as in the catalog, e.g. LinkedIn"
-          }
-        },
-        "required": [
-          "name"
-        ],
-        "additionalProperties": false,
-        "$schema": "http://json-schema.org/draft-07/schema#"
-      }
-    },
-    {
-      "name": "checkleaked_site_latest_breach",
-      "description": "The most recently added public breach. No API key needed.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {}
-      }
-    },
-    {
-      "name": "checkleaked_site_briefing",
-      "description": "Today's CheckLeaked.cc cybersecurity briefing: title, summary, key takeaways, story titles, link. No API key needed.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {}
-      }
-    },
-    {
-      "name": "checkleaked_site_changelog",
-      "description": "Recent CheckLeaked.cc changelog entries (what is new or fixed). No API key needed.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "limit": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 10,
-            "description": "How many entries (default 5)"
-          }
-        },
-        "additionalProperties": false,
-        "$schema": "http://json-schema.org/draft-07/schema#"
-      }
-    },
-    {
-      "name": "checkleaked_site_stats",
-      "description": "Public CheckLeaked.cc numbers: total searches served and indexed breach records. No API key needed.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {}
-      }
-    },
-    {
-      "name": "checkleaked_site_pages",
-      "description": "Useful CheckLeaked.cc pages with what each one is for. No API key needed.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {}
-      }
-    },
-    {
-      "name": "checkleaked_verify_auth",
-      "description": "Verify the API key is valid and return subscription info (role, expiration date)",
-      "inputSchema": {
-        "type": "object",
-        "properties": {}
-      }
-    },
-    {
-      "name": "checkleaked_ping",
-      "description": "Health check — verify API connectivity and key validity",
-      "inputSchema": {
-        "type": "object",
-        "properties": {}
-      }
-    },
-    {
-      "name": "checkleaked_leak_check",
-      "description": "Search the LeakCheck breach database. Supports types: auto, email, username, keyword, domain, phone, hash, password, origin, phash. Legacy: mass, login, pass_email, domain_email, pass_login.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "check": {
-            "type": "string",
-            "minLength": 3,
-            "description": "The value to search for (email, username, domain, phone, etc.)"
-          },
-          "type": {
-            "type": "string",
-            "enum": [
-              "auto",
-              "email",
-              "username",
-              "keyword",
-              "domain",
-              "phone",
-              "hash",
-              "password",
-              "origin",
-              "phash",
-              "mass",
-              "login",
-              "pass_email",
-              "domain_email",
-              "pass_login"
-            ],
-            "description": "Search type"
-          },
-          "key": {
-            "type": "string",
-            "description": "Optional custom LeakCheck API key"
-          }
-        },
-        "required": [
-          "check",
-          "type"
-        ],
-        "additionalProperties": false,
-        "$schema": "http://json-schema.org/draft-07/schema#"
-      }
-    },
-    {
-      "name": "checkleaked_dehashed",
-      "description": "Search the Dehashed breach database by email, username, ip_address, name, address, phone, vin, or free-text",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "entry": {
-            "type": "string",
-            "minLength": 4,
-            "maxLength": 50,
-            "description": "The value to search for"
-          },
-          "type": {
-            "type": "string",
-            "enum": [
-              "email",
-              "username",
-              "ip_address",
-              "name",
-              "address",
-              "phone",
-              "vin",
-              "free"
-            ],
-            "description": "Field type to search in. Use 'free' for unrestricted search."
-          },
-          "page": {
-            "type": "integer",
-            "minimum": 1,
-            "default": 1,
-            "description": "Page number (default 1)"
-          }
-        },
-        "required": [
-          "entry",
-          "type"
-        ],
-        "additionalProperties": false,
-        "$schema": "http://json-schema.org/draft-07/schema#"
-      }
-    },
-    {
-      "name": "checkleaked_experimental",
-      "description": "Search experimental / Snusbase databases by username, mass, email, lastip, password, name, or hash",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "entry": {
-            "type": "string",
-            "minLength": 4,
-            "maxLength": 50,
-            "description": "The value to search for"
-          },
-          "type": {
-            "type": "string",
-            "enum": [
-              "username",
-              "mass",
-              "email",
-              "lastip",
-              "password",
-              "name",
-              "hash"
-            ],
-            "description": "Field type to search. 'mass' searches all fields."
-          }
-        },
-        "required": [
-          "entry",
-          "type"
-        ],
-        "additionalProperties": false,
-        "$schema": "http://json-schema.org/draft-07/schema#"
-      }
-    },
-    {
-      "name": "checkleaked_crack_hash",
-      "description": "Crack a password hash (MD5, SHA1, SHA256, NTLM, etc.) using rainbow tables and breach data",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "hash": {
-            "type": "string",
-            "minLength": 4,
-            "maxLength": 100,
-            "description": "The hash string to crack"
-          }
-        },
-        "required": [
-          "hash"
-        ],
-        "additionalProperties": false,
-        "$schema": "http://json-schema.org/draft-07/schema#"
-      }
-    },
-    {
-      "name": "checkleaked_ip_lookup",
-      "description": "Get geolocation, ISP, and network info for an IP address. Omit IP to look up your own.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "ip": {
-            "type": "string",
-            "description": "IP address to look up (omit to use your own)"
-          }
-        },
-        "additionalProperties": false,
-        "$schema": "http://json-schema.org/draft-07/schema#"
-      }
-    },
-    {
-      "name": "checkleaked_ghunt",
-      "description": "OSINT lookup on a Gmail address via Google Hunt — profile info, linked services, profile picture. Requires Pro/Plus subscription.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "email": {
-            "type": "string",
-            "format": "email",
-            "description": "Gmail address to investigate"
-          }
-        },
-        "required": [
-          "email"
-        ],
-        "additionalProperties": false,
-        "$schema": "http://json-schema.org/draft-07/schema#"
-      }
-    },
-    {
-      "name": "checkleaked_tracking_new",
-      "description": "Create a new tracking entry to monitor for future data breaches",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "entry": {
-            "type": "string",
-            "description": "Value to track (email, username, or domain)"
-          },
-          "type": {
-            "type": "string",
-            "enum": [
-              "email",
-              "username",
-              "domain"
-            ],
-            "description": "Type of entry to track"
-          }
-        },
-        "required": [
-          "entry",
-          "type"
-        ],
-        "additionalProperties": false,
-        "$schema": "http://json-schema.org/draft-07/schema#"
-      }
-    },
-    {
-      "name": "checkleaked_tracking_delete",
-      "description": "Delete a tracking entry by ID",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "Tracking entry ID to remove"
-          }
-        },
-        "required": [
-          "id"
-        ],
-        "additionalProperties": false,
-        "$schema": "http://json-schema.org/draft-07/schema#"
-      }
-    },
-    {
-      "name": "checkleaked_tracking_limits",
-      "description": "Get your tracking limits (max entries, current usage)",
-      "inputSchema": {
-        "type": "object",
-        "properties": {}
-      }
-    },
-    {
-      "name": "checkleaked_tracking_entries",
-      "description": "List all tracking entries for the authenticated user",
-      "inputSchema": {
-        "type": "object",
-        "properties": {}
-      }
-    },
-    {
-      "name": "checkleaked_tracking_history",
-      "description": "Get breach history for a specific tracking entry",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "Tracking entry ID"
-          }
-        },
-        "required": [
-          "id"
-        ],
-        "additionalProperties": false,
-        "$schema": "http://json-schema.org/draft-07/schema#"
-      }
-    },
-    {
-      "name": "checkleaked_tracking_result",
-      "description": "Get the detailed result for a specific tracking history entry",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "Tracking history entry ID"
-          }
-        },
-        "required": [
-          "id"
-        ],
-        "additionalProperties": false,
-        "$schema": "http://json-schema.org/draft-07/schema#"
-      }
-    },
-    {
-      "name": "checkleaked_tracking_clean",
-      "description": "Remove stale or invalid tracking entries from your account",
-      "inputSchema": {
-        "type": "object",
-        "properties": {}
-      }
-    },
-    {
-      "name": "checkleaked_leakradar_raw_search",
-      "description": "Search the raw stealer-log corpus. Returns matching BLOCKS, each addressed by container_id + entry_path + seq. Step 1 of the raw flow — feed a result into checkleaked_leakradar_raw_part to read the actual leaked data. Provide `q` and/or at least one filter (container_id, exts, categories, file_name). Costs credits (Plus/Pro).",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "q": {
-            "type": "string",
-            "description": "Full-text query matched inside raw blocks"
-          },
-          "container_id": {
-            "type": "integer",
-            "description": "Restrict to a single container id"
-          },
-          "exts": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "File extensions to include (no leading dot)"
-          },
-          "categories": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Raw file categories to include, e.g. ['stealer-logs']"
-          },
-          "file_name": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Case-insensitive wildcards the entry name must match"
-          },
-          "page": {
-            "type": "integer",
-            "minimum": 1,
-            "description": "1-based page index (default 1)"
-          },
-          "page_size": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 100,
-            "description": "Items per page, max 100 (default 10)"
-          },
-          "cursor": {
-            "type": "string",
-            "description": "Opaque next_cursor from a previous response for deep pagination"
-          },
-          "auto_unlock": {
-            "type": "boolean",
-            "description": "Unlock masked rows in this page (default true, costs a credit). Set false for a masked preview."
-          }
-        },
-        "additionalProperties": false,
-        "$schema": "http://json-schema.org/draft-07/schema#"
-      }
-    },
-    {
-      "name": "checkleaked_leakradar_raw_parts",
-      "description": "List the sequential blocks (parts) available for one raw entry, so you can page through a large file and pick a seq to read. Uses container_id + entry_path from a raw search result.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "container_id": {
-            "type": "integer",
-            "description": "Container id from a raw search result"
-          },
-          "entry_path": {
-            "type": "string",
-            "description": "Entry path from a raw search result"
-          },
-          "page": {
-            "type": "integer",
-            "minimum": 1,
-            "description": "1-based page index (default 1)"
-          },
-          "page_size": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 1000,
-            "description": "Blocks per page, max 1000 (default 100)"
-          }
-        },
-        "required": [
-          "container_id",
-          "entry_path"
-        ],
-        "additionalProperties": false,
-        "$schema": "http://json-schema.org/draft-07/schema#"
-      }
-    },
-    {
-      "name": "checkleaked_leakradar_raw_part",
-      "description": "Read the content of ONE specific raw block by container_id + entry_path + seq — this is how you see the actual leaked data for a single hit. If the block is locked the text comes back redacted (censored=true, █); auto_unlock=true (default) reveals the plaintext and costs a credit.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "container_id": {
-            "type": "integer",
-            "description": "Container id of the block"
-          },
-          "entry_path": {
-            "type": "string",
-            "description": "Entry path of the block"
-          },
-          "seq": {
-            "type": "integer",
-            "minimum": 0,
-            "description": "Sequential block number to fetch"
-          },
-          "trim_overlap": {
-            "type": "boolean",
-            "description": "Strip the overlap prefix carried over from the previous block"
-          },
-          "overlap_chars": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 8192,
-            "description": "Overlap size in characters (default 256)"
-          },
-          "auto_unlock": {
-            "type": "boolean",
-            "description": "Unlock and return plaintext (default true, costs a credit). Set false to get the redacted block."
-          }
-        },
-        "required": [
-          "container_id",
-          "entry_path",
-          "seq"
-        ],
-        "additionalProperties": false,
-        "$schema": "http://json-schema.org/draft-07/schema#"
-      }
-    },
-    {
-      "name": "checkleaked_leakradar_raw_search_lines",
-      "description": "Search raw stealer logs, unlock the matched blocks, and return the parsed leak records matching the query in one call. Use this instead of raw_search+raw_part when you want the actual credentials/cookies rather than block metadata. Pro plan; costs 1 credit per call.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "q": {
-            "type": "string",
-            "description": "Full-text query matched inside raw blocks. Required."
-          },
-          "max_hits": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 100,
-            "description": "Blocks to unlock and parse (default 100). Each costs an upstream fetch."
-          },
-          "case_sensitive": {
-            "type": "boolean",
-            "description": "Match q case-sensitively (default false)."
-          },
-          "context_lines": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 10,
-            "description": "Context lines for unknown-format blocks (default 0)."
-          },
-          "categories": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Raw file categories to include, e.g. ['stealer-logs']"
-          },
-          "file_name": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Case-insensitive wildcards the entry name must match"
-          },
-          "cursor": {
-            "type": "string",
-            "description": "Cursor from a previous response (search.next_cursor)"
-          }
-        },
-        "required": [
-          "q"
-        ],
-        "additionalProperties": false,
-        "$schema": "http://json-schema.org/draft-07/schema#"
-      }
-    },
-    {
-      "name": "checkleaked_leakradar_email_search",
-      "description": "Search credential leaks for an email address or username. Masked rows auto-unlock by default (costs credits); set auto_unlock=false for a masked preview. Costs credits (Plus/Pro).",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "email": {
-            "type": "string",
-            "description": "Email address or username to search"
-          },
-          "is_email": {
-            "type": "boolean",
-            "description": "true=email only, false=username only, omit=both"
-          },
-          "page": {
-            "type": "integer",
-            "minimum": 1,
-            "description": "1-based page index (default 1)"
-          },
-          "page_size": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 50,
-            "description": "Items per page, max 50 (default 50)"
-          },
-          "auto_unlock": {
-            "type": "boolean",
-            "description": "Auto-unlock masked rows (default true, costs credits)"
-          }
-        },
-        "required": [
-          "email"
-        ],
-        "additionalProperties": false,
-        "$schema": "http://json-schema.org/draft-07/schema#"
-      }
-    },
-    {
-      "name": "checkleaked_leakradar_advanced_search",
-      "description": "Advanced credential-leak search with structured filters (username/password/url/email facets, strength, date window). Each field is an array; set force_and=true for AND within a field. Costs credits (Plus/Pro).",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "username": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Username must contain"
-          },
-          "password": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Password must contain"
-          },
-          "url_domain": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "URL domain must contain"
-          },
-          "url_host": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "URL host must contain"
-          },
-          "email_domain": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Email domain must contain"
-          },
-          "email_host": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Email host must contain"
-          },
-          "password_strength": {
-            "type": "string",
-            "enum": [
-              "too_weak",
-              "weak",
-              "medium",
-              "strong"
-            ],
-            "description": "Filter by password strength category"
-          },
-          "added_from": {
-            "type": "string",
-            "description": "Only leaks indexed on/after this ISO datetime"
-          },
-          "added_to": {
-            "type": "string",
-            "description": "Only leaks indexed on/before this ISO datetime"
-          },
-          "force_and": {
-            "type": "boolean",
-            "description": "Require all values within each field (AND)"
-          },
-          "page": {
-            "type": "integer",
-            "minimum": 1,
-            "description": "1-based page index (default 1)"
-          },
-          "page_size": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 50,
-            "description": "Items per page, max 50 (default 50)"
-          }
-        },
-        "additionalProperties": false,
-        "$schema": "http://json-schema.org/draft-07/schema#"
-      }
-    },
-    {
-      "name": "checkleaked_leakradar_domain_summary",
-      "description": "Aggregate breach exposure for a domain (employees / customers / third-parties counts). Use light=true for just the headline counts.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "domain": {
-            "type": "string",
-            "description": "Domain to summarize, e.g. example.com"
-          },
-          "light": {
-            "type": "boolean",
-            "description": "Return only headline counts"
-          }
-        },
-        "required": [
-          "domain"
-        ],
-        "additionalProperties": false,
-        "$schema": "http://json-schema.org/draft-07/schema#"
-      }
-    },
-    {
-      "name": "checkleaked_leakradar_dark_web_search",
-      "description": "Search indexed dark-web forum/market posts by a simple query or advanced field filters. Requires Plus/Pro. Costs credits.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "query": {
-            "type": "string",
-            "description": "Global search term (simple mode)"
-          },
-          "title": {
-            "type": "string",
-            "description": "Search in title only (advanced mode)"
-          },
-          "content": {
-            "type": "string",
-            "description": "Search in content only (advanced mode)"
-          },
-          "author": {
-            "type": "string",
-            "description": "Exact author match (advanced mode)"
-          },
-          "page": {
-            "type": "integer",
-            "minimum": 1,
-            "description": "1-based page index (default 1)"
-          },
-          "page_size": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 100,
-            "description": "Items per page, max 100 (default 25)"
-          }
-        },
-        "additionalProperties": false,
-        "$schema": "http://json-schema.org/draft-07/schema#"
-      }
-    },
-    {
-      "name": "checkleaked_leakradar_pwned",
-      "description": "Check whether a password appears in breach data. Send `password` (hashed server-side, never logged) OR a precomputed uppercase 40-char `sha1`. Returns { pwned, count }.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "password": {
-            "type": "string",
-            "description": "Plaintext password to check"
-          },
-          "sha1": {
-            "type": "string",
-            "description": "Uppercase 40-char SHA-1 hex (alternative to password)"
-          }
-        },
-        "additionalProperties": false,
-        "$schema": "http://json-schema.org/draft-07/schema#"
-      }
-    },
-    {
-      "name": "checkleaked_leakradar_password_range",
-      "description": "Return the breach-occurrence range for a SHA-1 hash prefix (>=5 hex chars) — a low-cost k-anonymity building block. Never send the full hash.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "prefix": {
-            "type": "string",
-            "minLength": 5,
-            "description": "SHA-1 hash prefix, at least 5 hex chars"
-          },
-          "limit": {
-            "type": "integer",
-            "minimum": 1,
-            "description": "Max suffixes to return"
-          },
-          "suffix_only": {
-            "type": "boolean",
-            "description": "Return only suffixes (omit counts)"
-          }
-        },
-        "required": [
-          "prefix"
-        ],
-        "additionalProperties": false,
-        "$schema": "http://json-schema.org/draft-07/schema#"
-      }
-    },
-    {
-      "name": "checkleaked_leakradar_unlock",
-      "description": "Unlock specific leak records by their ids (from a search result's items[].id). Charged per record unlocked; ids already unlocked account-wide are claimed at no charge.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "leak_ids": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "minItems": 1,
-            "description": "Leak document ids to unlock"
-          },
-          "target_list_id": {
-            "type": "integer",
-            "description": "Optional list id to assign the unlocked items to"
-          }
-        },
-        "required": [
-          "leak_ids"
-        ],
-        "additionalProperties": false,
-        "$schema": "http://json-schema.org/draft-07/schema#"
-      }
-    },
-    {
-      "name": "checkleaked_leakradar_task_status",
-      "description": "Get the status of a LeakRadar background task (async unlock / export). Poll until completed / running=false.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "Task id returned by an async endpoint"
-          }
-        },
-        "required": [
-          "id"
-        ],
-        "additionalProperties": false,
-        "$schema": "http://json-schema.org/draft-07/schema#"
-      }
-    },
-    {
-      "name": "checkleaked_domain_whois",
-      "description": "WHOIS / registration lookup for a domain — registrar, creation/expiry dates, name servers, status. Uses your API key.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "domain": {
-            "type": "string",
-            "minLength": 1,
-            "description": "Domain to look up, e.g. example.com"
-          }
-        },
-        "required": [
-          "domain"
-        ],
-        "additionalProperties": false,
-        "$schema": "http://json-schema.org/draft-07/schema#"
-      }
-    },
-    {
-      "name": "checkleaked_breach_info",
-      "description": "Registry record for ONE breach by name (HIBP-style: Name, Title, Domain, BreachDate, PwnCount, DataClasses, Description, Sources). Open route, no credits. Pass `lang` for a translated description.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "minLength": 1,
-            "description": "Breach name as listed in the registry, e.g. Adobe, LinkedIn"
+            "description": "Catalog name exactly as listed by checkleaked_site_breach_search, e.g. LinkedIn or Adobe"
           },
           "lang": {
             "type": "string",
@@ -921,67 +121,75 @@
       }
     },
     {
-      "name": "checkleaked_breaches_search",
-      "description": "Search the breach registry by name/domain/description. Paginated; returns { items, total }. Open route, no credits.",
+      "name": "checkleaked_account_get",
+      "description": "The connected account: confirms the API key is accepted and returns { plan, lookups: { limit, used, remaining }, message: \"Pong\", time } (plan is free / plus / pro, with \"(Unlock Role)\" when an Unlock pass is active; lookups are today's searches). A missing, wrong or revoked key comes back as an Unauthorized error. Call it at the start of a session, or when a tool fails with an auth or limit error; what each plan includes comes from checkleaked_site_info_get (topic=plans). No credits.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "checkleaked_leaks_search",
+      "description": "Find the leaked records (breach-dump rows) that contain an email, username, phone, domain, name, address, IP, password or hash, in one of three breach indices chosen with `source`. leakcheck (default, start here): LeakCheck merged with HIBP breach names; returns { found, foundWithPass, results: [{ email, username, password, name, phone, ip, address, dob, sources: [{ Name, BreachDate }] }] }. Free plan: email and username only, every other field masked; Plus adds phone and password, Pro every type, both unmasked. dehashed: for a person's full name, a street address, an IP, a vehicle VIN or plate, or a crypto address; returns { entries: [...], results, pages, page } (pass `page`). Live queries need Plus or Pro. snusbase: reverse pivots: every account that used a password or password hash, or last logged in from an IP (lastip); passwords and hashes masked below Plus. Each search uses one daily lookup only when something is found (see checkleaked_account_get for lookups left). Not for: logins captured by infostealer malware (checkleaked_stealer_search), a yes/no that never sends the value (checkleaked_exposure_check), or breach metadata by company (checkleaked_site_breach_search).",
       "inputSchema": {
         "type": "object",
         "properties": {
-          "search": {
+          "query": {
             "type": "string",
-            "description": "Free-text filter matched against name, domain and description"
+            "minLength": 3,
+            "maxLength": 320,
+            "description": "Value to look up (an email, username, phone, domain, name, address, IP, password or hash). dehashed and snusbase take 4-50 characters"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "leakcheck",
+              "dehashed",
+              "snusbase"
+            ],
+            "description": "Breach index: leakcheck (default), dehashed or snusbase"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "email",
+              "username",
+              "phone",
+              "domain",
+              "origin",
+              "keyword",
+              "password",
+              "email_hash",
+              "password_hash",
+              "name",
+              "address",
+              "ip_address",
+              "vin",
+              "license_plate",
+              "cryptocurrency_address",
+              "free",
+              "lastip",
+              "email_prefix"
+            ],
+            "description": "What `query` is; each source accepts its own set. leakcheck: auto (default, detects email/phone/hash/username), email, username, phone, domain (every account on that email domain), origin (credentials leaked FROM that website), keyword (substring), password, email_hash (SHA-256 of an email, may be cut to 24 chars), password_hash (SHA-256). dehashed (required): email, username, phone, name, address, ip_address, vin, license_plate, cryptocurrency_address, free (raw query across all fields). snusbase (required): email, username, name, password, password_hash, lastip (last login IP), email_prefix (emails starting with `query`)"
           },
           "page": {
             "type": "integer",
             "minimum": 1,
-            "description": "1-based page (default 1)"
-          },
-          "itemsPerPage": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 100,
-            "description": "Rows per page, max 100 (default 20)"
-          },
-          "sortBy": {
-            "type": "string",
-            "description": "Sort field: ModifiedDate (default), BreachDate, AddedDate, PwnCount, Name, Domain"
-          },
-          "sortDesc": {
-            "type": "boolean",
-            "description": "Sort descending (default true)"
-          },
-          "lang": {
-            "type": "string",
-            "minLength": 2,
-            "maxLength": 5,
-            "description": "Language code for translated descriptions (cache-only)"
-          }
-        },
-        "additionalProperties": false,
-        "$schema": "http://json-schema.org/draft-07/schema#"
-      }
-    },
-    {
-      "name": "checkleaked_pwned_password",
-      "description": "Check whether a password appears in known breaches WITHOUT sending it: the SHA-1 is computed inside the MCP process, only its first 5 hex chars are sent (k-anonymity range query, HIBP-style) and the suffix is matched locally. Returns { pwned, count, prefix }. Free public route, no credits; the password and its full hash never appear in the output.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "password": {
-            "type": "string",
-            "minLength": 1,
-            "description": "Password to check (never leaves this process)"
+            "description": "Result page, 1-based; dehashed only (see `pages` in its response)"
           }
         },
         "required": [
-          "password"
+          "query"
         ],
         "additionalProperties": false,
         "$schema": "http://json-schema.org/draft-07/schema#"
       }
     },
     {
-      "name": "checkleaked_email_breach_kanon",
-      "description": "Free breach teaser for an email address WITHOUT sending the address: SHA-256 of the lowercased, trimmed email is computed inside the MCP process and only its first 24 hex chars are sent. Returns { found, sources[], fields[] } — no passwords or records (use checkleaked_leak_check for full results). No credits; the email is never echoed.",
+      "name": "checkleaked_exposure_check",
+      "description": "Privacy-first yes/no exposure check that never sends the value: the hash is computed inside this MCP process and only a short prefix leaves it. Give exactly one of: `email` -> { found, sources[], fields[] } (which breaches hold it and which data types leaked, no records; SHA-256 prefix of 24 hex chars sent); `password` or `sha1` -> { pwned, count, prefix } (5-char SHA-1 prefix sent, suffix matched locally), against the public HIBP Pwned Passwords list (corpus=hibp, default) or the LeakRadar infostealer password corpus (corpus=stealer). No credits, every plan; the value and its full hash never appear in the output. For the leaked records themselves use checkleaked_leaks_search; to turn a hash back into a password use checkleaked_hash_crack.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -989,51 +197,398 @@
             "type": "string",
             "format": "email",
             "description": "Email address to check (hashed locally, never sent)"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Password to check (hashed locally, never sent)"
+          },
+          "sha1": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{40}$",
+            "description": "A password's SHA-1 as 40 hex chars, instead of the password (only its first 5 are sent)"
+          },
+          "corpus": {
+            "type": "string",
+            "enum": [
+              "hibp",
+              "stealer"
+            ],
+            "description": "For a password: hibp = public HIBP Pwned Passwords (default); stealer = passwords captured by infostealer malware (LeakRadar)"
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "checkleaked_hash_crack",
+      "description": "Turn a password hash back into its plaintext by looking it up in a table of hashes already cracked from breach data (no brute force). Takes hex hashes such as MD5, NTLM, SHA-1 or SHA-256. Returns { hash, plain } or a not_found error. Plus/Pro/Unlock; no lookup is spent. To check whether a known password is leaked use checkleaked_exposure_check instead.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "hash": {
+            "type": "string",
+            "minLength": 32,
+            "maxLength": 100,
+            "description": "The hash, at least 32 characters (e.g. a 32-char MD5/NTLM or 40-char SHA-1 hex string)"
           }
         },
         "required": [
-          "email"
+          "hash"
         ],
         "additionalProperties": false,
         "$schema": "http://json-schema.org/draft-07/schema#"
       }
     },
     {
-      "name": "checkleaked_name_insight",
-      "description": "Gender, origin and meaning insight for a personal name found in a leak (offline dictionary + Wikidata/Wikipedia). Open route, no credits.",
+      "name": "checkleaked_stealer_search",
+      "description": "Logins captured by infostealer malware on infected devices (stealer logs). Pick `mode`: sites (default) = report for ONE email: which sites had that person's logins captured, merged from LeakCheck, Snusbase and LeakRadar; { total, partial, sources, sites: [{ host, domain, kind, software, collected, firstSeen, passwordExposed }] }, no passwords; Plus/Pro, one daily lookup when sites are found, free to reopen within 24 h. credentials = the captured credential rows themselves (url, username, password) for ONE email or username, from LeakRadar; every plan. filters = credential rows matching facets instead of one identity (every login for a site via url_domain / url_host, a username or password substring, a password_strength, an indexed-date window; each array ORs its values, force_and=true ANDs them); Plus/Pro. domain = exposure counts for ONE company `domain` (employees, customers, third parties) without credentials; light=true for headline counts; every plan, no credits. unlock = reveal rows that reached you masked, by `leak_ids` (Pro, 1 credit per row newly unlocked), or poll a background unlock by `task_id` (no credits). credentials and filters return { items: [{ id, url, username, password, password_strength, added_at }], total, page }, 1 credit per page that unlocks new rows (repeats within 30 minutes are free). Not for: breach-dump records (checkleaked_leaks_search) or the raw log files (checkleaked_stealer_files_search).",
       "inputSchema": {
         "type": "object",
         "properties": {
-          "name": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "sites",
+              "credentials",
+              "filters",
+              "domain",
+              "unlock"
+            ],
+            "description": "sites (default), credentials, filters, domain or unlock; see the tool description"
+          },
+          "query": {
             "type": "string",
             "minLength": 1,
-            "description": "Given name or full name, e.g. 'Joan Sztejnberg'"
+            "maxLength": 320,
+            "description": "sites: the email, or the SHA-256 hex of the lower-cased email (64 chars, or its first 24). credentials: the email address or username. Required in both"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "email",
+              "hash"
+            ],
+            "description": "sites: email or hash; inferred from the query when omitted"
+          },
+          "is_email": {
+            "type": "boolean",
+            "description": "credentials: true = match only as an email, false = only as a username, omit = both"
+          },
+          "username": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "filters: username must contain"
+          },
+          "password": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "filters: password must contain"
+          },
+          "url_domain": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "filters: domain of the site whose login was captured"
+          },
+          "url_host": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "filters: host of the site whose login was captured"
+          },
+          "email_domain": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "filters: email domain must contain"
+          },
+          "email_host": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "filters: email host must contain"
+          },
+          "password_strength": {
+            "type": "string",
+            "enum": [
+              "too_weak",
+              "weak",
+              "medium",
+              "strong"
+            ],
+            "description": "filters: password strength class"
+          },
+          "added_from": {
+            "type": "string",
+            "description": "filters: only rows indexed on/after this ISO datetime"
+          },
+          "added_to": {
+            "type": "string",
+            "description": "filters: only rows indexed on/before this ISO datetime"
+          },
+          "force_and": {
+            "type": "boolean",
+            "description": "filters: require all values within each field (AND)"
+          },
+          "domain": {
+            "type": "string",
+            "description": "domain: company domain, e.g. example.com (required)"
+          },
+          "light": {
+            "type": "boolean",
+            "description": "domain: headline counts only"
+          },
+          "leak_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "unlock: ids of the masked rows to reveal"
+          },
+          "target_list_id": {
+            "type": "integer",
+            "description": "unlock: with leak_ids, a list id to file the unlocked rows under"
+          },
+          "task_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "unlock: a background task id, to read its status (poll until running=false, then repeat the search)"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "credentials/filters: 1-based page (default 1)"
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "credentials/filters: rows per page, max 50 (default 50)"
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "checkleaked_stealer_files_search",
+      "description": "Search and read the raw stealer-log FILES that checkleaked_stealer_search's rows were parsed from (credential lines, cookies, autofill rows as the malware wrote them). Pick `mode`: lines (default, preferred) = search `q`, unlock the matching blocks and return only the parsed records that match, in one call; 1 credit per call. To read a whole file instead, browse in three steps: blocks = find the file blocks containing `q` or matching the filters, returning their addresses (container_id + entry_path + seq), 1 credit per page that unlocks new blocks; parts = list the sequential blocks of ONE file (container_id + entry_path), metadata only, no credits; read = the text of ONE block (container_id + entry_path + seq), plaintext when auto_unlock=true (default, 1 credit) or redacted (█) when false. Plus/Pro. For structured credential rows by email, username or site use checkleaked_stealer_search instead.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "lines",
+              "blocks",
+              "parts",
+              "read"
+            ],
+            "description": "lines (default), blocks, parts or read; see the tool description"
+          },
+          "q": {
+            "type": "string",
+            "description": "lines/blocks: full-text query matched inside the raw blocks (required for lines)"
+          },
+          "container_id": {
+            "type": "integer",
+            "description": "blocks: restrict to one container. parts/read: the file's container id (required)"
+          },
+          "entry_path": {
+            "type": "string",
+            "description": "parts/read: the file's entry path from a blocks result (required)"
+          },
+          "seq": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "read: the block number to fetch (required)"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "lines/blocks: raw file categories, e.g. ['stealer-logs']"
+          },
+          "file_name": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "lines/blocks: case-insensitive wildcards the entry name must match"
+          },
+          "exts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "blocks: file extensions to include (no leading dot)"
+          },
+          "max_hits": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "lines: blocks to unlock and parse (default 100)"
+          },
+          "case_sensitive": {
+            "type": "boolean",
+            "description": "lines: match q case-sensitively (default false)"
+          },
+          "context_lines": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10,
+            "description": "lines: context lines around unknown-format matches (default 0)"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "lines/blocks: next_cursor from a previous response, for deep pagination"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "blocks/parts: 1-based page (default 1)"
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "description": "blocks: max 50 (default 10); parts: max 1000 (default 100)"
+          },
+          "trim_overlap": {
+            "type": "boolean",
+            "description": "read: strip the overlap carried over from the previous block"
+          },
+          "overlap_chars": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 8192,
+            "description": "read: overlap size in characters (default 256)"
+          },
+          "auto_unlock": {
+            "type": "boolean",
+            "description": "read: unlock and return plaintext (default true, 1 credit); false = redacted block"
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "checkleaked_osint_lookup",
+      "description": "Context about a value that is not a leaked-credential search, chosen with `kind`: ip = geolocation and network owner of an IPv4/IPv6 address (country, city, coordinates, ISP, ASN, WHOIS), e.g. to place a lastip from a breach record; omit `value` for the caller's own address; no credits. whois = a domain's registration record { domain, found, whois } (registrar, created/expiry dates, name servers); no credits. google = Google-account OSINT for a Gmail / Workspace address (GHunt: account id, name, photo, which Google services expose public data); Plus/Pro/Unlock. name = likely gender, origin and meaning of a personal name (dictionary + Wikidata), never a people search; no credits. darkweb = dark-web forum and market posts mentioning `value` (or matching title / content / author), returned as { items: [{ id, title, content, author, source_name, published_at, truncated }], total, page, page_size }; posts, not credentials; pass `post_id` (an id from those items) to read one post in full when it came back truncated; Plus/Pro. To find accounts tied to an IP, a domain or an email use checkleaked_leaks_search; for a domain's infostealer exposure use checkleaked_stealer_search (mode=domain).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "ip",
+              "whois",
+              "google",
+              "name",
+              "darkweb"
+            ],
+            "description": "ip, whois, google, name or darkweb; see the tool description"
+          },
+          "value": {
+            "type": "string",
+            "description": "The IP, domain, Gmail address, personal name or dark-web search term. Required except for kind=ip, and for kind=darkweb when title, content or author is given"
           },
           "lang": {
             "type": "string",
             "minLength": 2,
             "maxLength": 5,
-            "description": "Language code for the answer"
+            "description": "kind=name: language code for the answer"
+          },
+          "title": {
+            "type": "string",
+            "description": "kind=darkweb: search in post titles only"
+          },
+          "content": {
+            "type": "string",
+            "description": "kind=darkweb: search in post text only"
+          },
+          "author": {
+            "type": "string",
+            "description": "kind=darkweb: exact author"
+          },
+          "post_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "kind=darkweb: one post's id from a previous result, to read it in full"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "kind=darkweb: 1-based page (default 1)"
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "kind=darkweb: posts per page, max 100 (default 25)"
           }
         },
         "required": [
-          "name"
+          "kind"
         ],
         "additionalProperties": false,
         "$schema": "http://json-schema.org/draft-07/schema#"
       }
     },
     {
-      "name": "checkleaked_news_latest",
-      "description": "Latest CheckLeaked cybersecurity briefing (daily news post). Open route, no credits. Pass `lang` for a translated post.",
+      "name": "checkleaked_monitor_get",
+      "description": "Read the account's monitors (values CheckLeaked re-checks on a schedule, recording a snapshot when new results appear). Three reads, chosen by the arguments given: none = every monitored value with the plan's slots, per index { limit, total, entries: [{ entry, type, email_unique_id, ... }] }; `entry` + `type` (as the monitor was added) = that monitor's snapshots [{ id, date, found, changes }]; `snapshot_id` (an id from that list) = the full breach result stored at that check. leakcheck monitors watch breach dumps for an email, login or domain; leakradar monitors watch stealer logs for a domain or raw keyword. Read it before checkleaked_monitor_update (is a slot free? which email_unique_id to remove?). No credits.",
       "inputSchema": {
         "type": "object",
         "properties": {
-          "lang": {
+          "index": {
             "type": "string",
-            "minLength": 2,
-            "maxLength": 5,
-            "description": "Language code (es, fr, de, …)"
+            "enum": [
+              "leakcheck",
+              "leakradar",
+              "all"
+            ],
+            "description": "leakcheck, leakradar or all. Listing defaults to all; snapshots and snapshot_id default to leakcheck (all is list-only)"
+          },
+          "entry": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The monitored value, to list its snapshots (with `type`)"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "email",
+              "login",
+              "domain",
+              "raw"
+            ],
+            "description": "Entry type. leakcheck: email, login (a username) or domain. leakradar: domain or raw (a keyword found inside raw stealer logs)"
+          },
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "description": "A snapshot id, to read that check's full result"
           }
         },
         "additionalProperties": false,
@@ -1041,32 +596,129 @@
       }
     },
     {
-      "name": "checkleaked_webhook_get",
-      "description": "Show the account's tracking webhook — url, enabled, secret_hint (last 4 chars), fail_count, last_status / last_error / last_attempt / last_success — or null when none is configured. The secret itself is never returned here; only checkleaked_webhook_set returns it, on create or rotate. Destination: HTTPS only, on a public host (no private/loopback IPs, no localhost). Events: `tracking.finding` — one JSON POST per tracking finding. Every delivery carries `X-CheckLeaked-Event`, `X-CheckLeaked-Delivery` (uuid) and `X-CheckLeaked-Signature: t=<unix>,v1=<hex HMAC-SHA256(secret, \"<t>.<raw body>\")>`; verify by recomputing the HMAC over `<t>.<raw body>` with the stored secret and comparing constant-time (Node example in resource checkleaked://webhooks). Retries at 2s and 8s on network error / 5xx / 429; auto-disabled after 20 consecutive failures. Formats: a Slack, Discord, Microsoft Teams or Google Chat webhook URL gets the finding rendered natively for that service (format auto-detected); any other URL gets the generic signed JSON event.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {}
-      }
-    },
-    {
-      "name": "checkleaked_webhook_set",
-      "description": "Create or update the account's tracking webhook. The response carries the plaintext `secret` ONLY when the webhook is created or rotate_secret=true — store it then, it cannot be read back later. Destination: HTTPS only, on a public host (no private/loopback IPs, no localhost). Events: `tracking.finding` — one JSON POST per tracking finding. Every delivery carries `X-CheckLeaked-Event`, `X-CheckLeaked-Delivery` (uuid) and `X-CheckLeaked-Signature: t=<unix>,v1=<hex HMAC-SHA256(secret, \"<t>.<raw body>\")>`; verify by recomputing the HMAC over `<t>.<raw body>` with the stored secret and comparing constant-time (Node example in resource checkleaked://webhooks). Retries at 2s and 8s on network error / 5xx / 429; auto-disabled after 20 consecutive failures. Formats: a Slack, Discord, Microsoft Teams or Google Chat webhook URL gets the finding rendered natively for that service (format auto-detected); any other URL gets the generic signed JSON event.",
+      "name": "checkleaked_monitor_update",
+      "description": "Start or stop monitoring a value. action=add saves `entry` + `type` and uses one of the plan's slots (check free slots with checkleaked_monitor_get); every new finding becomes a history snapshot and is delivered to the account's webhook if one is set (checkleaked_webhook_manage). action=remove stops ONE monitor by its `email_unique_id` from checkleaked_monitor_get (not the numeric id) and frees its slot; its past snapshots stay readable but stop updating. For a one-off search use checkleaked_leaks_search instead.",
       "inputSchema": {
         "type": "object",
         "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "add",
+              "remove"
+            ],
+            "description": "add a monitor, or remove one"
+          },
+          "index": {
+            "type": "string",
+            "enum": [
+              "leakcheck",
+              "leakradar"
+            ],
+            "description": "leakcheck (default) = breach-dump monitors for an email, login or domain; leakradar = stealer-log monitors for a domain or a raw keyword"
+          },
+          "entry": {
+            "type": "string",
+            "minLength": 4,
+            "description": "add: the value to monitor (email, login, domain or raw keyword)"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "email",
+              "login",
+              "domain",
+              "raw"
+            ],
+            "description": "Entry type. leakcheck: email, login (a username) or domain. leakradar: domain or raw (a keyword found inside raw stealer logs)"
+          },
+          "email_unique_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "remove: the monitor's email_unique_id, as listed by checkleaked_monitor_get"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "checkleaked_search_history_manage",
+      "description": "The account's saved search history (My Searches on checkleaked.cc): every checkleaked_leaks_search with source=leakcheck is saved automatically. action=list: past searches newest first, { items: [{ id, date, type, entry, found, foundWithPass }], pagination: { page, pageSize, rowCount, pageCount } }, `entry` filters by substring; no credits. action=get: ONE past search by its `id` from the list, with the result stored at the time { id, date, type, entry, result }, masked for the current plan; no credits, no lookup spent. action=clear: delete the whole history, including the Dehashed and Snusbase searches and the IP address and user agent stored with each; irreversible. Monitors are separate (checkleaked_monitor_get / checkleaked_monitor_update).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "list",
+              "get",
+              "clear"
+            ],
+            "description": "list, get or clear"
+          },
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "get: the search id from action=list"
+          },
+          "entry": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 320,
+            "description": "list: only searches whose value contains this text"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "list: 1-based page (default 1)"
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "list: searches per page, max 100 (default 20)"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "checkleaked_webhook_manage",
+      "description": "The account's single tracking webhook, which receives every monitor finding. action=get: { url, enabled, format, secret_hint (last 4 chars), fail_count, last_status, last_error, last_attempt, last_success } or null; the secret is never shown again. action=set: create or update it (`url` required on create); the response carries the plaintext `secret` ONLY on create or rotate_secret=true, store it then. action=test: send one signed test event (payload test=true, no retries, 5 per minute), returns { delivered, status, error, duration_ms }. action=delete: stop deliveries and discard the secret. Destination: HTTPS on a public host (no private/loopback IPs). Events: `tracking.finding`, one JSON POST per monitor finding, with headers `X-CheckLeaked-Event`, `X-CheckLeaked-Delivery` (uuid) and `X-CheckLeaked-Signature: t=<unix>,v1=<hex HMAC-SHA256(secret, \"<t>.<raw body>\")>`; verify by recomputing that HMAC with the stored secret, constant-time (Node example in resource checkleaked://webhooks). Retries at 2 s and 8 s on network error / 5xx / 429; auto-disabled after 20 consecutive failures. A Slack, Discord, Microsoft Teams or Google Chat webhook URL gets the finding rendered natively (format auto-detected); any other URL gets the generic signed JSON.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "get",
+              "set",
+              "test",
+              "delete"
+            ],
+            "description": "get, set, test or delete"
+          },
           "url": {
             "type": "string",
             "format": "uri",
             "pattern": "^https\\:\\/\\/",
-            "description": "HTTPS destination URL on a public host"
+            "description": "set: HTTPS destination URL on a public host"
           },
           "enabled": {
             "type": "boolean",
-            "description": "Enable/disable deliveries (default true on create)"
+            "description": "set: enable or pause deliveries (default true on create)"
           },
           "rotate_secret": {
             "type": "boolean",
-            "description": "Issue a new signing secret (returned once, in this response)"
+            "description": "set: issue a new signing secret, returned once in this response"
           },
           "format": {
             "type": "string",
@@ -1078,88 +730,51 @@
               "teams",
               "google_chat"
             ],
-            "description": "Delivery shape: json = generic signed event (Zapier, Make, n8n, SIEM); slack = Block Kit for a Slack Incoming Webhook (Mattermost/Rocket.Chat compatible); discord = webhook embed; teams = Adaptive Card for a Microsoft Teams Workflows webhook; google_chat = cardsV2 message. auto (default) detects the service from the URL host on create and whenever the URL changes."
+            "description": "set: json = generic signed event (Zapier, Make, n8n, SIEM); slack = Block Kit; discord = embed; teams = Adaptive Card; google_chat = cardsV2; auto (default) detects it from the URL"
           }
         },
         "required": [
-          "url"
+          "action"
         ],
         "additionalProperties": false,
         "$schema": "http://json-schema.org/draft-07/schema#"
       }
     },
     {
-      "name": "checkleaked_webhook_test",
-      "description": "Send one signed test `tracking.finding` event (payload test=true) to the configured webhook, no retries. Returns { delivered, status, error, duration_ms }. Limited to 5 per minute. Destination: HTTPS only, on a public host (no private/loopback IPs, no localhost). Events: `tracking.finding` — one JSON POST per tracking finding. Every delivery carries `X-CheckLeaked-Event`, `X-CheckLeaked-Delivery` (uuid) and `X-CheckLeaked-Signature: t=<unix>,v1=<hex HMAC-SHA256(secret, \"<t>.<raw body>\")>`; verify by recomputing the HMAC over `<t>.<raw body>` with the stored secret and comparing constant-time (Node example in resource checkleaked://webhooks). Retries at 2s and 8s on network error / 5xx / 429; auto-disabled after 20 consecutive failures. Formats: a Slack, Discord, Microsoft Teams or Google Chat webhook URL gets the finding rendered natively for that service (format auto-detected); any other URL gets the generic signed JSON event.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {}
-      }
-    },
-    {
-      "name": "checkleaked_webhook_delete",
-      "description": "Delete the account's tracking webhook: stops all deliveries and discards the secret.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {}
-      }
-    },
-    {
-      "name": "checkleaked_private_bots_get",
-      "description": "List the account's private Discord / Telegram bots — per platform: state (stopped / starting / online / error), enabled, bot_username, bot_id, token_hint (last 4 chars), last_error, last_started and invite_url (Discord) — plus plan_ok (Pro / Plus required), configured (server-side token key present) and max_per_platform (1). Private bots are Pro/Plus only. Bring your own bot token from the Discord Developer Portal (Bot → Reset Token) or Telegram @BotFather (/newbot). The token is validated against Discord (`users/@me`) / Telegram (`getMe`), stored encrypted (AES-256-GCM) and NEVER returned — only its last 4 chars (`token_hint`) plus the validated `bot_username` / `bot_id`. The bot runs on CheckLeaked's servers with the same commands as the shared CheckLeaked bots and answers ONLY the owner's linked account (anyone else gets \"This private bot answers only the account that runs it.\"), so nobody else can spend the owner's credits. One bot per platform per account; a lapsed plan stops the bot. Discord bots need no privileged intents (slash commands and DMs work; prefix commands in servers cannot read message content) — the response's `invite_url` adds the bot to a server.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {}
-      }
-    },
-    {
-      "name": "checkleaked_private_bot_set",
-      "description": "Create, replace or pause/resume the account's private bot on one platform. Pass `token` to (re)store a token — validated first, saved encrypted, never echoed back. Pass `enabled` alone (no token) to pause (false) or resume (true) an existing bot. Returns { bot } with state, bot_username, token_hint and invite_url; errors: plan not Pro/Plus, private bots not configured on the server, or the token-validation reason. Private bots are Pro/Plus only. Bring your own bot token from the Discord Developer Portal (Bot → Reset Token) or Telegram @BotFather (/newbot). The token is validated against Discord (`users/@me`) / Telegram (`getMe`), stored encrypted (AES-256-GCM) and NEVER returned — only its last 4 chars (`token_hint`) plus the validated `bot_username` / `bot_id`. The bot runs on CheckLeaked's servers with the same commands as the shared CheckLeaked bots and answers ONLY the owner's linked account (anyone else gets \"This private bot answers only the account that runs it.\"), so nobody else can spend the owner's credits. One bot per platform per account; a lapsed plan stops the bot. Discord bots need no privileged intents (slash commands and DMs work; prefix commands in servers cannot read message content) — the response's `invite_url` adds the bot to a server.",
+      "name": "checkleaked_private_bot_manage",
+      "description": "The account's private Discord / Telegram bots. action=get: per platform { state (stopped / starting / online / error), enabled, bot_username, bot_id, token_hint, last_error, last_started, invite_url } plus plan_ok, configured and max_per_platform. action=set on one `platform`: pass `token` to create or replace the bot (validated first), or `enabled` alone to pause (false) or resume (true) it; returns { bot }. action=delete: stop the bot and discard its token, returns { removed: true }. Pro/Plus only. Bring a bot token from the Discord Developer Portal (Bot -> Reset Token) or Telegram @BotFather (/newbot); it is validated with the platform, stored encrypted (AES-256-GCM) and NEVER returned, only its last 4 chars (`token_hint`) plus the validated `bot_username` / `bot_id`. The bot runs on CheckLeaked's servers with the shared bots' commands and answers ONLY the owner's linked account, so nobody else spends the owner's credits. One bot per platform; a lapsed plan stops it. Discord bots need no privileged intents; `invite_url` adds one to a server.",
       "inputSchema": {
         "type": "object",
         "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "get",
+              "set",
+              "delete"
+            ],
+            "description": "get, set or delete"
+          },
           "platform": {
             "type": "string",
             "enum": [
               "discord",
               "telegram"
             ],
-            "description": "Which bot to configure"
+            "description": "set/delete: which bot"
           },
           "token": {
             "type": "string",
             "minLength": 20,
-            "description": "Bot token from the Discord Developer Portal or @BotFather (validated, stored encrypted, never returned)"
+            "description": "set: bot token from the Discord Developer Portal or @BotFather (validated, stored encrypted, never returned)"
           },
           "enabled": {
             "type": "boolean",
-            "description": "Pause (false) / resume (true) the bot; alone it toggles without touching the token"
+            "description": "set: pause (false) or resume (true); alone it toggles without touching the token"
           }
         },
         "required": [
-          "platform"
-        ],
-        "additionalProperties": false,
-        "$schema": "http://json-schema.org/draft-07/schema#"
-      }
-    },
-    {
-      "name": "checkleaked_private_bot_delete",
-      "description": "Remove the account's private bot on one platform: stops it and discards the encrypted token. Returns { removed: true }.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "platform": {
-            "type": "string",
-            "enum": [
-              "discord",
-              "telegram"
-            ],
-            "description": "Which bot to remove"
-          }
-        },
-        "required": [
-          "platform"
+          "action"
         ],
         "additionalProperties": false,
         "$schema": "http://json-schema.org/draft-07/schema#"
@@ -1170,10 +785,10 @@
     "type": "registry",
     "registry": "registry.modelcontextprotocol.io",
     "name": "cc.checkleaked/checkleaked-mcp",
-    "version": "1.1.0",
+    "version": "4.0.1",
     "remoteUrl": "https://mcp.checkleaked.cc/mcp",
-    "publishedAt": "2026-11-26T04:13:26.885809Z",
-    "fetchedAt": "2026-11-26T10:40:47.803Z",
-    "toolsSha256": "26836e06f4e5e508bc264e232ca3b3ca320af94d22823807ebb51101c80036c8"
+    "publishedAt": "2026-12-06T13:46:36.359335Z",
+    "fetchedAt": "2026-12-07T11:16:10.025Z",
+    "toolsSha256": "d59a9c9da88f764a887699c3c244426de5703f43a786d431d6df7c87a9881112"
   }
 }

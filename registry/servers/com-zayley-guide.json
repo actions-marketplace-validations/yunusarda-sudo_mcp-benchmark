@@ -1,0 +1,853 @@
+{
+  "$schema": "../schema.json",
+  "name": "com.zayley/guide",
+  "title": "Zayley: the international school matcher",
+  "category": "Design, UI & 3D Media",
+  "description": "Every school site shows a different fee. Zayley matches up to five schools per child, with sources.",
+  "tools": [
+    {
+      "name": "search_schools",
+      "description": "Search published international schools. Returns at most 48 rows a page. Each row includes its source URL and the date on the record. A fee is omitted when the school has not published one.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string",
+            "description": "City slug, for example dubai"
+          },
+          "country": {
+            "type": "string",
+            "description": "Country slug, for example uae"
+          },
+          "curriculum": {
+            "type": "string",
+            "description": "ib, british, american, french, german, spanish, dutch, japanese, chinese, swiss, italian, korean, canadian or other"
+          },
+          "system": {
+            "type": "string",
+            "description": "british, american, ib, french, german, spanish, dutch, japanese, chinese, swiss, italian, korean or canadian"
+          },
+          "age": {
+            "type": "string",
+            "description": "early-years, primary, secondary or sixth-form"
+          },
+          "language": {
+            "type": "string"
+          },
+          "fee_min": {
+            "type": "number"
+          },
+          "fee_max": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    {
+      "name": "get_school",
+      "description": "Fetch one published school by its stable slug. Returns the school record with its source URL and the date on the record, its fee history and its admissions signal. A fee is null when no source published one. When the slug is not found, the response is an error that carries the school_id asked for.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug"
+        ]
+      }
+    },
+    {
+      "name": "compare_schools",
+      "description": "Compare up to four schools by slug.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "string",
+            "description": "Comma-separated slugs"
+          }
+        },
+        "required": [
+          "ids"
+        ]
+      }
+    },
+    {
+      "name": "city_guide",
+      "description": "City guide: published schools in a city, relocation notes, and the public city URL. Fees stay blank when a source did not state them.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "country",
+          "city"
+        ]
+      }
+    },
+    {
+      "name": "get_city_guide",
+      "description": "Moving-with-kids hub for a city that has at least five published schools. Curriculum counts and published fee ranges. Term dates are not on file.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "country",
+          "city"
+        ]
+      }
+    },
+    {
+      "name": "get_fees_report",
+      "description": "Zayley International School Fees Report 2026-27. Medians only when at least five published fees share a city and a currency. Aggregates are CC BY 4.0.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "get_admissions_timeline",
+      "description": "Registration deadline for a date of birth, only where a school published a year-group rule. Otherwise not published. No acceptance rate.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "number"
+          },
+          "month": {
+            "type": "number"
+          },
+          "day": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "year",
+          "month",
+          "day"
+        ]
+      }
+    },
+    {
+      "name": "get_family_living_grade",
+      "description": "Family living data grade for a city hub with at least five published schools. Needs homicide, UHC and PM2.5. Not a verdict. PM2.5 is a country figure for cities.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "country",
+          "city"
+        ]
+      }
+    },
+    {
+      "name": "fee_data",
+      "description": "Published fee data for a city or one school. Amounts are omitted when the source did not state them.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "tutor_plans",
+      "description": "Zayley AI Tutor plans and question packs: USD prices (monthly $9.99, yearly $79, family $19.99 for up to 3 students, Pro $19.99 with 75 questions a day, 100-question pack $4.99), daily question allowances, the 7-day trial and the free taster (10 questions a day, no card). Read-only: the plans are described here and started on https://zayley.com/tutors/pricing.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "list_features",
+      "description": "List Zayley features, each with its status, page path, API path and MCP tool name.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "fees_index",
+      "description": "Published fees for schools in a city. Fees are omitted when the source did not state them. Each row has source, licence and the date on the record.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "country",
+          "city"
+        ]
+      }
+    },
+    {
+      "name": "admissions_calendar",
+      "description": "Admissions dates for a city. Dates stay null until a source states them. Difficulty is not estimated.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "country",
+          "city"
+        ]
+      }
+    },
+    {
+      "name": "curriculum_continuity",
+      "description": "Year-group names by age across IB, British, American, French, German and Chinese systems.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "age": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    {
+      "name": "fees_history",
+      "description": "Fee observations for one school. History starts at the first published fee. Earlier years are not invented.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug"
+        ]
+      }
+    },
+    {
+      "name": "admissions_difficulty",
+      "description": "Admissions difficulty for one school. Null unless a source stated it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug"
+        ]
+      }
+    },
+    {
+      "name": "reviews_for_school",
+      "description": "Approved parent reviews and aggregates of approved fee, waitlist and admission reports. Email addresses are not returned. No review is seeded.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug"
+        ]
+      }
+    },
+    {
+      "name": "list_systems",
+      "description": "List curriculum hubs and how many published schools match each system. Fees are not invented.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "answer_family_worry",
+      "description": "Answers a worry that a family moving abroad describes in their own words: school places, fees and hidden costs, friends, a new language, exams mid-course, falling behind, which curriculum, special needs, bullying, settling in, university, boarding, the school run, where to live, documents, trusting reviews, a parent who followed a partner's job, or a teacher bringing children. Returns the matching worries with a short honest answer, questions to ask the school, and deep links that pre-fill the right Zayley matcher (where, age, curriculum, from, to, need, month, study, budget, currency and language, when supplied, are carried into the links). Plain keyword matching with the matched words listed; no match returns an empty list. Contains no invented fees, schools, statistics or reviews.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "The family's own words"
+          },
+          "slug": {
+            "type": "string",
+            "description": "Or one worry by slug"
+          },
+          "where": {
+            "type": "string"
+          },
+          "age": {
+            "type": "string"
+          },
+          "curriculum": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "need": {
+            "type": "string"
+          },
+          "month": {
+            "type": "string"
+          },
+          "study": {
+            "type": "string"
+          },
+          "budget": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "match_schools",
+      "description": "Zayley, the international school matcher. For a family moving abroad. Takes a city or country, the child's age and current curriculum, and an optional yearly budget. Returns up to five international schools that fit, each with why it fits, and what is not on record. Fees are not estimated or converted; term and semester fees are not treated as yearly. Not a quality ranking. The response includes page_url and a source_url for each fact. Same rules as https://zayley.com/match and GET /api/v1/match.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "where": {
+            "type": "string",
+            "description": "City or country name, for example Dubai, London, Thailand, or 'Dubai, UAE'"
+          },
+          "city": {
+            "type": "string",
+            "description": "City slug, for example dubai (alternative to where)"
+          },
+          "country": {
+            "type": "string",
+            "description": "Country slug, for example uae (alternative to where)"
+          },
+          "age": {
+            "type": "number",
+            "description": "Child's age, 2 to 18"
+          },
+          "grade": {
+            "type": "string",
+            "description": "Instead of age: Year 4 (British) or Grade 3 (American)"
+          },
+          "curriculum": {
+            "type": "string",
+            "description": "british, ib, american, french, german, canadian, spanish, dutch, swiss, italian, japanese, korean or chinese"
+          },
+          "budget": {
+            "type": "number",
+            "description": "Optional yearly budget"
+          },
+          "currency": {
+            "type": "string",
+            "description": "ISO code for the budget, for example AED. The budget is not converted."
+          },
+          "language": {
+            "type": "string",
+            "description": "Optional language the child needs"
+          },
+          "from": {
+            "type": "string",
+            "description": "Optional. For a child who will change system: the curriculum they follow now (same values as curriculum). Each school says what it publishes about switching, or that it is not published."
+          },
+          "arrival": {
+            "type": "string",
+            "description": "Optional. The month the child arrives, as a name such as March or 1 to 12. Each school says what its own admissions page states about joining then, or that it is not published."
+          }
+        }
+      }
+    },
+    {
+      "name": "true_cost",
+      "description": "Published tuition for one school. Enrolment, levies, uniform, bus and trips are null until a source states them.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug"
+        ]
+      }
+    },
+    {
+      "name": "relocation_guides",
+      "description": "City relocation guides that name official sources. The guides state no visa rules.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "city"
+        ]
+      }
+    },
+    {
+      "name": "search_demand",
+      "description": "Anonymous counts of searches that matched no school. Not a ranking.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "tutor_topic_counts",
+      "description": "Anonymous counts of tutor questions by curriculum and topic. A topic is included only when at least 20 questions were asked. No question text, name or email is stored or returned.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "search_jobs",
+      "description": "Live international-school job posts: roles a school posted on Zayley and a person published, and roles listed from schools' own public careers pages (origin external, with source_name, source_url and apply_url to the school's page). Salary text is included only when the school stated it. No listings are invented. Free for schools.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string",
+            "description": "Country slug"
+          },
+          "city": {
+            "type": "string",
+            "description": "City slug"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string",
+            "description": "early-years, primary, secondary, sixth-form, whole-school or leadership"
+          },
+          "category": {
+            "type": "string",
+            "description": "teaching, or a school staff category such as admissions, admin, finance, marketing or it. Leave out for every role."
+          },
+          "q": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "match_jobs",
+      "description": "Struggling to find a good teaching job abroad? Ranked live teaching roles for a subject, curriculum, country or city, level and start month, with a reason and cautions for each. Roles come from schools' own public careers pages (source named) or were posted by the school. Each role includes an apply_url on the school's own page. No roles are invented.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": "string",
+            "description": "English, Maths, Science, Humanities, Languages, Arts, Music, Physical education, Computing, Design and technology or Learning support"
+          },
+          "curriculum": {
+            "type": "string",
+            "description": "Curriculum code such as ib, igcse, a-level, american, ap, british"
+          },
+          "country": {
+            "type": "string",
+            "description": "Country slug, or several separated by commas"
+          },
+          "city": {
+            "type": "string",
+            "description": "City slug. Needs exactly one country"
+          },
+          "level": {
+            "type": "string",
+            "description": "early-years, primary, secondary, leadership or support"
+          },
+          "start": {
+            "type": "string",
+            "description": "Earliest start month as YYYY-MM"
+          },
+          "needs": {
+            "type": "string",
+            "description": "Comma list of what the move depends on: visa, partner, children, housing. Listings rarely state these, so each becomes a question for the school"
+          },
+          "qual": {
+            "type": "string",
+            "description": "Comma list of qualifications the role requires, if stated: qts, pgce, licence, ib"
+          },
+          "salary_band": {
+            "type": "string",
+            "description": "under-40, 40-70, 70-100 or 100-plus, only when a salary and currency are clearly stated"
+          },
+          "currency": {
+            "type": "string",
+            "description": "ISO currency code when a salary is stated"
+          },
+          "length": {
+            "type": "string",
+            "description": "Contract length if stated: 1-year, 2-year, 3-year, ongoing"
+          }
+        }
+      }
+    },
+    {
+      "name": "match_teachers",
+      "description": "International teacher matcher for schools. Finding good teachers is hard, most of all from abroad. Given a role (subject and country required), returns anonymous cards of teachers who opted in, ranked with reasons and cautions. A name or email is not returned: those are shared only after the teacher accepts an introduction request, which the school makes at intro_url. Zero matches returns an empty list. There are no demo profiles. Teachers join at https://zayley.com/jobs/match/profile and only the teacher can create a profile.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": "string",
+            "description": "English, Maths, Science, Humanities, Languages, Arts, Music, Physical education, Computing, Design and technology or Learning support"
+          },
+          "country": {
+            "type": "string",
+            "description": "Country slug where the school is"
+          },
+          "level": {
+            "type": "string",
+            "description": "early-years, primary, secondary, leadership or support"
+          },
+          "curriculum": {
+            "type": "string",
+            "description": "Curriculum code such as ib, igcse, a-level, american, ap, british"
+          },
+          "start": {
+            "type": "string",
+            "description": "Start month as YYYY-MM"
+          },
+          "offers": {
+            "type": "string",
+            "description": "Comma list of what the school offers: visa, partner, children, housing"
+          },
+          "qual": {
+            "type": "string",
+            "description": "Comma list of qualifications the teacher has stated: qts, pgce, licence, ib"
+          },
+          "degree": {
+            "type": "string",
+            "description": "Degree subject, as the teacher stated it"
+          },
+          "years": {
+            "type": "string",
+            "description": "Years band: up-to-2, 3-to-5, 6-to-10, more-than-10"
+          },
+          "lang": {
+            "type": "string",
+            "description": "Comma list of languages the teacher has stated"
+          },
+          "safeguarding": {
+            "type": "string",
+            "description": "yes if the teacher declared a current DBS or equivalent; Zayley has not seen the document"
+          }
+        },
+        "required": [
+          "subject",
+          "country"
+        ]
+      }
+    },
+    {
+      "name": "alert_counts",
+      "description": "Counts of confirmed fee and places alert opt-ins. Email addresses are not returned.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "shortlist_schools",
+      "description": "A shared school shortlist as structured data. Takes the code from a zayley.com/shortlist link (s) or school slugs, up to 12. Returns each school with slug, name, city, curricula, age ranges, the fee as published with its own period and school year (a per-term fee stays per term; blank when no source published one), its page URL and its source. The same JSON as GET /api/v1/shortlist. Holds no personal data.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "s": {
+            "type": "string",
+            "description": "The code in a /shortlist?s= link, school ids in base 36 joined by dots, for example 1k.2f.9x"
+          },
+          "slugs": {
+            "type": "string",
+            "description": "Comma-separated school slugs, an alternative to s"
+          }
+        }
+      }
+    },
+    {
+      "name": "find_schools_for_child",
+      "description": "Zayley, the international school matcher, for a family moving abroad. Give the place (city or country), the child's age, and optionally curriculum, a yearly budget with its currency, boarding, or a learning need (dyslexia, adhd, autism and others). Returns up to five schools, why each fits, what is not on file, a result_url that reopens the same match on zayley.com, and links where the family saves, asks the school or asks parents. Fees are as the school published them, and a budget is not converted. The result carries a source line and the links.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "where": {
+            "type": "string",
+            "description": "City or country name, for example Dubai, Singapore or Thailand"
+          },
+          "city": {
+            "type": "string",
+            "description": "City slug (alternative to where)"
+          },
+          "country": {
+            "type": "string",
+            "description": "Country slug (alternative to where)"
+          },
+          "age": {
+            "type": "number",
+            "description": "Child's age, 2 to 18"
+          },
+          "grade": {
+            "type": "string",
+            "description": "Instead of age: Year 4 or Grade 3"
+          },
+          "curriculum": {
+            "type": "string",
+            "description": "british, ib, american, french, german, canadian, spanish, dutch, swiss, italian, japanese, korean or chinese"
+          },
+          "budget": {
+            "type": "number",
+            "description": "Optional yearly budget, applied only to fees stated per year in the same currency"
+          },
+          "currency": {
+            "type": "string",
+            "description": "ISO code for the budget, for example AED. The budget is not converted."
+          },
+          "language": {
+            "type": "string",
+            "description": "Optional language the child needs"
+          },
+          "boarding": {
+            "type": "boolean",
+            "description": "Optional. True adds schools that take boarders."
+          },
+          "special_need": {
+            "type": "string",
+            "description": "Optional learning need: autism, dyslexia, adhd, speech-language, social-emotional, physical-sensory, not-sure"
+          }
+        }
+      }
+    },
+    {
+      "name": "school_fees",
+      "description": "Stored school fees from Zayley, for one school (slug) or a city or country. Returns only fees a source published, each with its own basis (per year, or per term when the school quotes per term), currency, school year, source link, and the date the fee was recorded (as_of) when one is stored. A term fee stays a term fee and is not turned into a yearly figure. A school with no stored fee returns no fee and a link to ask the school. Each fee carries as_of and a source line.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "School slug, for example alleyn-s-school"
+          },
+          "where": {
+            "type": "string",
+            "description": "City or country name"
+          },
+          "city": {
+            "type": "string",
+            "description": "City slug"
+          },
+          "country": {
+            "type": "string",
+            "description": "Country slug"
+          }
+        }
+      }
+    },
+    {
+      "name": "school_jobs",
+      "description": "Live jobs at international schools, teaching and non-teaching (admissions, admin, finance, IT and others). Returns role, school, place, contract, stated salary, closing date, the school's own apply link when it has one, and a Zayley page link for the person to apply. Roles come from live posts and schools' own careers pages. The result carries a source line.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string",
+            "description": "Country slug"
+          },
+          "city": {
+            "type": "string",
+            "description": "City slug"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string",
+            "description": "early-years, primary, secondary, sixth-form, whole-school or leadership"
+          },
+          "category": {
+            "type": "string",
+            "description": "One of teaching, admissions, admin, finance, marketing, it, health, leadership, operations, boarding, or non-teaching for every role that is not teaching"
+          },
+          "q": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "match_boarding",
+      "description": "Zayley boarding school matcher, for families moving abroad who move often. Schools that take boarders, by child's age, country, curriculum and an optional yearly budget (applied only to fees stated as yearly, and not converted). Same rules as https://zayley.com/boarding-schools.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "age": {
+            "type": "number",
+            "description": "Child's age, 4 to 18 (optional but recommended)"
+          },
+          "country": {
+            "type": "string",
+            "description": "Country slug, for example uk or switzerland (optional; default anywhere)"
+          },
+          "curriculum": {
+            "type": "string",
+            "description": "Optional: british, ib, american, french, german, canadian, spanish, dutch, swiss, italian, japanese, korean, chinese"
+          },
+          "budget": {
+            "type": "number",
+            "description": "Optional yearly budget, a whole number. Applied only to fees stated as yearly, in the same currency."
+          },
+          "currency": {
+            "type": "string",
+            "description": "ISO code for the budget, for example GBP. Required with budget. The budget is not converted."
+          }
+        }
+      }
+    },
+    {
+      "name": "match_special_needs",
+      "description": "Zayley special needs school matcher. Schools that state learning support on their own website (quoted, with page URL and date), and schools registered as independent special schools by the UK Department for Education (Get Information about Schools). A need is listed only where a school named it. Includes questions to ask the school. Same rules as https://zayley.com/match/special-needs.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "need": {
+            "type": "string",
+            "description": "Optional: autism, dyslexia, adhd, speech-language, social-emotional, physical-sensory, not-sure"
+          },
+          "age": {
+            "type": "number",
+            "description": "Optional: child's age, 2 to 25"
+          },
+          "where": {
+            "type": "string",
+            "description": "Optional: city or country name"
+          }
+        }
+      }
+    },
+    {
+      "name": "match_places_now",
+      "description": "Zayley places now: only places a school reported to Zayley for an age range and a start month, approved by a person, with the date the school told us. Often empty: an empty result means no school has reported places for that age and month. Same rules as https://zayley.com/match/places-now.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "where": {
+            "type": "string",
+            "description": "City or country name"
+          },
+          "age": {
+            "type": "number",
+            "description": "Child's age, 2 to 18"
+          },
+          "month": {
+            "type": "string",
+            "description": "Month you need a place from, YYYY-MM"
+          }
+        }
+      }
+    },
+    {
+      "name": "match_curriculum_switch",
+      "description": "Zayley curriculum switch matcher: usual year names at the child's age in both systems (year table), questions to ask (no claims), and schools that publish the new curriculum with stated stages covering the age. Same rules as https://zayley.com/match/curriculum-switch.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "Current curriculum: british, ib, american, french, german, canadian, spanish, dutch, swiss, italian, japanese, korean, chinese"
+          },
+          "to": {
+            "type": "string",
+            "description": "New curriculum: british, ib, american, french, german, canadian, spanish, dutch, swiss, italian, japanese, korean, chinese"
+          },
+          "age": {
+            "type": "number",
+            "description": "Child's age, 3 to 18"
+          },
+          "where": {
+            "type": "string",
+            "description": "Optional: city or country name"
+          }
+        }
+      }
+    },
+    {
+      "name": "match_university_path",
+      "description": "Zayley university path matcher: only university destinations a school publishes on its own website, with the page URL and the years named. No league tables. Often empty: an empty result means no school publishes a destination for that search. Same rules as https://zayley.com/match/university.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "where": {
+            "type": "string",
+            "description": "Optional: city or country name"
+          },
+          "study": {
+            "type": "string",
+            "description": "Optional: where your child hopes to study: uk, usa, canada, netherlands, australia, any"
+          }
+        }
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "com.zayley/guide",
+    "version": "1.2.0",
+    "remoteUrl": "https://zayley.com/mcp",
+    "publishedAt": "2026-12-10T15:00:02.239082Z",
+    "fetchedAt": "2026-12-10T16:40:53.980Z",
+    "toolsSha256": "c50cfd94321f31447e02ed87ef5703e6f53b434a102f46bc5bfb9ddcac90eee3"
+  }
+}

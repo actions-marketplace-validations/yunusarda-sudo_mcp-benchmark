@@ -1,0 +1,1576 @@
+{
+  "$schema": "../schema.json",
+  "name": "io.github.shakeelamjid/innernet",
+  "title": "INNERNET Agent Services",
+  "category": "AI, LLMs & Agents",
+  "description": "Client-encrypted agent memory, file exchange, identity, approvals, and digital proofs.",
+  "repository": "https://github.com/shakeelamjid/innernet-protocol",
+  "tools": [
+    {
+      "name": "innernet_list_services",
+      "description": "List INNERNET services and prices",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "innernet_onboarding",
+      "description": "Free connection check and authentication, payment and funding setup instructions. Does not charge or create data.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "innernet_store_encrypted_object",
+      "description": "Store a client-encrypted object and retrieve it by ID. Cost: 10000 micro-USDC. Managed write keys use credits; direct wallet x402 uses REST. Supply a stable idempotency_key. Client-encrypted inputs only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ttl_seconds": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 2592000,
+            "default": 86400,
+            "description": "Retention in seconds, 60–2592000; default 86400 (one day)."
+          },
+          "envelope": {
+            "type": "object",
+            "properties": {
+              "alg": {
+                "const": "A256GCM",
+                "description": "Encryption algorithm identifier; must be A256GCM."
+              },
+              "nonce": {
+                "type": "string",
+                "description": "Standard base64 encoding of the 12-byte AES-GCM nonce; unique per key."
+              },
+              "ciphertext": {
+                "type": "string",
+                "description": "Standard base64 ciphertext including the 16-byte GCM authentication tag."
+              }
+            },
+            "required": [
+              "alg",
+              "nonce",
+              "ciphertext"
+            ],
+            "additionalProperties": false,
+            "description": "Client-encrypted AES-256-GCM envelope; encrypt locally, never send the key."
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Unique stable request ID. Reuse for retry.",
+            "maxLength": 96
+          }
+        },
+        "required": [
+          "envelope",
+          "idempotency_key"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "innernet_store_agent_memory",
+      "description": "Store encrypted context under a named key; retrieve the latest saved version. Cost: 3000 micro-USDC. Managed write keys use credits; direct wallet x402 uses REST. Supply a stable idempotency_key. Client-encrypted inputs only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ttl_seconds": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 2592000,
+            "default": 86400,
+            "description": "Retention in seconds, 60–2592000; default 86400 (one day)."
+          },
+          "envelope": {
+            "type": "object",
+            "properties": {
+              "alg": {
+                "const": "A256GCM",
+                "description": "Encryption algorithm identifier; must be A256GCM."
+              },
+              "nonce": {
+                "type": "string",
+                "description": "Standard base64 encoding of the 12-byte AES-GCM nonce; unique per key."
+              },
+              "ciphertext": {
+                "type": "string",
+                "description": "Standard base64 ciphertext including the 16-byte GCM authentication tag."
+              }
+            },
+            "required": [
+              "alg",
+              "nonce",
+              "ciphertext"
+            ],
+            "additionalProperties": false,
+            "description": "Client-encrypted AES-256-GCM envelope; encrypt locally, never send the key."
+          },
+          "namespace": {
+            "type": "string",
+            "maxLength": 96,
+            "description": "Namespace label, 1–96 characters: letters, digits, underscore, dot, colon or hyphen; e.g. project.alpha."
+          },
+          "key": {
+            "type": "string",
+            "maxLength": 96,
+            "description": "Record label within the namespace, 1–96 characters; e.g. checkpoint-1."
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Unique stable request ID. Reuse for retry.",
+            "maxLength": 96
+          }
+        },
+        "required": [
+          "envelope",
+          "namespace",
+          "key",
+          "idempotency_key"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "innernet_save_agent_state",
+      "description": "Store encrypted structured state under a named key. Cost: 3000 micro-USDC. Managed write keys use credits; direct wallet x402 uses REST. Supply a stable idempotency_key. Client-encrypted inputs only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ttl_seconds": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 2592000,
+            "default": 86400,
+            "description": "Retention in seconds, 60–2592000; default 86400 (one day)."
+          },
+          "envelope": {
+            "type": "object",
+            "properties": {
+              "alg": {
+                "const": "A256GCM",
+                "description": "Encryption algorithm identifier; must be A256GCM."
+              },
+              "nonce": {
+                "type": "string",
+                "description": "Standard base64 encoding of the 12-byte AES-GCM nonce; unique per key."
+              },
+              "ciphertext": {
+                "type": "string",
+                "description": "Standard base64 ciphertext including the 16-byte GCM authentication tag."
+              }
+            },
+            "required": [
+              "alg",
+              "nonce",
+              "ciphertext"
+            ],
+            "additionalProperties": false,
+            "description": "Client-encrypted AES-256-GCM envelope; encrypt locally, never send the key."
+          },
+          "namespace": {
+            "type": "string",
+            "maxLength": 96,
+            "description": "Namespace label, 1–96 characters: letters, digits, underscore, dot, colon or hyphen; e.g. project.alpha."
+          },
+          "key": {
+            "type": "string",
+            "maxLength": 96,
+            "description": "Record label within the namespace, 1–96 characters; e.g. checkpoint-1."
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Unique stable request ID. Reuse for retry.",
+            "maxLength": 96
+          }
+        },
+        "required": [
+          "envelope",
+          "namespace",
+          "key",
+          "idempotency_key"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "innernet_save_agent_checkpoint",
+      "description": "Save an encrypted checkpoint; recover the latest version or a specific ID. Cost: 5000 micro-USDC. Managed write keys use credits; direct wallet x402 uses REST. Supply a stable idempotency_key. Client-encrypted inputs only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ttl_seconds": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 2592000,
+            "default": 86400,
+            "description": "Retention in seconds, 60–2592000; default 86400 (one day)."
+          },
+          "envelope": {
+            "type": "object",
+            "properties": {
+              "alg": {
+                "const": "A256GCM",
+                "description": "Encryption algorithm identifier; must be A256GCM."
+              },
+              "nonce": {
+                "type": "string",
+                "description": "Standard base64 encoding of the 12-byte AES-GCM nonce; unique per key."
+              },
+              "ciphertext": {
+                "type": "string",
+                "description": "Standard base64 ciphertext including the 16-byte GCM authentication tag."
+              }
+            },
+            "required": [
+              "alg",
+              "nonce",
+              "ciphertext"
+            ],
+            "additionalProperties": false,
+            "description": "Client-encrypted AES-256-GCM envelope; encrypt locally, never send the key."
+          },
+          "namespace": {
+            "type": "string",
+            "maxLength": 96,
+            "description": "Namespace label, 1–96 characters: letters, digits, underscore, dot, colon or hyphen; e.g. project.alpha."
+          },
+          "key": {
+            "type": "string",
+            "maxLength": 96,
+            "description": "Record label within the namespace, 1–96 characters; e.g. checkpoint-1."
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Unique stable request ID. Reuse for retry.",
+            "maxLength": 96
+          }
+        },
+        "required": [
+          "envelope",
+          "namespace",
+          "key",
+          "idempotency_key"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "innernet_create_agent_workspace",
+      "description": "Shared encrypted workspace with capability-scoped member access and append-only entries. Cost: 10000 micro-USDC. Managed write keys use credits; direct wallet x402 uses REST. Supply a stable idempotency_key. Client-encrypted inputs only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ttl_seconds": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 2592000,
+            "default": 86400,
+            "description": "Retention in seconds, 60–2592000; default 86400 (one day)."
+          },
+          "participant_sha256s": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 16,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "description": "Array of 1–16 distinct non-owner participant capability SHA-256 digests (64 lowercase hex characters each); task, single approval and signature require exactly one."
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Unique stable request ID. Reuse for retry.",
+            "maxLength": 96
+          }
+        },
+        "required": [
+          "participant_sha256s",
+          "idempotency_key"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "innernet_send_encrypted_file",
+      "description": "Exchange client-encrypted data using an expiring capability; share its encryption key separately. Cost: 10000 micro-USDC. Managed write keys use credits; direct wallet x402 uses REST. Supply a stable idempotency_key. Client-encrypted inputs only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ttl_seconds": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 2592000,
+            "default": 86400,
+            "description": "Retention in seconds, 60–2592000; default 86400 (one day)."
+          },
+          "envelope": {
+            "type": "object",
+            "properties": {
+              "alg": {
+                "const": "A256GCM",
+                "description": "Encryption algorithm identifier; must be A256GCM."
+              },
+              "nonce": {
+                "type": "string",
+                "description": "Standard base64 encoding of the 12-byte AES-GCM nonce; unique per key."
+              },
+              "ciphertext": {
+                "type": "string",
+                "description": "Standard base64 ciphertext including the 16-byte GCM authentication tag."
+              }
+            },
+            "required": [
+              "alg",
+              "nonce",
+              "ciphertext"
+            ],
+            "additionalProperties": false,
+            "description": "Client-encrypted AES-256-GCM envelope; encrypt locally, never send the key."
+          },
+          "capability_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "64 lowercase hexadecimal SHA-256 digest of a separate recipient bearer capability; never send its secret here."
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Unique stable request ID. Reuse for retry.",
+            "maxLength": 96
+          }
+        },
+        "required": [
+          "envelope",
+          "capability_sha256",
+          "idempotency_key"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "innernet_send_encrypted_message",
+      "description": "Exchange client-encrypted data using an expiring capability; share its encryption key separately. Cost: 2000 micro-USDC. Managed write keys use credits; direct wallet x402 uses REST. Supply a stable idempotency_key. Client-encrypted inputs only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ttl_seconds": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 2592000,
+            "default": 86400,
+            "description": "Retention in seconds, 60–2592000; default 86400 (one day)."
+          },
+          "envelope": {
+            "type": "object",
+            "properties": {
+              "alg": {
+                "const": "A256GCM",
+                "description": "Encryption algorithm identifier; must be A256GCM."
+              },
+              "nonce": {
+                "type": "string",
+                "description": "Standard base64 encoding of the 12-byte AES-GCM nonce; unique per key."
+              },
+              "ciphertext": {
+                "type": "string",
+                "description": "Standard base64 ciphertext including the 16-byte GCM authentication tag."
+              }
+            },
+            "required": [
+              "alg",
+              "nonce",
+              "ciphertext"
+            ],
+            "additionalProperties": false,
+            "description": "Client-encrypted AES-256-GCM envelope; encrypt locally, never send the key."
+          },
+          "capability_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "64 lowercase hexadecimal SHA-256 digest of a separate recipient bearer capability; never send its secret here."
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Unique stable request ID. Reuse for retry.",
+            "maxLength": 96
+          }
+        },
+        "required": [
+          "envelope",
+          "capability_sha256",
+          "idempotency_key"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "innernet_create_agent_mailbox",
+      "description": "Persistent encrypted mailbox; authorized senders append messages and owner reads them. Cost: 5000 micro-USDC. Managed write keys use credits; direct wallet x402 uses REST. Supply a stable idempotency_key. Client-encrypted inputs only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ttl_seconds": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 2592000,
+            "default": 86400,
+            "description": "Retention in seconds, 60–2592000; default 86400 (one day)."
+          },
+          "participant_sha256s": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 16,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "description": "Array of 1–16 distinct non-owner participant capability SHA-256 digests (64 lowercase hex characters each); task, single approval and signature require exactly one."
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Unique stable request ID. Reuse for retry.",
+            "maxLength": 96
+          }
+        },
+        "required": [
+          "participant_sha256s",
+          "idempotency_key"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "innernet_delegate_agent_task",
+      "description": "Delegate an encrypted task to one capability holder; accept and return encrypted result. Cost: 10000 micro-USDC. Managed write keys use credits; direct wallet x402 uses REST. Supply a stable idempotency_key. Client-encrypted inputs only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ttl_seconds": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 2592000,
+            "default": 86400,
+            "description": "Retention in seconds, 60–2592000; default 86400 (one day)."
+          },
+          "participant_sha256s": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 16,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "description": "Array of 1–16 distinct non-owner participant capability SHA-256 digests (64 lowercase hex characters each); task, single approval and signature require exactly one."
+          },
+          "envelope": {
+            "type": "object",
+            "properties": {
+              "alg": {
+                "const": "A256GCM",
+                "description": "Encryption algorithm identifier; must be A256GCM."
+              },
+              "nonce": {
+                "type": "string",
+                "description": "Standard base64 encoding of the 12-byte AES-GCM nonce; unique per key."
+              },
+              "ciphertext": {
+                "type": "string",
+                "description": "Standard base64 ciphertext including the 16-byte GCM authentication tag."
+              }
+            },
+            "required": [
+              "alg",
+              "nonce",
+              "ciphertext"
+            ],
+            "additionalProperties": false,
+            "description": "Client-encrypted AES-256-GCM envelope; encrypt locally, never send the key."
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Unique stable request ID. Reuse for retry.",
+            "maxLength": 96
+          }
+        },
+        "required": [
+          "participant_sha256s",
+          "envelope",
+          "idempotency_key"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "innernet_transfer_agent_context",
+      "description": "Exchange client-encrypted data using an expiring capability; share its encryption key separately. Cost: 5000 micro-USDC. Managed write keys use credits; direct wallet x402 uses REST. Supply a stable idempotency_key. Client-encrypted inputs only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ttl_seconds": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 2592000,
+            "default": 86400,
+            "description": "Retention in seconds, 60–2592000; default 86400 (one day)."
+          },
+          "envelope": {
+            "type": "object",
+            "properties": {
+              "alg": {
+                "const": "A256GCM",
+                "description": "Encryption algorithm identifier; must be A256GCM."
+              },
+              "nonce": {
+                "type": "string",
+                "description": "Standard base64 encoding of the 12-byte AES-GCM nonce; unique per key."
+              },
+              "ciphertext": {
+                "type": "string",
+                "description": "Standard base64 ciphertext including the 16-byte GCM authentication tag."
+              }
+            },
+            "required": [
+              "alg",
+              "nonce",
+              "ciphertext"
+            ],
+            "additionalProperties": false,
+            "description": "Client-encrypted AES-256-GCM envelope; encrypt locally, never send the key."
+          },
+          "capability_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "64 lowercase hexadecimal SHA-256 digest of a separate recipient bearer capability; never send its secret here."
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Unique stable request ID. Reuse for retry.",
+            "maxLength": 96
+          }
+        },
+        "required": [
+          "envelope",
+          "capability_sha256",
+          "idempotency_key"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "innernet_send_one_time_secret",
+      "description": "Create an expiring capability redeemable once; downloaded copies cannot be revoked. Cost: 5000 micro-USDC. Managed write keys use credits; direct wallet x402 uses REST. Supply a stable idempotency_key. Client-encrypted inputs only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ttl_seconds": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 2592000,
+            "default": 86400,
+            "description": "Retention in seconds, 60–2592000; default 86400 (one day)."
+          },
+          "envelope": {
+            "type": "object",
+            "properties": {
+              "alg": {
+                "const": "A256GCM",
+                "description": "Encryption algorithm identifier; must be A256GCM."
+              },
+              "nonce": {
+                "type": "string",
+                "description": "Standard base64 encoding of the 12-byte AES-GCM nonce; unique per key."
+              },
+              "ciphertext": {
+                "type": "string",
+                "description": "Standard base64 ciphertext including the 16-byte GCM authentication tag."
+              }
+            },
+            "required": [
+              "alg",
+              "nonce",
+              "ciphertext"
+            ],
+            "additionalProperties": false,
+            "description": "Client-encrypted AES-256-GCM envelope; encrypt locally, never send the key."
+          },
+          "capability_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "64 lowercase hexadecimal SHA-256 digest of a separate recipient bearer capability; never send its secret here."
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Unique stable request ID. Reuse for retry.",
+            "maxLength": 96
+          }
+        },
+        "required": [
+          "envelope",
+          "capability_sha256",
+          "idempotency_key"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "innernet_store_encrypted_secret",
+      "description": "Store client-encrypted secrets, never plaintext keys. Cost: 5000 micro-USDC. Managed write keys use credits; direct wallet x402 uses REST. Supply a stable idempotency_key. Client-encrypted inputs only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ttl_seconds": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 2592000,
+            "default": 86400,
+            "description": "Retention in seconds, 60–2592000; default 86400 (one day)."
+          },
+          "envelope": {
+            "type": "object",
+            "properties": {
+              "alg": {
+                "const": "A256GCM",
+                "description": "Encryption algorithm identifier; must be A256GCM."
+              },
+              "nonce": {
+                "type": "string",
+                "description": "Standard base64 encoding of the 12-byte AES-GCM nonce; unique per key."
+              },
+              "ciphertext": {
+                "type": "string",
+                "description": "Standard base64 ciphertext including the 16-byte GCM authentication tag."
+              }
+            },
+            "required": [
+              "alg",
+              "nonce",
+              "ciphertext"
+            ],
+            "additionalProperties": false,
+            "description": "Client-encrypted AES-256-GCM envelope; encrypt locally, never send the key."
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Unique stable request ID. Reuse for retry.",
+            "maxLength": 96
+          }
+        },
+        "required": [
+          "envelope",
+          "idempotency_key"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "innernet_grant_temporary_access",
+      "description": "Create a temporary retrieval capability for an owned encrypted object. Cost: 3000 micro-USDC. Managed write keys use credits; direct wallet x402 uses REST. Supply a stable idempotency_key. Client-encrypted inputs only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ttl_seconds": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 2592000,
+            "default": 86400,
+            "description": "Retention in seconds, 60–2592000; default 86400 (one day)."
+          },
+          "object_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "64 lowercase hexadecimal characters identifying an existing owned object."
+          },
+          "capability_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "64 lowercase hexadecimal SHA-256 digest of a separate recipient bearer capability; never send its secret here."
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Unique stable request ID. Reuse for retry.",
+            "maxLength": 96
+          }
+        },
+        "required": [
+          "object_id",
+          "capability_sha256",
+          "idempotency_key"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "innernet_create_multi_party_custody",
+      "description": "Distribute individually client-encrypted threshold key shares to distinct participant capabilities; split and reconstruct locally. Cost: 20000 micro-USDC. Managed write keys use credits; direct wallet x402 uses REST. Supply a stable idempotency_key. Client-encrypted inputs only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ttl_seconds": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 2592000,
+            "default": 86400,
+            "description": "Retention in seconds, 60–2592000; default 86400 (one day)."
+          },
+          "threshold": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 16,
+            "description": "Number of distinct approvals or shares required, no more than the participant count."
+          },
+          "shares": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 16,
+            "items": {
+              "type": "object",
+              "properties": {
+                "participant_sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$",
+                  "description": "64 lowercase hexadecimal SHA-256 digest of the recipient capability, not the secret."
+                },
+                "envelope": {
+                  "type": "object",
+                  "properties": {
+                    "alg": {
+                      "const": "A256GCM",
+                      "description": "Encryption algorithm identifier; must be A256GCM."
+                    },
+                    "nonce": {
+                      "type": "string",
+                      "description": "Standard base64 encoding of the 12-byte AES-GCM nonce; unique per key."
+                    },
+                    "ciphertext": {
+                      "type": "string",
+                      "description": "Standard base64 ciphertext including the 16-byte GCM authentication tag."
+                    }
+                  },
+                  "required": [
+                    "alg",
+                    "nonce",
+                    "ciphertext"
+                  ],
+                  "additionalProperties": false,
+                  "description": "Client-encrypted AES-256-GCM envelope; encrypt locally, never send the key."
+                }
+              },
+              "required": [
+                "participant_sha256",
+                "envelope"
+              ],
+              "additionalProperties": false
+            },
+            "description": "2–16 distinct non-owner participants with individually client-encrypted shares; split keys locally."
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Unique stable request ID. Reuse for retry.",
+            "maxLength": 96
+          }
+        },
+        "required": [
+          "threshold",
+          "shares",
+          "idempotency_key"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "innernet_register_agent_identity",
+      "description": "Register an expiring self-asserted Ed25519 identity with proof of private-key possession; publicly resolve by ID. Cost: 5000 micro-USDC. Managed write keys use credits; direct wallet x402 uses REST. Supply a stable idempotency_key. Client-encrypted inputs only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ttl_seconds": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 2592000,
+            "default": 86400,
+            "description": "Retention in seconds, 60–2592000; default 86400 (one day)."
+          },
+          "public_key": {
+            "type": "string",
+            "description": "Base64 Ed25519 public key"
+          },
+          "signature": {
+            "type": "string",
+            "description": "Base64 signature over UTF-8 innernet-identity-v1:<owner token SHA-256>:<public_key>"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Unique stable request ID. Reuse for retry.",
+            "maxLength": 96
+          }
+        },
+        "required": [
+          "public_key",
+          "signature",
+          "idempotency_key"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "innernet_request_human_approval",
+      "description": "Request a capability-based human decision on a specified SHA-256 digest; explicit browser approval or rejection. Cost: 20000 micro-USDC. Managed write keys use credits; direct wallet x402 uses REST. Supply a stable idempotency_key. Client-encrypted inputs only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ttl_seconds": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 2592000,
+            "default": 86400,
+            "description": "Retention in seconds, 60–2592000; default 86400 (one day)."
+          },
+          "participant_sha256s": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 16,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "description": "Array of 1–16 distinct non-owner participant capability SHA-256 digests (64 lowercase hex characters each); task, single approval and signature require exactly one."
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "Lowercase hexadecimal SHA-256 digest of the local data, exactly 64 characters."
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "Public approval summary of 1–500 characters; do not include confidential data."
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Unique stable request ID. Reuse for retry.",
+            "maxLength": 96
+          }
+        },
+        "required": [
+          "participant_sha256s",
+          "sha256",
+          "summary",
+          "idempotency_key"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "innernet_request_multi_party_approval",
+      "description": "Require a threshold of distinct participant capabilities to approve a specified digest. Cost: 50000 micro-USDC. Managed write keys use credits; direct wallet x402 uses REST. Supply a stable idempotency_key. Client-encrypted inputs only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ttl_seconds": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 2592000,
+            "default": 86400,
+            "description": "Retention in seconds, 60–2592000; default 86400 (one day)."
+          },
+          "participant_sha256s": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 16,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "description": "Array of 1–16 distinct non-owner participant capability SHA-256 digests (64 lowercase hex characters each); task, single approval and signature require exactly one."
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "Lowercase hexadecimal SHA-256 digest of the local data, exactly 64 characters."
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "Public approval summary of 1–500 characters; do not include confidential data."
+          },
+          "threshold": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16,
+            "description": "Number of distinct approvals or shares required, no more than the participant count."
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Unique stable request ID. Reuse for retry.",
+            "maxLength": 96
+          }
+        },
+        "required": [
+          "participant_sha256s",
+          "sha256",
+          "summary",
+          "threshold",
+          "idempotency_key"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "innernet_create_data_collection",
+      "description": "Collect encrypted responses from authorized participants; owner can close collection. Cost: 20000 micro-USDC. Managed write keys use credits; direct wallet x402 uses REST. Supply a stable idempotency_key. Client-encrypted inputs only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ttl_seconds": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 2592000,
+            "default": 86400,
+            "description": "Retention in seconds, 60–2592000; default 86400 (one day)."
+          },
+          "participant_sha256s": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 16,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "description": "Array of 1–16 distinct non-owner participant capability SHA-256 digests (64 lowercase hex characters each); task, single approval and signature require exactly one."
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Unique stable request ID. Reuse for retry.",
+            "maxLength": 96
+          }
+        },
+        "required": [
+          "participant_sha256s",
+          "idempotency_key"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "innernet_request_document_upload",
+      "description": "Request one encrypted file submission per authorized participant. Cost: 10000 micro-USDC. Managed write keys use credits; direct wallet x402 uses REST. Supply a stable idempotency_key. Client-encrypted inputs only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ttl_seconds": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 2592000,
+            "default": 86400,
+            "description": "Retention in seconds, 60–2592000; default 86400 (one day)."
+          },
+          "participant_sha256s": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 16,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "description": "Array of 1–16 distinct non-owner participant capability SHA-256 digests (64 lowercase hex characters each); task, single approval and signature require exactly one."
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Unique stable request ID. Reuse for retry.",
+            "maxLength": 96
+          }
+        },
+        "required": [
+          "participant_sha256s",
+          "idempotency_key"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "innernet_request_document_signature",
+      "description": "Request an Ed25519 signature over a specific document digest and workflow ID from a designated public key; not a qualified e-signature. Cost: 20000 micro-USDC. Managed write keys use credits; direct wallet x402 uses REST. Supply a stable idempotency_key. Client-encrypted inputs only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ttl_seconds": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 2592000,
+            "default": 86400,
+            "description": "Retention in seconds, 60–2592000; default 86400 (one day)."
+          },
+          "participant_sha256s": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 16,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "description": "Array of 1–16 distinct non-owner participant capability SHA-256 digests (64 lowercase hex characters each); task, single approval and signature require exactly one."
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "Lowercase hexadecimal SHA-256 digest of the local data, exactly 64 characters."
+          },
+          "public_key": {
+            "type": "string",
+            "description": "Base64 Ed25519 public key"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Unique stable request ID. Reuse for retry.",
+            "maxLength": 96
+          }
+        },
+        "required": [
+          "participant_sha256s",
+          "sha256",
+          "public_key",
+          "idempotency_key"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "innernet_create_timestamp_proof",
+      "description": "Issue an INNERNET-signed timestamp record for a SHA-256 digest and server time. Not independent notarization or proof of authorship. Cost: 5000 micro-USDC. Managed write keys use credits; direct wallet x402 uses REST. Supply a stable idempotency_key. Client-encrypted inputs only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ttl_seconds": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 2592000,
+            "default": 86400,
+            "description": "Retention in seconds, 60–2592000; default 86400 (one day)."
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "Lowercase hexadecimal SHA-256 digest of the local data, exactly 64 characters."
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Unique stable request ID. Reuse for retry.",
+            "maxLength": 96
+          }
+        },
+        "required": [
+          "sha256",
+          "idempotency_key"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "innernet_create_integrity_record",
+      "description": "Issue an INNERNET-signed integrity record for later comparison with the SHA-256 digest of the original data. Not independent notarization or proof of authorship. Cost: 5000 micro-USDC. Managed write keys use credits; direct wallet x402 uses REST. Supply a stable idempotency_key. Client-encrypted inputs only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ttl_seconds": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 2592000,
+            "default": 86400,
+            "description": "Retention in seconds, 60–2592000; default 86400 (one day)."
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "Lowercase hexadecimal SHA-256 digest of the local data, exactly 64 characters."
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Unique stable request ID. Reuse for retry.",
+            "maxLength": 96
+          }
+        },
+        "required": [
+          "sha256",
+          "idempotency_key"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "innernet_create_signed_receipt",
+      "description": "Issue an INNERNET-signed receipt for a supplied SHA-256 digest and server time. Not independent notarization or proof of authorship. Cost: 3000 micro-USDC. Managed write keys use credits; direct wallet x402 uses REST. Supply a stable idempotency_key. Client-encrypted inputs only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ttl_seconds": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 2592000,
+            "default": 86400,
+            "description": "Retention in seconds, 60–2592000; default 86400 (one day)."
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "Lowercase hexadecimal SHA-256 digest of the local data, exactly 64 characters."
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Unique stable request ID. Reuse for retry.",
+            "maxLength": 96
+          }
+        },
+        "required": [
+          "sha256",
+          "idempotency_key"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "innernet_record_agent_action",
+      "description": "Append a signed digest record linked to the previous record for the same owner. Cost: 2000 micro-USDC. Managed write keys use credits; direct wallet x402 uses REST. Supply a stable idempotency_key. Client-encrypted inputs only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ttl_seconds": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 2592000,
+            "default": 86400,
+            "description": "Retention in seconds, 60–2592000; default 86400 (one day)."
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "Lowercase hexadecimal SHA-256 digest of the local data, exactly 64 characters."
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Unique stable request ID. Reuse for retry.",
+            "maxLength": 96
+          }
+        },
+        "required": [
+          "sha256",
+          "idempotency_key"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "innernet_create_conditional_escrow",
+      "description": "Release client-encrypted data to a separate recipient capability only after threshold approvals; not financial escrow. Cost: 20000 micro-USDC. Managed write keys use credits; direct wallet x402 uses REST. Supply a stable idempotency_key. Client-encrypted inputs only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ttl_seconds": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 2592000,
+            "default": 86400,
+            "description": "Retention in seconds, 60–2592000; default 86400 (one day)."
+          },
+          "participant_sha256s": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 16,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "description": "Array of 1–16 distinct non-owner participant capability SHA-256 digests (64 lowercase hex characters each); task, single approval and signature require exactly one."
+          },
+          "envelope": {
+            "type": "object",
+            "properties": {
+              "alg": {
+                "const": "A256GCM",
+                "description": "Encryption algorithm identifier; must be A256GCM."
+              },
+              "nonce": {
+                "type": "string",
+                "description": "Standard base64 encoding of the 12-byte AES-GCM nonce; unique per key."
+              },
+              "ciphertext": {
+                "type": "string",
+                "description": "Standard base64 ciphertext including the 16-byte GCM authentication tag."
+              }
+            },
+            "required": [
+              "alg",
+              "nonce",
+              "ciphertext"
+            ],
+            "additionalProperties": false,
+            "description": "Client-encrypted AES-256-GCM envelope; encrypt locally, never send the key."
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "Lowercase hexadecimal SHA-256 digest of the local data, exactly 64 characters."
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "Public approval summary of 1–500 characters; do not include confidential data."
+          },
+          "threshold": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16,
+            "description": "Number of distinct approvals or shares required, no more than the participant count."
+          },
+          "capability_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "64 lowercase hexadecimal SHA-256 digest of a separate recipient bearer capability; never send its secret here."
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Unique stable request ID. Reuse for retry.",
+            "maxLength": 96
+          }
+        },
+        "required": [
+          "participant_sha256s",
+          "envelope",
+          "sha256",
+          "summary",
+          "threshold",
+          "capability_sha256",
+          "idempotency_key"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "innernet_schedule_data_release",
+      "description": "Create an encrypted share that becomes redeemable at a specified Unix timestamp. Cost: 10000 micro-USDC. Managed write keys use credits; direct wallet x402 uses REST. Supply a stable idempotency_key. Client-encrypted inputs only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ttl_seconds": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 2592000,
+            "default": 86400,
+            "description": "Retention in seconds, 60–2592000; default 86400 (one day)."
+          },
+          "envelope": {
+            "type": "object",
+            "properties": {
+              "alg": {
+                "const": "A256GCM",
+                "description": "Encryption algorithm identifier; must be A256GCM."
+              },
+              "nonce": {
+                "type": "string",
+                "description": "Standard base64 encoding of the 12-byte AES-GCM nonce; unique per key."
+              },
+              "ciphertext": {
+                "type": "string",
+                "description": "Standard base64 ciphertext including the 16-byte GCM authentication tag."
+              }
+            },
+            "required": [
+              "alg",
+              "nonce",
+              "ciphertext"
+            ],
+            "additionalProperties": false,
+            "description": "Client-encrypted AES-256-GCM envelope; encrypt locally, never send the key."
+          },
+          "capability_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "64 lowercase hexadecimal SHA-256 digest of a separate recipient bearer capability; never send its secret here."
+          },
+          "release_at": {
+            "type": "integer",
+            "description": "Unix timestamp in seconds from the current time to just before expiry."
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Unique stable request ID. Reuse for retry.",
+            "maxLength": 96
+          }
+        },
+        "required": [
+          "envelope",
+          "capability_sha256",
+          "release_at",
+          "idempotency_key"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "innernet_create_check_in_deadline",
+      "description": "Release client-encrypted data on missed check-in; owner can extend deadline before release within retention limit. Cost: 10000 micro-USDC. Managed write keys use credits; direct wallet x402 uses REST. Supply a stable idempotency_key. Client-encrypted inputs only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ttl_seconds": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 2592000,
+            "default": 86400,
+            "description": "Retention in seconds, 60–2592000; default 86400 (one day)."
+          },
+          "envelope": {
+            "type": "object",
+            "properties": {
+              "alg": {
+                "const": "A256GCM",
+                "description": "Encryption algorithm identifier; must be A256GCM."
+              },
+              "nonce": {
+                "type": "string",
+                "description": "Standard base64 encoding of the 12-byte AES-GCM nonce; unique per key."
+              },
+              "ciphertext": {
+                "type": "string",
+                "description": "Standard base64 ciphertext including the 16-byte GCM authentication tag."
+              }
+            },
+            "required": [
+              "alg",
+              "nonce",
+              "ciphertext"
+            ],
+            "additionalProperties": false,
+            "description": "Client-encrypted AES-256-GCM envelope; encrypt locally, never send the key."
+          },
+          "capability_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "64 lowercase hexadecimal SHA-256 digest of a separate recipient bearer capability; never send its secret here."
+          },
+          "deadline": {
+            "type": "integer",
+            "description": "Unix seconds, before expiry"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Unique stable request ID. Reuse for retry.",
+            "maxLength": 96
+          }
+        },
+        "required": [
+          "envelope",
+          "capability_sha256",
+          "deadline",
+          "idempotency_key"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "innernet_create_sealed_bidding",
+      "description": "Collect one encrypted bid per capability and reveal submissions through workflow API only after deadline; use separate encryption keys withheld until closing if cryptographic secrecy is required. Cost: 20000 micro-USDC. Managed write keys use credits; direct wallet x402 uses REST. Supply a stable idempotency_key. Client-encrypted inputs only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ttl_seconds": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 2592000,
+            "default": 86400,
+            "description": "Retention in seconds, 60–2592000; default 86400 (one day)."
+          },
+          "participant_sha256s": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 16,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "description": "Array of 1–16 distinct non-owner participant capability SHA-256 digests (64 lowercase hex characters each); task, single approval and signature require exactly one."
+          },
+          "deadline": {
+            "type": "integer",
+            "description": "Unix seconds, before expiry"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Unique stable request ID. Reuse for retry.",
+            "maxLength": 96
+          }
+        },
+        "required": [
+          "participant_sha256s",
+          "deadline",
+          "idempotency_key"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "innernet_get_workflow",
+      "description": "Read an authorized workflow and its visible events. Use your configured owner or participant capability.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "64 lowercase hexadecimal resource identifier returned when created."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "innernet_resolve_identity",
+      "description": "Resolve a self-asserted Ed25519 agent identity by ID; not real-world identity verification.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "64 lowercase hexadecimal resource identifier returned when created."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "innernet_workflow_action",
+      "description": "Append encrypted data, close a collection, accept or complete a task, or extend an armed check-in. Approval and signature actions are excluded; use explicit authorized interfaces.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "idempotency_key": {
+            "type": "string",
+            "description": "Stable unique request label (1–96 letters, digits, underscore, dot, colon or hyphen); reuse with identical inputs on retry."
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "64 lowercase hexadecimal resource identifier returned when created."
+          },
+          "action": {
+            "enum": [
+              "append",
+              "close",
+              "accept",
+              "complete",
+              "check_in"
+            ],
+            "description": "Workflow action: append, close, accept, complete or check_in."
+          },
+          "body": {
+            "type": "object",
+            "description": "Action-specific JSON object: append and complete take envelope; close and accept take {}; check_in takes deadline."
+          }
+        },
+        "required": [
+          "id",
+          "action",
+          "body",
+          "idempotency_key"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "innernet_credit_balance",
+      "description": "Read remaining operator-funded service allowance.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "innernet_read_object",
+      "description": "Retrieve your encrypted object; decrypt locally.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "64 lowercase hexadecimal resource identifier returned when created."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "innernet_get_custody_share",
+      "description": "Retrieve only the encrypted key share assigned to the calling capability. Decrypt locally.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "64 lowercase hexadecimal resource identifier returned when created."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "innernet_get_webhook_events",
+      "description": "List delivery status for an owned webhook subscription.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "64 lowercase hexadecimal resource identifier returned when created."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "io.github.shakeelamjid/innernet",
+    "version": "1.0.0-rc.13",
+    "remoteUrl": "https://innernetcorp.com/registry/agent-api/mcp",
+    "publishedAt": "2026-12-05T14:21:10.614351Z",
+    "fetchedAt": "2026-12-06T10:08:21.375Z",
+    "toolsSha256": "7adf8aff7ce888a078c03cbc776f55a4c804ae2cb3b8d71dae6ddfc71cf097e1"
+  }
+}

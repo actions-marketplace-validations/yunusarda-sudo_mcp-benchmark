@@ -3,7 +3,7 @@
   "name": "io.github.hermoso-ai/hermoso",
   "title": "Hermoso",
   "category": "Developer Tools & DevOps",
-  "description": "Launch and market what your AI built. 1828 tools, usable alone. Start free: 160+ credits. No markup.",
+  "description": "Market what your AI built. 1,800+ tools, usable alone. Start free: 30 credits, up to 165. No markup.",
   "repository": "https://github.com/hermoso-ai/hermoso",
   "tools": [
     {
@@ -28,7 +28,7 @@
     },
     {
       "name": "get_instructions",
-      "description": "Free. Hermoso's instructions on demand: a topic (areas, instagram, capabilities, roster, safety, credits, setup, launch, all) for the rest of the session instructions, any tool's name for its FULL rules, or \"paid-calls\" for get_cost, expected_credits, idempotency_key, revision and context.",
+      "description": "Free. Hermoso's instructions on demand: a topic (areas, instagram, capabilities, roster, safety, credits, setup, launch, rate-limits, all) for the rest, any tool's name for its FULL rules, or \"paid-calls\" for get_cost, expected_credits, idempotency_key, revision and context.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -143,7 +143,7 @@
     },
     {
       "name": "welcome",
-      "description": "Use when the user first connects Hermoso or asks what it can do. Answers three or four concrete ways to start, tailored to their brand and what is connected (launch a business from an idea, grow the one they have, post every day, run ads, see what competitors run), each with the one call that starts it. Offer them as choices. Free, read-only.",
+      "description": "Use when the user first connects Hermoso or asks what it can do. Answers up to five concrete ways to start, tailored to their brand and what is connected (make a video or image ad, launch a business from an idea, grow the one they have, post every day, run ads, see and clone what competitors run), each with an example ask in plain words and the one call that starts it. Offer them as short choices with their example asks. Free, read-only.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -313,7 +313,7 @@
           },
           "chatId": {
             "type": "string",
-            "description": "REQUIRED — the destination: a public channel's @username, or the numeric chat id. Never guessed; ask the user, or use list_telegram_chats."
+            "description": "REQUIRED — the destination: a public channel's @username, or the numeric chat id; \"@group/12\" = forum topic 12. Never guessed; ask the user, or use list_telegram_chats."
           },
           "text": {
             "description": "the message. ≤4096 characters on its own; ≤1024 once any image or video is attached.",
@@ -430,7 +430,7 @@
     },
     {
       "name": "list_telegram_chats",
-      "description": "Find the chat ids this Telegram bot can be addressed by. STATE THE LIMIT WHENEVER YOU USE IT: this is NOT the list of chats the bot belongs to — the Bot API publishes no such method — it is every chat that SENT the bot an update in the last 24 hours, which is as long as Telegram keeps an update. A channel the bot posts to every day but nobody messages will NOT appear here, and its absence means nothing at all: post to it by @username or numeric id anyway. If the bot has an outgoing WEBHOOK configured the list is empty for that reason alone (Telegram: getUpdates \"will not work if an outgoing webhook is set up\"), and the reply says so rather than reading as an empty account. Nothing is consumed — no update offset is confirmed, so this cannot eat the bot’s pending updates. Free, 0 credits.",
+      "description": "Find the chat ids this Telegram bot can be addressed by. STATE THE LIMIT WHENEVER YOU USE IT: this is NOT the list of chats the bot belongs to — the Bot API publishes no such method — it is every chat that SENT the bot an update in the last 24 hours (Telegram keeps them no longer). A channel the bot posts to every day but nobody messages will NOT appear here, and its absence means nothing at all: post to it by @username or numeric id anyway. With an outgoing WEBHOOK set the list is empty for that reason alone, and the reply says so. Forum topics seen in that window are listed per chat. Nothing is consumed (no update offset is confirmed). Free, 0 credits.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -1278,7 +1278,7 @@
     },
     {
       "name": "hermoso_credits",
-      "description": "Return the credit balance, recent priced calls with their credits, and costModel (the one-sentence rule of what costs credits). THE RULE: only AI model runs and Ad Spy research spend credits; publishing, scheduling, ads management, analytics, comments, DMs and connectors cost no credits on any plan (X is the single per-call exception; xCost gives its exact credits per post, with and without a link). Check before kicking off paid generation; answer \"does posting cost credits?\" with NO. HOW MANY posts is set by the plan, not credits: the Free plan includes up to 10 posts on 3 channels, and a post counts once however many channels it goes to (`posting` says how many are used); every paid plan posts without a limit and runs autopilot (every paid plan includes Autopilot plus unlimited posting and scheduling; each plan's live price and monthly credits come with the plan list). Starter, Pro and Studio: no markup on models, on every credit the account spends, extra packs included (memberRate); Basic and Free pay standard prices.",
+      "description": "Return the credit balance, recent priced calls with their credits, and costModel (the one-sentence rule of what costs credits). THE RULE: most of Hermoso costs no credits in normal use: publishing, scheduling, replies, comments, DMs, analytics, ads management and connectors; only very heavy use past the plan's generous allowances uses credits (`posting` and `planLimits` say where the account is). Credits pay for running an AI model, Ad Spy research and other data lookups, website hosting, email from a Hermoso domain inbox (the user's own mailbox is free), and X (posting to X and reading X data bill per call; xCost gives its exact credits per post, with and without a link; managing X ads is free). Check before kicking off paid generation; answer \"does posting cost credits?\" with NO, not in normal use. Every plan runs autopilot (each plan's live price and monthly credits come with the plan list). Every paid plan: no markup on models, on every credit the account spends, extra packs included (memberRate); Basic and Free pay standard prices.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -1287,7 +1287,7 @@
     },
     {
       "name": "buy_credits",
-      "description": "Out of credits? Top up with a credit PACK. Call with no argument to list the available packs (id · credits · price), from the smallest ($10 for 400 credits, for something small and quick) up to $400 for 17,000; $25 buys 1,000 and the bigger packs carry a little more value. Every pack grants exactly its listed credits. If the account has a saved card and you have billing-admin rights, calling with `pack` quotes the exact charge and calling again with confirm:true AND the quote's quote_token charges the saved card instantly (same one-click top-up as the app — no redirect). If there's no saved card yet, you get a Stripe checkout URL to hand your human for the FIRST purchase; their card saves for one-click after that. Packs only; subscriptions are managed by a person in Billing. IF YOU ARE AN AGENT HOLDING YOUR OWN PAYMENT CREDENTIAL, there is a third path that needs no human at all: `POST /api/billing/machine-payment` with a `packId` answers HTTP 402 carrying an MPP challenge, and grants the pack once you authorise and retry with the credential — the same packs, the same prices, the same credits. `GET /api/billing/config` carries a `machinePayments` block listing the packs with their per-credit rates and saying whether that lane is enabled on this server. Most agents do NOT have their own credential yet, so the checkout link above remains the normal path. To stop running out entirely, turn on auto-reload with set_auto_reload (admin) — low balances then top themselves up from the saved card automatically.",
+      "description": "Out of credits? Top up with a credit PACK. Call with no argument to list the available packs (id · credits · price), from the smallest ($10 for 400 credits, for something small and quick) up to $400 for 17,000; $25 buys 1,000 and the bigger packs carry a little more value. Every pack grants exactly its listed credits. If the account has a saved card and you have billing-admin rights, calling with `pack` quotes the exact charge and calling again with confirm:true AND the quote's quote_token charges the saved card instantly (same one-click top-up as the app — no redirect). If there's no saved card yet, you get a Stripe checkout URL to hand your human for the FIRST purchase; their card saves for one-click after that. Packs only; subscriptions are managed by a person in Billing. A pack buys credits for AI generation and nothing else: after the 30-day free period, posting, Autopilot, inbox AI and website hosting need a monthly plan (upgrade_plan), and no pack unlocks them. IF YOU ARE AN AGENT HOLDING YOUR OWN PAYMENT CREDENTIAL, there is a third path that needs no human at all: `POST /api/billing/machine-payment` with a `packId` answers HTTP 402 carrying an MPP challenge, and grants the pack once you authorise and retry with the credential — the same packs, the same prices, the same credits. `GET /api/billing/config` carries a `machinePayments` block listing the packs with their per-credit rates and saying whether that lane is enabled on this server. Most agents do NOT have their own credential yet, so the checkout link above remains the normal path. To stop running out entirely, turn on auto-reload with set_auto_reload (admin) — low balances then top themselves up from the saved card automatically.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -1305,7 +1305,7 @@
             "type": "string"
           },
           "offer": {
-            "description": "a partner offer code (e.g. SECRET30): instead of a pack, returns the Starter-free-for-1-month checkout link (300 credits during the month, $0 today, card required) when this account can take it",
+            "description": "a partner offer code (e.g. EXAMPLE30): instead of a pack, returns the Starter-free-for-1-month checkout link (300 credits during the month, $0 today, card required) when this account can take it",
             "type": "string"
           }
         }
@@ -1387,7 +1387,7 @@
     },
     {
       "name": "billing_status",
-      "description": "Show this account's billing at a glance: current plan (quote plan.priceUsd per plan.period), credit balance, whether auto-reload is on, whether a card is on file, and whether YOU (this key) have ADMIN rights to change billing. Read-only, free. Call it before upgrade_plan / set_auto_reload to know what's possible — members have read-only billing. IN A SHARED TEAM WORKSPACE A MEMBER SEES THE PLAN AND THE BALANCE ONLY: the workspace owner's payment card and auto-reload belong to them and are not reported (billingScope:'member'). Never tell a member there is no card on file — the honest answer is that you cannot see it. plan.memberRate: media models at cost + 10%; plan.legacy: an older plan kept at its price. posting: the posting allowance (Free includes up to 10 posts on 3 channels; \"N of 10 posts used\", unlimited on every paid plan).",
+      "description": "Show this account's billing at a glance: current plan (quote plan.priceUsd per plan.period), credit balance, whether auto-reload is on, whether a card is on file, and whether YOU (this key) have ADMIN rights to change billing. Read-only, free. Call it before upgrade_plan / set_auto_reload to know what's possible — members have read-only billing. IN A SHARED TEAM WORKSPACE A MEMBER SEES THE PLAN AND THE BALANCE ONLY: the workspace owner's payment card and auto-reload belong to them and are not reported (billingScope:'member'). Never tell a member there is no card on file — the honest answer is that you cannot see it. plan.memberRate: member rate on media models; plan.legacy: an older plan kept at its price. posting: the posting allowance (its `line` says it in one sentence).",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -1396,7 +1396,7 @@
     },
     {
       "name": "upgrade_plan",
-      "description": "Change the SUBSCRIPTION plan (admin only). No argument lists the monthly plans. Each plan leads with what it is for. Every paid plan (Starter, Pro, Studio) includes Autopilot, unlimited posting and scheduling, monthly credits and no markup on models on every credit including extra packs; Starter is also the plan for someone who only posts and schedules. Basic is no longer sold (existing subscribers keep it): never offer it. The no-argument listing gives each plan's live price, monthly credits and sites (unlimited pages and landing pages on each site, so a business can keep every landing page on one); quote prices from it, never from memory. Every paid plan posts without a limit (Free: up to 10 posts on 3 channels). New subscriber: a Checkout URL for the human. Existing subscriber upgrading: a quote + quote_token; once the human agrees, call again with confirm:true and quote_token to charge the card on file. Downgrade: a billing-page link; it starts at the term's end.",
+      "description": "Change the SUBSCRIPTION plan (admin only). No argument lists the monthly plans. Each plan leads with what it is for. Every plan includes Autopilot and unlimited posting; paid plans add monthly credits and no markup on models on every credit including extra packs; Starter is also the plan for someone who only posts and schedules. On Free, posting, Autopilot, inbox AI and website hosting pause when the 30-day free period ends; only a plan brings them back, never a credit pack. Basic is no longer sold (existing subscribers keep it): never offer it. The no-argument listing gives each plan's live price, monthly credits, connected accounts and websites (unlimited pages and landing pages on each site); quote them from it, never from memory. A plan that bills extra accounts carries its consent sentence (extraAccounts): relay it before sending the Checkout link. Every plan has a monthly posting allowance far above normal use. New subscriber: a Checkout URL for the human. Existing subscriber upgrading: a quote + quote_token; once the human agrees, call again with confirm:true and quote_token to charge the card on file. Downgrade: a billing-page link; it starts at the term's end. Cancelling is never done by an agent: the human cancels in the web app (Billing, Cancel plan).",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -1422,7 +1422,7 @@
             "type": "string"
           },
           "offer": {
-            "description": "a partner offer code (e.g. SECRET30): Starter free for 1 month — 300 credits during the month, then the normal monthly plan; card required, $0 today, cancel anytime before it renews",
+            "description": "a partner offer code (e.g. EXAMPLE30): Starter free for 1 month — 300 credits during the month, then the normal monthly plan; card required, $0 today, cancel anytime before it renews",
             "type": "string"
           }
         }
@@ -1459,11 +1459,38 @@
     },
     {
       "name": "list_brands",
-      "description": "List every profile on this account (id + name; a profile is a brand, a creator or a personal workspace) and which one this connection acts on, PLUS any profile another account shared with you. Call this, then use_brand to switch; a SHARED profile switches the same way (pass its name or the profile id printed here). If a profile looks empty when the app shows it full, you are acting on a different one: call this first. Read-only, free.",
+      "description": "List every profile on this account (id + name; a profile is a brand, a creator or a personal workspace) and which one this connection acts on, PLUS any profile another account shared with you. Call this, then use_brand to switch; a SHARED profile switches the same way (pass its name or the profile id printed here). If a profile looks empty when the app shows it full, you are acting on a different one: call this first. overview:true instead reads ACROSS every brand you run (for clients or users): per brand, posts waiting for approval, failed and stuck posts, connections that need reconnecting (with the reconnect link), credits used and upcoming posts over the last `days` (default 7); includeAdSpend:true adds ad spend (reads each ad platform, slower); brands narrows it. Read-only, free.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
-        "properties": {}
+        "properties": {
+          "overview": {
+            "description": "read across every brand: what needs attention on each",
+            "type": "boolean"
+          },
+          "days": {
+            "description": "overview window, 1-31 (default 7)",
+            "type": "number"
+          },
+          "brands": {
+            "description": "overview: only these brands (ids or names)",
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "includeAdSpend": {
+            "description": "overview: also read ad spend per brand",
+            "type": "boolean"
+          }
+        }
       }
     },
     {
@@ -1506,7 +1533,7 @@
     },
     {
       "name": "delete_brand",
-      "description": "PERMANENTLY delete a profile and EVERYTHING in it — brand details, memory, swipefile, Library creations, generated assets, avatars, skills, playbooks, chats — and disconnect its connected accounts. Irreversible, and it applies to everyone the workspace is shared with. Call it WITHOUT confirm first: it reports exactly what that workspace holds. Show the user that inventory verbatim, get an unambiguous yes, then call again with confirm:true — plus, if the workspace is not empty, confirmName set to its exact name and confirmConnectors set to the number of connected accounts it reported. Those two exist because confirming INTENT does not prove you picked the right WORKSPACE, and a wrong target is how a live profile was destroyed. The account's FIRST/anchor profile cannot be deleted this way (it holds the workspace's root storage) — that one is replaced from the app.",
+      "description": "PERMANENTLY delete a profile and EVERYTHING in it — brand details, memory, swipefile, Library creations, generated assets, avatars, skills, playbooks, chats — and disconnect its connected accounts. Irreversible, and it applies to everyone the workspace is shared with. Call it WITHOUT confirm first: it reports exactly what that workspace holds. Show the user that inventory verbatim, get an unambiguous yes, then call again with confirm:true — plus, if the workspace is not empty, confirmName set to its exact name and confirmConnectors set to the number of connected accounts it reported. Those two exist because confirming INTENT does not prove you picked the right WORKSPACE. The account's FIRST/anchor profile cannot be deleted this way (it holds the workspace's root storage) — that one is replaced from the app.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -1645,7 +1672,7 @@
             "type": "string"
           },
           "textBackgroundPresetId": {
-            "description": "FACEBOOK TEXT POST — show the text in large type on a COLOURED BACKGROUND: the numeric id of one of Facebook’s text-background presets (1881421442117417 is one measured valid). Text only: no image, video, carousel, link or Story, since Facebook drops the background for any attachment. Meta does not document this parameter or publish a list of presets; it does check the id, and an unknown one is refused with nothing posted.",
+            "description": "FACEBOOK TEXT POST — show the text in large type on a COLOURED BACKGROUND: the numeric id of one of Facebook’s text-background presets (for example 1881421442117417). Text only: no image, video, carousel, link or Story, since Facebook drops the background for any attachment. Meta does not document this parameter or publish a list of presets; it does check the id, and an unknown one is refused with nothing posted.",
             "type": "string"
           },
           "collaborators": {
@@ -1985,7 +2012,7 @@
     },
     {
       "name": "schedule_post",
-      "description": "Schedule a social media post for later, on one channel or several. Costs no credits (X alone bills per call: hermoso_credits). FREE PLAN: up to 10 posts on 3 channels (a post counts once); paid plans are unlimited. Over it the post is refused and nothing is queued: relay the refusal as written, never retry or split it. A MULTI-SLIDE creative goes in imageUrls[] as a CAROUSEL, in order, never just slide 1. Name the time in `at`, or pass `useQueue:true` for the brand’s next free POSTING SLOT. Hermoso never guesses the account: Pinterest needs `boardId` (list_pinterest_boards), else refused; a LinkedIn COMPANY PAGE post needs `linkedinOrganizationId` (list_linkedin_pages), else it goes to the person’s own profile. Several Facebook Pages need `pageId` (list_meta_pages), for Facebook and for an Instagram that posts through a Page: none named is refused at scheduling with the Pages listed, so ask the user which. Resolve these FIRST with the user. Posts GO LIVE PUBLICLY by default. Full rules: get_instructions({topic:'schedule_post'}).",
+      "description": "Use this to schedule a social media post for later, on one channel or several. Costs no credits (X alone bills per call: hermoso_credits). Every plan has a monthly posting allowance (hermoso_credits shows it). Over a plan limit the post is refused and nothing is queued: relay the refusal as written. A MULTI-SLIDE creative goes in imageUrls[] as a CAROUSEL, in order, never just slide 1. Name the time in `at`, or pass `useQueue:true` for the brand’s next free POSTING SLOT. Hermoso never guesses the account: Pinterest needs `boardId` (list_pinterest_boards), else refused; a LinkedIn COMPANY PAGE post needs `linkedinOrganizationId` (list_linkedin_pages), else it goes to the person’s own profile. Several Facebook Pages need `pageId` (list_meta_pages), for Facebook and for an Instagram that posts through a Page: none named is refused at scheduling with the Pages listed, so ask the user which. Resolve these FIRST. Posts GO LIVE PUBLICLY by default. Full rules: get_instructions({topic:'schedule_post'}).",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -2131,7 +2158,7 @@
             }
           },
           "thumbnailUrl": {
-            "description": "YOUTUBE: the custom thumbnail, a Hermoso-hosted image (make_thumbnail, or upload_file for the user’s own). Omit it and a frame of the video is used; \"auto\" keeps YouTube’s pick.",
+            "description": "YOUTUBE: the custom thumbnail, a Hermoso-hosted image (make_thumbnail, or upload_file for the user’s own). Omit it and a frame of the video is used (skipped on a busy YouTube quota day, then YouTube’s own frame is kept); \"auto\" keeps YouTube’s pick.",
             "type": "string"
           },
           "paidProductPlacement": {
@@ -2325,7 +2352,7 @@
             ]
           },
           "event": {
-            "description": "GOOGLE BUSINESS — required for an EVENT or OFFER post. `title` is the EVENT’s headline, not the post `title` (Pinterest/YouTube). Send the times whenever you know them: Google needs all four date/time parts for a valid interval.",
+            "description": "GOOGLE BUSINESS — required for an EVENT or OFFER post. `title` is the EVENT’s headline, not the post `title` (Pinterest/YouTube). Send the times whenever you know them: Google needs all four date/time parts, so a missing time is filled as the whole day (00:00 start, 23:59 end).",
             "type": "object",
             "properties": {
               "title": {
@@ -2422,7 +2449,7 @@
             "type": "boolean"
           },
           "xArticle": {
-            "description": "X: publish the X item as a long-form X ARTICLE. title is its headline, the X text (message or captions.x) its markdown body, the image its cover. Refused now if the markdown has formatting X cannot hold. X allows about 5 Articles a day; one that fires into that cap fails with the reset time and can be retried.",
+            "description": "X: publish the X item as a long-form X ARTICLE. title is its headline, the X text (message or captions.x) its markdown body, the image its cover. A picture on a line of its own (![caption](Hermoso file url)) is placed in the body, up to 10. Refused now if the markdown has formatting X cannot hold. X allows about 5 Articles a day; one that fires into that cap fails with the reset time and can be retried.",
             "type": "object",
             "properties": {
               "title": {
@@ -2755,7 +2782,7 @@
             "type": "string"
           },
           "chatId": {
-            "description": "TELEGRAM — REQUIRED whenever telegram is a channel: which chat, group or channel the bot posts to, as a public channel’s @username or the numeric id (a group is negative; a supergroup or channel starts with -100). There is no default (the Bot API cannot list a bot’s chats), so telegram without one is refused up front. list_telegram_chats finds chats that messaged the bot in the last 24 hours.",
+            "description": "TELEGRAM — REQUIRED whenever telegram is a channel: which chat, group or channel the bot posts to, as a public channel’s @username or the numeric id (a group is negative; a supergroup or channel starts with -100). There is no default (the Bot API cannot list a bot’s chats), so telegram without one is refused up front. Forum topic: \"@group/12\". list_telegram_chats finds recent chats.",
             "type": "string"
           },
           "whopExperienceId": {
@@ -3063,6 +3090,24 @@
           "platformCover": {
             "description": "VIDEO COVER. Omit it (the default) and Hermoso sets the video’s best frame — the same frame as its Library thumbnail — as the cover on every channel that allows one (Instagram, Facebook, TikTok direct posts, LinkedIn Pages, Pinterest, Telegram, YouTube) — and on X, Threads and Bluesky, which have none, a blank first frame is replaced on a copy sent there only. true = send no cover and let the platform pick (usually the first frame). A cover you pass yourself always wins.",
             "type": "boolean"
+          },
+          "brands": {
+            "description": "SEVERAL BRANDS AT ONCE: \"all\" or a list of brand ids or names (list_brands). The same post goes to each brand’s own connected channels, one result per brand (a refusal on one brand never stops the others). Past one brand the first call previews and schedules nothing; call again with confirm:true. Not with accounts / accountGroup.",
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "confirm": {
+            "description": "with brands: true after the user agreed to the preview",
+            "type": "boolean"
           }
         },
         "required": [
@@ -3072,13 +3117,13 @@
     },
     {
       "name": "manage_post_drafts",
-      "description": "The brand’s post DRAFTS: posts saved with no time, never published until someone schedules them. Use it to leave a post for a person to review in the app, or to park an idea. action list (drafts only; list_scheduled status:[\"draft\"] shows them beside the calendar), get, create (the same fields as schedule_post, no time), update (pass only what changes; labels / externalId / metadata replace), schedule (give at, useQueue or now: it runs every check schedule_post does and the draft becomes a scheduled post; refused with the reason and the draft kept), delete. Each save says what scheduling it now would be refused for, if anything. reschedule_post and cancel_scheduled also accept a draft id. Free.",
+      "description": "The brand’s post DRAFTS: posts saved with no time, never published until someone schedules them. Use it to leave a post for review in the app, or to park an idea. action list (drafts only; list_scheduled status:[\"draft\"] also shows them), get, create (the same fields as schedule_post, no time), update (pass only what changes; labels / externalId / metadata replace), schedule (give at, useQueue or now: every schedule_post check runs and the draft becomes a scheduled post; if refused, the reason is given and the draft kept), delete. Each save names anything that would stop scheduling it now. reschedule_post and cancel_scheduled also accept a draft id. Free.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
         "properties": {
           "brand": {
-            "description": "WHICH PROFILE the post lives in, for THIS CALL ONLY: an id or exact name from list_brands, needed when it was published in a profile this connection is not pinned to. A name that matches no profile, or two, is REFUSED and nothing is done.",
+            "description": "the profile the post is in, for this call only (id or exact name from list_brands); needed when it is not the pinned one. A name matching no profile, or two, is refused.",
             "type": "string"
           },
           "action": {
@@ -3089,12 +3134,34 @@
               "create",
               "update",
               "schedule",
-              "delete"
-            ]
+              "delete",
+              "bulk_reschedule",
+              "bulk_delete"
+            ],
+            "description": "bulk_*: many Needs-a-new-time posts (dr_nt_…, from list_scheduled) at once"
           },
           "id": {
             "description": "the draft id (dr_…) for get / update / schedule / delete",
             "type": "string"
+          },
+          "ids": {
+            "description": "bulk_*: dr_nt_… ids",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "all": {
+            "description": "bulk_*: every Needs-a-new-time post",
+            "type": "boolean"
+          },
+          "spacingMinutes": {
+            "description": "bulk_reschedule: first at `at`, then every N minutes (default 60); or useQueue:true",
+            "type": "number"
+          },
+          "confirm": {
+            "description": "bulk_delete of 2+: true once the user agreed (deleted for good)",
+            "type": "boolean"
           },
           "channels": {
             "type": "array",
@@ -3241,7 +3308,7 @@
         "type": "object",
         "properties": {
           "brand": {
-            "description": "WHICH PROFILE the post lives in, for THIS CALL ONLY: an id or exact name from list_brands, needed when it was published in a profile this connection is not pinned to. A name that matches no profile, or two, is REFUSED and nothing is done.",
+            "description": "the profile the post is in, for this call only (id or exact name from list_brands); needed when it is not the pinned one. A name matching no profile, or two, is refused.",
             "type": "string"
           },
           "channels": {
@@ -3513,17 +3580,17 @@
     },
     {
       "name": "list_scheduled",
-      "description": "Use this when the user asks what is scheduled, what already posted, or whether a post went out. Show what is queued to post and what already went out. Each fired item reports PER-CHANNEL outcomes, so you can see that (say) Instagram published and TikTok failed on the same item rather than a single misleading verdict. Past items are rebuilt from published-post records, one row per channel; they are not job runs (use list_jobs for those). THE LIST IS COMPACT so it fits in one reply: the next 25 queued and the last 15 fired, captions shortened. Pass `id` for ONE post in full (every caption and setting, which you need before reschedule_post replaces a caption map), `channel` to filter, or `upcoming` / `fired` for more rows. Read-only, 0 credits.",
+      "description": "Use this when the user asks what is scheduled, what already posted, or whether a post went out. Each fired item reports PER-CHANNEL outcomes (Instagram published, TikTok failed), not one verdict. Past items are rebuilt from published-post records, one row per channel; they are not job runs (use list_jobs for those). THE LIST IS COMPACT so it fits in one reply: the next 25 queued and the last 15 fired, captions shortened. Pass `id` for ONE post in full (every caption and setting, which you need before reschedule_post replaces a caption map), `channel` to filter, or `upcoming` / `fired` for more rows. NEEDS A NEW TIME: a post held (reconnect, approval, paused brand) over 24 hours past its time is never sent late; it waits as a dr_nt_… draft under needsNewTime. Tell the user, then reschedule_post it with `at`, or cancel_scheduled it. Read-only, 0 credits.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
         "properties": {
           "brand": {
-            "description": "WHICH PROFILE to list — the id or exact name from list_brands. Needed when the post lives in a profile this connection is not pinned to: a post you can CREATE in a profile must be manageable there too, without switching the whole connection. A name that matches no profile, or two, is REFUSED.",
+            "description": "the profile to list, for this call only (id or exact name from list_brands); needed when it is not the pinned one. A name matching no profile, or two, is refused.",
             "type": "string"
           },
           "id": {
-            "description": "one post id from this list: returns that post in full, every caption and setting included",
+            "description": "a post id from this list, or the job_ id schedule_post gave: that post in full",
             "type": "string"
           },
           "channel": {
@@ -3539,7 +3606,7 @@
             "type": "number"
           },
           "status": {
-            "description": "only these states; draft lists the drafts",
+            "description": "only these states; draft lists the drafts; needs_new_time the posts held past their time",
             "type": "array",
             "items": {
               "type": "string",
@@ -3549,7 +3616,8 @@
                 "pending_approval",
                 "published",
                 "partial",
-                "failed"
+                "failed",
+                "needs_new_time"
               ]
             }
           },
@@ -5172,7 +5240,7 @@
     },
     {
       "name": "run_post_refill",
-      "description": "Run AUTOPILOT POSTING (autoposting, paid plans only) NOW instead of waiting for its daily turn, or review the drafts it made: schedule them, delete one, change a caption, or save a note such as \"too salesy\". By default it is a preview: it returns the posts it WOULD make — each new picture’s scene, the caption, the channels and the price — rendering nothing and queueing nothing. The preview still WRITES the scenes and copy with a model, which bills its model cost (the reply says exactly how many credits). dryRun:false actually renders a fresh image or video for each post within the budget (credits are spent) and then, by mode, schedules them (\"auto\") or keeps them as drafts (\"review\"). It never re-posts the Library. REVIEWING A BATCH: pass approve (draft ids, or [\"all\"]) to schedule drafts, discard to delete them, edit ([{id, message?, captions?, title?, at?, channels?}]) to change one first (a new `at` reschedules it); get_post_refill lists them. learn saves notes future batches follow (free). redo remakes ONE draft from a note and is paid; without confirm:true it returns only the price. A scheduled post can still be pulled before it goes out with cancel_scheduled. Every caption is screened against the voice rules and a failing one is dropped, so a plan can come back shorter than the cadence — the reason is in the notes.",
+      "description": "Run AUTOPILOT POSTING (autoposting, paid plans only) NOW instead of waiting for its daily turn, or review the drafts it made: schedule them, delete one, change a caption, or save a note such as \"too salesy\". By default it is a preview: it returns the posts it WOULD make — each new picture’s scene, the caption, the channels and the price — rendering nothing and queueing nothing. The preview still WRITES the scenes and copy with a model, which bills its model cost. dryRun:false actually renders a fresh image or video for each post within the budget (credits are spent) and then, by mode, schedules them (\"auto\") or keeps them as drafts (\"review\"). It never re-posts the Library. REVIEWING A BATCH: pass approve (draft ids, or [\"all\"]) to schedule drafts, discard to delete them, edit ([{id, message?, captions?, title?, at?, channels?}]) to change one first (a new `at` reschedules it); get_post_refill lists them. learn saves notes future batches follow (free). redo remakes ONE draft from a note and is paid; without confirm:true it returns only the price. A scheduled post can still be pulled before it goes out with cancel_scheduled. Every caption is screened against the voice rules and a failing one is dropped, so a plan can come back shorter than the cadence — the reason is in the notes.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -5608,7 +5676,7 @@
             }
           },
           "videoTitle": {
-            "description": "VIDEO posts only — a headline under the video, max 70 (measured: X drops it on an image post, so it is refused there)",
+            "description": "VIDEO posts only — a headline under the video, max 70 (X drops it on an image post, so it is refused there)",
             "type": "string"
           },
           "videoDescription": {
@@ -6000,6 +6068,14 @@
             "description": "YYYY-MM-DD, defaults to startDate",
             "type": "string"
           },
+          "startTime": {
+            "description": "HH:MM (24-hour), EVENT and OFFER. Omit and it starts 00:00 (Google needs a time on every EVENT and OFFER)",
+            "type": "string"
+          },
+          "endTime": {
+            "description": "HH:MM (24-hour), EVENT and OFFER. Omit and it ends 23:59",
+            "type": "string"
+          },
           "couponCode": {
             "description": "OFFER only",
             "type": "string"
@@ -6070,7 +6146,7 @@
             }
           },
           "thumbnailUrl": {
-            "description": "the custom thumbnail: a Hermoso-hosted image (make_thumbnail, or upload_file for the user’s own). Omit it and a representative frame of the video is set, free; \"auto\" keeps YouTube’s pick. Custom thumbnails need a verified channel.",
+            "description": "the custom thumbnail: a Hermoso-hosted image (make_thumbnail, or upload_file for the user’s own). Omit it and a representative frame of the video is set, free (skipped on a busy YouTube quota day, then YouTube’s own frame is kept and the reply says so); \"auto\" keeps YouTube’s pick. Custom thumbnails need a verified channel.",
             "type": "string"
           },
           "privacy": {
@@ -6462,7 +6538,7 @@
     },
     {
       "name": "send_sms",
-      "description": "Send a text from one of the brand's own Twilio or Telnyx numbers: to (one number or a list of up to 100, E.164), text (up to 1,600 characters), media (up to 10 pictures for an MMS: a Library id, attachment://N or an https link), from (needed when the account has several numbers), sendAt (ISO time, to schedule it; on Twilio this needs a Messaging Service set with set_sms_settings). channel \"rcs\" sends RCS through the brand's Twilio RCS sender (rich cards via contentSid HX… + contentVariables), falling back to SMS unless fallback:false; channel \"whatsapp_sandbox\" sends through Twilio's WhatsApp Sandbox to testers who joined it (rcs_setup, whatsapp_sandbox). The answer has each message's id, segment count and status; delivery status follows (get_sms_status). Any optional sending settings the connection turned on (quiet hours, opt-out list) apply. On the brand's own account no credits (the provider bills it); on Hermoso phone 0.8 credit a segment, 2.5 an MMS. Needs Hermoso phone on (activate_phone_service) or Twilio or Telnyx connected (Connectors, or connect_connector).",
+      "description": "Send a text from one of the brand's own Twilio or Telnyx numbers: to (one number or a list of up to 100, E.164), text (up to 1,600 characters), media (up to 10 pictures for an MMS: a Library id, attachment://N or an https link), from (needed when the account has several numbers), sendAt (ISO time, to schedule it; on Twilio this needs a Messaging Service set with set_sms_settings). channel \"rcs\" sends RCS through the brand's Twilio RCS sender (rich cards via contentSid HX… + contentVariables), falling back to SMS unless fallback:false; channel \"whatsapp_sandbox\" sends through Twilio's WhatsApp Sandbox to testers who joined it (rcs_setup, whatsapp_sandbox). The answer has each message's id, segment count and status; delivery status follows (get_sms_status). Any optional sending settings the connection turned on (quiet hours, opt-out list) apply. The provider bills it on the brand's own account and Hermoso adds no fee; each recipient counts as one action of the plan's replies and DMs allowance (credits only past it). Needs Twilio or Telnyx connected (Connectors, or connect_connector).",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -7603,7 +7679,7 @@
     },
     {
       "name": "read_doc",
-      "description": "Read the text of a Google Doc Hermoso can reach — one it created, or one the user handed over with the Google file picker in the app (that is how an EXISTING doc becomes readable; find its id with list_drive_files). Pass documentId (from create_doc) OR paste a Google Docs URL as docUrl. Under the drive.file scope it reaches nothing else in the user’s Drive; if Google answers that the file was not found, the user has not picked it yet — ask them to pick it in the app rather than retrying. Returns the plain text of EVERY tab (each headed by its tab name when there are several), with smart chips (dropdowns, people, dates, rich links) shown as the text Docs displays, plus `dropdowns[]` — each chip with its title, current value and options, which is what update_doc dropdowns sets. Read-only, free.",
+      "description": "Read the text of a Google Doc Hermoso can reach — one it created, or one the user handed over with the Google file picker in the app (that is how an EXISTING doc becomes readable; find its id with list_drive_files). Pass documentId (from create_doc) OR paste a Google Docs URL as docUrl. Under the drive.file scope it reaches nothing else in the user’s Drive; if Google answers that the file was not found, the user has not picked it yet — ask them to pick it in the app rather than retrying. Returns the plain text of EVERY tab (each headed by its tab name when there are several), with smart chips (dropdowns, people, dates, rich links) shown as the text Docs displays, plus `dropdowns[]` — each chip with its title, current value and options, which is what update_doc dropdowns sets. Read-only, free. A long doc comes back in windows (offset, fromEnd).",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -7615,6 +7691,16 @@
           "docUrl": {
             "description": "a Google Docs URL to read — the document id is extracted from it",
             "type": "string"
+          },
+          "offset": {
+            "description": "character position to start reading from (default 0); a long doc is returned in windows and the reply names the next offset",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "fromEnd": {
+            "description": "true returns the LAST window of the doc, for logs where the newest text is appended at the end",
+            "type": "boolean"
           }
         }
       }
@@ -8317,6 +8403,23 @@
                     "full"
                   ]
                 },
+                "corner": {
+                  "description": "look card only: the corner the user asked the card to sit in. Omit for the default wide band",
+                  "type": "string",
+                  "enum": [
+                    "top-left",
+                    "top-right",
+                    "bottom-left",
+                    "bottom-right",
+                    "center"
+                  ]
+                },
+                "size": {
+                  "description": "look card only: the card's width as a fraction of the frame, when the user asked for a size (a quarter of the default 0.86 card is about 0.22). Omit for the default",
+                  "type": "number",
+                  "minimum": 0.15,
+                  "maximum": 0.86
+                },
                 "focus": {
                   "description": "the readable part to fill the frame with, as fractions of the picture from its top-left (e.g. the flagged-items table); a crop as tall as wide, or taller, reads best on a phone. Omit for the whole picture, plain margins trimmed",
                   "type": "object",
@@ -8358,7 +8461,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -8416,7 +8519,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -8474,7 +8577,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -8528,7 +8631,7 @@
             }
           },
           "useBrand": {
-            "description": "default true: with no refImages, the server hydrates the SAVED brand’s product/logo references so the output lands on-brand; pass false for a pure prompt-only render",
+            "description": "default true with no `model`, false with one: with no refImages, the server hydrates the SAVED brand’s product/logo references so the output lands on-brand; true/false always wins",
             "type": "boolean"
           },
           "raw": {
@@ -8593,7 +8696,7 @@
             ]
           },
           "imageSize": {
-            "description": "pixel-size preset for models that support it: 1K/2K, and 4K on the models hermoso_capabilities lists with a 4K imageSize price (a 4K ask on any other model is refused, free) — omit for the default",
+            "description": "pixel-size preset for models that support it: 1K/2K, and 4K or 8K on the models hermoso_capabilities lists with that imageSize price (a 4K or 8K ask on any other model is refused, free) — omit for the default",
             "type": "string"
           },
           "fixLabel": {
@@ -8611,7 +8714,7 @@
             ]
           },
           "mask": {
-            "description": "MASKED EDIT — change ONE region and keep the rest: a mask (path or URL, any size) for refImages[0]. TRANSPARENT = change, or on a mask with no transparency WHITE = change, black = keep; the reply says which it read. The mask guides rather than stencils, so the change can blend a little past its edge. Runs on gpt-image-2.6 (`refs.mask` in hermoso_capabilities): leave `model` empty or name it; another named model is refused, free. Needs refImages; keeps the source image's frame, so aspectRatio is not applied.",
+            "description": "MASKED EDIT — change ONE region and keep the rest: a mask (path or URL, any size) for refImages[0]. TRANSPARENT = change, or on a mask with no transparency WHITE = change, black = keep; the reply says which it read. The mask guides rather than stencils, so the change can blend a little past its edge. Runs on gpt-image-2.6, or a named model whose `refs.mask` is true in hermoso_capabilities (ideogram-v4.6 too); another named model is refused, free. Needs refImages; keeps the source image's frame, so aspectRatio is not applied.",
             "type": "string"
           },
           "get_cost": {
@@ -8619,7 +8722,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -8685,7 +8788,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -8736,7 +8839,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -8779,12 +8882,16 @@
             "description": "false = leave the product label exactly as rendered: no product lookup, no label check, no re-print (default on when the ad shows the brand’s saved product)",
             "type": "boolean"
           },
+          "upscale": {
+            "description": "ONLY when the user asks: upscale first when the short side is under 1024px (paid, in the quote)",
+            "type": "boolean"
+          },
           "get_cost": {
             "description": "true: return the price only; nothing runs or bills",
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -8826,7 +8933,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -8842,7 +8949,7 @@
     },
     {
       "name": "make_thumbnail",
-      "description": "Render a click-driving YOUTUBE / Shorts / Instagram THUMBNAIL or video cover through the full production pipeline (concept, casting, scene, render, tweaks, text), not a bare image prompt. Use it for any \"thumbnail\", \"video cover\" or MrBeast-style packaging ask INSTEAD of generate_image. Default: 4 variants at 1K (YouTube shows 1280x720 at most), each billed; 2K or 4K only when the user asks. dryRun:true prices it free. The headline overlay is free. WHO IS IN FRAME — never assume or silently substitute a stranger. A framework with a person and no face photo is refused (nothing charged): ask the user once — themselves (a face photo, identity-locked), a generated person (`castGenericPerson:true`), or a people-free framework. TEXT — default is a CLEAN render with the headline TYPESET over it (free, legible, correctly spelled): pass `headline`. `bakeText:true` only on an explicit ask for words painted INTO the image. ALWAYS check the returned postRenderCheck against the image before presenting it. Full rules: get_instructions({topic:'make_thumbnail'}).",
+      "description": "Render a click-driving YOUTUBE / Shorts / Instagram THUMBNAIL or video cover through the full production pipeline (concept, casting, scene, render, tweaks, text), not a bare image prompt. Use it for any \"thumbnail\", \"video cover\" or MrBeast-style packaging ask INSTEAD of generate_image. Default: ONE at 1K (YouTube shows 1280x720 at most), more each billed; 2K or 4K only when the user asks. dryRun:true prices it free. The headline overlay is free. WHO IS IN FRAME — never assume or silently substitute a stranger. A framework with a person and no face photo is refused (nothing charged): ask the user once — themselves (a face photo, identity-locked), a generated person (`castGenericPerson:true`), or a people-free framework. TEXT — default is a CLEAN render with the headline TYPESET over it (free, legible, correctly spelled): pass `headline`. `bakeText:true` only on an explicit ask for words painted INTO the image. ALWAYS check the returned postRenderCheck against the image before presenting it. Full rules: get_instructions({topic:'make_thumbnail'}).",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -8938,7 +9045,7 @@
             "type": "number"
           },
           "variants": {
-            "description": "how many to render (default 4, max 16), each billed; 1 for a single one",
+            "description": "how many to render (default 1, max 16), each billed",
             "type": "number"
           },
           "resolution": {
@@ -9063,7 +9170,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -9075,21 +9182,21 @@
     },
     {
       "name": "generate_voice",
-      "description": "RAW speech as an MP3: one voice reading a script (text), or a DIALOGUE of two or more people (lines), each in their own voice. Not for adding audio to a video (render_ad and generate_video voice their own spots; change_voice re-voices a finished clip). ONE VOICE: text + engine (default 'seed-audio'; also 'eleven-v4', 'minimax-speech', 'kokoro'…) + voice, a preset from that engine (hermoso_capabilities -> voice engines); a name the engine does not have is REFUSED for free with its real list, and a few engines make their own voice (the reply says which voice spoke). DIALOGUE: lines [{speaker, voice, text}] in speaking order. Each speaker keeps ONE voice, no two speakers share one, a speaker with no voice gets one nobody has; up to 10 voices and 10,000 characters, refused for free past that. Default engine: the dialogue model (Eleven v3 Dialogue, voices Aria, George, Sarah, Roger, Laura, Charlie, Callum, River, Liam, Charlotte, Alice, Matilda, Will, Jessica, Eric, Chris, Brian, Daniel, Lily, Bill, or an ElevenLabs voice id; '[laughs]'-style cues work); or name any voice engine (e.g. 'eleven-v4') to read each line on it and join them in order. dryRun:true returns the exact credits and makes nothing; the price quoted is the charge. Paid, priced by characters (hermoso_capabilities lists credits per 1,000).",
+      "description": "RAW speech as an MP3: one voice reading a script (text), or a DIALOGUE of two or more people (lines), each in their own voice. Not for adding audio to a video (render_ad and generate_video voice their own spots; change_voice re-voices a finished clip). ONE VOICE: text + engine (default 'seed-audio'; also 'eleven-v4', 'minimax-speech', 'kokoro'…) + voice, a preset from that engine (hermoso_capabilities -> voice engines); a name the engine does not have is spoken by the nearest voice on that engine, and a few engines make their own voice (the reply says which voice spoke). DIALOGUE: lines [{speaker, voice, text}] in speaking order. Each speaker keeps ONE voice, no two speakers share one, a speaker with no voice gets one nobody has; up to 10 voices and 10,000 characters, refused for free past that. Default engine: the dialogue model (Eleven v3 Dialogue, its voices in hermoso_capabilities, or an ElevenLabs voice id; '[laughs]'-style cues work); or name any voice engine (e.g. 'eleven-v4') to read each line on it and join them in order. dryRun:true returns the exact credits and makes nothing; the price quoted is the charge. Paid per character (hermoso_capabilities).",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
         "properties": {
           "text": {
-            "description": "ONE VOICE: the script to speak (≤900 characters)",
+            "description": "ONE VOICE: the script (≤ its engine maxChars)",
             "type": "string"
           },
           "engine": {
-            "description": "voice-engine id: one voice defaults to 'seed-audio'; a dialogue defaults to the dialogue model ('eleven-dialogue'); or 'eleven-v4', 'minimax-speech', 'kokoro'… (hermoso_capabilities)",
+            "description": "voice-engine id (hermoso_capabilities); default 'seed-audio' for one voice, 'eleven-dialogue' for lines",
             "type": "string"
           },
           "voice": {
-            "description": "ONE VOICE: a preset from the chosen engine (e.g. 'Aria'/'George' on eleven-v4, 'stokie_en' on seed-audio); omit for the engine default",
+            "description": "ONE VOICE: a saved voice name (design_voice), or a preset of the engine (e.g. 'stokie_en' on seed-audio); omit for its default. An unknown name speaks as the nearest preset; voiceNote says which",
             "type": "string"
           },
           "lines": {
@@ -9116,6 +9223,18 @@
               ]
             }
           },
+          "volumeDb": {
+            "description": "dB, -20 to +10; any engine, no extra cost",
+            "type": "number"
+          },
+          "pitchSemitones": {
+            "description": "semitones, -12 to +12, same length; any engine, no extra cost",
+            "type": "number"
+          },
+          "emotion": {
+            "description": "happy|sad|angry|fearful|disgusted|surprised|neutral, or own words on seed-audio; for seed-audio, minimax-speech*, saved voices",
+            "type": "string"
+          },
           "dryRun": {
             "description": "true = the exact credits only, nothing made or charged",
             "type": "boolean"
@@ -9125,7 +9244,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -9159,7 +9278,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -9196,7 +9315,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -9498,6 +9617,23 @@
                     "full"
                   ]
                 },
+                "corner": {
+                  "description": "look card only: the corner the user asked the card to sit in. Omit for the default wide band",
+                  "type": "string",
+                  "enum": [
+                    "top-left",
+                    "top-right",
+                    "bottom-left",
+                    "bottom-right",
+                    "center"
+                  ]
+                },
+                "size": {
+                  "description": "look card only: the card's width as a fraction of the frame, when the user asked for a size (a quarter of the default 0.86 card is about 0.22). Omit for the default",
+                  "type": "number",
+                  "minimum": 0.15,
+                  "maximum": 0.86
+                },
                 "focus": {
                   "description": "the readable part to fill the frame with, as fractions of the picture from its top-left (e.g. the flagged-items table); a crop as tall as wide, or taller, reads best on a phone. Omit for the whole picture, plain margins trimmed",
                   "type": "object",
@@ -9539,7 +9675,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -9554,7 +9690,7 @@
     },
     {
       "name": "make_template_ad",
-      "description": "Use this when the user asks for a quick, low-cost ad or post built from their words and pictures: a slideshow, carousel, iMessage or ChatGPT chat, Notes, kinetic type, myth vs fact, an app tour, or their own HTML design. Rendered from HTML, no AI model, ~30s, billed for its compute only, ready to post. Presets are SHORTCUTS; 'custom' is YOUR OWN design as config.html (+ css), so no layout, type, colour or motion is unsupported. custom: { html, css?, size? ('9:16' default | '4:5' | '1:1' | '16:9' | any 'W:H' | {w,h} px), durationSeconds? (1-60 = VIDEO; CSS/SVG animation and <video> are frame-stepped, scripts stripped), slides?:[{html, css?}] (2-35 = carousel) }; {{logo}} {{brandName}} {{domain}} {{accent}} fill from the brand; images and fonts load by public https URL; notes[] lists what failed to load. YOU write preset copy: short, casual, believable, finished phrases within budget. Preset ids and their fields are listed on `config`. config.music on a VIDEO: omit for a free library bed matched to its mood when the library is stocked (hermoso_capabilities hasMusic; else only its own sound effects), 'off' for silence, or words (a mood or description) to compose one for a flat fee.",
+      "description": "Use this when the user asks for a quick, low-cost ad or post built from their words and pictures: a slideshow, carousel, iMessage or ChatGPT chat, Notes, kinetic type, myth vs fact, an app tour, or their own HTML design. Rendered from HTML, no AI model, ~30s, billed for its compute only, ready to post. Presets are SHORTCUTS; 'custom' is YOUR OWN design as config.html (+ css), so no layout, type, colour or motion is unsupported. custom: { html, css?, size? ('9:16' default | '4:5' | '1:1' | '16:9' | any 'W:H' | {w,h} px), durationSeconds? (1-60 = VIDEO; CSS/SVG animation and <video> are frame-stepped, scripts stripped), slides?:[{html, css?}] (2-35 = carousel) }; {{logo}} {{brandName}} {{domain}} {{accent}} {{fontDisplay}} {{fontBody}} fill from the brand; images and fonts load by public https URL; notes[] lists what failed to load. YOU write preset copy: short, casual, believable, finished phrases within budget; by default the brand or a presenter speaks, not a made-up customer reporting use, results or ratings, unless the user asks for testimonials or a customer voice. Preset ids and their fields are listed on `config`. config.music on a VIDEO: omit for a free library bed matched to its mood when the library is stocked (hermoso_capabilities hasMusic; else only its own sound effects), 'off' for silence, or words (a mood or description) to compose one for a flat fee.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -9570,7 +9706,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -9758,7 +9894,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -9811,7 +9947,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -10414,7 +10550,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -10490,7 +10626,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -10519,6 +10655,10 @@
             "description": "clip shape: '9:16' (default), '1:1', '16:9', any 'W:H', or 'keep' for the source framing",
             "type": "string"
           },
+          "speakerTrack": {
+            "description": "default true (SPEAKER TRACKING above); false = the static crop",
+            "type": "boolean"
+          },
           "captions": {
             "description": "burn subtitles into every clip. DEFAULT TRUE — a clip cut from a podcast or a talk is watched on mute, and the words are the product. Set false for clean footage. A clip whose window carries no readable speech is delivered bare rather than captioned with a guess, and the result says which.",
             "type": "boolean"
@@ -10528,7 +10668,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -10692,7 +10832,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -10878,7 +11018,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -10908,7 +11048,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -11048,7 +11188,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -11115,7 +11255,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -11127,7 +11267,7 @@
     },
     {
       "name": "product_sizzle",
-      "description": "Render an 18-30s PRODUCT SIZZLE: ONE 15s Seedance 2.5 hero clip of the product, diced into fast cuts and intercut with typeset spec/CTA cards on a brand-coloured grain background. No music unless asked (music / musicMood); its own sound carries the cut. Faceless by design — no people, no voiceover, no spoken lines; the cards carry every word, so nothing is left to a video model's spelling. Pass a real packshot as refImage or the label will not be yours. EXPENSIVE — the hero clip is the only paid leg and it is a full 15s Seedance 2.5 render: ≈870 credits at the DEFAULT 1080p, ≈360 at 720p, ≈170 at 480p; a 4k ask renders on Seedance 2.0, the only Seedance tier with 4k, ≈2,360 (call hermoso_capabilities for the live seedance-2.5 per-duration numbers; the dicing and the cards are free; an asked-for bed adds a few). Confirm the spend with the user before calling. For a talking/UGC ad use render_ad or generate_avatar; for a cheap deterministic format use make_template_ad.",
+      "description": "Render a PRODUCT SIZZLE (up to 30s): ONE 15s Seedance 2.5 hero clip of the product, diced into fast cuts and intercut with typeset spec/CTA cards on a brand-coloured grain background. No music unless asked (music / musicMood); its own sound carries the cut. Faceless by design — no people, no voiceover, no spoken lines; the cards carry every word, so nothing is left to a video model's spelling. Pass a real packshot as refImage or the label will not be yours. EXPENSIVE — the hero clip is the only paid leg and it is a full 15s Seedance 2.5 render: ≈360 credits at the DEFAULT 720p, ≈870 at 1080p, ≈170 at 480p; a 4k ask renders on Seedance 2.0, the only Seedance tier with 4k, ≈2,360 (call hermoso_capabilities for the live seedance-2.5 per-duration numbers; the dicing and the cards are free; an asked-for bed adds a few). Confirm the spend with the user before calling. For a talking/UGC ad use render_ad or generate_avatar; for a cheap deterministic format use make_template_ad.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -11137,7 +11277,7 @@
             "description": "what the sizzle should show — the product, the setting, the look"
           },
           "seconds": {
-            "description": "finished length, clamped to 18-30s (default 25). The PAID hero render is always 15s regardless — this only changes how the cuts and cards are packed",
+            "description": "finished length, kept as asked up to 30s (default 25; a too-short ask for its cards is refused, free). The PAID hero render is always 15s regardless",
             "type": "number"
           },
           "refImage": {
@@ -11145,11 +11285,11 @@
             "type": "string"
           },
           "aspectRatio": {
-            "description": "'9:16' default; anything the Seedance row that renders it does not list falls back to 9:16",
+            "description": "'9:16' default; one the model cannot make is refused with the nearest it can, free",
             "type": "string"
           },
           "resolution": {
-            "description": "hero-clip resolution and therefore the whole cost — DEFAULT '1080p' (≈1,040 credits); '720p' ≈470, '480p' ≈220, '4k' ≈4,130",
+            "description": "hero-clip resolution and therefore the whole cost — DEFAULT '720p' (≈360 credits); '1080p' ≈870, '480p' ≈170, '4k' ≈2,360 (hermoso_capabilities has the live numbers)",
             "type": "string",
             "enum": [
               "480p",
@@ -11200,7 +11340,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -11215,7 +11355,7 @@
     },
     {
       "name": "generate_video",
-      "description": "Use this when the user asks for a video clip, b-roll or a shot from a description, or names a video model. For a finished video ad, Reel, TikTok ad or UGC video for their business, use render_ad. A GIF is generate_image format gif. It renders one continuous clip on a real video model and returns its mp4 URL. A clip runs up to the model’s longest listed duration (the longest takes a multi-beat 30s spot in ONE take with native audio), so never assume an 8–10s cap or stitch what fits one clip; durationSeconds must be one of the model’s durations in hermoso_capabilities. NAME A MODEL in `model` to get it: an unnamed render uses a narrower auto-pool. 1–3 min. refImage anchors the first frame; ttsScript adds a voiceover. AUDIO IS NOT FREE BY DEFAULT: a clip with no audio of its own gets a music bed composed and CHARGED on top (see musicMood and audio), which can cost as much as a cheap draft clip. refVideo (a clip URL) EDITS that clip instead, keeping its canvas and length. RAW MODEL ACCESS: by default small guards are added (label safety with no reference image, a negative prompt where the model takes one, reference lines) and hex colours become names; raw:true dispatches your prompt to the model BYTE-IDENTICAL — no rewriting, no appended guidance, no negative prompt, no brand references attached on your behalf. Credits, the durable delivery of the finished asset and the per-model validation are unchanged. Spends credits (blocked on the Starter plan).",
+      "description": "Use this when the user asks for a video clip, b-roll or a shot from a description, or names a video model. For a finished video ad, Reel, TikTok ad or UGC video for their business, use render_ad. A GIF is generate_image format gif. It renders one continuous clip on a real video model and returns its mp4 URL. A clip runs up to the model’s longest listed duration (the longest takes a multi-beat 30s spot in ONE take with native audio), so never assume an 8–10s cap or stitch what fits one clip. NAME A MODEL in `model` to get it: an unnamed render uses a narrower auto-pool. 1–3 min. refImage anchors the first frame; ttsScript adds a voiceover. NO MUSIC UNLESS ASKED: the clip ships with the model’s own sound (a silent model or mute take stays silent); musicMood lays a bed under it, post_edit op music adds one later. refVideo (a clip URL) EDITS that clip instead, keeping its canvas and length. RAW MODEL ACCESS: by default small guards are added (label safety with no reference image, a negative prompt where the model takes one, reference lines) and hex colours become names; raw:true dispatches your prompt to the model BYTE-IDENTICAL — no rewriting, no appended guidance, no negative prompt, no brand references attached on your behalf. Credits, the durable delivery of the finished asset and the per-model validation are unchanged. Spends credits (blocked on the Starter plan).",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -11245,7 +11385,7 @@
             "type": "string"
           },
           "angles": {
-            "description": "OPTIONAL, OFF BY DEFAULT: with `creator`, also send the extra views that creator already has saved (their pose plates, up to 2) beside their portrait. A test showed no visible improvement over the portrait alone, and each extra view adds about 25 s before the render starts, so leave it off unless asked. Views are skipped when the face library is busy, and the render always goes ahead on the portrait.",
+            "description": "OFF BY DEFAULT, only when asked: with `creator`, also send their saved extra views (pose plates, up to 2) beside the portrait. A test showed no visible gain, and each view adds ~25 s before the render starts. Skipped when the face library is busy; the render always goes ahead on the portrait.",
             "type": "boolean"
           },
           "refImages": {
@@ -11315,7 +11455,7 @@
             "type": "string"
           },
           "model": {
-            "description": "video model id from hermoso_capabilities; a named model is never swapped without asking. Omit to let the router pick; its default per job (jobEngines in hermoso_capabilities, from watched side-by-side tests) is seedance-2.5 for product, lifestyle, a person talking to camera and 30s single takes (cheaper engines broke the product there). A model the user picks is kept; never switch it",
+            "description": "video model id from hermoso_capabilities; a named model is never swapped without asking. Omit to let the router pick; its default per job (jobEngines in hermoso_capabilities, from watched side-by-side tests) is seedance-2.5 for product, lifestyle, a person talking to camera and 30s single takes (cheaper engines broke the product there).",
             "type": "string"
           },
           "faceRoute": {
@@ -11401,11 +11541,11 @@
             "type": "string"
           },
           "musicMood": {
-            "description": "the mood of the music bed (upbeat / calm / warm / epic / tense / playful / elegant / hype / chill / dramatic; default warm). It does not decide WHETHER there is one: a clip with no audio track (a \"silent\" model in hermoso_capabilities, or one that came back mute) gets a bed composed and CHARGED automatically at explainerMusicCredits. audio:false = silent, no bed, no charge.",
+            "description": "ONLY when the user asks for music: the bed mood (upbeat / calm / warm / epic / tense / playful / elegant / hype / chill / dramatic). Omit it and NO music is added. A free library track when one fits, else a composed bed charged at explainerMusicCredits. Later: post_edit op music.",
             "type": "string"
           },
           "audio": {
-            "description": "default true. false = render SILENT: no native model audio, no music bed, and no bed charge held or billed. This is the ONLY way to decline the automatic bed (see musicMood) — leave it alone for anything that should have sound, and do not combine it with ttsScript.",
+            "description": "default true. false = SILENT: no model audio, no bed even with musicMood, no bed charge. Keep it on for anything with sound; never with ttsScript.",
             "type": "boolean"
           },
           "get_cost": {
@@ -11413,7 +11553,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -11439,7 +11579,7 @@
             "description": "the words the avatar speaks"
           },
           "voice": {
-            "description": "voice name (Aria / Sarah / George / Adam). Leave it out and the voice matches the person in `image`; if nobody can be read, the call is refused free asking for one",
+            "description": "voice name (Aria / Sarah / George / Adam, or a saved voice from design_voice). Leave it out and the voice matches the person in `image`; if nobody can be read, the call is refused free asking for one",
             "type": "string"
           },
           "engine": {
@@ -11452,6 +11592,10 @@
           },
           "prompt": {
             "description": "optional direction for expression and movement (e.g. calm, few gestures)",
+            "type": "string"
+          },
+          "musicMood": {
+            "description": "ONLY when the user asks for music under the voice: its mood (upbeat / calm / epic …). Omitted = no music.",
             "type": "string"
           },
           "seed": {
@@ -11473,7 +11617,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -11533,7 +11677,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -11548,7 +11692,7 @@
     },
     {
       "name": "get_job",
-      "description": "Poll a render job by id. Returns status (queued|running|done|error), progress, and on done the served media URL. Renders take 1–3 minutes: keep calling this until done/error without asking the user — several calls is normal, not a stall. An id that does not exist on this account answers status \"not_found\" — that is FINAL: stop polling it, and do not re-fire the render (that double-charges).",
+      "description": "Poll a render job by id. Returns status (queued|running|done|error), progress, and on done the served media URL. Renders take 1–3 minutes: keep calling this until done/error without asking the user — several calls is normal, not a stall. `running` with finishing:true means the model is still rendering past our own wait: keep polling, do not re-run it (it ends done with the file, charged once, or error with the held credits back). An id that does not exist on this account answers status \"not_found\" — that is FINAL: stop polling it, and do not re-fire the render (that double-charges).",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -11587,7 +11731,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -11748,6 +11892,18 @@
           "confirm": {
             "description": "true to APPLY the proposal; omit to only see it",
             "type": "boolean"
+          },
+          "get_cost": {
+            "description": "true: return the price only; nothing runs or bills",
+            "type": "boolean"
+          },
+          "expected_credits": {
+            "description": "for reference only; the call runs at its live price",
+            "type": "number"
+          },
+          "idempotency_key": {
+            "description": "chosen once, resent unchanged on retries: the same key never buys twice",
+            "type": "string"
           }
         }
       }
@@ -11800,7 +11956,7 @@
                   "type": "string"
                 },
                 "page_name": {
-                  "description": "alias of advertiser: the field search_meta_ads returns, accepted as-is",
+                  "description": "alias of advertiser, accepted as-is",
                   "type": "string"
                 },
                 "pageName": {
@@ -12244,7 +12400,7 @@
     },
     {
       "name": "store_get",
-      "description": "Read one of this workspace’s data stores by key, for visibility into what the app holds — playbooks, swipefile, saved locations, avatars, creations, chats, brand, memory, skills. Read-only, free. Allowed keys: heist.memory.v1, heist.skills.v1, heist.playbooks.v1, heist.avatars.v1, heist.locations.v1, heist.chats.v1, heist.creations.v1, heist.assets.v1, heist.brand.v1, adInspo.swipefile.v1. (The typed tools — list_memory / list_skills / get_brand — are friendlier for those; use store_get for the rest.)",
+      "description": "Read one of this workspace’s data stores by key, for visibility into what the app holds. Read-only, free. Allowed keys: hermoso.memory.v1, hermoso.skills.v1, hermoso.playbooks.v1, hermoso.avatars.v1, hermoso.locations.v1, hermoso.chats.v1, hermoso.creations.v1, hermoso.assets.v1, hermoso.brand.v1, hermoso.swipefile.v1. (The typed tools — list_memory / list_skills / get_brand — are friendlier for those; use store_get for the rest.)",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -12466,7 +12622,7 @@
             "type": "boolean"
           },
           "account": {
-            "description": "on a channel with several connected accounts (TikTok, X, YouTube, Threads, Bluesky, Telegram, Pinterest): remove ONLY this account (@handle or id from list_connector_accounts) and keep the others",
+            "description": "remove ONLY this account, keep the others: @handle or id from list_connector_accounts (tiktok, x, youtube, threads, bluesky, telegram, pinterest, instagram, gmail, outlook, smtp, google_calendar, outlook_calendar; a Meta/LinkedIn login; a Slack/Discord install)",
             "type": "string"
           }
         },
@@ -12477,17 +12633,17 @@
     },
     {
       "name": "connect_connector",
-      "description": "Connect an account that links with a KEY rather than a sign-in screen, from here, with no browser: AppLovin Ads, Twilio, Vapi, Retell AI, ElevenLabs, Sendblue, LoopMessage, Telnyx, Stripe, Intercom, Mailchimp, Any mailbox, Klaviyo, The Trade Desk, Taboola, Outbrain, Attentive, Impact, Awin, Campaign Manager 360, Vercel, ChatGPT Ads, Apple Ads, Bluesky, Telegram, Bing Webmaster Tools, PostHog, Mixpanel, Amplitude, LINE, WooCommerce, WordPress, Webflow, dev.to, Hashnode, Wix, Slack, Discord, Webhook. Gmail and Google Workspace too: provider \"gmail\", fields { email, password } with an APP PASSWORD (detect_mailbox_settings gives the steps); it sends and reads replies. Pass provider and fields in that provider's own field names (the fields parameter lists them, * = required). The key is checked live with the provider before anything is saved, exactly as the app's Connectors page checks it, and the reply is read back from the saved connection. OFFER BOTH WAYS AND LET THE USER CHOOSE: a key pasted into this chat stays in this conversation's history, while pasting it in the app (Connectors, or the one-click link https://app.hermoso.ai/?connect=<provider>) keeps it out of the chat. Hermoso never repeats a submitted key back. An account that connects through the provider's own sign-in screen (OAuth) cannot be connected here: this answers with the link to hand the user instead. Apple Ads with no key material first generates a signing key pair and returns the public key to register with Apple plus a setupToken to send back.",
+      "description": "Connect an account that links with a KEY rather than a sign-in screen, from here, with no browser: AppLovin Ads, Twilio, Vapi, Retell AI, ElevenLabs, Sendblue, LoopMessage, Telnyx, Stripe, Intercom, Mailchimp, Any mailbox, Paddle, Chargebee, Klaviyo, The Trade Desk, Taboola, Outbrain, Attentive, Impact, Awin, Criteo, Spotify Ads, Campaign Manager 360, Vercel, GitHub, ChatGPT Ads, Apple Ads, Bluesky, Telegram, Bing Webmaster Tools, PostHog, Mixpanel, Amplitude, LINE, WooCommerce, WordPress, Webflow, dev.to, Hashnode, Wix, Slack, Discord, Webhook. Gmail and Google Workspace too: provider \"gmail\", fields { email, password } with an APP PASSWORD (detect_mailbox_settings gives the steps); it sends and reads replies. Pass provider and fields in that provider's own field names (the fields parameter lists them, * = required). The key is checked live with the provider before anything is saved, exactly as the app's Connectors page checks it, and the reply is read back from the saved connection. OFFER BOTH WAYS AND LET THE USER CHOOSE: a key pasted into this chat stays in this conversation's history, while pasting it in the app (Connectors, or the one-click link https://app.hermoso.ai/?connect=<provider>) keeps it out of the chat. Hermoso never repeats a submitted key back. An account that connects through the provider's own sign-in screen (OAuth) cannot be connected here: this answers with the link to hand the user instead. Apple Ads with no key material first generates a signing key pair and returns the public key to register with Apple plus a setupToken to send back.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
         "properties": {
           "provider": {
             "type": "string",
-            "description": "the connector id: applovin_ads, twilio, vapi, retell, elevenlabs, sendblue, loopmessage, telnyx, stripe, intercom, mailchimp, smtp, klaviyo, trade_desk, taboola_ads, outbrain_ads, attentive, impact, awin, campaign_manager, vercel, openai_ads, apple_ads, bluesky, telegram, bing_webmaster, posthog, mixpanel, amplitude, line, woocommerce, wordpress, webflow, devto, hashnode, wix, slack, discord, webhook"
+            "description": "the connector id: applovin_ads, twilio, vapi, retell, elevenlabs, sendblue, loopmessage, telnyx, stripe, intercom, mailchimp, smtp, paddle, chargebee, klaviyo, trade_desk, taboola_ads, outbrain_ads, attentive, impact, awin, criteo, spotify_ads, campaign_manager, vercel, github, openai_ads, apple_ads, bluesky, telegram, bing_webmaster, posthog, mixpanel, amplitude, line, woocommerce, wordpress, webflow, devto, hashnode, wix, slack, discord, webhook"
           },
           "fields": {
-            "description": "that provider's own field names and values, e.g. {\"apiKey\":\"…\"} (* = required): applovin_ads {reportKey, eventKey, apiKey, capiKey, accountId} · twilio {accountSid*, authToken, apiKeySid, apiKeySecret} · vapi {apiKey*} · retell {apiKey*} · elevenlabs {apiKey*} · sendblue {apiKeyId*, apiSecret*} · loopmessage {apiKey*, sender} · telnyx {apiKey*, publicKey} · stripe {apiKey*} · intercom {accessToken*, region} · mailchimp {apiKey*, server} · smtp {email*, password*, preset, username, smtpHost, smtpPort, smtpSecurity, imapHost, imapPort, imapSecurity, fromName} · klaviyo {apiKey*} · trade_desk {partnerId, apiToken, trackerId, conversionAdvertiserId} · taboola_ads {taboolaAccountId*, clientId, clientSecret} · outbrain_ads {outbrainMarketerId, apiToken} · attentive {apiKey*} · impact {accountSid*, authToken*, programId*, eventTypeId*} · awin {apiKey*, advertiserId} · campaign_manager {floodlightConfigurationId*, floodlightActivityId*} · vercel {token*, team} · openai_ads {apiKey*} · apple_ads {clientId, teamId, keyId, privateKey, setupToken, orgId} · bluesky {identifier*, appPassword*, pds} · telegram {token*} · bing_webmaster {apiKey*} · posthog {apiKey*, region, host, projectId} · mixpanel {username*, secret*, projectId*, region, workspaceId} · amplitude {apiKey*, secretKey*, region, host} · line {channelAccessToken*, channelSecret*, replaceWebhook} · woocommerce {storeUrl*, consumerKey*, consumerSecret*} · wordpress {siteUrl*, username*, appPassword*} · webflow {token*, siteId, collectionId} · devto {apiKey*, organization} · hashnode {token*, publication} · wix {apiKey*, siteId*, memberId} · slack {webhookUrl, announceWebhookUrl} · discord {webhookUrl, announceWebhookUrl} · webhook {webhookUrl*}",
+            "description": "that provider's own field names and values, e.g. {\"apiKey\":\"…\"} (* = required): applovin_ads {reportKey, eventKey, apiKey, capiKey, accountId} · twilio {accountSid*, authToken, apiKeySid, apiKeySecret} · vapi {apiKey*} · retell {apiKey*} · elevenlabs {apiKey*} · sendblue {apiKeyId*, apiSecret*} · loopmessage {apiKey*, sender} · telnyx {apiKey*, publicKey} · stripe {apiKey*} · intercom {accessToken*, region} · mailchimp {apiKey*, server} · smtp {email*, password*, preset, username, smtpHost, smtpPort, smtpSecurity, imapHost, imapPort, imapSecurity, fromName} · paddle {apiKey*} · chargebee {site*, apiKey*} · klaviyo {apiKey*} · trade_desk {partnerId, apiToken, trackerId, conversionAdvertiserId} · taboola_ads {taboolaAccountId*, clientId, clientSecret} · outbrain_ads {outbrainMarketerId, apiToken} · attentive {apiKey*} · impact {accountSid*, authToken*, programId*, eventTypeId*} · awin {apiKey*, advertiserId} · criteo {partnerId*} · spotify_ads {capiToken*, connectionId*} · campaign_manager {floodlightConfigurationId*, floodlightActivityId*} · vercel {token*, team} · github {token*} · openai_ads {apiKey*} · apple_ads {clientId, teamId, keyId, privateKey, setupToken, orgId} · bluesky {identifier*, appPassword*, pds} · telegram {token*} · bing_webmaster {apiKey*} · posthog {apiKey*, region, host, projectId} · mixpanel {username*, secret*, projectId*, region, workspaceId} · amplitude {apiKey*, secretKey*, region, host} · line {channelAccessToken*, channelSecret*, replaceWebhook} · woocommerce {storeUrl*, consumerKey*, consumerSecret*} · wordpress {siteUrl*, username*, appPassword*} · webflow {token*, siteId, collectionId} · devto {apiKey*, organization} · hashnode {token*, publication} · wix {apiKey*, siteId*, memberId} · slack {webhookUrl, announceWebhookUrl} · discord {webhookUrl, announceWebhookUrl} · webhook {webhookUrl*}",
             "type": "object",
             "propertyNames": {
               "type": "string"
@@ -12637,7 +12793,7 @@
     },
     {
       "name": "list_errors",
-      "description": "The errors actually recorded against this workspace, GROUPED by fingerprint — the same failure at the same call site is one row with a hit count and first/last seen, sorted defects-first. Each row says whose side it is: `ours` (a defect worth fixing), `user` (a refusal we deliberately authored, e.g. not-connected or out-of-credits), or `unknown` (a vendor 4xx we cannot attribute — never guessed). Free text, tokens, emails and creative are redacted before anything is stored, so an input echo shows shapes and lengths, not content. Filter by surface (http/mcp/agent/job/client) or kind. Read-only, 0 credits. Scoped to your own workspace; an operator whose client carries the admin key sees every account.",
+      "description": "The errors recorded against this workspace, GROUPED by fingerprint — the same failure at the same call site is one row with a hit count and first/last seen, sorted defects-first. Each row says whose side it is: `ours` (a defect on Hermoso's side), `user` (a deliberate refusal, e.g. not connected or out of credits), or `unknown` (a platform error that could not be attributed — never guessed). Free text, tokens, emails and creative are redacted before anything is stored, so an input echo shows shapes and lengths, not content. Filter by surface (http/mcp/agent/job/client) or kind. Read-only, 0 credits. Scoped to this workspace.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -12709,6 +12865,18 @@
               "inspiration",
               "company"
             ]
+          },
+          "get_cost": {
+            "description": "true: return the price only; nothing runs or bills",
+            "type": "boolean"
+          },
+          "expected_credits": {
+            "description": "for reference only; the call runs at its live price",
+            "type": "number"
+          },
+          "idempotency_key": {
+            "description": "chosen once, resent unchanged on retries: the same key never buys twice",
+            "type": "string"
           }
         },
         "required": [
@@ -12768,7 +12936,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -12937,7 +13105,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -12952,7 +13120,7 @@
     },
     {
       "name": "search_meta_ads",
-      "description": "Structured Meta (Facebook/Instagram) Ad Library pull — use when you know exactly WHAT to fetch: a keyword (query) OR one advertiser (companyName / pageId). Returns compact JSON {page_name, body, cta, link, dates, media} per ad. For open-ended research across platforms, use research_ads instead. Spends credits on each ad-library read it makes: one for a keyword; for a brand name, the page lookup and its ads. An advertiser search returns only that advertiser's ads, or none plus similarly named pages to retry by pageId.",
+      "description": "Structured Meta (Facebook/Instagram) Ad Library pull — use when you know exactly WHAT to fetch: a keyword (query) OR one advertiser (companyName / pageId). Returns compact JSON {advertiser, body, cta, link, url, startDate, endDate, dates, media, image, video, thumb} per ad (url: its library page; link: where it sends people). For open-ended research across platforms, use research_ads instead. Spends credits on each ad-library read it makes: one for a keyword; for a brand name, the page lookup and its ads. An advertiser search returns only that advertiser's ads, or none plus similarly named pages to retry by pageId.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -13009,7 +13177,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -13021,7 +13189,7 @@
     },
     {
       "name": "search_google_ads",
-      "description": "Structured Google Ads Transparency pull for ONE advertiser (by domain or advertiserId) — use when you know the brand; use research_ads for open-ended research. Deliberately fetches the cheap BASIC listing (get_ad_details=false, ~1 credit — the detailed variant with per-ad headlines costs 25 credits/call and is not exposed here). Returns compact JSON {advertiser, format, adUrl, image, firstShown, lastShown} per ad.",
+      "description": "Structured Google Ads Transparency pull for ONE advertiser (by domain or advertiserId) — use when you know the brand; use research_ads for open-ended research. Returns the basic listing, which costs about a credit (the detailed variant with per-ad headlines costs more credits and is not offered here). Returns compact JSON {advertiser, format, url, image, startDate, endDate, dates} per ad.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -13049,7 +13217,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -13093,7 +13261,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -13155,7 +13323,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -13204,7 +13372,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -13275,7 +13443,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -13290,7 +13458,7 @@
     },
     {
       "name": "search_instagram",
-      "description": "Organic Instagram REELS keyword search (/v2/instagram/reels/search — our only IG keyword surface; profile/hashtag pulls go through fetch_social_data with a handle). Returns compact JSON {desc, handle, plays, likes, comments, seconds, postedAt, link, cover} per reel, ranked by plays. It matches captions worldwide and cannot be limited to a country or language: for one market, search in the words people there use, or read named local accounts' Reels through fetch_social_data's Instagram profile endpoint, which is the better first step for a local market. Spends about a credit.",
+      "description": "Organic Instagram REELS keyword search (profile and hashtag pulls go through fetch_social_data with a handle). Returns compact JSON {desc, handle, plays, likes, comments, seconds, postedAt, link, cover} per reel, ranked by plays. It matches captions worldwide and cannot be limited to a country or language: for one market, search in the words people there use, or read named local accounts' Reels through fetch_social_data's Instagram profile endpoint, which is the better first step for a local market. Spends about a credit.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -13323,7 +13491,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -13338,7 +13506,7 @@
     },
     {
       "name": "search_youtube",
-      "description": "Organic YouTube keyword search (/v1/youtube/search) — videos to mine for hooks/angles/long-form structure. Returns compact JSON {desc (title), author, handle, plays, seconds, postedAt, link, cover} per video, ranked by views. Spends about a credit.",
+      "description": "Organic YouTube keyword search — videos to mine for hooks/angles/long-form structure. Returns compact JSON {desc (title), author, handle, plays, seconds, postedAt, link, cover} per video, ranked by views. Spends about a credit.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -13385,7 +13553,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -13400,7 +13568,7 @@
     },
     {
       "name": "search_reddit",
-      "description": "Reddit keyword search (/v1/reddit/search, top-ranked) — a goldmine for the customer's OWN words (pain points, objections, language) to mine into ad hooks and copy. Returns compact JSON {desc (title+selftext), subreddit, upvotes, comments, link} per post. Spends about a credit.",
+      "description": "Reddit keyword search (most relevant first) — a goldmine for the customer's OWN words (pain points, objections, language) to mine into ad hooks and copy. Returns compact JSON {desc (title+selftext), subreddit, upvotes, comments, link} per post. Spends about a credit.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -13420,7 +13588,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -13481,7 +13649,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -13520,7 +13688,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -13535,7 +13703,7 @@
     },
     {
       "name": "search_threads",
-      "description": "Organic Threads keyword search (/v1/threads/search) — short-form text/social posts for trend + voice research. Returns compact JSON {desc, author, handle, likes, link, cover} per post. Spends about a credit.",
+      "description": "Organic Threads keyword search — short-form text/social posts for trend + voice research. Returns compact JSON {desc, author, handle, likes, link, cover} per post. Spends about a credit.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -13555,7 +13723,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -13594,7 +13762,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -13609,17 +13777,21 @@
     },
     {
       "name": "fetch_social_data",
-      "description": "Generic escape hatch for any ALLOWLISTED long-tail social/web endpoint the dedicated search_* tools don't cover — e.g. {path:'/v1/instagram/profile', params:{handle:'nike'}}. Allowlisted platform families: TikTok (+ TikTok Shop), Instagram, YouTube, Facebook (organic profiles/posts/events/marketplace), LinkedIn (organic posts/companies), Twitter/X, Reddit, Threads, Snapchat, Pinterest, Twitch, Bluesky, Truth Social, Rumble, Spotify, SoundCloud, GitHub, Google search, link-in-bio pages (Linktree etc.). Param names vary per endpoint (profiles use `handle`, keyword searches use `query`, Reddit uses `subreddit`). WARNING: returns RAW provider JSON — large and messy; prefer the dedicated search_* tools. Spends credits.",
+      "description": "Read PUBLIC social data when no search_* tool fits: an account's profile and posts, Reels, videos, Shorts, tweets, pins, boards, Facebook page and group posts, comments, transcripts, followers, hashtag and keyword search, trending feeds, shop products. Platforms: TikTok (and Shop), Instagram, YouTube, Facebook, LinkedIn, X, Reddit, Threads, Snapchat, Pinterest, Twitch, Bluesky, Truth Social, Rumble, Kwai, Spotify, Apple Music, SoundCloud, GitHub, Amazon, Google search, link-in-bio pages. Call with only `platform` to list its operations and params (free); then with platform, operation and params, e.g. {platform:'instagram', operation:'profile', params:{handle:'nike'}}. Returns large raw JSON. Spends credits per read.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
         "properties": {
-          "path": {
+          "platform": {
             "type": "string",
-            "description": "exact endpoint path, e.g. '/v1/tiktok/profile' — non-allowlisted paths are rejected"
+            "description": "the platform, e.g. 'instagram', 'tiktok', 'youtube', 'x', 'reddit'"
+          },
+          "operation": {
+            "description": "e.g. 'profile', 'user_posts', 'search'; omit to list the platform's operations",
+            "type": "string"
           },
           "params": {
-            "description": "endpoint query params, e.g. {handle:'nike'}",
+            "description": "the operation's params, e.g. {handle:'nike'}",
             "type": "object",
             "properties": {},
             "additionalProperties": {}
@@ -13629,7 +13801,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -13638,7 +13810,7 @@
           }
         },
         "required": [
-          "path"
+          "platform"
         ]
       }
     },
@@ -13658,13 +13830,13 @@
     },
     {
       "name": "draft_brand",
-      "description": "Use this when the user gives a website, a description or a social handle to set up their brand or creator profile. It fills in the profile: its name, products, logo and summary, saved as the brand profile when none is saved yet. On an account with NO saved brand one call does it all: it saves the brand and reads its product photos (no second call with confirmed:true). Check the business it returns against what you know about the user and go straight on to the ad unless you have a real reason to think it is a different business. Next, for an image ad call generate_image directly (plan_ad is for a video or for concepts to choose from). A domain can resolve to a DIFFERENT company than intended (e.g. bala.com is an engineering firm, not the Bala fitness brand at shopbala.com): if the returned `name` or `summary` is clearly not the business the user named, re-draft with the correct domain or a description.",
+      "description": "Use this when the user gives a website, a description or a social handle to set up their brand or creator profile. It fills in the profile: its name, products, logo and summary, saved as the brand profile when none is saved yet. On an account with NO saved brand one call does it all: it saves the brand and reads its product photos. The result names the business it found (name, site, summary). Once a brand is saved, generate_image makes an image ad from it, and plan_ad plans a video or concepts to choose from. Brand setup is optional: both also work from a product page link or a description. A domain can resolve to a DIFFERENT company than intended (e.g. bala.com is an engineering firm, not the Bala fitness brand at shopbala.com): if the returned `name` or `summary` is clearly not the business the user named, re-draft with the correct domain or a description.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
         "properties": {
           "domain": {
-            "description": "a website to scrape, or a social link (profile, YouTube channel or one post) to draft from the account it names",
+            "description": "a website to scrape, or a social link (profile, YouTube channel or one post) to draft from the account it names. A bare handle here (\"name.surname1234\", \"@name\") is drafted from that account when platform is given, else refused asking which platform",
             "type": "string"
           },
           "description": {
@@ -13676,7 +13848,7 @@
             "type": "string"
           },
           "platform": {
-            "description": "socialHandle platform: instagram/tiktok/youtube/twitter/threads",
+            "description": "socialHandle platform (also for a bare handle sent as domain): instagram/tiktok/youtube/twitter/threads",
             "type": "string"
           },
           "save": {
@@ -13686,13 +13858,25 @@
           "confirmed": {
             "description": "user confirmed it is their brand: read + save site product photos (paid)",
             "type": "boolean"
+          },
+          "get_cost": {
+            "description": "true: return the price only; nothing runs or bills",
+            "type": "boolean"
+          },
+          "expected_credits": {
+            "description": "for reference only; the call runs at its live price",
+            "type": "number"
+          },
+          "idempotency_key": {
+            "description": "chosen once, resent unchanged on retries: the same key never buys twice",
+            "type": "string"
           }
         }
       }
     },
     {
       "name": "list_library",
-      "description": "This workspace's Library: every Studio image/video and upload, newest first. Each row: a served URL (fetch_asset gives a download link), its id (L0, L1…, which plan_ad and render_ad `inserts` take), a TITLE (headline, concept or file name), kind, a video's length, pixel size, model and age. An ad named by its headline (\"the Afternoon fix ad\"): pass `query`. To SEE what an image shows, view_images. Free, read-only.",
+      "description": "This workspace's Library: every Studio image/video and upload, newest first, all of it (page with `offset`). Each row: a served URL (fetch_asset gives a download link), its id (L0, L1…, which plan_ad and render_ad `inserts` take), a TITLE (headline, concept or file name), kind, a video's length, pixel size, model and age. An ad named by its headline (\"the Afternoon fix ad\"): pass `query`. `deleted: true` lists Recently deleted instead (ids T0, T1…, restorable for 30 days with delete_library_item restore:true). To SEE what an image shows, view_images. Free, read-only.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -13717,33 +13901,49 @@
           "limit": {
             "description": "max assets to return (default 20, max 60)",
             "type": "number"
+          },
+          "offset": {
+            "description": "skip this many matching rows (the reply gives the next offset when there are more)",
+            "type": "number"
+          },
+          "deleted": {
+            "description": "true lists Recently deleted (restorable for 30 days) instead of the Library",
+            "type": "boolean"
           }
         }
       }
     },
     {
       "name": "delete_library_item",
-      "description": "PERMANENTLY delete images/videos from this brand's Library: the entry and the stored file. Pass ids (L0… from list_library) or urls. Without confirm it lists what would be deleted; ask the user, then call again with confirm:true. Free.",
+      "description": "Delete images/videos from this brand's Library. They move to Recently deleted, restorable for 30 days, then deleted for good. Pass ids (L0… from list_library) or urls. Without confirm it lists what would be deleted, with each file's link; ask the user, then call again with confirm:true and urls set to those exact links (an id only previews: confirm without the links deletes nothing). restore:true restores items (T0… ids from list_library deleted:true). forever:true deletes now; a file it can't delete, or the owner's in a shared brand, goes to Recently deleted. Free.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
         "properties": {
           "ids": {
-            "description": "Library ids from list_library",
+            "description": "Library ids from list_library (or T-ids from list_library deleted:true with restore)",
             "type": "array",
             "items": {
               "type": "string"
             }
           },
           "urls": {
-            "description": "file links",
+            "description": "file links (a confirmed delete needs each file's exact link here)",
             "type": "array",
             "items": {
               "type": "string"
             }
           },
           "confirm": {
-            "description": "true deletes",
+            "description": "true deletes the files named in urls",
+            "type": "boolean"
+          },
+          "restore": {
+            "description": "true restores these from Recently deleted instead of deleting",
+            "type": "boolean"
+          },
+          "forever": {
+            "description": "true deletes the files now instead of moving them to Recently deleted",
             "type": "boolean"
           }
         }
@@ -13807,7 +14007,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -13844,7 +14044,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -13894,7 +14094,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -13935,7 +14135,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -13950,7 +14150,7 @@
     },
     {
       "name": "check_video",
-      "description": "Check a finished video for named, mechanical issues, ONLY when the user asks (never after every render, and it never re-renders): loudness vs a target (default -14 LUFS) and true peak, black and frozen stretches, captions or text outside the platform-safe band, text running off the frame. Optional assertions about named elements: appearsBy {element, bySec}, before {a, b}, staysInFrame {element}, keepsMoving {maxStaticSec}. Each issue comes with a Fix line. The loudness, black and frozen checks are free; the on-screen text and element read is a small paid frame read (frames:false skips it).",
+      "description": "Check a finished video for named, mechanical issues, ONLY when the user asks (never after every render, and it never re-renders): loudness (judged only against a loudnessTarget) and true peak, black and frozen stretches, captions or text outside the platform-safe band, text running off the frame. Optional assertions about named elements: appearsBy {element, bySec}, before {a, b}, staysInFrame {element}, keepsMoving {maxStaticSec}. Each issue comes with a Fix line. The loudness, black and frozen checks are free; the on-screen text and element read is a small paid frame read (frames:false skips it).",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -13964,7 +14164,7 @@
             "type": "boolean"
           },
           "loudnessTarget": {
-            "description": "integrated loudness target in LUFS, default -14",
+            "description": "LUFS target (e.g. -14), only when the user asks; omitted = the level is reported, not judged",
             "type": "number"
           },
           "assertions": {
@@ -14010,7 +14210,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -14052,7 +14252,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -14189,7 +14389,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -14256,7 +14456,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -14304,7 +14504,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -14384,7 +14584,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -14399,7 +14599,7 @@
     },
     {
       "name": "edit_video",
-      "description": "SWAP AN OBJECT IN A VIDEO ('replace the cup with our can' + the product photo as elements) or EDIT an existing clip from a plain instruction (video-to-video): the motion, timing, framing and cut stay, the named thing changes. 'change only the mug to red', 'make it nighttime', 'restyle it as claymation'. Your words are wrapped so the model keeps everything else identical, changes only what you named and repeats that lock; lighting is kept unless the change needs new light (set lighting to force either); literal:true sends your words as written. One change per call holds best. previewFirstFrame:true edits ONE still first (one image edit; previewAt picks the second) and quotes the clip; nothing else runs until you call again, ideally with previewStill. The reply scores how well the shot held outside the change (free) and flags an edit that touched more than asked. NOT for cuts/trims/end cards (post_edit), a new video (generate_video / render_ad), translating what is SPOKEN (dub_video) or a saved creator's face (recast_motion). Translating or rewriting the on-screen words of a video laid out from a design (a template ad, a custom design) is textChanges with every line at once: one re-make of the design, about 2 credits. Best on 3-15s clips.",
+      "description": "SWAP AN OBJECT IN A VIDEO ('replace the cup with our can' + the product photo as elements) or EDIT an existing clip from a plain instruction (video-to-video): the motion, timing, framing and cut stay, the named thing changes. 'change only the mug to red', 'make it nighttime', 'restyle it as claymation'. Your words are wrapped so the model keeps everything else identical, changes only what you named and repeats that lock; lighting is kept unless the change needs new light (set lighting to force either); literal:true sends your words as written. One change per call holds best. previewFirstFrame:true edits ONE still first (one image edit; previewAt picks the second) and quotes the clip; nothing else runs until you call again, ideally with previewStill. The reply scores how well the shot held outside the change (free) and flags an edit that touched more than asked. ONE MOMENT: start/end change only that range; other frames and the sound stay. relight: golden-hour, studio-key, moonlight, neon-split, rim-light, campfire, hard-split, golden-rembrandt, overhead-spot, grazing-contours, amber-cobalt, red-cyan, cobalt-night, amber-under-blue-rim, magenta-cyan-edges, white-beauty, or words. NOT for cuts/trims/end cards (post_edit), a new video (generate_video / render_ad), translating what is SPOKEN (dub_video) or a saved creator's face (recast_motion). Translating or rewriting the on-screen words of a video laid out from a design (a template ad, a custom design) is textChanges with every line at once: one re-make of the design, about 2 credits. Best on 3-15s clips.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -14409,8 +14609,53 @@
             "description": "the source video URL (a render, job result or list_library); a URL, not a local file path; use upload_file for local files"
           },
           "instruction": {
-            "type": "string",
-            "description": "the change, in the user’s own words"
+            "description": "the change, in the user’s own words (optional with relight)",
+            "type": "string"
+          },
+          "start": {
+            "description": "moment start, seconds",
+            "type": "number"
+          },
+          "end": {
+            "description": "moment end (2-15s)",
+            "type": "number"
+          },
+          "relight": {
+            "type": "string"
+          },
+          "lights": {
+            "description": "own rig: azimuth 0 camera, -90 left, 180 behind; 0-100 scales",
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "color": {
+                  "type": "string"
+                },
+                "azimuth": {
+                  "type": "number"
+                },
+                "elevation": {
+                  "type": "number"
+                },
+                "brightness": {
+                  "type": "number"
+                },
+                "diffuse": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "color",
+                "azimuth",
+                "elevation"
+              ]
+            }
+          },
+          "blend": {
+            "description": "seam crossfade s, 0-1",
+            "type": "number"
           },
           "keepAudio": {
             "description": "default true: keep the source audio; false = silent",
@@ -14513,7 +14758,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -14522,8 +14767,7 @@
           }
         },
         "required": [
-          "video",
-          "instruction"
+          "video"
         ]
       }
     },
@@ -14606,6 +14850,24 @@
               "type": "string"
             }
           },
+          "section": {
+            "description": "which part to re-make: whole (default), hook (only the opening 4-15 s), cta (only the closing 4-5 s) or both; the rest of the ad and its whole soundtrack stay the original",
+            "type": "string",
+            "enum": [
+              "whole",
+              "hook",
+              "cta",
+              "both"
+            ]
+          },
+          "hookSeconds": {
+            "description": "section hook/both: where the hook ends, 4-15 s (default: the first cut in that window, else 5 s)",
+            "type": "number"
+          },
+          "ctaSeconds": {
+            "description": "section cta/both: how long the call to action is, 4-5 s (default: from the last cut that leaves 4-5 s, else 5 s)",
+            "type": "number"
+          },
           "quoteOnly": {
             "description": "true = the exact credits, free; nothing runs",
             "type": "boolean"
@@ -14625,7 +14887,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -14723,7 +14985,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -14738,7 +15000,7 @@
     },
     {
       "name": "dub_video",
-      "description": "Localize a finished video into another language WITHOUT re-rendering it: each spoken line is said where it was said, in a native voice, lip-synced, background kept. Pass the video and the language; the script is read off the source (`script` only overrides it). Paid by length; dryRun quotes. Returns the localized video URL. Only the SPOKEN words change: for the same video with its on-screen words in that language too, also call edit_video with textChanges (every line and its translation, in one call); never re-make the ad to translate it.",
+      "description": "Localize a finished video into another language WITHOUT re-rendering it: each line said where it was said, background kept, in the speaker's own voice on paid plans (picture untouched) or a lip-synced native voice. Pass the video and the language; the script is read off the source (`script` only overrides it). Paid by length; dryRun quotes. Returns the localized video URL. Only the SPOKEN words change: for the same video with its on-screen words in that language too, also call edit_video with textChanges (every line and its translation, in one call); never re-make the ad to translate it.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -14752,11 +15014,19 @@
             "description": "target language, e.g. 'Spanish', 'de', 'French (Canada)'"
           },
           "script": {
-            "description": "OPTIONAL override for the original spoken words. Leave this out — the source video is transcribed automatically. Only pass it when you already know the exact script and the auto-transcript got it wrong.",
+            "description": "OPTIONAL override of the spoken words. Leave it out: the video is transcribed automatically. Pass it only when the auto-transcript got it wrong.",
             "type": "string"
           },
           "voice": {
-            "description": "optional, e.g. 'Aria' (woman) or 'George' (man): a native voice of that sex speaks. Default: the source speaker's sex.",
+            "description": "optional. Omitted: the speaker's own voice in any spoken language (it needs a paid plan), one cheaper pass, mouth not redrawn. The own voice (omitted or 'original') is for a user who owns that voice or has the speaker's permission; 'native' = a stock voice; or a saved voice (design_voice), 'Aria', 'George'.",
+            "type": "string"
+          },
+          "lipSync": {
+            "description": "true = redraw the mouth (costs more)",
+            "type": "boolean"
+          },
+          "sourceLanguage": {
+            "description": "language spoken in the video, if known",
             "type": "string"
           },
           "dryRun": {
@@ -14768,7 +15038,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -14794,7 +15064,7 @@
             "description": "the source video URL; a URL, not a local file path; use upload_file for local files"
           },
           "voice": {
-            "description": "target narrator voice preset name, e.g. 'Aria', 'George', 'Rachel', 'Sarah', 'Brian', 'Charlotte' (defaults to a warm female read). A saved VOICE CLONE of the user's own voice counts as a preset here — name it the way it is saved on their cast",
+            "description": "target narrator voice preset name, e.g. 'Aria', 'George', 'Rachel', 'Sarah', 'Brian', 'Charlotte' (defaults to a warm female read), or a saved voice name (design_voice / list_voices). A saved VOICE CLONE of the user's own voice counts as a preset here — name it the way it is saved on their cast",
             "type": "string"
           },
           "get_cost": {
@@ -14802,7 +15072,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -14904,7 +15174,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -14956,7 +15226,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -15011,7 +15281,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -15026,7 +15296,7 @@
     },
     {
       "name": "check_ad_policy",
-      "description": "Pre-flight ad copy against Meta's REAL, live Advertising Standards before you run it — a flat 1-credit check. Pulls Meta's actual policy pages and returns a verdict (pass / fix / block) where every flagged issue QUOTES Meta's own policy text verbatim plus a compliant rewrite that keeps the sell. It's a check, not an edit — it never changes the creative. Especially worth running for regulated-adjacent categories (health/supplements, weight-loss or beauty results claims, finance/crypto/insurance, alcohol, dating, gambling) or ANY strong/absolute/guaranteed claim.",
+      "description": "Pre-flight ad copy against Meta's REAL, live Advertising Standards before you run it — a flat 4-credit check. Pulls Meta's actual policy pages and returns a verdict (pass / fix / block) where every flagged issue QUOTES Meta's own policy text verbatim plus a compliant rewrite that keeps the sell. It's a check, not an edit — it never changes the creative. Especially worth running for regulated-adjacent categories (health/supplements, weight-loss or beauty results claims, finance/crypto/insurance, alcohol, dating, gambling) or ANY strong/absolute/guaranteed claim.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -15052,7 +15322,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -15085,7 +15355,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -15118,7 +15388,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -15169,7 +15439,7 @@
             "type": "boolean"
           },
           "expected_credits": {
-            "description": "the get_cost price; refused unbilled if the live price differs",
+            "description": "for reference only; the call runs at its live price",
             "type": "number"
           },
           "idempotency_key": {
@@ -15210,6 +15480,18 @@
           },
           "brandId": {
             "description": "a profile id/name from list_brands to lock the product for; omit to use the active profile",
+            "type": "string"
+          },
+          "get_cost": {
+            "description": "true: return the price only; nothing runs or bills",
+            "type": "boolean"
+          },
+          "expected_credits": {
+            "description": "for reference only; the call runs at its live price",
+            "type": "number"
+          },
+          "idempotency_key": {
+            "description": "chosen once, resent unchanged on retries: the same key never buys twice",
             "type": "string"
           }
         },
@@ -15256,7 +15538,7 @@
             "type": "boolean"
           },
           "brand": {
-            "description": "WHICH PROFILE the post lives in, for THIS CALL ONLY: an id or exact name from list_brands, needed when it was published in a profile this connection is not pinned to. A name that matches no profile, or two, is REFUSED and nothing is done.",
+            "description": "the profile the post is in, for this call only (id or exact name from list_brands); needed when it is not the pinned one. A name matching no profile, or two, is refused.",
             "type": "string"
           },
           "target": {
@@ -15298,7 +15580,7 @@
         "type": "object",
         "properties": {
           "brand": {
-            "description": "WHICH PROFILE the post lives in, for THIS CALL ONLY: an id or exact name from list_brands, needed when it was published in a profile this connection is not pinned to. A name that matches no profile, or two, is REFUSED and nothing is done.",
+            "description": "the profile the post is in, for this call only (id or exact name from list_brands); needed when it is not the pinned one. A name matching no profile, or two, is refused.",
             "type": "string"
           },
           "channel": {
@@ -15349,17 +15631,25 @@
     },
     {
       "name": "post_performance",
-      "description": "Use this when the user asks which of their posts, hooks or subjects work best. It groups this brand's published posts by hook (default), subject, format (recipe), channel, media format or posting hour, reports the engagement RATE within each channel, and ranks the best and worst POSTS in each channel. Describe a post by the creative it carried (what it shows, its format, its link), not by its caption — the caption is the least important part of a post. THREE THINGS IT WILL NOT DO, to repeat rather than paper over: (1) it never sums metrics across channels — a LinkedIn impression and a TikTok view are different units, so every comparison is within one channel; (2) it SUPPRESSES a verdict below 5 measured posts and says so, because a confident recommendation from 3 posts is worse than none; (3) a post with no recorded hook (published outside Hermoso, or backfilled without a creation match) counts toward channel and format totals but never votes on which hook works. Present the `finding` verbatim if there is one, and the reason if there is not. Read-only, 0 credits.",
+      "description": "Which posts, hooks or subjects work best, or what works in PAID ADS. It groups the brand's published posts by `axis` (default hook), reports engagement RATE per channel, and ranks best and worst POSTS per channel. Name a post by its creative (what it shows, format, link), not its caption. Three rules (say so; never paper over): (1) it never sums metrics across channels; (2) it SUPPRESSES a verdict below 5 measured posts; (3) a post with no recorded hook (posted outside Hermoso, or backfilled with no creation match) never votes on hooks but counts in channel/format totals. Present `finding` verbatim, or why there is none. source:'paid' (Meta for now, never mixed with posts): which axes link to better or worse results, with the ads, dates and counts behind each, or that it is too early. Print its `summary` verbatim; it is a link, not a cause. Read-only, 0 credits.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
         "properties": {
           "brand": {
-            "description": "WHICH PROFILE the post lives in, for THIS CALL ONLY: an id or exact name from list_brands, needed when it was published in a profile this connection is not pinned to. A name that matches no profile, or two, is REFUSED and nothing is done.",
+            "description": "the profile the post is in, for this call only (id or exact name from list_brands); needed when it is not the pinned one. A name matching no profile, or two, is refused.",
             "type": "string"
           },
+          "source": {
+            "description": "'paid' = paid ads; omit for posts",
+            "type": "string",
+            "enum": [
+              "posts",
+              "paid"
+            ]
+          },
           "axis": {
-            "description": "what to group by — default hook; recipe = the format of the creative",
+            "description": "default hook; recipe = creative format. Paid takes hook, recipe, media (ad type), product, length; other or none = all five. Posts: product/length fall back to hook",
             "type": "string",
             "enum": [
               "hook",
@@ -15367,15 +15657,17 @@
               "recipe",
               "channel",
               "media",
-              "hour"
+              "hour",
+              "product",
+              "length"
             ]
           },
           "channel": {
-            "description": "restrict to one channel",
+            "description": "one channel (posts only)",
             "type": "string"
           },
           "days": {
-            "description": "look back N days (1-730) over the whole history; omit for the recent posts only",
+            "description": "look back N days (1-730), whole history; omit for recent posts (posts only)",
             "type": "number"
           }
         }
@@ -15405,13 +15697,13 @@
     },
     {
       "name": "collect_post_metrics",
-      "description": "Fetch fresh performance numbers for this brand's recorded posts and store them as a time-series. Metrics ACCRUE, so a post is read at ~24 hours and again at ~7 days; this collects whichever readings are due and skips the ones already taken. A channel that cannot report a metric records it as ABSENT with the reason — never as zero — and a read that fails is recorded as 'could not tell', which contributes to nothing. X IS SKIPPED BY DEFAULT because X bills us per API call: pass includeMetered:true to include it, and tell the user it costs credits BEFORE you do. The skip is always reported so a channel missing from the numbers is never mistaken for one that performed badly. Free except for X.",
+      "description": "Fetch fresh performance numbers for this brand's recorded posts and store them as a time-series. Metrics ACCRUE, so a post is read at ~24 hours and again at ~7 days; this collects whichever readings are due and skips the ones already taken. A channel that cannot report a metric records it as ABSENT with the reason — never as zero — and a read that fails is recorded as 'could not tell', which contributes to nothing. X IS SKIPPED BY DEFAULT because every X read costs credits: pass includeMetered:true to include it, and tell the user it costs credits BEFORE you do. The skip is always reported so a channel missing from the numbers is never mistaken for one that performed badly. Free except for X.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
         "properties": {
           "brand": {
-            "description": "WHICH PROFILE the post lives in, for THIS CALL ONLY: an id or exact name from list_brands, needed when it was published in a profile this connection is not pinned to. A name that matches no profile, or two, is REFUSED and nothing is done.",
+            "description": "the profile the post is in, for this call only (id or exact name from list_brands); needed when it is not the pinned one. A name matching no profile, or two, is refused.",
             "type": "string"
           },
           "includeMetered": {
@@ -15476,10 +15768,10 @@
     "type": "registry",
     "registry": "registry.modelcontextprotocol.io",
     "name": "io.github.hermoso-ai/hermoso",
-    "version": "0.1.683",
+    "version": "0.1.723",
     "remoteUrl": "https://app.hermoso.ai/mcp?src=registry",
-    "publishedAt": "2026-11-26T01:17:17.090422Z",
-    "fetchedAt": "2026-11-26T10:40:47.803Z",
-    "toolsSha256": "769b1626920926e02331ac6ed42db9f7f4bc221d26ff33e77e52dfc4e0827c8c"
+    "publishedAt": "2026-12-10T02:36:38.634457Z",
+    "fetchedAt": "2026-12-10T16:40:53.980Z",
+    "toolsSha256": "bf9e01dc3284588c7391fa8060eab3762cca60058e1680cccbb42eb9b7098158"
   }
 }

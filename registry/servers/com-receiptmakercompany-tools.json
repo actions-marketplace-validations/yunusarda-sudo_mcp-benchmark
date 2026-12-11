@@ -1,0 +1,92 @@
+{
+  "$schema": "../schema.json",
+  "name": "com.receiptmakercompany/tools",
+  "title": "Receipt Maker Company",
+  "category": "Other",
+  "description": "Phone bill, essentials and alcohol taxes for all 50 states and DC, plus a receipt template finder.",
+  "tools": [
+    {
+      "name": "phone_bill_taxes",
+      "description": "The taxes, fees and government charges on a cell phone bill in a U.S. state or DC, from Receipt Maker Company's phone bill taxes page. Gives the state and local rate, the federal Universal Service Fund charge and the dollars a month and a year, worked out on the bill amount given or on the page's typical $33.14 line. Leave out the state for all 50 states and DC, ranked from the highest taxes and fees.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "state": {
+            "description": "The U.S. state or DC whose figures you want, such as California or CA. Without it, the answer lists all 50 states and DC.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "bill_amount": {
+            "description": "What the plan costs a month for one line before taxes and fees, in dollars, such as 120. Without it, the figures are for the page’s typical $33.14 line.",
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "exclusiveMaximum": 100000
+          }
+        }
+      }
+    },
+    {
+      "name": "essentials_sales_tax",
+      "description": "The sales tax on groceries, diapers, period products and over-the-counter medicine in a U.S. state or DC, from Receipt Maker Company's essentials tax page. For one state it gives each item's state and local rate with its source, and the tax a year for a household with average grocery and medicine spending, one child in diapers and one person buying period products, with the state's rank. Without a state it ranks all 50 states and DC by that tax a year, most first, with each item's rate.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "state": {
+            "description": "The U.S. state or DC whose figures you want, such as California or CA. Without it, the answer lists all 50 states and DC.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          }
+        }
+      }
+    },
+    {
+      "name": "alcohol_taxes",
+      "description": "Shows how much of the price of beer, wine and spirits goes to taxes in a U.S. state or DC, from Receipt Maker Company's alcohol taxes page. For a six-pack of beer, a bottle of wine and a bottle of spirits at average prices, it gives the federal and state excise taxes already in the shelf price, the taxes added at checkout, what the shopper pays and the taxes' share of it, with sources. Without a state it ranks all 50 states and DC by the taxes on one of each, and says which states aren't ranked and why.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "state": {
+            "description": "The U.S. state or DC whose figures you want, such as California or CA. Without it, the answer lists all 50 states and DC.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          }
+        }
+      }
+    },
+    {
+      "name": "find_template",
+      "description": "Finds Receipt Maker Company's free receipt templates for a store name or a kind of receipt, such as Walmart, rent or coffee shop, with each template's name, address and a short description. Only templates that are live on the site are listed.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "The store or kind of receipt the person wants to make, such as Walmart, rent or coffee shop."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "com.receiptmakercompany/tools",
+    "version": "1.1.0",
+    "remoteUrl": "https://www.receiptmakercompany.com/mcp",
+    "publishedAt": "2026-12-06T14:39:14.99775Z",
+    "fetchedAt": "2026-12-07T11:16:10.025Z",
+    "toolsSha256": "fda0fe9fd6bd82e397ea8e2dc3886e7372b75bcb3559fb72be1e2c1becfeda51"
+  }
+}

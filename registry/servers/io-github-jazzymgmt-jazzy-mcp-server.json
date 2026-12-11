@@ -1,0 +1,994 @@
+{
+  "$schema": "../schema.json",
+  "name": "io.github.JazzyMgmt/jazzy-mcp-server",
+  "title": "Jazzy Management, JazzyBooks & PurrTrack Tools",
+  "category": "Developer Tools & DevOps",
+  "description": "Read-only JazzyBooks tax/card splitter, legal/RE finance & PurrTrack feline calorie/remedy tools.",
+  "repository": "https://github.com/JazzyMgmt/jazzy-mcp-server",
+  "tools": [
+    {
+      "name": "jazzy_billable_hour_leakage",
+      "description": "Calculates annual billable revenue lost to manual data entry across 50 working weeks using the live Jazzy Management LLC formula (https://jazzymgmt.com/billable-hour-leakage-calculator). Read-only self-serve tool.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "billableRate": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Average hourly billable rate in USD (e.g., 250)."
+          },
+          "hoursWastedPerWeek": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 168,
+            "description": "Hours spent on manual data entry per employee per week (e.g., 4)."
+          },
+          "employeeCount": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Number of employees performing manual data entry (e.g., 5)."
+          }
+        },
+        "required": [
+          "billableRate",
+          "hoursWastedPerWeek",
+          "employeeCount"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "jazzy_brrrr_calculator",
+      "description": "Calculates total capital invested, refinance loan amount, cash left in deal (trapped vs cash-out Perfect BRRRR), and post-refinance equity using the live Jazzy Management LLC BRRRR formula (https://jazzymgmt.com/brrrr-calculator).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "purchasePrice": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Property purchase price in USD."
+          },
+          "rehabCosts": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Total renovation/rehab costs in USD."
+          },
+          "arv": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "After Repair Value (ARV) appraised value in USD."
+          },
+          "ltvPercent": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 100,
+            "description": "Refinance Loan-to-Value (LTV) percentage (typically 70 to 80)."
+          }
+        },
+        "required": [
+          "purchasePrice",
+          "rehabCosts",
+          "arv",
+          "ltvPercent"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "jazzy_intake_conversion_calculator",
+      "description": "Calculates monthly and annual revenue lost to slow manual lead follow-up using the live Jazzy Management LLC formula (https://jazzymgmt.com/intake-conversion-calculator).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "monthlyLeads": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Average number of inquiries/web leads per month."
+          },
+          "avgRevenuePerClient": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Average revenue per retained client in USD."
+          },
+          "dropOffRatePercent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Percentage of leads lost to slow follow-up (e.g., 20 for 20%)."
+          }
+        },
+        "required": [
+          "monthlyLeads",
+          "avgRevenuePerClient",
+          "dropOffRatePercent"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "jazzy_iolta_three_way_reconciliation",
+      "description": "Checks law firm IOLTA trust accounting three-way compliance by comparing Adjusted Bank Balance (Ending Bank + Uncleared Deposits - Outstanding Checks), Trust Book Balance, and Sum of Individual Client Ledgers (https://jazzymgmt.com/iolta-3-way-reconciliation-calculator).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "endingBankBalance": {
+            "type": "number",
+            "description": "Ending trust bank statement balance in USD."
+          },
+          "unclearedDeposits": {
+            "type": "number",
+            "minimum": 0,
+            "default": 0,
+            "description": "Total uncleared deposits in transit in USD."
+          },
+          "outstandingChecks": {
+            "type": "number",
+            "minimum": 0,
+            "default": 0,
+            "description": "Total outstanding trust checks not yet cleared in USD."
+          },
+          "bookBalance": {
+            "type": "number",
+            "description": "Total trust book balance (trust journal / check register) in USD."
+          },
+          "clientLedgersSum": {
+            "type": "number",
+            "description": "Sum of all individual client trust ledger balances in USD."
+          }
+        },
+        "required": [
+          "endingBankBalance",
+          "bookBalance",
+          "clientLedgersSum"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "jazzy_judgment_interest_calculator",
+      "description": "Calculates elapsed days, daily per diem statutory interest (365-day year), total accrued interest, and total judgment payoff using the live Jazzy Management LLC formula (https://jazzymgmt.com/judgment-interest-calculator).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "principalAmount": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Principal judgment amount in USD."
+          },
+          "annualInterestRatePercent": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Annual statutory interest rate percentage (e.g., 9 for 9%)."
+          },
+          "startDate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Judgment entry start date in YYYY-MM-DD format."
+          },
+          "endDate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Calculation end date in YYYY-MM-DD format (must be after startDate)."
+          }
+        },
+        "required": [
+          "principalAmount",
+          "annualInterestRatePercent",
+          "startDate",
+          "endDate"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "jazzy_max_allowable_offer",
+      "description": "Underwrites fix-and-flip properties using the live Jazzy Management LLC Max Allowable Offer formula: (ARV * investorRulePercent%) - estimatedRepairCosts (default 70% rule, https://jazzymgmt.com/max-allowable-offer-calculator).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "arv": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "After Repair Value (ARV) in USD."
+          },
+          "estimatedRepairCosts": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Estimated repair/rehab costs in USD."
+          },
+          "investorRulePercent": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 100,
+            "default": 70,
+            "description": "Investor rule percentage (default 70%)."
+          }
+        },
+        "required": [
+          "arv",
+          "estimatedRepairCosts"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "jazzy_rental_property_cash_flow",
+      "description": "Calculates vacancy loss, effective gross income, monthly & annual Net Operating Income (NOI), monthly & annual cash flow, and DSCR using the live Jazzy Management LLC formula (https://jazzymgmt.com/rental-property-cash-flow-calculator).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "grossMonthlyRent": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Gross monthly rental income in USD."
+          },
+          "vacancyRatePercent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "default": 0,
+            "description": "Estimated vacancy rate percentage (e.g., 5 for 5%)."
+          },
+          "monthlyOperatingExpenses": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Total monthly operating expenses in USD (taxes, insurance, HOA, management, maintenance)."
+          },
+          "monthlyMortgagePayment": {
+            "type": "number",
+            "minimum": 0,
+            "default": 0,
+            "description": "Monthly mortgage principal & interest payment in USD (0 if owned free and clear)."
+          }
+        },
+        "required": [
+          "grossMonthlyRent",
+          "monthlyOperatingExpenses"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "purrtrack_multi_cat_calorie_calculator",
+      "description": "Calculates per-cat and multi-cat household daily calorie targets, wet can fractional meals (up to 5 items/cat), +5 kcal topper taps, dry kibble portions (cups/oz/g), and exact PurrTrack dry-bag pantry calorie totals, visual bag levels (Full to 1/4), low-stock alerts, and runway days (https://app.mypurrtrack.com).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "cats": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60,
+                  "description": "Cat name (e.g., \"Mochi\")."
+                },
+                "weightLbs": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 45,
+                  "description": "Cat weight in pounds."
+                },
+                "weightKg": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 20,
+                  "description": "Cat weight in kilograms."
+                },
+                "lifeStage": {
+                  "type": "string",
+                  "enum": [
+                    "indoor_neutered",
+                    "active_adult",
+                    "senior",
+                    "weight_loss",
+                    "underweight_recovery",
+                    "kitten"
+                  ],
+                  "default": "indoor_neutered",
+                  "description": "Feline life stage / activity profile for baseline estimation."
+                },
+                "customDailyCalorieGoal": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1500,
+                  "description": "Optional known personal daily calorie baseline in kcal."
+                },
+                "wetMeals": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string",
+                        "maxLength": 80,
+                        "description": "Optional wet food name."
+                      },
+                      "kcalPerCan": {
+                        "type": "number",
+                        "minimum": 0,
+                        "description": "Total calories in one full can/pouch."
+                      },
+                      "portionFraction": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 10,
+                        "description": "Fraction of can fed (e.g., 0.5 for half can, 1.5 for 1.5 cans)."
+                      },
+                      "canSizeOz": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "description": "Optional can size in oz."
+                      }
+                    },
+                    "required": [
+                      "kcalPerCan",
+                      "portionFraction"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "maxItems": 5,
+                  "description": "Up to 5 wet food items/cans fed to this cat."
+                },
+                "dryPortion": {
+                  "type": "object",
+                  "properties": {
+                    "amount": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "Quantity of dry/freeze-dried food fed."
+                    },
+                    "unit": {
+                      "type": "string",
+                      "enum": [
+                        "cup",
+                        "oz",
+                        "g"
+                      ],
+                      "description": "Portion unit: cup, oz, or g."
+                    }
+                  },
+                  "required": [
+                    "amount",
+                    "unit"
+                  ],
+                  "additionalProperties": false,
+                  "description": "Optional dry food portion fed to this cat."
+                },
+                "topperTaps": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 50,
+                  "default": 0,
+                  "description": "PurrTrack Multi-Tap +5 kcal topper count (each tap adds +5 kcal)."
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 25,
+            "description": "One or more cat profiles in the household."
+          },
+          "dryBag": {
+            "type": "object",
+            "properties": {
+              "bagWeightValue": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "Printed dry bag weight value (e.g., 7)."
+              },
+              "bagWeightUnit": {
+                "type": "string",
+                "enum": [
+                  "lb",
+                  "kg",
+                  "oz"
+                ],
+                "default": "lb",
+                "description": "Weight unit on the bag."
+              },
+              "kcalPerCup": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Printed kcal per cup."
+              },
+              "kcalPerLb": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Printed kcal per pound."
+              },
+              "kcalPerOz": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Printed kcal per ounce."
+              },
+              "kcalPerKg": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Printed kcal per kilogram (ME)."
+              },
+              "openBagFraction": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "default": 1,
+                "description": "Estimated fraction left in open bag (1=Full, 0.75=3/4, 0.6667=2/3, 0.5=1/2, 0.3333=1/3, 0.25=1/4)."
+              },
+              "unopenedBagsCount": {
+                "type": "integer",
+                "minimum": 0,
+                "default": 0,
+                "description": "Number of unopened backup bags in pantry."
+              }
+            },
+            "required": [
+              "bagWeightValue"
+            ],
+            "additionalProperties": false,
+            "description": "Optional dry/freeze-dried bag specification for exact PurrTrack pantry & runway math."
+          },
+          "dryFoodKcalPerCup": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Optional kcal per cup if dryBag is not supplied."
+          }
+        },
+        "required": [
+          "cats"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "purrtrack_remedy_vault_lookup",
+      "description": "Searches PurrTrack’s live cached Holistic Remedy Vault JSON (https://www.mypurrtrack.com/remedy-vault) by feline symptom or wellness category. Strictly natural, homeopathic, herbal, whole-food, and DIY remedies with feline toxicity/safety warnings (zero vet clinic or pharmaceutical suggestions).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "symptomQuery": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240,
+            "description": "Feline symptom, keyword, or holistic topic (e.g., \"sneezing runny nose\", \"hairballs\", \"picky eater low appetite\", \"red gums\", \"urinary straining\", \"senior kidney support\")."
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "Optional Remedy Vault category filter (e.g., \"Respiratory Health\", \"Digestion and Gut\", \"Urinary Health\", \"Kidney and Liver\", \"Calming and Stress\", \"Dental and Oral\")."
+          },
+          "maxResults": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "default": 8,
+            "description": "Maximum number of matching Remedy Vault entries to return (1–20, default 8)."
+          }
+        },
+        "required": [
+          "symptomQuery"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "purrtrack_pet_expense_calculator",
+      "description": "Calculates multi-cat monthly, annual, weekly, daily, and per-cat care budgets across wet/dry/raw food, Smart Pantry staples, holistic supplements, litter, treats, and everyday care supplies, with direct links to save a private browser ledger & free PDF report at https://pet-expenses.mypurrtrack.com.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "catCount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 1,
+            "description": "Number of cats in the household (default 1)."
+          },
+          "wetFoodMonthly": {
+            "type": "number",
+            "minimum": 0,
+            "default": 0,
+            "description": "Monthly wet canned/pouch food spend in USD."
+          },
+          "dryFoodMonthly": {
+            "type": "number",
+            "minimum": 0,
+            "default": 0,
+            "description": "Monthly dry or freeze-dried bag food spend in USD."
+          },
+          "rawOrHomemadeMonthly": {
+            "type": "number",
+            "minimum": 0,
+            "default": 0,
+            "description": "Monthly raw meat or homemade cat food ingredients spend in USD."
+          },
+          "smartPantryStaplesMonthly": {
+            "type": "number",
+            "minimum": 0,
+            "default": 0,
+            "description": "Monthly Smart Pantry staples spend (broths, goat milk powder, toppers) in USD."
+          },
+          "holisticSupplementsMonthly": {
+            "type": "number",
+            "minimum": 0,
+            "default": 0,
+            "description": "Monthly natural/holistic supplements, herbs, cell salts, mushrooms, and omega oils spend in USD."
+          },
+          "litterMonthly": {
+            "type": "number",
+            "minimum": 0,
+            "default": 0,
+            "description": "Monthly litter and litter-box supply spend in USD."
+          },
+          "treatsMonthly": {
+            "type": "number",
+            "minimum": 0,
+            "default": 0,
+            "description": "Monthly treats and quick snacks spend in USD."
+          },
+          "everydayCareAndSuppliesMonthly": {
+            "type": "number",
+            "minimum": 0,
+            "default": 0,
+            "description": "Monthly everyday care, stainless bowls, fountain filters, grooming, and toys spend in USD."
+          },
+          "emergencyReserveMonthly": {
+            "type": "number",
+            "minimum": 0,
+            "default": 0,
+            "description": "Optional monthly savings reserve set aside for unexpected care in USD."
+          },
+          "customItems": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "description": "Custom expense item label."
+                },
+                "monthlyAmount": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Monthly spend in USD."
+                }
+              },
+              "required": [
+                "label",
+                "monthlyAmount"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 15,
+            "description": "Optional additional custom monthly feline care expense items."
+          },
+          "monthlyBudgetCap": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Optional target monthly household budget cap in USD for under/over budget comparison."
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "jazzybooks_amazon_mixed_card_splitter",
+      "description": "Deterministically splits mixed credit-card and Amazon order items into penny-exact Business Expenses, Cross-Entity intercompany splits, Personal/Owner Draw, Partial Gift-Card offsets, $0.00 Card Balance Change journal reclassification entries (for already-reconciled card statements), and 2026 Personal 1040 Side-List subtotals. Returns direct links to the Free Zero-Login 75-Row Browser Tool (https://books.jazzymgmt.com/amazon-splitter) and Full JazzyBooks (https://books.jazzymgmt.com).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200,
+                  "description": "Item description (e.g., \"Brother Laser Printer Toner\", \"Omron Blood Pressure Monitor\")."
+                },
+                "amount": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Gross item total in USD including proportional tax/shipping (e.g., 84.99)."
+                },
+                "category": {
+                  "type": "string",
+                  "maxLength": 100,
+                  "description": "Optional category label (e.g., \"Office Supplies\", \"Software\", \"Owner Draw\", \"Medical / OTC Supplies\", \"Charity — Cash (501c3)\", \"Political — Merch (Non-Deductible)\")."
+                },
+                "allocation": {
+                  "type": "string",
+                  "enum": [
+                    "business",
+                    "cross_entity",
+                    "personal",
+                    "side_list_medical",
+                    "side_list_charity_cash",
+                    "side_list_charity_items",
+                    "side_list_non_deductible",
+                    "side_list_other"
+                  ],
+                  "description": "Optional explicit bucket flag (inferred cleanly from category/targetEntity if omitted)."
+                },
+                "targetEntity": {
+                  "type": "string",
+                  "maxLength": 80,
+                  "description": "Optional secondary entity name for cross-entity intercompany splits (e.g., \"Oakwood Rentals LLC\")."
+                },
+                "giftCardApplied": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Optional item-specific partial gift-card amount applied in USD."
+                }
+              },
+              "required": [
+                "description",
+                "amount"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 200,
+            "description": "Mixed credit-card or Amazon order items to split deterministically to the penny."
+          },
+          "giftCardApplied": {
+            "type": "number",
+            "minimum": 0,
+            "default": 0,
+            "description": "Optional order-level partial Amazon Gift Card / promo balance applied in USD (apportioned penny-exact across items)."
+          },
+          "isCardStatementReconciled": {
+            "type": "boolean",
+            "default": true,
+            "description": "Whether the credit card statement containing the charge is already reconciled (default true: activates $0.00 Card Balance Change reclassification mode)."
+          },
+          "primaryEntityName": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "Optional paying business entity name (default \"Primary Business\")."
+          },
+          "cardAccountName": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "Optional credit card account name (default \"Mixed Business/Personal Credit Card\")."
+          },
+          "reconciledSuspenseAccount": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Optional clearing/suspense account credited in $0.00 Card Balance Change mode (default \"Uncategorized Card Charges (Reclassification Offset)\")."
+          },
+          "orderId": {
+            "type": "string",
+            "maxLength": 60,
+            "description": "Optional Amazon Order ID or statement reference."
+          },
+          "orderDate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Optional order or charge date in YYYY-MM-DD format."
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "jazzybooks_2026_schedule_c_and_1040_estimator",
+      "description": "Deterministically maps categorized revenues/expenses, 2026 IRS split-year business mileage ($0.725/mi Jan–Jun H1 & $0.76/mi Jul–Dec H2), non-deductible exclusions (e.g., Political Contributions & 50% nondeductible meals), and 2026 Personal 1040 Side-Lists (Medical > 7.5% AGI threshold + permanent 2026 IRS $1,000 Single / $2,000 MFJ Standard Deduction Cash Charity rule) into exact 2026 Schedule C (Lines 8–27b) totals for Single-Member LLCs and non-LLC Sole Proprietors (https://books.jazzymgmt.com).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "entityType": {
+            "type": "string",
+            "enum": [
+              "single_member_llc",
+              "sole_prop_no_llc"
+            ],
+            "default": "sole_prop_no_llc",
+            "description": "Entity profile: \"single_member_llc\" or \"sole_prop_no_llc\" (no LLC required to file Schedule C)."
+          },
+          "filingStatus": {
+            "type": "string",
+            "enum": [
+              "single",
+              "married_filing_jointly",
+              "married_filing_separately",
+              "head_of_household"
+            ],
+            "default": "single",
+            "description": "2026 Form 1040 filing status (sets the permanent 2026 Standard Deduction Cash Charity cap: $1,000 Single / $2,000 MFJ)."
+          },
+          "deductionMethod": {
+            "type": "string",
+            "enum": [
+              "standard",
+              "itemized"
+            ],
+            "default": "standard",
+            "description": "2026 Form 1040 deduction method (\"standard\" applies $1k/$2k cash charity rule; \"itemized\" applies 0.5% AGI charity floor)."
+          },
+          "estimatedAgi": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Optional estimated 2026 Adjusted Gross Income (AGI) in USD for the 7.5% Medical floor and 0.5% itemized charity floor (defaults to Schedule C Net Profit if omitted)."
+          },
+          "grossReceipts": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Optional Schedule C Line 1 gross receipts/sales in USD (added to revenues array)."
+          },
+          "returnsAndAllowances": {
+            "type": "number",
+            "minimum": 0,
+            "default": 0,
+            "description": "Optional Schedule C Line 2 returns and allowances in USD."
+          },
+          "costOfGoodsSold": {
+            "type": "number",
+            "minimum": 0,
+            "default": 0,
+            "description": "Optional Schedule C Line 4 Cost of Goods Sold (COGS) in USD."
+          },
+          "otherBusinessIncome": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Optional Schedule C Line 6 other business income (e.g., cashback/grants) in USD."
+          },
+          "revenues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string",
+                  "maxLength": 160,
+                  "description": "Revenue description."
+                },
+                "category": {
+                  "type": "string",
+                  "maxLength": 100,
+                  "description": "Revenue category."
+                },
+                "amount": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Revenue amount in USD."
+                },
+                "scheduleCLine": {
+                  "type": "string",
+                  "enum": [
+                    "line_1",
+                    "line_6"
+                  ],
+                  "description": "Optional explicit Schedule C income line (line_1 or line_6)."
+                }
+              },
+              "required": [
+                "amount"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 200,
+            "description": "Optional categorized business revenue entries."
+          },
+          "expenses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string",
+                  "maxLength": 160,
+                  "description": "Expense description."
+                },
+                "category": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "description": "Expense category (e.g., \"Advertising\", \"Contract Labor\", \"Office Supplies\", \"Software\", \"Business Meals\", \"Political Contributions\")."
+                },
+                "amount": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Gross expense amount in USD (50% statutory limit auto-applied to Business Meals Line 24b)."
+                },
+                "scheduleCLine": {
+                  "type": "string",
+                  "enum": [
+                    "line_8",
+                    "line_9",
+                    "line_10",
+                    "line_11",
+                    "line_12",
+                    "line_13",
+                    "line_14",
+                    "line_15",
+                    "line_16a",
+                    "line_16b",
+                    "line_17",
+                    "line_18",
+                    "line_19",
+                    "line_20a",
+                    "line_20b",
+                    "line_21",
+                    "line_22",
+                    "line_23",
+                    "line_24a",
+                    "line_24b",
+                    "line_25",
+                    "line_26",
+                    "line_27a",
+                    "line_27b",
+                    "non_deductible"
+                  ],
+                  "description": "Optional explicit Schedule C line override (Lines 8–27b) or non_deductible."
+                },
+                "isNonDeductible": {
+                  "type": "boolean",
+                  "description": "Set true to force exclusion from Schedule C."
+                }
+              },
+              "required": [
+                "category",
+                "amount"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 250,
+            "description": "Categorized business expense items mapped deterministically into Schedule C Lines 8–27b."
+          },
+          "mileage2026": {
+            "type": "object",
+            "properties": {
+              "h1BusinessMiles": {
+                "type": "number",
+                "minimum": 0,
+                "default": 0,
+                "description": "Business miles driven Jan 1 – Jun 30, 2026 (2026 IRS H1 rate: $0.725/mile)."
+              },
+              "h2BusinessMiles": {
+                "type": "number",
+                "minimum": 0,
+                "default": 0,
+                "description": "Business miles driven Jul 1 – Dec 31, 2026 (2026 IRS H2 rate: $0.76/mile)."
+              },
+              "medicalMilesH1": {
+                "type": "number",
+                "minimum": 0,
+                "default": 0,
+                "description": "Optional medical miles driven Jan 1 – Jun 30, 2026 ($0.205/mile)."
+              },
+              "medicalMilesH2": {
+                "type": "number",
+                "minimum": 0,
+                "default": 0,
+                "description": "Optional medical miles driven Jul 1 – Dec 31, 2026 ($0.235/mile)."
+              },
+              "charitableMiles": {
+                "type": "number",
+                "minimum": 0,
+                "default": 0,
+                "description": "Optional charitable service miles driven in 2026 ($0.14/mile)."
+              }
+            },
+            "additionalProperties": false,
+            "description": "Optional 2026 split-year IRS standard mileage inputs."
+          },
+          "nonDeductibleItems": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160,
+                  "description": "Non-deductible item description."
+                },
+                "category": {
+                  "type": "string",
+                  "maxLength": 100,
+                  "description": "Category (e.g., \"Political Contributions\", \"Owner Draw\")."
+                },
+                "amount": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Excluded amount in USD."
+                }
+              },
+              "required": [
+                "description",
+                "amount"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 100,
+            "description": "Optional explicit non-deductible exclusions tracked outside Schedule C."
+          },
+          "homeOfficeDeduction": {
+            "type": "number",
+            "minimum": 0,
+            "default": 0,
+            "description": "Optional Schedule C Line 30 Form 8829 / Simplified Home Office deduction in USD."
+          },
+          "personal1040SideLists": {
+            "type": "object",
+            "properties": {
+              "medicalOutOfPocket": {
+                "type": "number",
+                "minimum": 0,
+                "default": 0,
+                "description": "Qualified out-of-pocket medical/dental/vision expenses in USD (tested against 7.5% AGI threshold)."
+              },
+              "cashCharity501c3": {
+                "type": "number",
+                "minimum": 0,
+                "default": 0,
+                "description": "Qualifying 2026 cash/check/card donations to 501(c)(3) public charities in USD (eligible for permanent $1,000 Single / $2,000 MFJ Standard Deduction rule)."
+              },
+              "donatedItemsThriftValue": {
+                "type": "number",
+                "minimum": 0,
+                "default": 0,
+                "description": "Non-cash donated goods thrift value in USD (Schedule A itemizers only)."
+              },
+              "politicalContributions": {
+                "type": "number",
+                "minimum": 0,
+                "default": 0,
+                "description": "Political contributions or campaign merch in USD (tracked for awareness; $0.00 deductible)."
+              },
+              "personalGiftsOrCrowdfunding": {
+                "type": "number",
+                "minimum": 0,
+                "default": 0,
+                "description": "Personal gifts or individual crowdfunding in USD ($0.00 deductible)."
+              },
+              "saltAndPropertyTax": {
+                "type": "number",
+                "minimum": 0,
+                "default": 0,
+                "description": "Optional state/local & property taxes tracked on Personal 1040 Side-List in USD."
+              }
+            },
+            "additionalProperties": false,
+            "description": "Optional 2026 Personal 1040 Side-List totals ($0.00 Schedule C business book impact)."
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "io.github.JazzyMgmt/jazzy-mcp-server",
+    "version": "1.1.8",
+    "remoteUrl": "https://jazzy-mcp-server-mzyed724oa-uc.a.run.app/mcp",
+    "publishedAt": "2026-12-06T02:18:59.522535Z",
+    "fetchedAt": "2026-12-06T10:08:21.375Z",
+    "toolsSha256": "016671898565bc7db30e3a96f4775a97f92a9bf4232c8e6287308fd3bd8cb9ad"
+  }
+}

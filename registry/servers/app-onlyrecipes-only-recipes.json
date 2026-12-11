@@ -1,0 +1,183 @@
+{
+  "$schema": "../schema.json",
+  "name": "app.onlyrecipes/only-recipes",
+  "title": "Only Recipes",
+  "category": "Other",
+  "description": "Save, search and import recipes, manage grocery lists and plan meals in Only Recipes.",
+  "tools": [
+    {
+      "name": "import_recipe",
+      "description": "Use this when the user pastes a recipe link (any recipe site, Instagram, TikTok, YouTube, Pinterest or Facebook) and wants the recipe itself. Returns clean ingredients and steps without ads. Does not add anything to the user's account. Takes a link, not pasted recipe text.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "The URL to import the recipe from"
+          }
+        },
+        "required": [
+          "url"
+        ]
+      }
+    },
+    {
+      "name": "search_recipes",
+      "description": "Use this when the user wants ideas or recipes to cook, by dish, ingredient, cuisine, diet, time or rating, or just wants to browse. query is optional: leave it out to browse by tags and sort. Searches the public Only Recipes library and returns a grid of recipes. Searches only the public library, not the user's own recipes, and does not take links. Plain keywords need no filters; tags take Only Recipes tag slugs. Without a linked account, query matches whole words and word prefixes in the recipe name, a short description summary and tag slugs (not arbitrary substrings), results can lag new recipes and votes by up to a day, and sourceUrl is always null.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "query": {
+            "description": "Text search query to match recipe name or description",
+            "type": "string"
+          },
+          "tags": {
+            "description": "Tag slugs to filter by (e.g. ['italian', 'dinner', 'vegetarian'])",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sort": {
+            "description": "Sort order: recent (newest), popular (most votes), rating (highest rated), trending (recently imported)",
+            "type": "string",
+            "enum": [
+              "recent",
+              "popular",
+              "rating",
+              "trending"
+            ]
+          },
+          "page": {
+            "description": "Page number (1-indexed, default 1)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "pageSize": {
+            "description": "Results per page (default 12, max 50)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        }
+      }
+    },
+    {
+      "name": "find_recipe",
+      "description": "Use this when the user shares a recipe link and you only need to know whether Only Recipes already has it. Returns the matching recipe's id, name and page, or exists: false. Fetches nothing. Does not return the recipe itself.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "The recipe's original web address"
+          }
+        },
+        "required": [
+          "url"
+        ]
+      }
+    },
+    {
+      "name": "get_filters",
+      "description": "Use this when you need valid Only Recipes tag slugs, for example to filter by cuisine, course, diet or occasion. Without arguments returns every category with its tags; with category returns only that category's tags. Not needed for plain keyword searches. Without a linked account, the full list covers the featured categories and only tags that have public recipes.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "category": {
+            "description": "A category slug or id, e.g. 'cuisine' or 'diet'. Leave out to get all categories.",
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "get_recipe",
+      "description": "Use this when the user wants to see or cook one specific recipe: its ingredients, steps, times and photo. Pass servings to scale every ingredient quantity. Takes an id or slug from another tool's results, not a link. Without a linked account the recipe comes from the public recipe page's data: a few internal columns (video ids, short title, SEO title, bookmark/favorite/collection counts, site, cuisine and restaurant refs) come back null.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "description": "The recipe slug or ID (IDs start with 'rec_')"
+          },
+          "servings": {
+            "description": "Scale the ingredients to this many servings. Leave out for the recipe as written.",
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 200
+          }
+        },
+        "required": [
+          "identifier"
+        ]
+      }
+    },
+    {
+      "name": "report_feedback",
+      "description": "Use this only when the user asks to report a problem with, or suggest a change to, Only Recipes. Sends their report to the Only Recipes developers: what went wrong or what they want, in their words, without personal data.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "bug",
+              "idea",
+              "question"
+            ],
+            "description": "bug: a tool misbehaved; idea: a missing tool or parameter; question: a description is unclear"
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 2000,
+            "description": "What the user reported: what went wrong or what they want"
+          },
+          "tool": {
+            "description": "The tool the report is about",
+            "type": "string",
+            "maxLength": 100
+          },
+          "proposedFix": {
+            "description": "A concrete change that would fix it",
+            "type": "string",
+            "maxLength": 2000
+          },
+          "severity": {
+            "description": "high: the user's task could not be completed",
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "summary"
+        ]
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "app.onlyrecipes/only-recipes",
+    "version": "1.1.1",
+    "remoteUrl": "https://onlyrecipes.app/mcp",
+    "publishedAt": "2026-12-02T21:30:27.92222Z",
+    "fetchedAt": "2026-12-03T00:12:04.473Z",
+    "toolsSha256": "b99dae031e5a923815aacc35512b629c0572a4867b937a336845e7e8631455b2"
+  }
+}

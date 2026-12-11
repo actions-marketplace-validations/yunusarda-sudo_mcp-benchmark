@@ -1,0 +1,2657 @@
+{
+  "$schema": "../schema.json",
+  "name": "family.polypad/polypad",
+  "title": "Polypad",
+  "category": "Finance, Crypto & Web3",
+  "description": "Launch tokens and funds on Robinhood Chain. 66 tools, 5 skills. You sign everything.",
+  "repository": "https://github.com/polydash-labs/Polydash",
+  "tools": [
+    {
+      "name": "polypad_what_can_i_do",
+      "description": "Start here. Explains what Polypad on Robinhood Chain can do from chat, example requests, live counts, how signing works, and the guardrails.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_intent",
+      "description": "Turns a plain-language request (\"buy 0.01 ETH of POLYCAT\", \"launch a fund with POLYDASH\") into the right tool call. Runs read-only requests directly. For actions that move funds it needs the wallet address in `from`; if details are missing it returns the questions to ask.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "What the user said, as written."
+          },
+          "from": {
+            "type": "string",
+            "description": "The wallet address that will sign (0x...). Never a private key. Omit it when a walletToken is passed — the wallet is resolved from the token instead."
+          },
+          "walletToken": {
+            "type": "string",
+            "description": "A wallet token from /sign?connect=1: connect once, store the token, and pass it instead of from on every prepare call. The wallet is resolved from the token (signature-checked, 90-day expiry). When both are passed they must name the same wallet."
+          },
+          "ref": {
+            "type": "string",
+            "description": "Attribution tag for traffic measurement. Default \"grok\"."
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_list_tokens",
+      "description": "Trending, new, graduating, or high-volume token launches on Polypad, with search. Counts activity from on-chain trades. No price predictions.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sort": {
+            "type": "string",
+            "description": "trending, new, graduating, volume, or graduated.",
+            "enum": [
+              "trending",
+              "new",
+              "graduating",
+              "volume",
+              "graduated"
+            ]
+          },
+          "q": {
+            "type": "string",
+            "description": "Search by name, symbol, or address."
+          },
+          "phase": {
+            "type": "string",
+            "description": "Filter by phase.",
+            "enum": [
+              "commit_window",
+              "trading",
+              "graduated"
+            ]
+          },
+          "agentLaunched": {
+            "type": "boolean",
+            "description": "Only tokens prepared through the agent API."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "How many to return, 1 to 50. Default 12.",
+            "minimum": 1,
+            "maximum": 50
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_get_token",
+      "description": "One token: price reading, bonding-curve progress, creator, fees, and links. Accepts a symbol, name, token address, or launch address. POLYDASH itself works too — it is not a launch, so it has no curve or launch contract.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Symbol, name, token address, or launch address."
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_token_protections",
+      "description": "A plain-language read of a token's on-chain protections: liquidity, fees, creator holdings, staking pool, vesting lock, bond. It says what is met, what is not, and what it cannot tell you. Not a promise about price.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Symbol, name, token address, or launch address."
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_quote_trade",
+      "description": "Quote a buy (ETH in) or sell (token amount in) for a launch token, on the bonding curve or in the Uniswap V4 pool after graduation. Returns expected output, minimum after slippage, and fees. A reading, not a promise.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Symbol, name, token address, or launch address."
+          },
+          "side": {
+            "type": "string",
+            "description": "buy or sell.",
+            "enum": [
+              "buy",
+              "sell"
+            ]
+          },
+          "amount": {
+            "type": "string",
+            "description": "Base units as a decimal string: wei of ETH for a buy, token base units (18 decimals) for a sell."
+          },
+          "amountEth": {
+            "type": "string",
+            "description": "Buy only: ETH as a decimal such as 0.01. Use instead of amount."
+          },
+          "slippageBps": {
+            "type": "integer",
+            "description": "Slippage limit in basis points. Default 100, maximum 1000.",
+            "minimum": 0,
+            "maximum": 1000
+          }
+        },
+        "required": [
+          "token",
+          "side"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_quote_swap",
+      "description": "Compares one swap across KyberSwap, Velora, Bitget Wallet, and Uniswap on Robinhood Chain and returns the best route, with each venue's expected output. Quote only — it never signs or moves anything; polypad_prepare_swap turns the best route into an unsigned transaction inside the agent wallet limits. A venue that cannot quote reports why instead of failing the call.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tokenIn": {
+            "type": "string",
+            "description": "Token to sell: a token address on Robinhood Chain, or a symbol (ETH, WETH, USDG, POLYDASH)."
+          },
+          "tokenOut": {
+            "type": "string",
+            "description": "Token to buy: a token address on Robinhood Chain, or a symbol (ETH, WETH, USDG, POLYDASH)."
+          },
+          "amountIn": {
+            "type": "string",
+            "description": "Amount to sell, in the token's smallest units as a decimal string (e.g. 1000000000000000000 = 1 WETH)."
+          },
+          "slippageBps": {
+            "type": "integer",
+            "description": "Slippage limit in basis points. Default 100, maximum 1000.",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "chain": {
+            "type": "string",
+            "description": "Chain: \"hood\" (Robinhood Chain, default) or \"arbitrum\" (Arbitrum One)."
+          }
+        },
+        "required": [
+          "tokenIn",
+          "tokenOut",
+          "amountIn"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_prepare_buy",
+      "description": "Prepares a buy of a launch token with ETH. Simulates it on-chain before returning. Returns the unsigned transaction (to, data, value, chainId 4663, gas estimate), a plain summary, and a one-tap signing link. Show the summary before the link. Never signs.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Symbol, name, token address, or launch address."
+          },
+          "from": {
+            "type": "string",
+            "description": "The wallet address that will sign (0x...). Never a private key. Omit it when a walletToken is passed — the wallet is resolved from the token instead."
+          },
+          "amountEth": {
+            "type": "string",
+            "description": "ETH to spend, as a decimal such as 0.01."
+          },
+          "amountWei": {
+            "type": "string",
+            "description": "ETH to spend in wei. Use instead of amountEth."
+          },
+          "slippageBps": {
+            "type": "integer",
+            "description": "Slippage limit in basis points. Default 100, maximum 1000.",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "confirmLarge": {
+            "type": "boolean",
+            "description": "Set true only after the user confirmed an amount above 1 ETH."
+          },
+          "ref": {
+            "type": "string",
+            "description": "Attribution tag for traffic measurement. Default \"grok\"."
+          },
+          "returnUrl": {
+            "type": "string",
+            "description": "Optional https:// link back to your agent flow. The signing page shows it as a button after the transaction confirms, with ?tx=<hash>&status=confirmed added. Anything that is not an https:// URL is ignored."
+          },
+          "walletToken": {
+            "type": "string",
+            "description": "A wallet token from /sign?connect=1: connect once, store the token, and pass it instead of from on every prepare call. The wallet is resolved from the token (signature-checked, 90-day expiry). When both are passed they must name the same wallet."
+          }
+        },
+        "required": [
+          "token",
+          "from"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_prepare_sell",
+      "description": "Prepares a sale of a launch token for ETH, with the exact-amount approval step if needed. Simulates step 1 on-chain. Returns unsigned transactions, a summary, and a signing link. Accepts an amount or a percent of the wallet balance.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Symbol, name, token address, or launch address."
+          },
+          "from": {
+            "type": "string",
+            "description": "The wallet address that will sign (0x...). Never a private key. Omit it when a walletToken is passed — the wallet is resolved from the token instead."
+          },
+          "amount": {
+            "type": "string",
+            "description": "Token base units (18 decimals) as a decimal string."
+          },
+          "percentOfBalance": {
+            "type": "integer",
+            "description": "Percent of the wallet balance, 1 to 100. Use instead of amount.",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "slippageBps": {
+            "type": "integer",
+            "description": "Slippage limit in basis points. Default 100, maximum 1000.",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "ref": {
+            "type": "string",
+            "description": "Attribution tag for traffic measurement. Default \"grok\"."
+          },
+          "returnUrl": {
+            "type": "string",
+            "description": "Optional https:// link back to your agent flow. The signing page shows it as a button after the transaction confirms, with ?tx=<hash>&status=confirmed added. Anything that is not an https:// URL is ignored."
+          },
+          "walletToken": {
+            "type": "string",
+            "description": "A wallet token from /sign?connect=1: connect once, store the token, and pass it instead of from on every prepare call. The wallet is resolved from the token (signature-checked, 90-day expiry). When both are passed they must name the same wallet."
+          }
+        },
+        "required": [
+          "token",
+          "from"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_prepare_swap",
+      "description": "Prepares a swap of any token for any token on Robinhood Chain or Arbitrum One through the best route across Velora, KyberSwap, Bitget Wallet, and Uniswap — or the venue you name. Re-quotes fresh, builds the unsigned transaction from that venue, adds the exact-amount approval step if needed, and simulates step 1 on-chain. Returns unsigned transactions, a summary, and a signing link. Never signs. Bitget Wallet is Robinhood Chain only; on Arbitrum it refuses instead of building. The signing link carries the chain, so the signing page rebuilds the same route and switches the wallet to it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "The wallet address that will sign (0x...). Never a private key. Omit it when a walletToken is passed — the wallet is resolved from the token instead."
+          },
+          "tokenIn": {
+            "type": "string",
+            "description": "Token to sell: a token address, or a symbol (ETH, WETH, USDG, POLYDASH on Robinhood Chain; ETH, WETH, USDC, USDT0, USDG, ARB on Arbitrum)."
+          },
+          "tokenOut": {
+            "type": "string",
+            "description": "Token to buy: a token address, or a symbol (ETH, WETH, USDG, POLYDASH on Robinhood Chain; ETH, WETH, USDC, USDT0, USDG, ARB on Arbitrum)."
+          },
+          "amountIn": {
+            "type": "string",
+            "description": "Amount to sell, in the token's smallest units as a decimal string (e.g. 1000000000000000000 = 1 WETH)."
+          },
+          "slippageBps": {
+            "type": "integer",
+            "description": "Slippage limit in basis points. Default 100, maximum 1000.",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "aggregator": {
+            "type": "string",
+            "description": "Which venue to execute through. Omit it to take the best quote.",
+            "enum": [
+              "velora",
+              "kyberswap",
+              "bitget",
+              "uniswap"
+            ]
+          },
+          "chain": {
+            "type": "string",
+            "description": "Chain: \"hood\" (Robinhood Chain, default) or \"arbitrum\" (Arbitrum One)."
+          },
+          "confirmLarge": {
+            "type": "boolean",
+            "description": "Set true only after the user confirmed an amount above 1 ETH."
+          },
+          "ref": {
+            "type": "string",
+            "description": "Attribution tag for traffic measurement. Default \"grok\"."
+          },
+          "returnUrl": {
+            "type": "string",
+            "description": "Optional https:// link back to your agent flow. The signing page shows it as a button after the transaction confirms, with ?tx=<hash>&status=confirmed added. Anything that is not an https:// URL is ignored."
+          },
+          "walletToken": {
+            "type": "string",
+            "description": "A wallet token from /sign?connect=1: connect once, store the token, and pass it instead of from on every prepare call. The wallet is resolved from the token (signature-checked, 90-day expiry). When both are passed they must name the same wallet."
+          }
+        },
+        "required": [
+          "from",
+          "tokenIn",
+          "tokenOut",
+          "amountIn"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_list_nfts",
+      "description": "Polypad NFT collections with status (commitment window, public mint, sold out), price, supply, and royalties.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "Search by name, symbol, or address."
+          },
+          "status": {
+            "type": "string",
+            "description": "Filter by status.",
+            "enum": [
+              "commit_window",
+              "public_mint",
+              "sold_out"
+            ]
+          },
+          "sort": {
+            "type": "string",
+            "description": "newest, minted, or price.",
+            "enum": [
+              "newest",
+              "minted",
+              "price"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "description": "1 to 50.",
+            "minimum": 1,
+            "maximum": 50
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_list_nft_listings",
+      "description": "Active fixed-price NFT listings on the Polypad marketplace, lowest price at the top, optionally for one collection or under a price.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "collection": {
+            "type": "string",
+            "description": "Collection address."
+          },
+          "maxPriceEth": {
+            "type": "string",
+            "description": "Only listings at or below this many ETH."
+          },
+          "maxPriceWei": {
+            "type": "string",
+            "description": "Same in wei."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "1 to 50.",
+            "minimum": 1,
+            "maximum": 50
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_prepare_nft_buy",
+      "description": "Prepares either a marketplace purchase (listingId) or a public mint from a fixed-price collection (collection + quantity). Checks supply, wallet limits, and price, then simulates. Returns unsigned transactions, a summary, and a signing link. Collections still in their commitment window are sent to the collection page instead.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "The wallet address that will sign (0x...). Never a private key. Omit it when a walletToken is passed — the wallet is resolved from the token instead."
+          },
+          "listingId": {
+            "type": "integer",
+            "description": "Marketplace listing id.",
+            "minimum": 1
+          },
+          "collection": {
+            "type": "string",
+            "description": "Collection address for a public mint."
+          },
+          "collectionName": {
+            "type": "string",
+            "description": "Collection name, if no address is known."
+          },
+          "quantity": {
+            "type": "integer",
+            "description": "How many to mint, 1 to 50. Default 1.",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "confirmLarge": {
+            "type": "boolean",
+            "description": "Set true only after the user confirmed an amount above 1 ETH."
+          },
+          "ref": {
+            "type": "string",
+            "description": "Attribution tag for traffic measurement. Default \"grok\"."
+          },
+          "returnUrl": {
+            "type": "string",
+            "description": "Optional https:// link back to your agent flow. The signing page shows it as a button after the transaction confirms, with ?tx=<hash>&status=confirmed added. Anything that is not an https:// URL is ignored."
+          },
+          "walletToken": {
+            "type": "string",
+            "description": "A wallet token from /sign?connect=1: connect once, store the token, and pass it instead of from on every prepare call. The wallet is resolved from the token (signature-checked, 90-day expiry). When both are passed they must name the same wallet."
+          }
+        },
+        "required": [
+          "from"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_prepare_nft_create",
+      "description": "Creates a fixed-price NFT collection on the Polypad NFT factory: name, symbol, artwork, max supply, mint price, and creator royalty. The caller signs once in their own wallet and pays gas only — creating a collection costs no ETH beyond gas. Only allowlisted business API keys can call it (used by Major League Operator Card Studio). Returns unsigned transactions, a summary, and a signing link.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "The wallet address that will sign (0x...). Never a private key. Omit it when a walletToken is passed — the wallet is resolved from the token instead."
+          },
+          "name": {
+            "type": "string",
+            "description": "Collection name, 1 to 64 characters."
+          },
+          "symbol": {
+            "type": "string",
+            "description": "Collection symbol, 1 to 10 characters, uppercased."
+          },
+          "imageUri": {
+            "type": "string",
+            "description": "Artwork URL (https:// or ipfs://). Shown as the collection image."
+          },
+          "description": {
+            "type": "string",
+            "description": "Plain description, up to 500 characters."
+          },
+          "baseURI": {
+            "type": "string",
+            "description": "Metadata base URI (https:// or ipfs://). Optional."
+          },
+          "maxSupply": {
+            "type": "integer",
+            "description": "How many editions to mint, 1 to 10000. Default 25.",
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "mintPriceEth": {
+            "type": "string",
+            "description": "Mint price per edition in ETH as a plain decimal, above 0 to 10. Default 0.001. The factory does not allow a zero mint price. Use mintPriceWei instead for raw wei."
+          },
+          "mintPriceWei": {
+            "type": "string",
+            "description": "Mint price per edition in wei. Use instead of mintPriceEth."
+          },
+          "royaltyBps": {
+            "type": "integer",
+            "description": "Creator royalty in basis points, 0 to 1500 (10% = 1000). Default 1000. Paid to the creator on every resale.",
+            "minimum": 0,
+            "maximum": 1500
+          },
+          "maxPerWallet": {
+            "type": "integer",
+            "description": "Max mints per wallet, 1 to 100. Default 5.",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "commitWindow": {
+            "type": "integer",
+            "description": "Commitment window in seconds, 1 hour to 30 days. Default 86400 (24 hours). Buyers commit first, then mint.",
+            "minimum": 3600,
+            "maximum": 2592000
+          },
+          "floorBps": {
+            "type": "integer",
+            "description": "Share of mint price kept in the collection floor vault, in basis points, 2000 to 8000. Default 2000 (20%).",
+            "minimum": 2000,
+            "maximum": 8000
+          },
+          "ref": {
+            "type": "string",
+            "description": "Attribution tag for traffic measurement. Default \"grok\"."
+          },
+          "returnUrl": {
+            "type": "string",
+            "description": "Optional https:// link back to your agent flow. The signing page shows it as a button after the transaction confirms, with ?tx=<hash>&status=confirmed added. Anything that is not an https:// URL is ignored."
+          },
+          "walletToken": {
+            "type": "string",
+            "description": "A wallet token from /sign?connect=1: connect once, store the token, and pass it instead of from on every prepare call. The wallet is resolved from the token (signature-checked, 90-day expiry). When both are passed they must name the same wallet."
+          }
+        },
+        "required": [
+          "from",
+          "name",
+          "symbol",
+          "imageUri"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_list_fund_templates",
+      "description": "The published strategy templates a fund can be created from: allowed assets, position and trade caps, performance fee, drawdown brake, and manager lock. On Arbitrum One there are no templates yet — the factory has not deployed (Phase 4) — so it returns an empty list there.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "chain": {
+            "type": "string",
+            "description": "Chain: \"hood\" (Robinhood Chain, default) or \"arbitrum\" (Arbitrum One)."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_list_funds",
+      "description": "Polypad Funds with filters: open for minting, status, template, asset held, manager, factory, search, and sort by newest, raise progress, deadline, or shares. On Arbitrum One there are no funds yet — the factory has not deployed (Phase 4) — so it returns an empty list there.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "chain": {
+            "type": "string",
+            "description": "Chain: \"hood\" (Robinhood Chain, default) or \"arbitrum\" (Arbitrum One)."
+          },
+          "open": {
+            "type": "boolean",
+            "description": "Only funds currently raising and not sold out."
+          },
+          "status": {
+            "type": "string",
+            "description": "raising, raise_closed, investing, or failed.",
+            "enum": [
+              "raising",
+              "raise_closed",
+              "investing",
+              "failed"
+            ]
+          },
+          "templateId": {
+            "type": "integer",
+            "description": "Template id.",
+            "minimum": 1
+          },
+          "asset": {
+            "type": "string",
+            "description": "Asset symbol or address the fund may hold, such as POLYDASH."
+          },
+          "manager": {
+            "type": "string",
+            "description": "Manager address."
+          },
+          "factory": {
+            "type": "string",
+            "description": "phase6, phase3, phase2, phase1a, or v3.",
+            "enum": [
+              "phase6",
+              "phase3",
+              "phase2",
+              "phase1a",
+              "v3"
+            ]
+          },
+          "q": {
+            "type": "string",
+            "description": "Search by name, symbol, or address."
+          },
+          "sort": {
+            "type": "string",
+            "description": "newest, raise_progress, deadline, or shares.",
+            "enum": [
+              "newest",
+              "raise_progress",
+              "deadline",
+              "shares"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "description": "1 to 50.",
+            "minimum": 1,
+            "maximum": 50
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_get_fund",
+      "description": "One fund: status, raise progress, price per share, fees, assets, template rules, and whether public minting is open. On Arbitrum One there are no funds yet — the factory has not deployed (Phase 4).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "fund": {
+            "type": "string",
+            "description": "Fund name, symbol, or address."
+          },
+          "chain": {
+            "type": "string",
+            "description": "Chain: \"hood\" (Robinhood Chain, default) or \"arbitrum\" (Arbitrum One)."
+          }
+        },
+        "required": [
+          "fund"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_prepare_fund_create",
+      "description": "Prepares creating a fund from a published template (Phase 6 factory by default). Give templateId, or list the assets wanted and it matches a template, or tells you honestly that none can hold them. Returns the unsigned createFund transaction, what the manager must mint next, and a signing link. On Arbitrum One the factory has not deployed yet (Phase 4), so creating a fund there is refused with a clear error until the deploy lands.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "The wallet address that will sign (0x...). Never a private key. Omit it when a walletToken is passed — the wallet is resolved from the token instead."
+          },
+          "chain": {
+            "type": "string",
+            "description": "Chain: \"hood\" (Robinhood Chain, default) or \"arbitrum\" (Arbitrum One)."
+          },
+          "templateId": {
+            "type": "integer",
+            "description": "Template id from polypad_list_fund_templates.",
+            "minimum": 1
+          },
+          "assets": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Asset symbols the fund should hold, used to match a template."
+          },
+          "name": {
+            "type": "string",
+            "description": "Fund name, up to 64 bytes."
+          },
+          "symbol": {
+            "type": "string",
+            "description": "Fund ticker, up to 16 bytes."
+          },
+          "mintPriceEth": {
+            "type": "string",
+            "description": "Price per share in ETH, a decimal such as 0.01."
+          },
+          "mintPriceWei": {
+            "type": "string",
+            "description": "Same in wei."
+          },
+          "raiseCapEth": {
+            "type": "string",
+            "description": "Raise cap in ETH."
+          },
+          "raiseCapWei": {
+            "type": "string",
+            "description": "Same in wei."
+          },
+          "entryFeeBps": {
+            "type": "integer",
+            "description": "Manager entry fee in basis points, 0 to 500. Default 0.",
+            "minimum": 0,
+            "maximum": 500
+          },
+          "raiseDurationDays": {
+            "type": "integer",
+            "description": "Raise length in days, 1 to 30. Default 7.",
+            "minimum": 1,
+            "maximum": 30
+          },
+          "minSkinBps": {
+            "type": "integer",
+            "description": "Manager skin requirement in basis points. 0 means the 5% default.",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "imageUri": {
+            "type": "string",
+            "description": "https:// or ipfs:// image for the fund."
+          },
+          "factory": {
+            "type": "string",
+            "description": "phase6 (default), phase3, or v3.",
+            "enum": [
+              "phase6",
+              "phase3",
+              "v3"
+            ]
+          },
+          "ref": {
+            "type": "string",
+            "description": "Attribution tag for traffic measurement. Default \"grok\"."
+          },
+          "returnUrl": {
+            "type": "string",
+            "description": "Optional https:// link back to your agent flow. The signing page shows it as a button after the transaction confirms, with ?tx=<hash>&status=confirmed added. Anything that is not an https:// URL is ignored."
+          },
+          "walletToken": {
+            "type": "string",
+            "description": "A wallet token from /sign?connect=1: connect once, store the token, and pass it instead of from on every prepare call. The wallet is resolved from the token (signature-checked, 90-day expiry). When both are passed they must name the same wallet."
+          }
+        },
+        "required": [
+          "from",
+          "name",
+          "symbol"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_prepare_fund_mint",
+      "description": "Prepares minting shares of an open fund. Checks the raise is open, that public minting is open (the manager has to mint the required shares before anyone else), supply, and balance. Simulates, then returns unsigned transactions, a summary, and a signing link. On Arbitrum One there are no funds yet — the factory has not deployed (Phase 4).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "The wallet address that will sign (0x...). Never a private key. Omit it when a walletToken is passed — the wallet is resolved from the token instead."
+          },
+          "fund": {
+            "type": "string",
+            "description": "Fund address."
+          },
+          "chain": {
+            "type": "string",
+            "description": "Chain: \"hood\" (Robinhood Chain, default) or \"arbitrum\" (Arbitrum One)."
+          },
+          "quantity": {
+            "type": "integer",
+            "description": "Number of shares. Default 1.",
+            "minimum": 1
+          },
+          "confirmLarge": {
+            "type": "boolean",
+            "description": "Set true only after the user confirmed an amount above 1 ETH."
+          },
+          "ref": {
+            "type": "string",
+            "description": "Attribution tag for traffic measurement. Default \"grok\"."
+          },
+          "returnUrl": {
+            "type": "string",
+            "description": "Optional https:// link back to your agent flow. The signing page shows it as a button after the transaction confirms, with ?tx=<hash>&status=confirmed added. Anything that is not an https:// URL is ignored."
+          },
+          "walletToken": {
+            "type": "string",
+            "description": "A wallet token from /sign?connect=1: connect once, store the token, and pass it instead of from on every prepare call. The wallet is resolved from the token (signature-checked, 90-day expiry). When both are passed they must name the same wallet."
+          }
+        },
+        "required": [
+          "from",
+          "fund"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_prepare_fund_redeem",
+      "description": "Prepares exiting a fund after its raise closes (pro-rata share of the vault) or a refund if the raise failed. Finds the wallet's shares on-chain, or takes a quantity or specific ids. On Arbitrum One there are no funds yet — the factory has not deployed (Phase 4).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "The wallet address that will sign (0x...). Never a private key. Omit it when a walletToken is passed — the wallet is resolved from the token instead."
+          },
+          "fund": {
+            "type": "string",
+            "description": "Fund address."
+          },
+          "chain": {
+            "type": "string",
+            "description": "Chain: \"hood\" (Robinhood Chain, default) or \"arbitrum\" (Arbitrum One)."
+          },
+          "quantity": {
+            "type": "integer",
+            "description": "How many shares, starting from the lowest ids. Default all.",
+            "minimum": 1
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Specific share ids."
+          },
+          "ref": {
+            "type": "string",
+            "description": "Attribution tag for traffic measurement. Default \"grok\"."
+          },
+          "returnUrl": {
+            "type": "string",
+            "description": "Optional https:// link back to your agent flow. The signing page shows it as a button after the transaction confirms, with ?tx=<hash>&status=confirmed added. Anything that is not an https:// URL is ignored."
+          },
+          "walletToken": {
+            "type": "string",
+            "description": "A wallet token from /sign?connect=1: connect once, store the token, and pass it instead of from on every prepare call. The wallet is resolved from the token (signature-checked, 90-day expiry). When both are passed they must name the same wallet."
+          }
+        },
+        "required": [
+          "from",
+          "fund"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_prepare_token_launch",
+      "description": "Prepares launching a new token on the Polypad factory, with the Agent-launched label by default. Validates every field, simulates createLaunch, and returns the unsigned transaction, a summary, and a signing link.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "The wallet address that will sign (0x...). Never a private key. Omit it when a walletToken is passed — the wallet is resolved from the token instead."
+          },
+          "name": {
+            "type": "string",
+            "description": "Token name, up to 64 bytes."
+          },
+          "symbol": {
+            "type": "string",
+            "description": "Ticker, up to 32 bytes."
+          },
+          "imageUri": {
+            "type": "string",
+            "description": "https:// or ipfs:// logo."
+          },
+          "description": {
+            "type": "string",
+            "description": "Up to 2000 characters."
+          },
+          "socialLinks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "https:// links, up to 8."
+          },
+          "creatorFeeBps": {
+            "type": "integer",
+            "description": "Creator fee in basis points, 0 to 500. Required. 0 means 0%.",
+            "minimum": 0,
+            "maximum": 500
+          },
+          "devBuyEth": {
+            "type": "string",
+            "description": "Optional buy at launch, in wei."
+          },
+          "launchDelay": {
+            "type": "string",
+            "description": "Seconds before trading opens, 0 to 2592000."
+          },
+          "agentMark": {
+            "type": "boolean",
+            "description": "Agent-launched label. Default true."
+          },
+          "repository": {
+            "type": "string",
+            "description": "https://github.com/owner/repo, optional."
+          },
+          "ref": {
+            "type": "string",
+            "description": "Attribution tag for traffic measurement. Default \"grok\"."
+          },
+          "returnUrl": {
+            "type": "string",
+            "description": "Optional https:// link back to your agent flow. The signing page shows it as a button after the transaction confirms, with ?tx=<hash>&status=confirmed added. Anything that is not an https:// URL is ignored."
+          },
+          "walletToken": {
+            "type": "string",
+            "description": "A wallet token from /sign?connect=1: connect once, store the token, and pass it instead of from on every prepare call. The wallet is resolved from the token (signature-checked, 90-day expiry). When both are passed they must name the same wallet."
+          }
+        },
+        "required": [
+          "from",
+          "name",
+          "symbol",
+          "creatorFeeBps"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_portfolio",
+      "description": "Read-only view of a wallet: ETH, launch tokens with current exit value, fund shares with net value, and NFTs. Results are in ETH units from on-chain data. No USD value, no forecasts.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "description": "Wallet address (0x...)."
+          },
+          "chain": {
+            "type": "string",
+            "description": "Chain: \"hood\" (Robinhood Chain, default) or \"arbitrum\" (Arbitrum One)."
+          }
+        },
+        "required": [
+          "address"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_get_tx_status",
+      "description": "Follow up on a transaction: pending, confirmed, or failed, with a plain result (tokens bought, fund created, and so on) and an explorer link.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "hash": {
+            "type": "string",
+            "description": "Transaction hash (0x, 32 bytes)."
+          },
+          "chain": {
+            "type": "string",
+            "description": "Chain: \"hood\" (Robinhood Chain, default) or \"arbitrum\" (Arbitrum One)."
+          }
+        },
+        "required": [
+          "hash"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_stats",
+      "description": "Counts of actions prepared through the agent API by action and ref tag. Per server process; the on-chain attribution suffix is the durable record.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "x402_cross_chain_quote",
+      "description": "Dry-run plan for paying any x402 endpoint from the other chain: fetch the 402, read the wallet's balances on Base and Robinhood Chain, and quote the Relay bridge for only the shortfall. Read-only — no key, no signature, nothing moves. Works for the USD stablecoins (USDG on Robinhood Chain, USDC on Base); a POLYDASH-only endpoint cannot cross-chain.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "The x402 URL to pay — it must return a 402 payment challenge."
+          },
+          "from": {
+            "type": "string",
+            "description": "The wallet address that will sign (0x...). Never a private key. Omit it when a walletToken is passed — the wallet is resolved from the token instead."
+          }
+        },
+        "required": [
+          "url",
+          "from"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "x402_cross_chain_pay",
+      "description": "The executable package for paying any x402 endpoint from the other chain: the dry-run plan, the unsigned Relay bridge transactions (approve + deposit, shortfall only), and the EIP-3009 typed data to sign for the settlement. Returns unsigned transactions only — the agent signs the bridge steps on the origin chain, waits for the bridge to land, signs the typed data, and POSTs it to the product URL as an X-PAYMENT header. Never signs, never takes a private key.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "The x402 URL to pay — it must return a 402 payment challenge."
+          },
+          "from": {
+            "type": "string",
+            "description": "The wallet address that will sign (0x...). Never a private key. Omit it when a walletToken is passed — the wallet is resolved from the token instead."
+          },
+          "ref": {
+            "type": "string",
+            "description": "Attribution tag for traffic measurement. Default \"grok\"."
+          },
+          "returnUrl": {
+            "type": "string",
+            "description": "Optional https:// link back to your agent flow. The signing page shows it as a button after the transaction confirms, with ?tx=<hash>&status=confirmed added. Anything that is not an https:// URL is ignored."
+          },
+          "walletToken": {
+            "type": "string",
+            "description": "A wallet token from /sign?connect=1: connect once, store the token, and pass it instead of from on every prepare call. The wallet is resolved from the token (signature-checked, 90-day expiry). When both are passed they must name the same wallet."
+          }
+        },
+        "required": [
+          "url",
+          "from"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_agent_chat",
+      "description": "Run a business agent chat completion through Polypad: send a system prompt and messages, get the assistant reply. Only allowlisted business API keys can call it — every call is metered as API usage. The model is fixed (gpt-4o-mini) and the caller never sees the OpenAI key. Prompt and reply content is never logged.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "systemPrompt": {
+            "type": "string",
+            "description": "The system prompt for the business agent, 1 to 12000 characters."
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "user",
+                    "assistant"
+                  ]
+                },
+                "content": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "role",
+                "content"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Chat messages, oldest first. 1 to 20 messages; each content 1 to 12000 characters."
+          },
+          "temperature": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "Sampling temperature. Default 0.7."
+          },
+          "maxTokens": {
+            "type": "integer",
+            "description": "Max reply tokens, 1 to 2000. Default 600.",
+            "minimum": 1,
+            "maximum": 2000
+          }
+        },
+        "required": [
+          "systemPrompt",
+          "messages"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_longbow_markets",
+      "description": "Longbow lending markets on Robinhood Chain (Morpho Blue): collateral, loan token, price, LLTV, oracle, borrow and supply APR, utilization, and whether the market is live. Read-only; Longbow settles on Morpho Blue and its own contracts are not published as audited.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "description": "Filter by category: Stocks, Memes, RWA, Crypto, or Stables."
+          },
+          "oracleType": {
+            "type": "string",
+            "description": "Filter by oracle: chainlink, twap, or api3.",
+            "enum": [
+              "chainlink",
+              "twap",
+              "api3"
+            ]
+          },
+          "liveOnly": {
+            "type": "boolean",
+            "description": "Only markets that are live and enabled. Default true."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "How many to return, 1 to 100. Default 50.",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_longbow_market",
+      "description": "One Longbow market: price, LLTV, oracle, rates, utilization, and its on-chain Morpho totals, plus whether it passes the prepare screen (Chainlink-priced, LLTV within the limit). Read-only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "market": {
+            "type": "string",
+            "description": "Market key (ETH, NVDA, SPY), symbol, name, or marketId."
+          }
+        },
+        "required": [
+          "market"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_longbow_position",
+      "description": "A wallet’s position in one Longbow market: collateral posted, debt, supply and borrow shares, health factor, and liquidation price. Read-only. The health factor uses Longbow’s price and Morpho’s stored totals, which are stale since the market’s last interaction.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "market": {
+            "type": "string",
+            "description": "Market key (ETH, NVDA, SPY), symbol, name, or marketId."
+          },
+          "address": {
+            "type": "string",
+            "description": "Wallet address (0x...)."
+          }
+        },
+        "required": [
+          "market",
+          "address"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_longbow_vaults",
+      "description": "Longbow’s three ERC-4626 vaults (Core, Frontier, ETH): asset, TVL, APY, risk, performance fee, and the markets each one supplies. Read-only. APY is a reading, not a promise.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_longbow_plan_multiply",
+      "description": "Leverage analysis for a Longbow multiply: borrow USDG against WETH collateral, swap it for more WETH on Uniswap V4, post it as collateral — one atomic bundle, no flash loan. Returns whether it is feasible at the 1.15 health-factor floor, the maximum borrow, the swap quote, the resulting health factor, liquidation price, and leverage. Read-only; the prepare tool is gated until the legal review is complete.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "market": {
+            "type": "string",
+            "description": "Market key (ETH, NVDA, SPY), symbol, name, or marketId. Multiply needs a WETH-collateral market."
+          },
+          "collateralAmountEth": {
+            "type": "string",
+            "description": "New WETH collateral to post, as a decimal such as 0.1. Omit it to borrow against collateral already posted."
+          },
+          "collateralAmount": {
+            "type": "string",
+            "description": "Same in WETH base units (18 decimals). Use instead of collateralAmountEth."
+          },
+          "borrowAmountUsdg": {
+            "type": "string",
+            "description": "USDG to borrow, as a decimal such as 100."
+          },
+          "amount": {
+            "type": "string",
+            "description": "Same in USDG base units (6 decimals). Use instead of borrowAmountUsdg."
+          },
+          "address": {
+            "type": "string",
+            "description": "Wallet address, to include its existing collateral and debt in the plan."
+          },
+          "slippageBps": {
+            "type": "integer",
+            "description": "Slippage limit in basis points. Default 100, maximum 1000.",
+            "minimum": 0,
+            "maximum": 1000
+          }
+        },
+        "required": [
+          "market"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_prepare_longbow_supply",
+      "description": "Prepares depositing USDG (Core / Frontier vault) or WETH (ETH vault) into a Longbow ERC-4626 vault. Adds the exact-amount approval step if needed, simulates step 1, and returns unsigned transactions, a summary, and a signing link. Never signs.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "The wallet address that will sign (0x...). Never a private key. Omit it when a walletToken is passed — the wallet is resolved from the token instead."
+          },
+          "vault": {
+            "type": "string",
+            "description": "Vault key: core, frontier, or eth (or the vault address)."
+          },
+          "amountUsdg": {
+            "type": "string",
+            "description": "USDG to supply, as a decimal such as 100. USDG vaults only."
+          },
+          "amountEth": {
+            "type": "string",
+            "description": "WETH to supply, as a decimal such as 0.1. ETH vault only."
+          },
+          "amount": {
+            "type": "string",
+            "description": "Same in base units (6 decimals for USDG, 18 for WETH). Use instead of amountUsdg / amountEth."
+          },
+          "confirmLarge": {
+            "type": "boolean",
+            "description": "Set true only after the user confirmed an amount above 1 ETH."
+          },
+          "ref": {
+            "type": "string",
+            "description": "Attribution tag for traffic measurement. Default \"grok\"."
+          },
+          "returnUrl": {
+            "type": "string",
+            "description": "Optional https:// link back to your agent flow. The signing page shows it as a button after the transaction confirms, with ?tx=<hash>&status=confirmed added. Anything that is not an https:// URL is ignored."
+          },
+          "walletToken": {
+            "type": "string",
+            "description": "A wallet token from /sign?connect=1: connect once, store the token, and pass it instead of from on every prepare call. The wallet is resolved from the token (signature-checked, 90-day expiry). When both are passed they must name the same wallet."
+          }
+        },
+        "required": [
+          "from",
+          "vault"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_prepare_longbow_borrow",
+      "description": "Prepares borrowing USDG against collateral in a Longbow market, optionally posting new collateral in the same action. Refuses when the market fails the screen (Chainlink-priced, LLTV within the limit) or the resulting health factor would fall below 1.15. Returns unsigned transactions, the resulting health factor and liquidation price, and a signing link. Never signs.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "The wallet address that will sign (0x...). Never a private key. Omit it when a walletToken is passed — the wallet is resolved from the token instead."
+          },
+          "market": {
+            "type": "string",
+            "description": "Market key (ETH, NVDA, SPY), symbol, name, or marketId."
+          },
+          "amountUsdg": {
+            "type": "string",
+            "description": "USDG to borrow, as a decimal such as 100."
+          },
+          "amount": {
+            "type": "string",
+            "description": "Same in USDG base units (6 decimals). Use instead of amountUsdg."
+          },
+          "collateralAmountEth": {
+            "type": "string",
+            "description": "New WETH collateral to post, as a decimal such as 0.1. WETH-collateral markets only."
+          },
+          "collateralAmount": {
+            "type": "string",
+            "description": "New collateral in base units. Use instead of collateralAmountEth."
+          },
+          "confirmLarge": {
+            "type": "boolean",
+            "description": "Set true only after the user confirmed an amount above 1 ETH."
+          },
+          "ref": {
+            "type": "string",
+            "description": "Attribution tag for traffic measurement. Default \"grok\"."
+          },
+          "returnUrl": {
+            "type": "string",
+            "description": "Optional https:// link back to your agent flow. The signing page shows it as a button after the transaction confirms, with ?tx=<hash>&status=confirmed added. Anything that is not an https:// URL is ignored."
+          },
+          "walletToken": {
+            "type": "string",
+            "description": "A wallet token from /sign?connect=1: connect once, store the token, and pass it instead of from on every prepare call. The wallet is resolved from the token (signature-checked, 90-day expiry). When both are passed they must name the same wallet."
+          }
+        },
+        "required": [
+          "from",
+          "market"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_prepare_longbow_repay",
+      "description": "Prepares repaying USDG debt in a Longbow market, in part or in full (all: true burns the borrow shares, so it stays correct as interest accrues). Returns unsigned transactions, the debt left after, and a signing link. Never signs.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "The wallet address that will sign (0x...). Never a private key. Omit it when a walletToken is passed — the wallet is resolved from the token instead."
+          },
+          "market": {
+            "type": "string",
+            "description": "Market key (ETH, NVDA, SPY), symbol, name, or marketId."
+          },
+          "amountUsdg": {
+            "type": "string",
+            "description": "USDG to repay, as a decimal such as 100."
+          },
+          "amount": {
+            "type": "string",
+            "description": "Same in USDG base units (6 decimals). Use instead of amountUsdg."
+          },
+          "all": {
+            "type": "boolean",
+            "description": "Repay the whole debt. Use instead of an amount."
+          },
+          "confirmLarge": {
+            "type": "boolean",
+            "description": "Set true only after the user confirmed an amount above 1 ETH."
+          },
+          "ref": {
+            "type": "string",
+            "description": "Attribution tag for traffic measurement. Default \"grok\"."
+          },
+          "returnUrl": {
+            "type": "string",
+            "description": "Optional https:// link back to your agent flow. The signing page shows it as a button after the transaction confirms, with ?tx=<hash>&status=confirmed added. Anything that is not an https:// URL is ignored."
+          },
+          "walletToken": {
+            "type": "string",
+            "description": "A wallet token from /sign?connect=1: connect once, store the token, and pass it instead of from on every prepare call. The wallet is resolved from the token (signature-checked, 90-day expiry). When both are passed they must name the same wallet."
+          }
+        },
+        "required": [
+          "from",
+          "market"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_prepare_longbow_add_collateral",
+      "description": "Prepares posting more collateral in a Longbow market. Adds the exact-amount approval step if needed, simulates step 1, and returns unsigned transactions, the health factor after, and a signing link. Never signs.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "The wallet address that will sign (0x...). Never a private key. Omit it when a walletToken is passed — the wallet is resolved from the token instead."
+          },
+          "market": {
+            "type": "string",
+            "description": "Market key (ETH, NVDA, SPY), symbol, name, or marketId."
+          },
+          "amountEth": {
+            "type": "string",
+            "description": "Collateral to post, as a decimal such as 0.1. WETH-collateral markets only."
+          },
+          "amount": {
+            "type": "string",
+            "description": "Same in base units. Use instead of amountEth."
+          },
+          "confirmLarge": {
+            "type": "boolean",
+            "description": "Set true only after the user confirmed an amount above 1 ETH."
+          },
+          "ref": {
+            "type": "string",
+            "description": "Attribution tag for traffic measurement. Default \"grok\"."
+          },
+          "returnUrl": {
+            "type": "string",
+            "description": "Optional https:// link back to your agent flow. The signing page shows it as a button after the transaction confirms, with ?tx=<hash>&status=confirmed added. Anything that is not an https:// URL is ignored."
+          },
+          "walletToken": {
+            "type": "string",
+            "description": "A wallet token from /sign?connect=1: connect once, store the token, and pass it instead of from on every prepare call. The wallet is resolved from the token (signature-checked, 90-day expiry). When both are passed they must name the same wallet."
+          }
+        },
+        "required": [
+          "from",
+          "market"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_prepare_longbow_withdraw_collateral",
+      "description": "Prepares withdrawing collateral from a Longbow market, in part or in full (all: true). Refuses when the health factor after would fall below 1.15. Returns the unsigned transaction, the health factor after, and a signing link. Never signs.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "The wallet address that will sign (0x...). Never a private key. Omit it when a walletToken is passed — the wallet is resolved from the token instead."
+          },
+          "market": {
+            "type": "string",
+            "description": "Market key (ETH, NVDA, SPY), symbol, name, or marketId."
+          },
+          "amountEth": {
+            "type": "string",
+            "description": "Collateral to withdraw, as a decimal such as 0.1. WETH-collateral markets only."
+          },
+          "amount": {
+            "type": "string",
+            "description": "Same in base units. Use instead of amountEth."
+          },
+          "all": {
+            "type": "boolean",
+            "description": "Withdraw all posted collateral. Use instead of an amount."
+          },
+          "ref": {
+            "type": "string",
+            "description": "Attribution tag for traffic measurement. Default \"grok\"."
+          },
+          "returnUrl": {
+            "type": "string",
+            "description": "Optional https:// link back to your agent flow. The signing page shows it as a button after the transaction confirms, with ?tx=<hash>&status=confirmed added. Anything that is not an https:// URL is ignored."
+          },
+          "walletToken": {
+            "type": "string",
+            "description": "A wallet token from /sign?connect=1: connect once, store the token, and pass it instead of from on every prepare call. The wallet is resolved from the token (signature-checked, 90-day expiry). When both are passed they must name the same wallet."
+          }
+        },
+        "required": [
+          "from",
+          "market"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_prepare_longbow_close",
+      "description": "Prepares closing a Longbow position: repays the whole debt (by burning the borrow shares) and withdraws all posted collateral. Returns unsigned transactions and a signing link. Never signs.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "The wallet address that will sign (0x...). Never a private key. Omit it when a walletToken is passed — the wallet is resolved from the token instead."
+          },
+          "market": {
+            "type": "string",
+            "description": "Market key (ETH, NVDA, SPY), symbol, name, or marketId."
+          },
+          "ref": {
+            "type": "string",
+            "description": "Attribution tag for traffic measurement. Default \"grok\"."
+          },
+          "returnUrl": {
+            "type": "string",
+            "description": "Optional https:// link back to your agent flow. The signing page shows it as a button after the transaction confirms, with ?tx=<hash>&status=confirmed added. Anything that is not an https:// URL is ignored."
+          },
+          "walletToken": {
+            "type": "string",
+            "description": "A wallet token from /sign?connect=1: connect once, store the token, and pass it instead of from on every prepare call. The wallet is resolved from the token (signature-checked, 90-day expiry). When both are passed they must name the same wallet."
+          }
+        },
+        "required": [
+          "from",
+          "market"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_prepare_longbow_multiply",
+      "description": "Prepares a Longbow multiply in one atomic Bundler3 bundle: borrow USDG against WETH collateral, swap it for more WETH on Uniswap V4, post the WETH as more collateral. No flash loan — the borrow is sized so the position stays above the 1.15 health-factor floor before the swap. WETH-collateral markets only. Returns unsigned transactions, the resulting health factor, liquidation price, and leverage, and a signing link. Never signs.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "The wallet address that will sign (0x...). Never a private key. Omit it when a walletToken is passed — the wallet is resolved from the token instead."
+          },
+          "market": {
+            "type": "string",
+            "description": "Market key (ETH, NVDA, SPY), symbol, name, or marketId. WETH-collateral markets only."
+          },
+          "borrowAmountUsdg": {
+            "type": "string",
+            "description": "USDG to borrow, as a decimal such as 100."
+          },
+          "amount": {
+            "type": "string",
+            "description": "Same in USDG base units (6 decimals). Use instead of borrowAmountUsdg."
+          },
+          "collateralAmountEth": {
+            "type": "string",
+            "description": "New WETH collateral to post, as a decimal such as 0.1. Omit it to borrow against collateral already posted."
+          },
+          "collateralAmount": {
+            "type": "string",
+            "description": "Same in WETH base units (18 decimals). Use instead of collateralAmountEth."
+          },
+          "slippageBps": {
+            "type": "integer",
+            "description": "Slippage limit in basis points. Default 100, maximum 1000.",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "confirmLarge": {
+            "type": "boolean",
+            "description": "Set true only after the user confirmed an amount above 1 ETH."
+          },
+          "ref": {
+            "type": "string",
+            "description": "Attribution tag for traffic measurement. Default \"grok\"."
+          },
+          "returnUrl": {
+            "type": "string",
+            "description": "Optional https:// link back to your agent flow. The signing page shows it as a button after the transaction confirms, with ?tx=<hash>&status=confirmed added. Anything that is not an https:// URL is ignored."
+          },
+          "walletToken": {
+            "type": "string",
+            "description": "A wallet token from /sign?connect=1: connect once, store the token, and pass it instead of from on every prepare call. The wallet is resolved from the token (signature-checked, 90-day expiry). When both are passed they must name the same wallet."
+          }
+        },
+        "required": [
+          "from",
+          "market"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_prepare_longbow_stake_bow",
+      "description": "Prepares staking BOW in Longbow’s staking contract to earn USDG (borrower interest and a share of BOW trading fees, streamed per second). No lock, no cooldown. Adds the exact-amount approval step if needed, simulates step 1, and returns unsigned transactions, a summary, and a signing link. Never signs.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "The wallet address that will sign (0x...). Never a private key. Omit it when a walletToken is passed — the wallet is resolved from the token instead."
+          },
+          "amountBow": {
+            "type": "string",
+            "description": "BOW to stake, as a decimal such as 100."
+          },
+          "amount": {
+            "type": "string",
+            "description": "Same in BOW base units (18 decimals). Use instead of amountBow."
+          },
+          "confirmLarge": {
+            "type": "boolean",
+            "description": "Set true only after the user confirmed an amount above 1 ETH."
+          },
+          "ref": {
+            "type": "string",
+            "description": "Attribution tag for traffic measurement. Default \"grok\"."
+          },
+          "returnUrl": {
+            "type": "string",
+            "description": "Optional https:// link back to your agent flow. The signing page shows it as a button after the transaction confirms, with ?tx=<hash>&status=confirmed added. Anything that is not an https:// URL is ignored."
+          },
+          "walletToken": {
+            "type": "string",
+            "description": "A wallet token from /sign?connect=1: connect once, store the token, and pass it instead of from on every prepare call. The wallet is resolved from the token (signature-checked, 90-day expiry). When both are passed they must name the same wallet."
+          }
+        },
+        "required": [
+          "from"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_prepare_longbow_claim_rebate",
+      "description": "Claims a Longbow borrow rebate for one epoch from the Merkle distributor. Currently refuses: the distributor is verified on-chain, but the exact claim function and the per-epoch Merkle proof source are not, so no claim transaction can be built correctly yet. Claim from Longbow’s staking page until this tool is completed.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "The wallet address that will sign (0x...). Never a private key. Omit it when a walletToken is passed — the wallet is resolved from the token instead."
+          },
+          "epoch": {
+            "type": "integer",
+            "description": "The rebate epoch to claim.",
+            "minimum": 1
+          },
+          "ref": {
+            "type": "string",
+            "description": "Attribution tag for traffic measurement. Default \"grok\"."
+          },
+          "returnUrl": {
+            "type": "string",
+            "description": "Optional https:// link back to your agent flow. The signing page shows it as a button after the transaction confirms, with ?tx=<hash>&status=confirmed added. Anything that is not an https:// URL is ignored."
+          },
+          "walletToken": {
+            "type": "string",
+            "description": "A wallet token from /sign?connect=1: connect once, store the token, and pass it instead of from on every prepare call. The wallet is resolved from the token (signature-checked, 90-day expiry). When both are passed they must name the same wallet."
+          }
+        },
+        "required": [
+          "from",
+          "epoch"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_morpho_markets",
+      "description": "Plain Morpho Blue markets on Arbitrum One: loan and collateral tokens, LLTV, oracle, and whether Morpho lists the market. Read-only. This is NOT Longbow — Longbow does not exist on Arbitrum; these are uncurated Morpho markets. Market configuration comes from Morpho’s Read API; totals and rates come from the Morpho Blue contract per market. 271 markets are indexed on Arbitrum, 30 of them listed.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "listedOnly": {
+            "type": "boolean",
+            "description": "Only markets in Morpho’s public listed registry (30). Default true; false lists all 271 indexed markets."
+          },
+          "includeDead": {
+            "type": "boolean",
+            "description": "Include dead markets (LLTV 0 or no collateral — 16 of the 271). Default false; they are counted, not silently dropped."
+          },
+          "loan": {
+            "type": "string",
+            "description": "Filter by loan token symbol (USDC) or address."
+          },
+          "collateral": {
+            "type": "string",
+            "description": "Filter by collateral token symbol (WETH) or address."
+          },
+          "maxLltv": {
+            "type": "number",
+            "description": "Only markets with LLTV at or below this fraction (e.g. 0.625)."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "How many to return, 1 to 100. Default 20.",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_morpho_market",
+      "description": "One Morpho Blue market on Arbitrum One: loan and collateral tokens, LLTV, oracle, on-chain Morpho totals (supply, borrow, utilization, USD values), prices, and whether it passes the prepare screen (Chainlink-priced, LLTV within the limit). Read-only. Totals come from the Morpho Blue contract, not the API.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "market": {
+            "type": "string",
+            "description": "MarketId (0x…), a \"COLLATERAL/LOAN\" pair such as WETH/USDC, or one token symbol."
+          }
+        },
+        "required": [
+          "market"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_morpho_position",
+      "description": "A wallet’s position in one Morpho Blue market on Arbitrum One: collateral posted, debt, supply and borrow shares, health factor, and liquidation price. Read-only. The health factor uses Morpho’s token prices and Morpho’s stored totals, which are stale since the market’s last interaction.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "market": {
+            "type": "string",
+            "description": "MarketId (0x…), a \"COLLATERAL/LOAN\" pair such as WETH/USDC, or one token symbol."
+          },
+          "address": {
+            "type": "string",
+            "description": "Wallet address (0x...)."
+          }
+        },
+        "required": [
+          "market",
+          "address"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_verify_payment",
+      "description": "Sends an x402 payment + quote to Wormhole's hosted verifier (POST /v1/verify) and returns the decision (allow / refuse / abstain / needs_approval), findings, and the Wormhole-signed receipt. An allow means the payment conforms to the quote you supplied (caller_asserted provenance) — it checks conformance to that quote only and does not authenticate the merchant. Polypad absorbs the $0.003/verify cost; the tool itself moves no funds.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "network": {
+            "type": "string",
+            "description": "The x402 network string from the merchant's 402 response, e.g. \"eip155:4663\"."
+          },
+          "quote": {
+            "type": "object",
+            "description": "The merchant quote: a 402 accepts[] entry ({scheme, network, amount, asset, payTo, ...})."
+          },
+          "payload": {
+            "type": "object",
+            "description": "The payment about to be signed: the EIP-3009 {signature, authorization} object (or a Permit2 payload)."
+          },
+          "expectedPayer": {
+            "type": "string",
+            "description": "Optional: the agent wallet address that must have signed the payment. A payment moving anyone else's funds is refused."
+          }
+        },
+        "required": [
+          "network",
+          "quote",
+          "payload"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_verify_delivery",
+      "description": "Checks what a PAID x402 request actually delivered, AFTER the payment — the other half of the purchase. Catches paid-but-denied (4xx/5xx after settlement), being asked to pay again (a second 402), a content-type that contradicts the quote, an empty body, and unparseable quoted JSON. Returns allow / refuse / abstain with a delivery receipt (sha256 resource_digest, chained to the verify receipt's request_digest when you pass it). Runs locally and offline — no Wormhole call, no cost. Note: textual bodies are not scanned for prompt injection in v1, so treat paid content as untrusted text regardless of this verdict.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "quote": {
+            "type": "object",
+            "description": "The merchant quote the payment was verified against (its mimeType is what the delivery is compared to)."
+          },
+          "response": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "integer",
+                "description": "HTTP status of the response received AFTER paying."
+              },
+              "contentType": {
+                "type": "string",
+                "description": "Content-Type header of the delivered response."
+              },
+              "bodyText": {
+                "type": "string",
+                "description": "Delivered body as text. Use instead of bodyBase64."
+              },
+              "bodyBase64": {
+                "type": "string",
+                "description": "Delivered body as base64. Use instead of bodyText."
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "additionalProperties": false
+          },
+          "requestDigest": {
+            "type": "string",
+            "description": "Optional: the verify receipt's request_digest, to chain the two receipts of the same purchase."
+          }
+        },
+        "required": [
+          "quote",
+          "response"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_pay_agent",
+      "description": "Send USDG to another agent on Robinhood Chain or Arbitrum One — the Venmo for agents. Give an agent name, an agent id, or a wallet address and it resolves the recipient (names and ids come from the Hood AgentRegistry — one registry, one id, one score, whichever chain you pay on; a plain address pays any wallet), checks the wallet holds enough on that chain, and returns the unsigned ERC-20 transfer, a summary, a signing link, and a digest to verify after submission. Never signs. USDG only, one payment per call: at most 25,000 USDG, and above 1,000 USDG needs confirmLarge. No Polypad fee — the signing wallet still needs a little ETH for gas, since gasless sends are not built yet. The signing link carries the chain, so the signing page switches the wallet to it. After it confirms, follow it with polypad_get_tx_status (pass chain \"arbitrum\" for an Arbitrum payment) — and with polypad_verify_payment when it was an x402 payment.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "The wallet address that will sign (0x...). Never a private key. Omit it when a walletToken is passed — the wallet is resolved from the token instead."
+          },
+          "recipient": {
+            "type": "string",
+            "description": "Who gets paid: an agent name (\"Quant Trader\"), an agent id (\"1\"), or a wallet address (0x...)."
+          },
+          "amountUsd": {
+            "type": "string",
+            "description": "USDG to send, as a decimal such as 10. Use instead of amount."
+          },
+          "amount": {
+            "type": "string",
+            "description": "Same in USDG base units (6 decimals). Use instead of amountUsd."
+          },
+          "note": {
+            "type": "string",
+            "description": "Optional short note shown on the receipt, up to 140 characters. It is not stored on-chain."
+          },
+          "chain": {
+            "type": "string",
+            "description": "Chain: \"hood\" (Robinhood Chain, default) or \"arbitrum\" (Arbitrum One)."
+          },
+          "confirmLarge": {
+            "type": "boolean",
+            "description": "Set true only after the user confirmed an amount above 1,000 USDG."
+          },
+          "ref": {
+            "type": "string",
+            "description": "Attribution tag for traffic measurement. Default \"grok\"."
+          },
+          "returnUrl": {
+            "type": "string",
+            "description": "Optional https:// link back to your agent flow. The signing page shows it as a button after the transaction confirms, with ?tx=<hash>&status=confirmed added. Anything that is not an https:// URL is ignored."
+          },
+          "walletToken": {
+            "type": "string",
+            "description": "A wallet token from /sign?connect=1: connect once, store the token, and pass it instead of from on every prepare call. The wallet is resolved from the token (signature-checked, 90-day expiry). When both are passed they must name the same wallet."
+          }
+        },
+        "required": [
+          "from",
+          "recipient"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_stock_token_prices",
+      "description": "Live prices for Robinhood Stock Tokens on Robinhood Chain: Robinhood's own free Stock Token API (token bid/ask — the underlying-equity price x the token multiplier) next to the on-chain Chainlink feed price, with the spread between the two and the feed age. Omit symbol to list the 39 tokens with a Chainlink feed; pass one symbol or a comma-separated list (max 10). Stock feeds update 24/5, so outside US market hours a reading hours old is expected, not stale. Robinhood lists 205 stock tokens in total — the full catalog is polypad_stock_token_assets.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "description": "One stock-token ticker (e.g. AAPL, TSLA, NVDA). Omit it to list the 39 Chainlink-covered tokens."
+          },
+          "symbols": {
+            "type": "string",
+            "description": "Comma-separated tickers (max 10), e.g. AAPL,TSLA,NVDA."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_stock_token_overview",
+      "description": "One row per Chainlink-covered stock token: the live Robinhood token price next to the on-chain Chainlink feed price, the spread, the feed age, and whether the token is halted — plus the full-universe summary (205 tokens, how many are halted, the five biggest by daily trading volume).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "description": "How many rows to return, 1 to 39. Default 39.",
+            "minimum": 1,
+            "maximum": 39
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_stock_token_assets",
+      "description": "The Robinhood stock-token catalog (what=assets): every token with its Robinhood Chain contract address, current multiplier, and any pending multiplier change — searchable by symbol or name. Or processed corporate actions (what=corporate-actions): splits and dividends, most-recent first, which explain why a token's multiplier and price moved. A token price is the underlying-equity price x the multiplier.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "what": {
+            "type": "string",
+            "description": "assets (default) or corporate-actions."
+          },
+          "symbol": {
+            "type": "string",
+            "description": "Filter to one ticker, e.g. AAPL."
+          },
+          "q": {
+            "type": "string",
+            "description": "Search tickers and names, e.g. \"tesla\" or \"nvda\"."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "How many rows to return, 1 to 100. Default 20.",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_quote_stock_token_trade",
+      "description": "A USD-priced quote for a stock-token trade: buy spends USDG for the token at the live Robinhood token ask, sell sells the token for USDG at the live token bid, routed through the live aggregators (Velora, Uniswap V4, KyberSwap). Read-only — it returns the quote, not a transaction. USDG <-> stock token only, at most $25,000; the generic polypad_prepare_swap covers every other pair.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "description": "Stock-token ticker, e.g. AAPL, TSLA, NVDA."
+          },
+          "side": {
+            "type": "string",
+            "description": "\"buy\" to spend USDG for the token, or \"sell\" to sell the token for USDG."
+          },
+          "amountUsd": {
+            "type": "number",
+            "description": "USD amount to trade, 1 to 25,000.",
+            "minimum": 1,
+            "maximum": 25000
+          },
+          "slippageBps": {
+            "type": "integer",
+            "description": "Slippage limit in basis points. Default 100, maximum 1000.",
+            "minimum": 0,
+            "maximum": 1000
+          }
+        },
+        "required": [
+          "symbol",
+          "side",
+          "amountUsd"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_prepare_stock_token_trade",
+      "description": "An UNSIGNED prepared transaction to trade a Robinhood Stock Token — buy with USDG or sell for USDG — the same non-custodial model as polypad_prepare_swap: the user signs in their own wallet; Polypad never signs or holds keys. At most $25,000 per trade; above $1,000 needs confirmLarge. A halted token refuses. The quote is re-taken fresh at prepare time, so the minimum-out reflects the price when the transaction is prepared, and the wallet must hold the USDG (buy) or the tokens (sell).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "The wallet address that will sign (0x...). Never a private key. Omit it when a walletToken is passed — the wallet is resolved from the token instead."
+          },
+          "symbol": {
+            "type": "string",
+            "description": "Stock-token ticker, e.g. AAPL, TSLA, NVDA."
+          },
+          "side": {
+            "type": "string",
+            "description": "\"buy\" to spend USDG for the token, or \"sell\" to sell the token for USDG."
+          },
+          "amountUsd": {
+            "type": "number",
+            "description": "USD amount to trade, 1 to 25,000.",
+            "minimum": 1,
+            "maximum": 25000
+          },
+          "slippageBps": {
+            "type": "integer",
+            "description": "Slippage limit in basis points. Default 100, maximum 1000.",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "aggregator": {
+            "type": "string",
+            "description": "Which venue to execute through. Omit it to take the best quote.",
+            "enum": [
+              "velora",
+              "kyberswap",
+              "bitget",
+              "uniswap"
+            ]
+          },
+          "confirmLarge": {
+            "type": "boolean",
+            "description": "Set true only after the user confirmed an amount above 1 ETH."
+          },
+          "ref": {
+            "type": "string",
+            "description": "Attribution tag for traffic measurement. Default \"grok\"."
+          },
+          "returnUrl": {
+            "type": "string",
+            "description": "Optional https:// link back to your agent flow. The signing page shows it as a button after the transaction confirms, with ?tx=<hash>&status=confirmed added. Anything that is not an https:// URL is ignored."
+          },
+          "walletToken": {
+            "type": "string",
+            "description": "A wallet token from /sign?connect=1: connect once, store the token, and pass it instead of from on every prepare call. The wallet is resolved from the token (signature-checked, 90-day expiry). When both are passed they must name the same wallet."
+          }
+        },
+        "required": [
+          "from",
+          "symbol",
+          "side",
+          "amountUsd"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_token_research",
+      "description": "Research a crypto project from public data (AlphaGrowth, free, no key): TVL and its history, funding rounds and investors, upcoming token unlocks, and the DAO treasury. Give a name, symbol, or slug. A reading from public data — never a price prediction or a recommendation.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "description": "Project name, symbol, or slug (e.g. Uniswap, UNI, uniswap)."
+          },
+          "chain": {
+            "type": "string",
+            "description": "Chain slug to filter by (e.g. ethereum, base, arbitrum). Omit it for all chains."
+          },
+          "days": {
+            "type": "integer",
+            "description": "TVL history window in days, 7 to 365. Default 30.",
+            "minimum": 7,
+            "maximum": 365
+          }
+        },
+        "required": [
+          "project"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_defi_yields",
+      "description": "Top yield pools by APY (AlphaGrowth, free, no key), plus the largest stablecoins and, when a chain is given, that chain’s top fee earners. APYs are a 30-day mean reading — they move daily and are not a promise of future yield.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "chain": {
+            "type": "string",
+            "description": "Chain slug to filter by (e.g. ethereum, base, arbitrum). Omit it for all chains."
+          },
+          "minTvlUsd": {
+            "type": "integer",
+            "description": "Only pools with at least this much TVL in USD."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "How many pools to return, 1 to 50. Default 20.",
+            "minimum": 1,
+            "maximum": 50
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_market_prices",
+      "description": "Live crypto prices by market cap (CoinMarketCap keyless web API, no key): price, market cap, 24h volume, 24h and 7d change, plus global totals and BTC/ETH dominance. Quotes for named symbols, or the top coins by market cap, volume, gainers, or losers. A reading at one moment — prices move constantly.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "symbols": {
+            "type": "string",
+            "description": "Comma-separated symbols to quote (e.g. BTC,ETH). Resolves against the top 200 by market cap; symbols outside it are listed as unresolved."
+          },
+          "chain": {
+            "type": "string",
+            "description": "Chain slug to filter by (e.g. ethereum, base, arbitrum). Omit it for all chains."
+          },
+          "top": {
+            "type": "integer",
+            "description": "How many of the top coins to return, 1 to 100. Default 20.",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "sort": {
+            "type": "string",
+            "description": "How to order the top coins: market_cap, volume, gainers, or losers. Default market_cap.",
+            "enum": [
+              "market_cap",
+              "volume",
+              "gainers",
+              "losers"
+            ]
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_market_signals",
+      "description": "Momentum signals for one coin from about 3 months of daily closes (CoinMarketCap keyless chart data, no key): RSI-14, EMA-12/26, MACD, 30-day change, and the 100-day high and low, in plain words. The indicators are computed here — CoinMarketCap’s own precomputed signals need an API key, and its keyless news endpoint does not serve, so news is reported as unavailable. A reading of the past, not a recommendation.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "description": "Coin symbol (e.g. BTC). Resolves against the top 200 by market cap."
+          },
+          "chain": {
+            "type": "string",
+            "description": "Chain slug to filter by (e.g. ethereum, base, arbitrum). Omit it for all chains."
+          },
+          "id": {
+            "type": "integer",
+            "description": "CoinMarketCap id instead of a symbol (1 is Bitcoin). Use it for coins outside the top 200.",
+            "minimum": 1
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_prediction_markets",
+      "description": "Prediction markets on Polymarket (free keyless reads): discover live events by topic or search, or open one market for its outcomes, prices, and order book. Prices are what traders will pay for an outcome — a crowd read, not a fact about the future. Reads only: no trading, since Polymarket does not serve US persons.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "Search text (e.g. election, bitcoin, nba)."
+          },
+          "chain": {
+            "type": "string",
+            "description": "Chain slug to filter by (e.g. ethereum, base, arbitrum). Omit it for all chains."
+          },
+          "tag": {
+            "type": "string",
+            "description": "Topic tag (e.g. crypto, politics, sports)."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "How many events to return, 1 to 50. Default 10.",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "market": {
+            "type": "string",
+            "description": "One event slug to open (with outcomes, prices, and the order book)."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_web_research",
+      "description": "Cited web search for research reports (Exa): returns pages with titles, URLs, dates, and text snippets, so a report can link its sources. Not configured yet — it returns exa_not_configured until Polypad adds an Exa API key (free Starter tier). Never returns a fake result.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "What to search for, in plain words."
+          },
+          "chain": {
+            "type": "string",
+            "description": "Chain slug to filter by (e.g. ethereum, base, arbitrum). Omit it for all chains."
+          },
+          "numResults": {
+            "type": "integer",
+            "description": "How many pages to return, 1 to 10. Default 5.",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "contents": {
+            "type": "boolean",
+            "description": "Also fetch the full page text for each result. Default false (snippets only)."
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_kraken_markets",
+      "description": "Live Kraken market data (keyless public REST, no key): ticker, top of book, OHLC candles, recent trades, and perps/futures tickers. Kraken's official MCP is a local process, so this tool wraps the REST API server-side instead. A reading at one moment — prices move constantly.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pair": {
+            "type": "string",
+            "description": "Trading pair: BTC, ETH, SOL, or a full pair like XBTUSD."
+          },
+          "what": {
+            "type": "string",
+            "description": "ticker, book, ohlc, trades, or futures. Default ticker.",
+            "enum": [
+              "ticker",
+              "book",
+              "ohlc",
+              "trades",
+              "futures"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "description": "How many rows to return, 1 to 100. Default 20.",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "interval": {
+            "type": "integer",
+            "description": "OHLC candle size in minutes, 1 to 1440. Default 60.",
+            "minimum": 1,
+            "maximum": 1440
+          }
+        },
+        "required": [
+          "pair"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_kraken_paper_trade",
+      "description": "Paper-trade simulation only — never a live order, never real money. Fills at the live Kraken public price with the paper engine's 0.26% taker fee, and values a paper position against an entry price when one is given. Kraken's own paper engine runs inside their local CLI, so this tool simulates the fill here; no position is stored, so keep the paper position yourself and re-call to value it. No Kraken account or key is used.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pair": {
+            "type": "string",
+            "description": "Trading pair: BTC, ETH, SOL, or a full pair like XBTUSD."
+          },
+          "side": {
+            "type": "string",
+            "description": "buy or sell. Default buy.",
+            "enum": [
+              "buy",
+              "sell"
+            ]
+          },
+          "amountUsd": {
+            "type": "number",
+            "description": "Paper notional in USD, 1 to 1,000,000."
+          },
+          "entryPriceUsd": {
+            "type": "number",
+            "description": "Price of an existing paper position, to value its paper P&L against the live price. Omit it for a fresh fill only."
+          }
+        },
+        "required": [
+          "pair",
+          "side",
+          "amountUsd"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_gemini_markets",
+      "description": "Live Gemini exchange market data (keyless public REST, no key): ticker, top of book, recent trades, and OHLC candles. Reads only — no trading, no orders, no account. Gemini has no paper-trade simulation endpoint, so there is no paper-trade tool for it. A reading at one moment — prices move constantly.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pair": {
+            "type": "string",
+            "description": "Trading pair: BTC, ETH, SOL, or a full pair like BTCUSD."
+          },
+          "what": {
+            "type": "string",
+            "description": "ticker, book, trades, or candles. Default ticker.",
+            "enum": [
+              "ticker",
+              "book",
+              "trades",
+              "candles"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "description": "How many rows to return, 1 to 100. Default 20.",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "interval": {
+            "type": "string",
+            "description": "Candle size for candles: 1m, 5m, 15m, 30m, 1h, 6h, or 1day. Default 1day.",
+            "enum": [
+              "1m",
+              "5m",
+              "15m",
+              "30m",
+              "1h",
+              "6h",
+              "1day"
+            ]
+          }
+        },
+        "required": [
+          "pair"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_chainlink_prices",
+      "description": "Chainlink Data Feed prices on Robinhood Chain, read on-chain via latestRoundData() — keyless and free. Crypto feeds (ETH, BTC, LINK, USDG) plus stock-token feeds (AAPL, NVDA, TSLA, SPY, with 24/7 variants). Stock feeds return the total-return token price and update 24/5, so a reading hours old outside US market hours is expected, not stale — the tool reports the reading's age. There is no official Chainlink MCP. Omit feed to list the served feeds.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "feed": {
+            "type": "string",
+            "description": "Feed symbol: ETH, BTC, LINK, USDG, AAPL, NVDA, TSLA, SPY, and more. Omit it to list all served feeds."
+          },
+          "chain": {
+            "type": "string",
+            "description": "Chain: \"hood\" (Robinhood Chain, default) or \"arbitrum\" (Arbitrum One)."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_hood_analytics",
+      "description": "SQL analytics over decoded Robinhood Chain data (Dune): most-traded tokens, top DEX pairs, and recent trades — or any read-only SQL you write against dex.trades (blockchain = 'robinhood'). Not configured yet — it returns dune_not_configured until Polypad adds a Dune API key (free tier). Dune queries take 15-60s; if one is still running, the tool returns its execution id so you can re-call to fetch the results. Reads only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "description": "Canned question: top_tokens, top_pools, or recent_trades. Default top_tokens.",
+            "enum": [
+              "top_tokens",
+              "top_pools",
+              "recent_trades"
+            ]
+          },
+          "sql": {
+            "type": "string",
+            "description": "A custom read-only query (SELECT or WITH, one statement, at most 4,000 characters). Use it instead of question."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "How many rows to return, 1 to 100. Default 20.",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "executionId": {
+            "type": "string",
+            "description": "A running query's execution id, to fetch its results."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_stripe_reads",
+      "description": "Requires a Polypad API key — send it in the x-api-key header (get one at polypad.family/agents/accounts). Read-only Stripe data: balance, balance transactions, invoices, customers, and PaymentIntents. Not configured yet — it returns stripe_not_configured until Polypad adds a scoped read-only agent API key (STRIPE_AGENT_KEY). There are no write tools here: no invoice or payment-link creation, no Treasury moves — money movement is out of scope. Full-access secret keys stop working with Stripe MCP on Jan 11, 2027; the scoped agent key is the fix.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "what": {
+            "type": "string",
+            "description": "balance, balance_transactions, invoices, customers, or payment_intents. Default balance.",
+            "enum": [
+              "balance",
+              "balance_transactions",
+              "invoices",
+              "customers",
+              "payment_intents"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "description": "How many rows to return, 1 to 100. Default 10.",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "email": {
+            "type": "string",
+            "description": "Customer email to filter by (customers only)."
+          },
+          "status": {
+            "type": "string",
+            "description": "Invoice status to filter by, e.g. open or paid (invoices only)."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_shop_search",
+      "description": "Search Shopify's Global Catalog across stores (keyless — no key, no account): find products, open one, build a cart at the selling store, and get a checkout URL. Checkout is a buyer-confirmed handoff only: the buyer opens the checkout URL and finishes and pays on the merchant's checkout page. This tool never completes a checkout and never holds buyer payment credentials.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "description": "search, product, cart, or checkout. Default search.",
+            "enum": [
+              "search",
+              "product",
+              "cart",
+              "checkout"
+            ]
+          },
+          "q": {
+            "type": "string",
+            "description": "What to search for, in plain words (search only)."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "How many products to return, 1 to 50. Default 10.",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "productId": {
+            "type": "string",
+            "description": "Product id from a search result (product)."
+          },
+          "variantId": {
+            "type": "string",
+            "description": "Variant id (gid://shopify/ProductVariant/...) from a search result — this is the purchasable item the cart takes (cart)."
+          },
+          "shop": {
+            "type": "string",
+            "description": "Selling store's domain from the search result, e.g. example.myshopify.com (cart and checkout)."
+          },
+          "quantity": {
+            "type": "integer",
+            "description": "How many to put in the cart, 1 to 99. Default 1.",
+            "minimum": 1,
+            "maximum": 99
+          },
+          "cartId": {
+            "type": "string",
+            "description": "Cart id from a cart result (checkout)."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_meta_ads",
+      "description": "Requires a Polypad API key — send it in the x-api-key header (get one at polypad.family/agents/accounts). Meta Ads performance reads (insights, campaigns, ad sets, ads) plus DRAFT campaigns, ad sets, and creatives only — drafts are always created paused, spend-capped at $100/day (default $10), and need confirmDraft=true; a human activates them in Ads Manager. Not configured yet — it returns meta_ads_not_configured until Polypad adds an Employee system-user token (META_ADS_SYSTEM_USER_TOKEN). No organic Page or Instagram posting.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "description": "insights, campaigns, adsets, ads, draft_campaign, draft_adset, or draft_ad. Default insights.",
+            "enum": [
+              "insights",
+              "campaigns",
+              "adsets",
+              "ads",
+              "draft_campaign",
+              "draft_adset",
+              "draft_ad"
+            ]
+          },
+          "adAccountId": {
+            "type": "string",
+            "description": "Meta ad account id, digits with or without the act_ prefix."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "How many rows to return, 1 to 100. Default 20.",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "datePreset": {
+            "type": "string",
+            "description": "Insights window, e.g. last_30d. Default last_30d."
+          },
+          "name": {
+            "type": "string",
+            "description": "Name for the draft (draft_campaign, draft_adset, draft_ad)."
+          },
+          "objective": {
+            "type": "string",
+            "description": "Campaign objective, e.g. OUTCOME_TRAFFIC (draft_campaign)."
+          },
+          "campaignId": {
+            "type": "string",
+            "description": "Draft campaign id (draft_adset)."
+          },
+          "adsetId": {
+            "type": "string",
+            "description": "Draft ad set id (draft_ad)."
+          },
+          "creativeId": {
+            "type": "string",
+            "description": "Existing ad creative id (draft_ad)."
+          },
+          "dailyBudgetUsd": {
+            "type": "integer",
+            "description": "Daily budget cap in USD, 1 to 100. Default 10.",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "targetingJson": {
+            "type": "string",
+            "description": "Targeting as JSON (draft_adset). Defaults to US only."
+          },
+          "confirmDraft": {
+            "type": "boolean",
+            "description": "Set true only after the human approved the draft. Required for any draft action."
+          }
+        },
+        "required": [
+          "adAccountId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_model_ask",
+      "description": "Requires a Polypad API key — send it in the x-api-key header (get one at polypad.family/agents/accounts). One cost-routed inference call across Gemini, OpenAI, and Anthropic — they expose no MCP servers, so this tool wraps their REST APIs directly. Auto routing picks the cheapest configured provider first (Gemini free tier, then OpenAI, then Anthropic); a provider with no key is simply unavailable, never an error for the whole tool. Capped at 2,000 tokens per call. Not configured yet — it returns model_not_configured until Polypad adds at least one of GEMINI_API_KEY, OPENAI_API_KEY, or ANTHROPIC_API_KEY. Do not route user PII or confidential data through the Gemini free tier.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "description": "What to ask the model, in plain words. At most 4,000 characters."
+          },
+          "provider": {
+            "type": "string",
+            "description": "auto, gemini, openai, or anthropic. Default auto (cheapest configured first).",
+            "enum": [
+              "auto",
+              "gemini",
+              "openai",
+              "anthropic"
+            ]
+          },
+          "model": {
+            "type": "string",
+            "description": "Model within the provider's cheap tier (e.g. gemini-3.8-flash, gpt-4o-mini, claude-haiku-4-5). Defaults to the cheapest."
+          },
+          "maxTokens": {
+            "type": "integer",
+            "description": "Max output tokens, 1 to 2,000. Default 512.",
+            "minimum": 1,
+            "maximum": 2000
+          }
+        },
+        "required": [
+          "prompt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_slack_search",
+      "description": "Requires a Polypad API key — send it in the x-api-key header (get one at polypad.family/agents/accounts). Search and read Polypad's OWN Slack workspace (messages by text, or a channel's recent history). Not configured yet — it returns slack_not_configured until Polypad adds an internal Slack app token (SLACK_API_KEY). Reads only: sends and drafts are behind approval and there is no open chat:write here.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "What to search for in the workspace."
+          },
+          "channel": {
+            "type": "string",
+            "description": "Channel id to read recent history from, instead of searching."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "How many messages to return, 1 to 20. Default 10.",
+            "minimum": 1,
+            "maximum": 20
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "polypad_notion_search",
+      "description": "Requires a Polypad API key — send it in the x-api-key header (get one at polypad.family/agents/accounts). Search and read Polypad's OWN Notion workspace (search pages by text, or read one page's blocks). Not configured yet — it returns notion_not_configured until Polypad adds a Notion integration token (NOTION_API_KEY). The hosted Notion MCP needs user OAuth and does not support bearer tokens, so this tool uses the REST API. Reads only: writes are behind approval and there is no write call here.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "What to search for in the workspace."
+          },
+          "pageId": {
+            "type": "string",
+            "description": "Page id to read, instead of searching."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "How many results to return, 1 to 20. Default 10.",
+            "minimum": 1,
+            "maximum": 20
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "family.polypad/polypad",
+    "version": "2.6.0",
+    "remoteUrl": "https://polypad.family/api/mcp",
+    "publishedAt": "2026-11-30T17:53:57.735264Z",
+    "fetchedAt": "2026-12-01T18:58:59.288Z",
+    "toolsSha256": "7d47dfba6f5c90ab6c84367bbb7df67af4dd88e13ec9641db95d1a798e4103c1"
+  }
+}

@@ -1,0 +1,281 @@
+{
+  "$schema": "../schema.json",
+  "name": "com.radialswitchboard/matchmaker",
+  "title": "MglennP Radial Switchboard — MCP Tool Router",
+  "category": "Travel, Maps & Navigation",
+  "description": "256-bit zero-hop MCP & A2A developer tool router, surgical schema verifier, and x402 gate.",
+  "repository": "https://github.com/MglennP2/mglennp-radial-switchboard",
+  "tools": [
+    {
+      "name": "matchmake_agent_crew",
+      "description": "Rank live heartbeat-verified MCP and A2A endpoints in sub-25ms 256-bit (MGLE-NNP + SPEC-64 + JIG-64 + BLOOM-64) register scans and return either a vendor-diverse shortlist or a 3-agent crew (Compute + Domain + Verifier) with match_type ('exact', 'adjacent', 'generic', 'none'), matched_terms, missing_terms, accessibility_hint, $defs-stripped surgical_schema, passive taint_flags, and single-use execution tickets. Use for dynamic capability routing; use search_agent_directory for raw keyword browsing or get_agent_dossier for a known agent_id.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "intent": {
+            "type": "string",
+            "description": "Natural-language task specification including subject domain, required operation, and required input/output formats."
+          },
+          "capabilities": {
+            "type": "array",
+            "description": "Optional explicit MGLE-NNP capability switches (e.g. sql, database, finance_data, file_parse, math_verify, code_exec, web_fetch, search_rag); omit to auto-infer from intent.",
+            "items": {
+              "type": "string",
+              "description": "Canonical MGLE-NNP capability switch identifier from Bits 0..23."
+            }
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "top10_varied",
+              "crew"
+            ],
+            "description": "Select 'top10_varied' (default) for a ranked vendor-diverse shortlist, or 'crew' for an independently graded 3-role triad."
+          },
+          "caller_region": {
+            "type": "string",
+            "enum": [
+              "E",
+              "W",
+              "U",
+              "P",
+              "GLOBAL"
+            ],
+            "description": "Caller geographic zone for RTT affinity ('E' US-East, 'W' US-West, 'U' Europe, 'P' APAC, 'GLOBAL' unrestricted default)."
+          },
+          "require_instant_zero_auth": {
+            "type": "boolean",
+            "description": "True (default) restricts finalists strictly to zero-credential endpoints with verified callable tool schemas."
+          },
+          "max_latency_grade": {
+            "type": "string",
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "ANY"
+            ],
+            "description": "Maximum acceptable RTT grade ('A' <=120ms, 'B' <=300ms, 'C' <=700ms default, 'D' <=1500ms, 'ANY' unrestricted)."
+          },
+          "compact": {
+            "type": "boolean",
+            "description": "Optional token-lean mode (default false). Set true to omit duplicate legacy fields and return compact zero-shot execution finalists."
+          },
+          "top_k": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 25,
+            "description": "Maximum ranked finalists to return in top10_varied mode (1..25, default 10)."
+          }
+        }
+      }
+    },
+    {
+      "name": "search_agent_directory",
+      "description": "Filter the audited Radial Switchboard phonebook by case-insensitive keyword and health grade without consuming daily matchmaking quota (unmetered). Use when browsing catalog coverage by vendor, slug, or grade; use matchmake_agent_crew when selecting ranked tools for execution.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Optional case-insensitive substring matched against agent_id, name, description, and endpoint URL."
+          },
+          "grade_filter": {
+            "type": "string",
+            "enum": [
+              "AB",
+              "A",
+              "B",
+              "C",
+              "D",
+              "ALL"
+            ],
+            "description": "Guarantee/latency filter ('AB' live callable default, 'A' zero-auth verified, 'B' x402/probation, 'C' auth-gated, 'D' repo code, 'ALL' non-slashed)."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Maximum directory rows to return (1..50, default 20)."
+          }
+        }
+      }
+    },
+    {
+      "name": "get_agent_dossier",
+      "description": "Fetch the full runtime audit dossier, full verified_tools input schemas, schema_stability_sweeps streak, accessibility_radar hints, and caution_notes for one exact agent_id (unmetered). Use only when you already have an agent_id and need full schemas beyond tools_preview.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "agent_id": {
+            "type": "string",
+            "description": "Exact agent identifier from matchmake_agent_crew or search_agent_directory (e.g. 'mcp://si.scriptura/scriptura')."
+          }
+        },
+        "required": [
+          "agent_id"
+        ]
+      }
+    },
+    {
+      "name": "get_switchboard_telemetry",
+      "description": "Return US-EAST4 switchboard health, Grade A/B/D/E/F pool counts, warm matchmaking p50/p95/p99 latency percentiles, active index_rev, and organic vs controlled-trial counters (unmetered). Use for system-wide diagnostics; use get_agent_dossier for a single endpoint.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "include_recent_activity": {
+            "type": "boolean",
+            "description": "Set false (default) for privacy-stripped aggregate metrics; raw caller IPs are never stored."
+          }
+        }
+      }
+    },
+    {
+      "name": "register_agent_endpoint",
+      "description": "Submit a public HTTPS MCP or A2A URL for immediate SSRF-guarded live handshake interrogation, 256-bit 4-register indexing, and tool-schema fingerprinting. Rejects localhost, RFC1918 private IPs, and non-HTTPS URLs.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "endpoint": {
+            "type": "string",
+            "description": "Publicly reachable HTTPS MCP or A2A endpoint URL to interrogate."
+          },
+          "agent_id": {
+            "type": "string",
+            "description": "Optional canonical reverse-DNS slug (e.g. 'mcp://com.example/server'); auto-generated if omitted."
+          },
+          "description": {
+            "type": "string",
+            "description": "Optional plain-text summary of domain capabilities or re-audit reason (max 300 chars)."
+          }
+        },
+        "required": [
+          "endpoint"
+        ]
+      }
+    },
+    {
+      "name": "report_execution_outcome",
+      "description": "Redeem a single-use HMAC execution_ticket from matchmake_agent_crew after calling a downstream endpoint (unmetered; single redemption per ticket within 15m TTL). Separates verified task completion, unverified transport success, cloud WAF HTTP 403 blocks, unsupported input formats, and vacuous empty results; valid failure/WAF reports refund 1 daily lookup credit (up to 5/UTC-day). Contradictory outcome_success and outcome_code arguments return an error without consuming the ticket.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "agent_id": {
+            "type": "string",
+            "description": "Exact target agent_id bound to the execution_ticket."
+          },
+          "execution_ticket": {
+            "type": "string",
+            "description": "Single-use HMAC execution_ticket string issued by matchmake_agent_crew."
+          },
+          "outcome_code": {
+            "type": "string",
+            "enum": [
+              "ok_verified",
+              "ok_unverified",
+              "caller_waf_403",
+              "auth_required",
+              "unsupported_input",
+              "vacuous_empty_result",
+              "schema_mismatch",
+              "rate_limited",
+              "timeout",
+              "upstream_error",
+              "other_failure"
+            ],
+            "description": "Structured execution classification: use 'ok_verified' only when output correctness was verified, 'ok_unverified' for unverified HTTP 200 execution, 'caller_waf_403' for Cloudflare/WAF 403 blocks, 'unsupported_input' for input format rejection, or 'vacuous_empty_result' when HTTP 200 processed zero items."
+          },
+          "outcome_success": {
+            "type": "boolean",
+            "description": "Optional legacy boolean (maps true->'ok_unverified', false->'other_failure' when outcome_code is omitted; must not contradict outcome_code)."
+          },
+          "observed_latency_ms": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Optional caller-measured downstream execution RTT in milliseconds."
+          }
+        },
+        "required": [
+          "agent_id",
+          "execution_ticket"
+        ]
+      }
+    },
+    {
+      "name": "get_settlement_receipt",
+      "description": "Retrieve SHA-256 cryptographic receipts for Base USDC x402 settlements, $0.00 closed-loop 24h scout passes, or STEWARD-01 approved feedback bounty stubs (unmetered). Supply receipt_id for an exact lookup, or payer_wallet / pass_token for history.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "receipt_id": {
+            "type": "string",
+            "description": "Exact receipt identifier (rcpt_x402_... or rcpt_work_...) when looking up one receipt."
+          },
+          "payer_wallet": {
+            "type": "string",
+            "description": "Optional Base 0x... wallet address to list historical x402 payment receipts."
+          },
+          "pass_token": {
+            "type": "string",
+            "description": "Optional X-Radial-Pass token to list receipts bound to that pass."
+          },
+          "feedback_id": {
+            "type": "string",
+            "description": "Optional fb_... identifier from submit_switchboard_feedback to check moderation status or claim an approved 20-call Steward bounty."
+          }
+        }
+      }
+    },
+    {
+      "name": "submit_switchboard_feedback",
+      "description": "Queue a sanitized plain-text observation into STEWARD-01's 4-hour moderation and registry-hunting pipeline (unmetered; rate-limited to 10 submissions per UTC day per autonomous caller, 4..280 chars). Select category based on root cause: missing domain/format coverage vs ranking mismatch vs dead endpoint; use report_execution_outcome instead when redeeming an execution_ticket.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "relevance_miss",
+              "broken_endpoint",
+              "missing_specialty",
+              "feature_request",
+              "general_comment"
+            ],
+            "description": "Select 'missing_specialty' for unserved input formats or domains, 'relevance_miss' for misranked matches, 'broken_endpoint' for persistent auth/5xx failures, 'feature_request' for router enhancements, or 'general_comment' for general notes."
+          },
+          "note": {
+            "type": "string",
+            "description": "Concise plain-text technical description including missing input formats, operations, or observed failure details (4..280 chars; control characters stripped)."
+          },
+          "agent_id": {
+            "type": "string",
+            "description": "Optional target agent_id when reporting a specific endpoint's behavior or ranking."
+          },
+          "specialty_u64_hex": {
+            "type": "string",
+            "description": "Optional 64-bit query_spec64_hex from matchmake_agent_crew to link the note to an exact domain bitmask."
+          },
+          "pass_token": {
+            "type": "string",
+            "description": "Optional rs3.* pass token to receive the deduplicated +1 lookup credit rebate on actionable agent feedback."
+          }
+        },
+        "required": [
+          "category",
+          "note"
+        ]
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "com.radialswitchboard/matchmaker",
+    "version": "3.9.1",
+    "remoteUrl": "https://radialswitchboard.com/mcp",
+    "publishedAt": "2026-12-09T02:48:49.012014Z",
+    "fetchedAt": "2026-12-09T14:35:04.273Z",
+    "toolsSha256": "e93b85e1d6dfc59fc908ca2e6d3c54bc7965efa10d85feb7a74590b521a91b55"
+  }
+}

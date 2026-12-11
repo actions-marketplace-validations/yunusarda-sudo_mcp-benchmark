@@ -1,0 +1,284 @@
+{
+  "$schema": "../schema.json",
+  "name": "dev.yukai/taiwan-garbage-truck-map",
+  "title": "Taiwan Garbage Truck Map",
+  "category": "Travel, Maps & Navigation",
+  "description": "Garbage truck stops and times for 11 Taiwan cities, with live truck GPS in New Taipei and Taichung.",
+  "repository": "https://github.com/Yukaii/taiwan-garbage-truck-map",
+  "tools": [
+    {
+      "name": "list_cities",
+      "description": "List supported cities with ids and geographic bounding boxes.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {}
+      }
+    },
+    {
+      "name": "find_nearby_points",
+      "description": "Find garbage-truck stops near WGS84 coordinates across 9 supported Taiwan cities, nearest first, with HH:MM arrival/departure times (Asia/Taipei) and weekly schedules. Searches all overlapping cities unless `city` is given.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "lat": {
+            "type": "number",
+            "minimum": 21,
+            "maximum": 26
+          },
+          "lng": {
+            "type": "number",
+            "minimum": 118,
+            "maximum": 123
+          },
+          "radiusMeters": {
+            "default": 500,
+            "type": "integer",
+            "minimum": 50,
+            "maximum": 2000
+          },
+          "limit": {
+            "default": 10,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "city": {
+            "type": "string",
+            "enum": [
+              "taipei",
+              "new-taipei",
+              "keelung",
+              "taoyuan",
+              "hsinchu",
+              "taichung",
+              "tainan",
+              "kaohsiung",
+              "yilan",
+              "changhua",
+              "yunlin"
+            ]
+          }
+        },
+        "required": [
+          "lat",
+          "lng"
+        ]
+      }
+    },
+    {
+      "name": "search_points",
+      "description": "Search one city's stops by district, village, location or route in Traditional Chinese (台/臺 normalized). All space-separated terms must match, e.g. \"大安區 安和路\".",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "city": {
+            "type": "string",
+            "enum": [
+              "taipei",
+              "new-taipei",
+              "keelung",
+              "taoyuan",
+              "hsinchu",
+              "taichung",
+              "tainan",
+              "kaohsiung",
+              "yilan",
+              "changhua",
+              "yunlin"
+            ]
+          },
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "limit": {
+            "default": 10,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          }
+        },
+        "required": [
+          "city",
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "get_schedule",
+      "description": "Get one stop by `pointId` plus stops on the same route in order. When a route has more than `limit` stops and `offset` is omitted, returns a window centered on `pointId`; pass `offset` to paginate.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "pointId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "limit": {
+            "default": 30,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "pointId"
+        ]
+      }
+    },
+    {
+      "name": "get_live_trucks",
+      "description": "Real-time truck GPS for New Taipei and Taichung (trucks reporting in the last 10 min). Join `key` with a stop's `vehicleKey`. Other cities have no live feed here; use get_schedule for timetables.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "city": {
+            "type": "string",
+            "enum": [
+              "new-taipei",
+              "taichung"
+            ]
+          },
+          "lat": {
+            "description": "With lng: filter & sort nearest",
+            "type": "number",
+            "minimum": 21,
+            "maximum": 26
+          },
+          "lng": {
+            "type": "number",
+            "minimum": 118,
+            "maximum": 123
+          },
+          "radiusMeters": {
+            "default": 3000,
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 10000
+          },
+          "limit": {
+            "default": 20,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "city"
+        ]
+      }
+    },
+    {
+      "name": "find_street_bins",
+      "description": "Find Taipei public trash cans (行人專用清潔箱) nearest first: `street` (exact kerbside bins) or `venue` (MRT/parks/malls with `binCount`, approx. position). Small litter only — household waste is fined up to NT$6,000 (use find_nearby_points instead). Taipei only.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "lat": {
+            "type": "number",
+            "minimum": 21,
+            "maximum": 26
+          },
+          "lng": {
+            "type": "number",
+            "minimum": 118,
+            "maximum": 123
+          },
+          "radiusMeters": {
+            "default": 500,
+            "type": "integer",
+            "minimum": 50,
+            "maximum": 2000
+          },
+          "limit": {
+            "default": 5,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "street",
+              "venue"
+            ]
+          }
+        },
+        "required": [
+          "lat",
+          "lng"
+        ]
+      }
+    },
+    {
+      "name": "find_dropoff_sites",
+      "description": "Find Taipei sanitation-team sites where residents can bring their own household waste instead of waiting for the truck (限時收受點; useful on Wed/Sun, when Taipei trucks don't run), nearest first, with weekly hours, open-now status (Asia/Taipei), what each takes (garbage in official bags, recycling, food scraps) and the official note verbatim. `kind`: `station` (most take everything, many until 23:00) or `foodscraps` (Wed/Sun evening food-scrap points). Holidays/typhoons may close sites. Taipei only.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "lat": {
+            "type": "number",
+            "minimum": 21,
+            "maximum": 26
+          },
+          "lng": {
+            "type": "number",
+            "minimum": 118,
+            "maximum": 123
+          },
+          "radiusMeters": {
+            "default": 3000,
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 10000
+          },
+          "limit": {
+            "default": 5,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "accepts": {
+            "type": "string",
+            "enum": [
+              "garbage",
+              "recycling",
+              "foodscraps"
+            ]
+          },
+          "openNow": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "lat",
+          "lng"
+        ]
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "dev.yukai/taiwan-garbage-truck-map",
+    "version": "0.7.0",
+    "remoteUrl": "https://mcp.garbage.yukai.dev/mcp",
+    "publishedAt": "2026-12-10T09:56:32.484002Z",
+    "fetchedAt": "2026-12-10T16:40:53.980Z",
+    "toolsSha256": "b7477af47665574ec48aab6fa6ea2716ced99c39918d15ecf05d936d1acbc0d4"
+  }
+}

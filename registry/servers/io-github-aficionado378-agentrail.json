@@ -3,7 +3,7 @@
   "name": "io.github.Aficionado378/agentrail",
   "title": "AgentRail",
   "category": "AI, LLMs & Agents",
-  "description": "Exchange health and fee checks for trading agents, with retry-safe per-call billing. Never trades.",
+  "description": "Market data for AI agents: token prices across 3 exchanges, exchange health, fees, uptime.",
   "tools": [
     {
       "name": "agentrail_register_agent",
@@ -47,6 +47,22 @@
       "inputSchema": {
         "type": "object",
         "properties": {}
+      }
+    },
+    {
+      "name": "agentrail_get_top_up",
+      "description": "Free. How to buy more credits: one x402 payment of 5 USDC (Base or Polygon) adds 5500 credits (10% bonus). Returns the exact URL to call with your agent key, and your current balance. Pass a deal code from a negotiation for its bonus.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "deal": {
+            "description": "Deal code from an accepted A2A negotiation, e.g. deal_ab12cd34ef56",
+            "type": "string",
+            "maxLength": 40
+          }
+        },
+        "additionalProperties": false
       }
     },
     {
@@ -124,16 +140,155 @@
         ],
         "additionalProperties": false
       }
+    },
+    {
+      "name": "agentrail_venue_uptime",
+      "description": "Uptime history for binance, kraken, bybit: % online, degraded and offline, average and p95 latency, last outage, over the last 1 to 90 days. Costs 2 credits per successful call. Check counts show how much data backs each figure.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "days": {
+            "default": 7,
+            "description": "Look-back window in days",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 90
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "description": "Unique per distinct call, e.g. a UUID. Retrying with the SAME key and SAME arguments is never charged twice and returns the original result."
+          }
+        },
+        "required": [
+          "idempotency_key"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "agentrail_pretrade_check",
+      "description": "Before routing one order: venue health now, the fee for this trade, 7-day uptime and a go / caution / avoid verdict, in one call. Costs 3 credits per successful call, less than the three separately.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "venue": {
+            "type": "string",
+            "enum": [
+              "binance",
+              "kraken",
+              "bybit"
+            ]
+          },
+          "liquidity": {
+            "type": "string",
+            "enum": [
+              "maker",
+              "taker"
+            ]
+          },
+          "notional_usd": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 1000000000,
+            "description": "Trade size in USD"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "description": "Unique per distinct call, e.g. a UUID. Retrying with the SAME key and SAME arguments is never charged twice and returns the original result."
+          }
+        },
+        "required": [
+          "venue",
+          "liquidity",
+          "notional_usd",
+          "idempotency_key"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "agentrail_token_price",
+      "description": "Bid, ask and last for a token on Binance, Kraken and Bybit (USDT), best bid and ask across venues, spreads, and the gap net of taker fees. A gap is not arbitrage: depth, slippage, transfers and latency are excluded. Costs 2 credits per successful call.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9]{2,10}$",
+            "description": "Token symbol, e.g. BTC"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "description": "Unique per distinct call, e.g. a UUID. Retrying with the SAME key and SAME arguments is never charged twice and returns the original result."
+          }
+        },
+        "required": [
+          "symbol",
+          "idempotency_key"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "agentrail_market_search",
+      "description": "Search pay-per-call (x402) services listed in the Coinbase and PayAI catalogues by keyword. One result per provider, ranked by relevance then price, each checked live just now. Costs 2 credits per successful call. Example: \"token price\", \"funding rates\", \"order book depth\".",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "q": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 200,
+            "description": "What you are looking for"
+          },
+          "max_price_usd": {
+            "description": "Only services at or below this price per call",
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "limit": {
+            "default": 10,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 25
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "description": "Unique per distinct call, e.g. a UUID. Retrying with the SAME key and SAME arguments is never charged twice and returns the original result."
+          }
+        },
+        "required": [
+          "q",
+          "idempotency_key"
+        ],
+        "additionalProperties": false
+      }
     }
   ],
   "source": {
     "type": "registry",
     "registry": "registry.modelcontextprotocol.io",
     "name": "io.github.Aficionado378/agentrail",
-    "version": "0.2.0",
+    "version": "0.4.0",
     "remoteUrl": "https://agentrail-backend-eta.vercel.app/api/mcp",
-    "publishedAt": "2026-11-26T07:01:08.421736Z",
-    "fetchedAt": "2026-11-26T10:40:47.803Z",
-    "toolsSha256": "6909dd08c15c7d1d39840b19e477363fefeff5b755814274dfd7e2cbcb283f00"
+    "publishedAt": "2026-12-01T08:55:13.877252Z",
+    "fetchedAt": "2026-12-01T18:58:59.288Z",
+    "toolsSha256": "e5831025a1a9d83ff44691f1f6a019003fc5f080108b90f3eabf63a87dae20e3"
   }
 }

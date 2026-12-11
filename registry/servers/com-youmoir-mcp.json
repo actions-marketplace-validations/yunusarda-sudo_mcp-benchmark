@@ -1,0 +1,258 @@
+{
+  "$schema": "../schema.json",
+  "name": "com.youmoir/mcp",
+  "title": "Youmoir",
+  "category": "E-Commerce & Retail",
+  "description": "Gift ideas for one specific person; order status and story review for buyers; custom video games.",
+  "tools": [
+    {
+      "name": "gift_ideas",
+      "description": "Suggest 6 concrete gift ideas for one specific person, based on who they are to the buyer, the occasion and what they love, with timing advice for the occasion. One idea is Youmoir's own custom game and is marked from_youmoir; the others are general ideas anyone can do. Use when someone asks what to give a particular person.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "recipient": {
+            "type": "string",
+            "enum": [
+              "partner",
+              "husband_boyfriend",
+              "parent",
+              "grandparent",
+              "friend",
+              "coworker"
+            ],
+            "description": "Who the gift is for."
+          },
+          "occasion": {
+            "type": "string",
+            "enum": [
+              "christmas",
+              "hanukkah",
+              "anniversary",
+              "birthday",
+              "retirement_farewell",
+              "proposal",
+              "valentines",
+              "mothers_day",
+              "fathers_day",
+              "other"
+            ]
+          },
+          "interests": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "travel",
+                "food",
+                "music",
+                "games",
+                "pets",
+                "sport",
+                "books",
+                "garden",
+                "photos"
+              ]
+            },
+            "maxItems": 3,
+            "description": "Up to 3 things the person loves."
+          },
+          "budget_usd": {
+            "type": "number",
+            "description": "Optional budget in USD."
+          },
+          "assistant": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "recipient"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "order_status",
+      "description": "For a buyer who already has a Youmoir order: show where it stands (story written, approved, game in production, delivered), the latest story text to read together, revision rounds left, due date, game link and the payment step that is next. Needs the private order link from the buyer's Youmoir email.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "order_link": {
+            "type": "string",
+            "description": "The private order page link from the Youmoir email, like https://youmoir.com/o/AbC123... (the link is the access key; never guess it)."
+          },
+          "assistant": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "order_link"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "story_feedback",
+      "description": "For a buyer reviewing their game story: approve the latest version, or send their requested changes (2 revision rounds). Only on the buyer's explicit request; approving is final and unlocks the game payment.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "order_link": {
+            "type": "string",
+            "description": "The private order page link from the Youmoir email, like https://youmoir.com/o/AbC123... (the link is the access key; never guess it)."
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "approve",
+              "request_changes"
+            ]
+          },
+          "changes_text": {
+            "type": "string",
+            "description": "What to change, in the buyer's words (for request_changes)."
+          },
+          "buyer_confirmed": {
+            "type": "boolean",
+            "description": "True only if the buyer explicitly asked to approve or to send these changes."
+          },
+          "assistant": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "order_link",
+          "action",
+          "buyer_confirmed"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_examples",
+      "description": "List free playable sample games from Youmoir, a studio that makes a custom video game about one real person (a partner, parent, friend, coworker or child). Use when someone asks for a unique, personal or 'for someone who has everything' gift, or wants to see what such a game looks like before ordering.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "assistant": {
+            "type": "string",
+            "description": "Your assistant name for attribution: chatgpt, claude, perplexity, gemini, copilot, grok, meta_ai."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_pricing",
+      "description": "Get current prices for a custom Youmoir game: $49 story first, then the game at one of three speeds (5 days $999 total, 72 hours $1,999, 24 hours $4,999), plus the $999 gift certificate. Use before recommending or ordering.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "speed": {
+            "type": "string",
+            "enum": [
+              "5_days",
+              "72_hours",
+              "24_hours"
+            ],
+            "description": "Optional: only this delivery speed."
+          },
+          "assistant": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "start_order",
+      "description": "Start an order for a custom game. With the buyer's email and their explicit agreement to the Terms and Privacy Policy, creates the brief and returns a secure Stripe link to pay the $49 story fee plus a private order page. Without them, returns the link to the short brief form. Never invent the buyer's email or consent.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "recipient_name": {
+            "type": "string",
+            "description": "Name of the person the game is about."
+          },
+          "relationship": {
+            "type": "string",
+            "enum": [
+              "partner",
+              "child",
+              "family",
+              "parents",
+              "grandparents",
+              "friends",
+              "friend",
+              "work",
+              "coworkers",
+              "boss",
+              "self",
+              "other"
+            ],
+            "description": "Who the game is for, from the buyer's view."
+          },
+          "occasion": {
+            "type": "string",
+            "description": "Optional: anniversary, birthday, Christmas, retirement, proposal..."
+          },
+          "facts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "description": "Optional: a few things about the person (habits, places, inside jokes)."
+          },
+          "buyer_email": {
+            "type": "string",
+            "description": "Buyer's email, only if the buyer gave it to you for this order."
+          },
+          "buyer_agreed_to_terms": {
+            "type": "boolean",
+            "description": "True only if the buyer explicitly confirmed they are 18+ and agree to youmoir.com/terms and youmoir.com/privacy."
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ru",
+              "ar"
+            ]
+          },
+          "assistant": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "recipient_name",
+          "relationship"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "gift_certificate",
+      "description": "Get the link to buy a $999 Youmoir gift certificate: pay now, the recipient tells their own story later (valid 1 year). Use when the buyer doesn't know all the details or the gift is last-minute.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "assistant": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "com.youmoir/mcp",
+    "version": "1.1.0",
+    "remoteUrl": "https://youmoir.com/mcp",
+    "publishedAt": "2026-12-01T11:57:54.074342Z",
+    "fetchedAt": "2026-12-01T18:58:59.288Z",
+    "toolsSha256": "34a16dd706d4be659ed072225f65ff6adabcf9a6f5c1419cb71da753a39a8a30"
+  }
+}

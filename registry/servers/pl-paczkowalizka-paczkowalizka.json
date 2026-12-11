@@ -1,0 +1,191 @@
+{
+  "$schema": "../schema.json",
+  "name": "pl.paczkowalizka/paczkowalizka",
+  "title": "Paczkowalizka: walizka przez Paczkomat",
+  "category": "E-Commerce & Retail",
+  "description": "Suitcase or parcel via InPost Paczkomat lockers: parcel status, size, prices, timing, hotels.",
+  "tools": [
+    {
+      "name": "sprawdz_wymiary",
+      "description": "Sprawdza, do którego gabarytu skrytki automatu Paczkomat InPost (A, B, C) zmieści się paczka o podanych wymiarach zewnętrznych w cm, w Polsce i za granicą. Opcjonalnie sprawdza wagę (limit 25 kg). Przyjmuje wymiary zewnętrzne gotowej przesyłki. Wynik potwierdza tylko wymiary, nie przygotowanie: walizka jedzie z odpiętymi kołami albo z kołami w kartonie.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "dlugosc_cm": {
+            "type": "number",
+            "description": "Najdłuższy bok w cm"
+          },
+          "szerokosc_cm": {
+            "type": "number",
+            "description": "Drugi bok w cm"
+          },
+          "wysokosc_cm": {
+            "type": "number",
+            "description": "Trzeci bok w cm"
+          },
+          "waga_kg": {
+            "type": "number",
+            "description": "Waga spakowanej przesyłki w kg (opcjonalnie)"
+          }
+        },
+        "required": [
+          "dlugosc_cm",
+          "szerokosc_cm",
+          "wysokosc_cm"
+        ]
+      }
+    },
+    {
+      "name": "policz_trase",
+      "description": "Podaje cenę nadania walizki w gabarycie C przez Paczkomat InPost w Polsce albo między Polską a jednym z krajów (polska, wlochy, hiszpania, francja, holandia, belgia, luksemburg, portugalia), w obie strony, szacunkowy czas i próg opłacalności wobec bagażu rejestrowanego. Opcjonalnie porównuje z opłatą linii lotniczej za bagaż za jeden lot.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "kraj": {
+            "type": "string",
+            "enum": [
+              "polska",
+              "wlochy",
+              "hiszpania",
+              "francja",
+              "holandia",
+              "belgia",
+              "luksemburg",
+              "portugalia"
+            ],
+            "description": "Trasa: polska albo kraj docelowy"
+          },
+          "oplata_za_bagaz_zl": {
+            "type": "number",
+            "description": "Opłata linii za bagaż rejestrowany za jeden lot, w zł (opcjonalnie)"
+          }
+        },
+        "required": [
+          "kraj"
+        ]
+      }
+    },
+    {
+      "name": "kiedy_nadac",
+      "description": "Liczy, w który dzień nadać paczkę, także walizkę, przez Paczkomat w Polsce, żeby czekała w automacie w dniu odbioru. Uwzględnia dni robocze, polskie święta i 48 godzin na odbiór. Według InPost 98% przesyłek dociera następnego dnia roboczego, więc zaleca nadanie 1 dzień roboczy przed odbiorem, z zapasem 2 dni robocze. Albo odwrotnie: kiedy paczka dotrze, jeśli nadasz ją w podanym dniu.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "data_odbioru": {
+            "type": "string",
+            "description": "Dzień, w którym chcesz odebrać walizkę, RRRR-MM-DD"
+          },
+          "data_nadania": {
+            "type": "string",
+            "description": "Albo: dzień nadania, RRRR-MM-DD"
+          },
+          "po_godzinie_granicznej": {
+            "type": "boolean",
+            "description": "Czy nadanie będzie po godzinie granicznej (13:00–16:00 zależnie od strefy)"
+          }
+        }
+      }
+    },
+    {
+      "name": "fakty_paczkowalizka",
+      "description": "Wymiary, waga, pojemność i budowa walizki Paczkowalizka (walizka do automatów paczkowych), gabaryty skrytek InPost, ceny, terminy, opłaty linii lotniczych za bagaż i sklepy, aktualne według paczkowalizka.pl.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "hotele_przy_automacie",
+      "description": "Ranking hoteli w polskiej miejscowości (albo dzielnicy Warszawy lub Krakowa) według odległości do najbliższego automatu Paczkomat InPost: kod automatu, adres, odległość w linii prostej, strefa i godzina graniczna nadania. Do planowania podróży z walizką wysłaną przodem: walizkę nadajesz do automatu przy hotelu.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "miejscowosc": {
+            "type": "string",
+            "description": "Nazwa miejscowości w mianowniku, np. Kraków, Zakopane, Sopot."
+          },
+          "dzielnica": {
+            "type": "string",
+            "description": "Opcjonalnie: dzielnica Warszawy albo Krakowa, np. Mokotów, Stare Miasto."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30,
+            "description": "Ile hoteli zwrócić (domyślnie 10)."
+          },
+          "maks_odleglosc_m": {
+            "type": "integer",
+            "minimum": 50,
+            "description": "Opcjonalnie: tylko hotele z automatem najdalej tyle metrów."
+          }
+        },
+        "required": [
+          "miejscowosc"
+        ]
+      }
+    },
+    {
+      "name": "automat_przy_hotelu",
+      "description": "Dla hotelu w Polsce (po nazwie, opcjonalnie z miejscowością) zwraca najbliższy automat Paczkomat InPost: kod, adres, odległość w linii prostej, strefę i godzinę graniczną nadania. Do wysłania walizki przodem pod hotel.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "nazwa": {
+            "type": "string",
+            "description": "Nazwa hotelu, np. Hotel Bristol, Radisson Blu Sobieski."
+          },
+          "miejscowosc": {
+            "type": "string",
+            "description": "Opcjonalnie: miejscowość hotelu, np. Warszawa."
+          }
+        },
+        "required": [
+          "nazwa"
+        ]
+      }
+    },
+    {
+      "name": "status_paczki",
+      "description": "Sprawdza, gdzie jest paczka InPost i jaki ma status, po 24-cyfrowym numerze przesyłki (Paczkomat, PaczkoPunkt, kurier; także walizka nadana jako paczka). Numer przesyłki InPost ma 24 cyfry i zaczyna się od 52, 60, 62 albo 66; narzędzie rozpoznaje też, czy sam ciąg 24 cyfr o takim początku jest numerem przesyłki InPost. Ciągów o innym początku nie sprawdza. Zwraca bieżące miejsce i status po polsku, historię zdarzeń, a dla przesyłek do automatu Paczkomat kod, adres, godziny i szacowany termin odbioru. Do pytań typu „gdzie jest moja paczka InPost” i „status paczki InPost”. Dane na żywo z InPost, tylko odczyt, bez logowania.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "numer_przesylki": {
+            "type": "string",
+            "description": "24-cyfrowy numer przesyłki InPost z SMS, e-maila albo aplikacji (zaczyna się od 52, 60, 62 albo 66); także sam ciąg 24 cyfr o takim początku, o którym nie wiadomo, czym jest"
+          }
+        },
+        "required": [
+          "numer_przesylki"
+        ]
+      }
+    },
+    {
+      "name": "co_znaczy_status",
+      "description": "Wyjaśnia status paczki InPost po jego nazwie: co oznacza, gdzie jest wtedy paczka i co zrobić. Według słownika statusów InPost i poradników paczkowalizka.pl. Do pytań typu „co oznacza status paczki InPost” bez numeru przesyłki.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "Nazwa statusu tak, jak pokazuje ją InPost, np. W trasie, Przyjęta w oddziale InPost; albo kod statusu"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "pl.paczkowalizka/paczkowalizka",
+    "version": "1.2.1",
+    "remoteUrl": "https://paczkowalizka.pl/mcp",
+    "publishedAt": "2026-12-09T22:07:59.320425Z",
+    "fetchedAt": "2026-12-10T16:40:53.980Z",
+    "toolsSha256": "29ae5c63df2448252af891bb087ab5837ab926ec78c6a8037f05f35e4f76f6ae"
+  }
+}

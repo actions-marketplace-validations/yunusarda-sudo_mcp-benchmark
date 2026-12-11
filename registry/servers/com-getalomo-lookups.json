@@ -1,0 +1,624 @@
+{
+  "$schema": "../schema.json",
+  "name": "com.getalomo/lookups",
+  "title": "Alomo: Lookups",
+  "category": "Communication & Alerting",
+  "description": "Public-data lookups: VIN, recalls, weather alerts, holidays, sun/moon, ISBN, airports, countries.",
+  "tools": [
+    {
+      "name": "permit_rules",
+      "description": "Looks up whether a common home project needs a building permit in a covered US city, with the size or height thresholds, a verbatim quote from the official city page, its link and the date it was verified. Projects: fence, deck, shed, patio-cover, water-heater, re-roof, solar, hvac. Omit project to get all of them for the city. Returns status 'unknown' when no official page states the rule, and lists covered cities when a city is not covered. Reference information, not legal advice; zoning, setback and HOA rules may still apply.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string",
+            "description": "City, ideally with state, e.g. 'Austin, TX'."
+          },
+          "project": {
+            "type": "string",
+            "description": "Optional. One of: fence, deck, shed, patio-cover, water-heater, re-roof, solar, hvac (common synonyms accepted)."
+          }
+        },
+        "required": [
+          "city"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "decode_vin",
+      "description": "Decodes a 17-character vehicle identification number with NHTSA's official vPIC API (make, model, year, trim, body, engine, fuel, drive, plant) and lists NHTSA safety recall campaigns for that make, model and year. Checks the North American check digit. Recalls are by model and year, so they show what may apply; whether a specific car was repaired needs the manufacturer or nhtsa.gov/recalls.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "vin": {
+            "type": "string",
+            "description": "17-character VIN."
+          },
+          "include_recalls": {
+            "type": "boolean",
+            "description": "Default true."
+          }
+        },
+        "required": [
+          "vin"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "fda_recalls",
+      "description": "Searches FDA recall enforcement reports via the official openFDA API by product keyword and/or recalling company, for food, drugs or medical devices. Returns the most recent matches with classification (Class I is the most serious), status, reason, product, distribution and dates. Covers recalls FDA has classified; very new recalls can take a few weeks to appear. Reference information, not medical advice.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Product keyword, e.g. 'peanut butter' or 'insulin pump'."
+          },
+          "company": {
+            "type": "string",
+            "description": "Optional recalling firm, e.g. 'Kraft'."
+          },
+          "category": {
+            "type": "string",
+            "description": "'food' (default), 'drug' or 'device'."
+          },
+          "since": {
+            "type": "string",
+            "description": "Optional YYYY-MM-DD; only recalls reported on or after this date."
+          },
+          "limit": {
+            "type": "number",
+            "description": "1–25, default 10."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "hazard_alerts",
+      "description": "For a latitude and longitude, lists recent earthquakes nearby from the USGS (magnitude, place, time, depth, tsunami flag) and, for US locations, active National Weather Service alerts (event, severity, urgency, area, timing, instructions). Defaults: 250 km radius, last 7 days, magnitude 2.5+. For emergencies follow local officials; this is a summary of official feeds.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "description": "Decimal degrees, e.g. 34.05."
+          },
+          "longitude": {
+            "type": "number",
+            "description": "Decimal degrees, e.g. -118.25."
+          },
+          "radius_km": {
+            "type": "number",
+            "description": "Earthquake search radius, 10–1000 (default 250)."
+          },
+          "days": {
+            "type": "number",
+            "description": "Earthquake lookback, 1–30 days (default 7)."
+          },
+          "min_magnitude": {
+            "type": "number",
+            "description": "Minimum magnitude, 0–9 (default 2.5)."
+          }
+        },
+        "required": [
+          "latitude",
+          "longitude"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "us_federal_holidays",
+      "description": "Lists US federal holidays for a year (5 U.S.C. 6103) with the date federal employees observe them when they fall on a weekend (OPM rule: Saturday → Friday, Sunday → Monday), plus common non-holiday observances (Mother's Day, daylight saving changes, Election Day and others). With a date, says whether it's a federal holiday (or observed one) and which is next. Computed from the statutory rules.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "number",
+            "description": "Year, 1971–2100 (default: the current year)."
+          },
+          "date": {
+            "type": "string",
+            "description": "Optional YYYY-MM-DD to check."
+          },
+          "include_observances": {
+            "type": "boolean",
+            "description": "Include non-holiday observances (default true)."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "isbn_lookup",
+      "description": "Validates an ISBN-10 or ISBN-13 (check digit), converts between the two forms, and looks up the book in Open Library: title, authors, publisher, publication date, page count, subjects, cover image and Open Library link. Returns found: false when Open Library has no record.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "isbn": {
+            "type": "string",
+            "description": "ISBN-10 or ISBN-13, e.g. '978-0-14-143951-8'."
+          }
+        },
+        "required": [
+          "isbn"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "airport_lookup",
+      "description": "Looks up an airport by IATA (3-letter) or ICAO (4-letter) code: name, city, country, region, coordinates, elevation, type and whether it has scheduled service. Or searches by city or airport name. Given two codes, also returns the great-circle distance in km, miles and nautical miles. Covers about 8,800 airports with IATA codes, from OurAirports open data.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "IATA or ICAO code, e.g. 'LAX' or 'KLAX'."
+          },
+          "to": {
+            "type": "string",
+            "description": "Optional second code for the distance between them."
+          },
+          "search": {
+            "type": "string",
+            "description": "Alternatively, a city or airport name to search, e.g. 'Lisbon'."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "country_facts",
+      "description": "Facts for a country by name or ISO code (alpha-2 or alpha-3): official name, capital, region, currencies (code, name, symbol), international calling codes, languages, internet domain, landlocked, neighbouring countries, area, flag emoji, independence and UN membership. 250 countries and territories. Driving side and plug types aren't included.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string",
+            "description": "Country name or ISO code, e.g. 'Japan', 'JP' or 'JPN'."
+          }
+        },
+        "required": [
+          "country"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "validate_barcode",
+      "description": "Checks the GS1 check digit of a GTIN-8 (EAN-8), GTIN-12 (UPC-A), GTIN-13 (EAN-13) or GTIN-14, returns the 14-digit form, and flags special prefix ranges (in-store codes, ISBN/ISSN, coupons). Set compute_check_digit to get the missing last digit for a number without one. Doesn't identify the product or company: GS1's registry isn't open.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Barcode digits, e.g. '4006381333931'."
+          },
+          "compute_check_digit": {
+            "type": "boolean",
+            "description": "Treat the input as missing its check digit and compute it."
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "sunrise_sunset",
+      "description": "Computes sunrise, sunset, solar noon, day length and civil, nautical and astronomical twilight for a latitude, longitude and date, using NOAA's solar equations, with times in UTC and an optional IANA time zone. Reports polar day or night where the sun doesn't rise or set.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "description": "Latitude in degrees, -90 to 90 (north positive)."
+          },
+          "longitude": {
+            "type": "number",
+            "description": "Longitude in degrees, -180 to 180 (east positive)."
+          },
+          "date": {
+            "type": "string",
+            "description": "YYYY-MM-DD (default today, UTC)."
+          },
+          "time_zone": {
+            "type": "string",
+            "description": "IANA time zone for local times, e.g. 'Europe/London' (default UTC)."
+          }
+        },
+        "required": [
+          "latitude",
+          "longitude"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "distance_bearing",
+      "description": "Great-circle distance between two points given as coordinates ('lat,lon') or airport codes (IATA/ICAO), in kilometres, miles and nautical miles, with the initial and final compass bearing, the midpoint, and a rough flight time at 800 km/h. Straight-line distance, not road or flight-route distance.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "Start: 'lat,lon' (e.g. '51.5074,-0.1278') or an airport code (e.g. 'LHR')."
+          },
+          "to": {
+            "type": "string",
+            "description": "End: 'lat,lon' or an airport code."
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "locale_code_lookup",
+      "description": "Looks up ISO codes using Unicode CLDR data: language tags (fr, pt-BR, zh-Hant), country/region codes (DE, 419), scripts (Cyrl) and currencies (JPY). Returns the name in any display language, validity, canonical form, and for languages the native name and likely script and region. Can also search by English name to find a code.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "codes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 25,
+            "description": "Codes to look up, e.g. ['pt-BR', 'DE', 'Cyrl', 'JPY']."
+          },
+          "kind": {
+            "type": "string",
+            "description": "Optional: language, region, script or currency (default: guessed from each code's shape)."
+          },
+          "display_language": {
+            "type": "string",
+            "description": "Language for the names, e.g. 'de' (default 'en')."
+          },
+          "search": {
+            "type": "string",
+            "description": "Find codes by English name instead, e.g. 'Portug'."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "us_weather_forecast",
+      "description": "Gets the official National Weather Service forecast for a US location (coordinates or a US airport code): up to 7 days of day and night periods with temperature, precipitation chance, wind and a summary, or hourly periods. Covers the US and its territories only; returns a clear error elsewhere.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "description": "Latitude (use with longitude)."
+          },
+          "longitude": {
+            "type": "number",
+            "description": "Longitude, negative for the western hemisphere."
+          },
+          "airport": {
+            "type": "string",
+            "description": "Or a US airport code, e.g. 'DEN' or 'KDEN'."
+          },
+          "hourly": {
+            "type": "boolean",
+            "description": "Hourly periods (next 24) instead of 12-hour periods (default false)."
+          },
+          "unit": {
+            "type": "string",
+            "description": "'F' (default) or 'C'."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "moon_phase",
+      "description": "Gives the Moon's phase for a date (or now): its name, how much of it is lit, its age in days since the last new moon, and whether it is waxing or waning, plus the exact times of the next principal phases (new moon, first quarter, full moon, last quarter) in UTC and a time zone. Computed with Meeus's algorithms; phase times are accurate to a few minutes. Years 1900–2100.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "A date (e.g. '2026-12-24', read as noon in time_zone), a date-time, or 'now' (default)."
+          },
+          "time_zone": {
+            "type": "string",
+            "description": "IANA time zone for the date and for listing phase times, e.g. 'Europe/London'. Default UTC."
+          },
+          "count": {
+            "type": "number",
+            "description": "How many upcoming principal phases to list (default 4, up to 16)."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "nato_morse_converter",
+      "description": "Spells text in the NATO/ICAO phonetic alphabet (Alfa, Bravo, Charlie…) or converts it to International Morse code, and decodes both back to text. With to='auto' (default), Morse input (dots, dashes, / between words) is decoded, NATO words are decoded, and other text is spelled in NATO. Accented letters are folded (é → E). Fixed ITU-R M.1677-1 and ICAO tables.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "Text to convert, Morse code ('... --- ...'), or NATO words ('Sierra Oscar Sierra')."
+          },
+          "to": {
+            "type": "string",
+            "description": "'nato', 'morse', 'text' (decode), or 'auto' (default)."
+          },
+          "icao_digits": {
+            "type": "boolean",
+            "description": "Spell digits the ICAO radio way (Tree, Fower, Fife, Niner) instead of Three, Four, Five, Nine."
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "age_calculator",
+      "description": "Works out an exact age from a date of birth: years, months and days, plus total months, weeks and days lived, the day of the week someone was born, and the date of and days until the next birthday (and the age then). Age is as of today in a time zone, or any other date. People born on 29 February have birthdays on 28 February in common years here.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "birth_date": {
+            "type": "string",
+            "description": "Date of birth, YYYY-MM-DD."
+          },
+          "as_of": {
+            "type": "string",
+            "description": "Date to measure the age at, YYYY-MM-DD (default: today)."
+          },
+          "time_zone": {
+            "type": "string",
+            "description": "IANA time zone that decides what 'today' is (default UTC)."
+          }
+        },
+        "required": [
+          "birth_date"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dst_dates",
+      "description": "Lists when the clocks change in a time zone during a year: the exact instant in UTC and local time before and after, whether clocks go forward or back and by how much, and the offsets and zone names (e.g. EST/EDT). Says whether the zone uses daylight saving time at all, and the next change from now. From the IANA time zone database.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "time_zone": {
+            "type": "string",
+            "description": "IANA time zone, e.g. 'America/New_York' or 'Europe/London'."
+          },
+          "year": {
+            "type": "number",
+            "description": "Year, 1970–2100 (default: this year)."
+          }
+        },
+        "required": [
+          "time_zone"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "time_in_city",
+      "description": "Gives the current local time, date, weekday, UTC offset, zone abbreviation and whether daylight saving time is in effect for a city (e.g. Tokyo, Mumbai, San Francisco) or an IANA time zone, matched from the zone names in the runtime's IANA data plus common city names. Optionally compares with other places and gives the hour difference.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "place": {
+            "type": "string",
+            "description": "City or IANA time zone, e.g. 'Tokyo', 'Mumbai' or 'Europe/Paris'."
+          },
+          "compare": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "description": "Other places to show alongside, e.g. ['London', 'New York']."
+          }
+        },
+        "required": [
+          "place"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "paper_size",
+      "description": "Looks up paper sizes: ISO A, B and C series (A0–A10, B0–B10, C0–C10), DL, JIS B4/B5, US Letter, Legal, Tabloid, Executive, ANSI A–E, Architectural A–E, envelopes and photo sizes. Gives millimetres, centimetres, inches, PostScript points and pixels at a DPI. Or give dimensions (e.g. '210x297mm') to identify the size, or a group ('ISO A', 'US') to list it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "size": {
+            "type": "string",
+            "description": "A size name ('A4', 'Letter', 'B5'), dimensions ('8.5x11 in', '210x297mm') or a group ('ISO A', 'US', 'ANSI')."
+          },
+          "dpi": {
+            "type": "number",
+            "description": "Pixel density for the pixel size (default 300)."
+          }
+        },
+        "required": [
+          "size"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "zodiac_sign",
+      "description": "From a birth date, gives the Western sun sign (conventional tropical date ranges, with a note when the date is on a cusp) with its symbol and element, and the Chinese zodiac animal, element and yin/yang, using the lunar new year date for that year (computed astronomically) so January and February birthdays get the right animal. Years 1950–2050.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "birth_date": {
+            "type": "string",
+            "description": "Date of birth, YYYY-MM-DD."
+          }
+        },
+        "required": [
+          "birth_date"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "locale_number_format",
+      "description": "Shows how a number, a currency amount, a percentage and a date are written in one or more locales (en-US 1,234.50 vs de-DE 1.234,50 vs fr-FR 1 234,50), with the decimal and grouping separators, the currency symbol and its position, decimals for the currency, compact form and the numbering system, from CLDR data.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number",
+            "description": "The number to format, e.g. 1234.5."
+          },
+          "locales": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "description": "BCP 47 locale tags, e.g. ['en-US', 'de-DE', 'ja-JP']."
+          },
+          "currency": {
+            "type": "string",
+            "description": "Optional ISO 4217 currency code, e.g. EUR."
+          },
+          "date": {
+            "type": "string",
+            "description": "Optional date to format, YYYY-MM-DD (default today)."
+          }
+        },
+        "required": [
+          "value",
+          "locales"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calendar_converter",
+      "description": "Converts a Gregorian date into other calendars: Islamic (Hijri, Umm al-Qura), Hebrew, Chinese (with the year's stem-branch name and zodiac animal), Persian (Solar Hijri), Japanese imperial era, Thai Buddhist, Indian national (Saka), Ethiopian, Coptic and Republic of China, each in English and in its own script, from CLDR/ICU data.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "Gregorian date, YYYY-MM-DD (default today)."
+          },
+          "calendars": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional subset: islamic-umalqura, hebrew, chinese, persian, japanese, buddhist, indian, ethiopic, coptic, roc."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "equinox_solstice",
+      "description": "Gives the exact times of the March and September equinoxes and the June and December solstices for a year, in UTC and a time zone, with which astronomical season each starts in the Northern and Southern Hemispheres and how long each season lasts. Computed with Meeus's algorithms (about a minute's accuracy), 1900–2100.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "number",
+            "description": "Year, 1900–2100 (default this year)."
+          },
+          "time_zone": {
+            "type": "string",
+            "description": "IANA time zone for local times (default UTC)."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "golden_hour",
+      "description": "Gives the morning and evening golden hour (Sun between −4° and 6° elevation: warm, soft light) and blue hour (Sun between −6° and −4°: deep blue sky) for a place and date, in local time with durations. Give latitude and longitude, or a city for its time zone. Computed with NOAA's solar equations.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "description": "Latitude in degrees, e.g. 48.8584."
+          },
+          "longitude": {
+            "type": "number",
+            "description": "Longitude in degrees, e.g. 2.2945."
+          },
+          "date": {
+            "type": "string",
+            "description": "YYYY-MM-DD (default today)."
+          },
+          "time_zone": {
+            "type": "string",
+            "description": "IANA time zone or a city name for local times (default UTC)."
+          }
+        },
+        "required": [
+          "latitude",
+          "longitude"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "number_to_words",
+      "description": "Writes a number in English words (US or UK style: “one hundred twenty-three” or “one hundred and twenty-three”), including decimals and negatives, as an ordinal (“twenty-first”), or as a cheque amount (“One thousand two hundred thirty-four and 56/100 dollars”, or in full words with cents) for USD, EUR, GBP and other currencies. Integers up to just under 10^27.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "string",
+            "description": "The number, e.g. '1234.56' or '-42' (a string keeps large values exact)."
+          },
+          "style": {
+            "type": "string",
+            "description": "words (default), ordinal, cheque or currency (full words for both parts)."
+          },
+          "variant": {
+            "type": "string",
+            "description": "'us' (default) or 'uk' (adds “and”)."
+          },
+          "currency": {
+            "type": "string",
+            "description": "For cheque and currency styles: USD (default), EUR, GBP, CAD, AUD, NZD, INR or ZAR."
+          }
+        },
+        "required": [
+          "number"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "com.getalomo/lookups",
+    "version": "0.132.0",
+    "remoteUrl": "https://getalomo.com/mcp/lookups",
+    "publishedAt": "2026-12-09T19:23:01.097412Z",
+    "fetchedAt": "2026-12-10T16:40:53.980Z",
+    "toolsSha256": "002cb33a5f7844e8ca21e290e6d176fa6f827098471d96b4506da5f2d4156282"
+  }
+}

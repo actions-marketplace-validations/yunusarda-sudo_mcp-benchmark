@@ -8,7 +8,7 @@
   "tools": [
     {
       "name": "issue_invoice",
-      "description": "Issue a Brazilian fiscal document: NFS-e or NF-e.\n\nThis produces a legal fiscal document. Confirm the data with the\nuser before calling when you inferred any field.\n\nSend unit_price with quantity when the user quotes a price per\nunit, amount when they quote the line; both must agree.\n\nnfse is a service invoice, one line per document (more is 422\nNFSE_SINGLE_ITEM): the address is optional and service_code (LC\n116/2003 item.subitem) falls back to the company's fiscal\nprofile. The nfse group fills the DPS (competence, ISS, federal\ntaxes, deductions, substitution and the rest) with only what the\nuser gave, never a guess. nbs is confirmed with the user:\nsuggest_nbs lists the candidates. An MEI cannot send what the\nnfse group's description lists as refused for it. nfe is for goods, and the SEFAZ rejects\na partial one: ncm and cfop on every item and the full\nrecipient_address. Call validate_invoice_payload first when any of\nthat was inferred.\n\nA complementary, adjustment or return NF-e sets purpose and names\nthe original in referenced_keys; a return the company receives\nback sets direction in. An export has recipient_address state EX\nwith country_code, the export group, and foreign_id for a passport.\n\nLook the recipient up with list_clients and pass its id as\nclient_id. A new recipient is saved as a client after issuance.\n\nPass idempotency_key, one per business event, when a retry is\npossible: the same key and payload replays the first answer.\nWithout one, a retry after a lost response issues again, burning\nanother credit and number that only a cancellation within its\ndeadline undoes. Nothing generates the key for you.\n\nTell the user each of the result's warnings\n(MEI_ACTIVITY_NOT_ALLOWED, ACTIVITY_NOT_REGISTERED,\nMEI_NO_ICMS_ACTIVITY, APPROXIMATE_TAXES_MISSING, IBS_CBS_RECOMMENDED\nand the other *_RECOMMENDED). block_activity_mismatch makes the first two\na 422, nothing sent.\n\nBefore a company's first document, get_company_readiness says\nwhether it can issue at all.\n",
+      "description": "Issue a Brazilian fiscal document: NFS-e or NF-e.\n\nThis produces a legal fiscal document. Confirm the data with the\nuser before calling when you inferred any field.\n\nSend unit_price with quantity when the user quotes a price per\nunit, amount when they quote the line; both must agree.\n\nnfse is a service invoice, one line per document (more is 422\nNFSE_SINGLE_ITEM): the address is optional and service_code (LC\n116/2003 item.subitem) falls back to the company's fiscal\nprofile. The nfse group fills the DPS (competence, ISS, federal\ntaxes, deductions, substitution and the rest) with only what the\nuser gave, never a guess. nbs is confirmed with the user:\nsuggest_nbs lists the candidates. An MEI cannot send what the\nnfse group's description lists as refused for it. nfe is for goods, and the SEFAZ rejects\na partial one: ncm and cfop on every item and the full\nrecipient_address. Call validate_invoice_payload first when any of\nthat was inferred.\n\nA complementary, adjustment or return NF-e sets purpose and names\nthe original in referenced_keys; a return the company receives\nback sets direction in. An export has recipient_address state EX\nwith country_code, the export group, and foreign_id for a passport.\n\nLook the recipient up with list_clients and pass its id as\nclient_id. A new recipient is saved as a client after issuance.\nNever ask the user for a CPF: a person is invoiced only through a\nclient already saved in the dashboard.\n\nPass idempotency_key, one per business event, when a retry is\npossible: the same key and payload replays the first answer.\nWithout one, a retry after a lost response issues again, burning\nanother credit and number that only a cancellation within its\ndeadline undoes. Nothing generates the key for you.\n\nTell the user each of the result's warnings\n(MEI_ACTIVITY_NOT_ALLOWED, ACTIVITY_NOT_REGISTERED,\nMEI_NO_ICMS_ACTIVITY, APPROXIMATE_TAXES_MISSING, IBS_CBS_RECOMMENDED\nand the other *_RECOMMENDED). block_activity_mismatch makes the first two\na 422, nothing sent.\n\nBefore a company's first document, get_company_readiness says\nwhether it can issue at all.\n",
       "inputSchema": {
         "properties": {
           "document_type": {
@@ -261,7 +261,7 @@
                   ]
                 },
                 "ibs_cbs": {
-                  "description": "IBS/CBS: cst (3 digits), classification (cClassTrib, 6). nfe: rate_state, rate_city, rate_federal; base, reduction_ibs, reduction_cbs when they apply. nfse: operation_indicator (cIndOp, 6 digits), personal_use, government, referenced_nfse, recipient, real_estate, movable_goods, regular_taxation, deferral, presumed_credit. Full shape in the stackin://schemas/invoice-item resource.",
+                  "description": "IBS/CBS: cst (3 digits), classification (cClassTrib, 6). nfe: rate_state, rate_city, rate_federal; base, reduction_ibs, reduction_cbs when they apply. nfse: operation_indicator (cIndOp, 6 digits), personal_use, government, referenced_nfse, recipient, real_estate, movable_goods, regular_taxation, deferral, presumed_credit, condominium (cTribNac 99.05, homologation only). nfe also: simples_national {cbs_rate, ibs_rate}. The values come from the user, nothing inferred. Full shape in the stackin://schemas/invoice-item resource.",
                   "type": "object"
                 },
                 "extra_groups": {
@@ -352,6 +352,31 @@
                     "string",
                     "null"
                   ]
+                },
+                "simples_activity": {
+                  "description": "nfe, cAtivSN: 01, 02, 03, 04 or 90. From the user, nothing inferred.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "net_unit_price": {
+                  "description": "nfe, without taxes; send both. From the user, nothing inferred.",
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "net_amount": {
+                  "description": "nfe, without taxes; send both. From the user, nothing inferred.",
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "referenced_document": {
+                  "description": "nfe: {access_key, item_number} of the document item this line refers to. From the user, nothing inferred. Shape in stackin://schemas/invoice-item.",
+                  "type": "object"
                 }
               },
               "type": "object"
@@ -366,7 +391,7 @@
           },
           "tax_id": {
             "default": "",
-            "description": "Recipient's CPF or CNPJ. Required unless client_id is sent.",
+            "description": "Recipient company's CNPJ. Required unless client_id is sent or the buyer is abroad. A person goes by client_id.",
             "maxLength": 18,
             "type": "string"
           },
@@ -647,7 +672,7 @@
           },
           "nfse": {
             "default": null,
-            "description": "nfse only, all optional: competence_date, service_city_code, service_country_code, approximate_taxes, iss, federal, deductions, substitution, construction, event, references, provider (caepf, phone, email), recipient_caepf, intermediary, foreign_trade. An MEI cannot send federal, deductions, iss.rate, iss.municipal_benefit, approximate_taxes.simples_percent or an item's municipal_service_code: 422 *_NOT_FOR_MEI. Full shape in the stackin://schemas/nfse resource.",
+            "description": "nfse only, all optional: competence_date, service_city_code, service_country_code, approximate_taxes, iss, federal, deductions, substitution, construction, event, references, provider (caepf, phone, email), recipient_caepf, intermediary, foreign_trade (its invoice_number, invoice_amount, import_duimp, export_due and exchange_contract, deductions.foreign_trade_adjustment: homologation only). An MEI cannot send federal, deductions, iss.rate, iss.municipal_benefit, approximate_taxes.simples_percent or an item's municipal_service_code: 422 *_NOT_FOR_MEI. Full shape in the stackin://schemas/nfse resource.",
             "type": [
               "object",
               "null"
@@ -815,6 +840,52 @@
             "default": null,
             "description": "nfe, optional. Change given back (vTroco), BRL."
           },
+          "supply_place_indicator": {
+            "default": null,
+            "description": "nfe, cIndOp, 6 digits. 010104 and 010105 are refused. From the user, nothing inferred.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "advance_payment_keys": {
+            "default": null,
+            "description": "nfe, 1 to 99 keys of the model 55 NF-e that billed the advance payments. From the user, nothing inferred.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "issuer_ibs_cbs_regime": {
+            "default": null,
+            "description": "nfe, tpRegimeIBSCBS 1 to 4: 1 only CRT 1 or 2, 2 to 4 only CRT 3. Production: from 2026-12-14. From the user, nothing inferred.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "issuer_suframa_registration": {
+            "default": null,
+            "description": "nfe, the issuer's SUFRAMA registration, 8 or 9 digits. From the user, nothing inferred.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "payment_links": {
+            "default": null,
+            "description": "nfe, 1 to 99 {transaction_id, method (2 digits), receiver_tax_id (CNPJ), psp_tax_id_root (8)}. Production: from 2026-12-14. From the user, nothing inferred.",
+            "items": {
+              "type": "object"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
           "idempotency_key": {
             "anyOf": [
               {
@@ -856,7 +927,7 @@
               }
             ],
             "default": null,
-            "description": "CNPJ or CPF of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
+            "description": "CNPJ of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
           }
         },
         "required": [
@@ -929,7 +1000,7 @@
               }
             ],
             "default": null,
-            "description": "CNPJ or CPF of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
+            "description": "CNPJ of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
           }
         },
         "required": [
@@ -1002,7 +1073,7 @@
               }
             ],
             "default": null,
-            "description": "CNPJ or CPF of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
+            "description": "CNPJ of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
           }
         },
         "required": [
@@ -1056,7 +1127,60 @@
               }
             ],
             "default": null,
-            "description": "CNPJ or CPF of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
+            "description": "CNPJ of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
+          }
+        },
+        "required": [
+          "access_key",
+          "document_type"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_invoice_xml",
+      "description": "The authorized XML of a document this company issued: the legal\ndocument. Above 500 KB it is not inlined. Read-only.",
+      "inputSchema": {
+        "properties": {
+          "access_key": {
+            "description": "The access key (chave de acesso) the authorizer assigned, as issue_invoice and list_invoices return it. An NF-e key has 44 characters; the issuer's CNPJ inside it may carry letters since July 2026, so copy it exactly.",
+            "type": "string"
+          },
+          "document_type": {
+            "description": "nfse for a service invoice, nfe for goods.",
+            "enum": [
+              "nfse",
+              "nfe"
+            ],
+            "type": "string"
+          },
+          "company_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "UUID of the company acted for. Omit for a single company; else see list_authorized_companies. Send one, never both."
+          },
+          "company_tax_id": {
+            "anyOf": [
+              {
+                "maxLength": 18,
+                "minLength": 11,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "CNPJ of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
           }
         },
         "required": [
@@ -1116,7 +1240,7 @@
               }
             ],
             "default": null,
-            "description": "CNPJ or CPF of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
+            "description": "CNPJ of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
           }
         },
         "required": [
@@ -1166,7 +1290,7 @@
               }
             ],
             "default": null,
-            "description": "CNPJ or CPF of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
+            "description": "CNPJ of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
           }
         },
         "required": [
@@ -1227,7 +1351,7 @@
               }
             ],
             "default": null,
-            "description": "CNPJ or CPF of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
+            "description": "CNPJ of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
           }
         },
         "required": [
@@ -1327,7 +1451,7 @@
               }
             ],
             "default": null,
-            "description": "CNPJ or CPF of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
+            "description": "CNPJ of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
           }
         },
         "type": "object"
@@ -1368,7 +1492,7 @@
               }
             ],
             "default": null,
-            "description": "CNPJ or CPF of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
+            "description": "CNPJ of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
           }
         },
         "required": [
@@ -1415,7 +1539,7 @@
               }
             ],
             "default": null,
-            "description": "CNPJ or CPF of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
+            "description": "CNPJ of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
           }
         },
         "type": "object"
@@ -1465,7 +1589,7 @@
               }
             ],
             "default": null,
-            "description": "CNPJ or CPF of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
+            "description": "CNPJ of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
           }
         },
         "type": "object"
@@ -1783,6 +1907,73 @@
             "default": null,
             "description": "As in issue_invoice."
           },
+          "supply_place_indicator": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "As in issue_invoice."
+          },
+          "advance_payment_keys": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "As in issue_invoice."
+          },
+          "issuer_ibs_cbs_regime": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "As in issue_invoice."
+          },
+          "issuer_suframa_registration": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "As in issue_invoice."
+          },
+          "payment_links": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "As in issue_invoice."
+          },
           "company_id": {
             "anyOf": [
               {
@@ -1809,7 +2000,7 @@
               }
             ],
             "default": null,
-            "description": "CNPJ or CPF of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
+            "description": "CNPJ of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
           }
         },
         "required": [
@@ -1863,7 +2054,7 @@
               }
             ],
             "default": null,
-            "description": "CNPJ or CPF of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
+            "description": "CNPJ of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
           }
         },
         "type": "object"
@@ -1900,7 +2091,7 @@
               }
             ],
             "default": null,
-            "description": "CNPJ or CPF of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
+            "description": "CNPJ of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
           }
         },
         "type": "object"
@@ -1963,7 +2154,7 @@
               }
             ],
             "default": null,
-            "description": "CNPJ or CPF of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
+            "description": "CNPJ of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
           }
         },
         "required": [
@@ -2008,11 +2199,86 @@
               }
             ],
             "default": null,
-            "description": "CNPJ or CPF of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
+            "description": "CNPJ of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
           }
         },
         "required": [
           "access_key"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_received_invoice",
+      "description": "Read what suppliers issued against this company. detail works\non a summary too, long lists cut to 20 rows. pdf needs the full\ndocument (404 before it arrives; 402 when the account has nothing\nleft to pay for it) and is not inlined above 2 MB. Read-only.",
+      "inputSchema": {
+        "properties": {
+          "view": {
+            "description": "stats: counts, amount, suppliers and pending answers. detail: one document, its XML data and events. pdf: its DANFE, base64.",
+            "enum": [
+              "stats",
+              "detail",
+              "pdf"
+            ],
+            "type": "string"
+          },
+          "received_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The id list_received_invoices returns. Needed by detail and pdf."
+          },
+          "days": {
+            "anyOf": [
+              {
+                "maximum": 365,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "stats window; 30 if unset."
+          },
+          "company_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "UUID of the company acted for. Omit for a single company; else see list_authorized_companies. Send one, never both."
+          },
+          "company_tax_id": {
+            "anyOf": [
+              {
+                "maxLength": 18,
+                "minLength": 11,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "CNPJ of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
+          }
+        },
+        "required": [
+          "view"
         ],
         "type": "object"
       }
@@ -2116,11 +2382,11 @@
     },
     {
       "name": "lookup_taxpayer",
-      "description": "Look up one taxpayer by exact tax id, to confirm who it is.\n\nUse it to check a recipient's name before issuing against them.\nIt takes the id exactly — punctuation is fine, but there is no\nsearch by name, by prefix or by state, and there will not be:\nthe registry holds the names and addresses of real people.\n\nA 404 does not mean the company does not exist. The registry\nreloads monthly from the RFB's dump, so a recently registered\nCNPJ is simply not in it yet. Say that to the user rather than\nreporting the tax id as invalid, and never turn a 404 here into\na validation rule.\n",
+      "description": "Look up one company by exact CNPJ, to confirm who it is.\n\nUse it to check a recipient's name before issuing against them.\nIt takes the id exactly — punctuation is fine, but there is no\nsearch by name, by prefix or by state, and there will not be:\nthe registry holds the names and addresses of real people.\n\nA 404 does not mean the company does not exist. The registry\nreloads monthly from the RFB's dump, so a recently registered\nCNPJ is simply not in it yet. Say that to the user rather than\nreporting the tax id as invalid, and never turn a 404 here into\na validation rule.\n",
       "inputSchema": {
         "properties": {
           "tax_id": {
-            "description": "The exact tax id. A CNPJ is 14 characters and may carry letters in its first 12 since July 2026 (e.g. 12ABC34501DE35); a CPF is 11 digits. Punctuation is fine.",
+            "description": "The exact CNPJ: 14 characters, which may carry letters in its first 12 since July 2026 (e.g. 12ABC34501DE35). Punctuation is fine.",
             "type": "string"
           },
           "country": {
@@ -2348,8 +2614,43 @@
       }
     },
     {
+      "name": "get_reference_data",
+      "description": "Published reference data, not the company's own. Read-only.",
+      "inputSchema": {
+        "properties": {
+          "data": {
+            "description": "countries: where Stackin issues. subdivisions: states of a country. fiscal_fields: the company fields of a country. item_fields: the per-item fields of a document type. postal_code: street and city of a CEP.",
+            "enum": [
+              "countries",
+              "subdivisions",
+              "fiscal_fields",
+              "item_fields",
+              "postal_code"
+            ],
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "subdivisions, fiscal_fields: country code (BR). item_fields: nfe or nfse. postal_code: the CEP."
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "list_authorized_companies",
-      "description": "List the companies this connection may act for, and what it may\ndo on each.\n\nCall it before acting when the user has more than one company, or\nwhen a tool answered that it needs a company. Each row carries the\ncompany_id (UUID) and tax_id (CNPJ or CPF) the other tools accept as\ncompany_id or company_tax_id, and the permissions granted there.\n\nOne connection may cover several companies; when it covers only\none, the other tools need no company at all. Read-only.\n",
+      "description": "List the companies this connection may act for, and what it may\ndo on each.\n\nCall it before acting when the user has more than one company, or\nwhen a tool answered that it needs a company. Each row carries the\ncompany_id (UUID) and tax_id (CNPJ) the other tools accept as\ncompany_id or company_tax_id, and the permissions granted there.\n\nOne connection may cover several companies; when it covers only\none, the other tools need no company at all. An empty list means\nthe connection has no company yet. Read-only.\n",
       "inputSchema": {
         "properties": {},
         "type": "object"
@@ -2386,7 +2687,7 @@
               }
             ],
             "default": null,
-            "description": "CNPJ or CPF of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
+            "description": "CNPJ of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
           }
         },
         "type": "object"
@@ -2423,7 +2724,7 @@
               }
             ],
             "default": null,
-            "description": "CNPJ or CPF of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
+            "description": "CNPJ of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
           }
         },
         "type": "object"
@@ -2750,9 +3051,82 @@
               }
             ],
             "default": null,
-            "description": "CNPJ or CPF of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
+            "description": "CNPJ of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
           }
         },
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_company_info",
+      "description": "Read the company's NFS-e profile, numbering counters or\nconnected apps. Read-only.",
+      "inputSchema": {
+        "properties": {
+          "view": {
+            "description": "nfse_profile: the NFS-e fields and settings the company may fill. document_counters: the next number per type and serie. connected_apps: apps authorized on the company.",
+            "enum": [
+              "nfse_profile",
+              "document_counters",
+              "connected_apps"
+            ],
+            "type": "string"
+          },
+          "service_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "nfse_profile only: 1.07, 01.07.02 or 010702. The company's own if unset."
+          },
+          "competence_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "nfse_profile only: YYYY-MM-DD. Today if unset."
+          },
+          "company_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "UUID of the company acted for. Omit for a single company; else see list_authorized_companies. Send one, never both."
+          },
+          "company_tax_id": {
+            "anyOf": [
+              {
+                "maxLength": 18,
+                "minLength": 11,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "CNPJ of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
+          }
+        },
+        "required": [
+          "view"
+        ],
         "type": "object"
       }
     },
@@ -2772,7 +3146,7 @@
               }
             ],
             "default": null,
-            "description": "Part of the name, or the CPF/CNPJ with or without punctuation."
+            "description": "Part of the name, or the CNPJ with or without punctuation."
           },
           "inactive": {
             "default": false,
@@ -2856,7 +3230,7 @@
               }
             ],
             "default": null,
-            "description": "CNPJ or CPF of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
+            "description": "CNPJ of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
           }
         },
         "type": "object"
@@ -2897,7 +3271,7 @@
               }
             ],
             "default": null,
-            "description": "CNPJ or CPF of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
+            "description": "CNPJ of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
           }
         },
         "required": [
@@ -2908,7 +3282,7 @@
     },
     {
       "name": "save_client",
-      "description": "Save a client in the company's registry, or update a saved one.\n\nIt records a recipient for later issuances; it issues nothing.\nA document already saved is refused with the existing client's\nid — call get_client or pass that id here to update it instead.\nConfirm the data with the user when any of it was inferred.\n",
+      "description": "Save a client in the company's registry, or update a saved one.\n\nIt records a recipient for later issuances; it issues nothing.\nA document already saved is refused with the existing client's\nid — call get_client or pass that id here to update it instead.\nConfirm the data with the user when any of it was inferred.\nNever ask the user for a CPF: a person is saved in the dashboard.\n",
       "inputSchema": {
         "properties": {
           "name": {
@@ -2927,7 +3301,7 @@
               }
             ],
             "default": null,
-            "description": "CPF or CNPJ. Required, except for a buyer abroad (address.state EX)."
+            "description": "The company's CNPJ. Required, except for a buyer abroad (address.state EX). A person is saved in the dashboard, not here."
           },
           "client_id": {
             "anyOf": [
@@ -3161,7 +3535,7 @@
               }
             ],
             "default": null,
-            "description": "CNPJ or CPF of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
+            "description": "CNPJ of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
           }
         },
         "required": [
@@ -3205,7 +3579,7 @@
               }
             ],
             "default": null,
-            "description": "CNPJ or CPF of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
+            "description": "CNPJ of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
           }
         },
         "required": [
@@ -3249,7 +3623,7 @@
               }
             ],
             "default": null,
-            "description": "CNPJ or CPF of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
+            "description": "CNPJ of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
           }
         },
         "required": [
@@ -3377,7 +3751,7 @@
               }
             ],
             "default": null,
-            "description": "CNPJ or CPF of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
+            "description": "CNPJ of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
           }
         },
         "type": "object"
@@ -3418,7 +3792,7 @@
               }
             ],
             "default": null,
-            "description": "CNPJ or CPF of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
+            "description": "CNPJ of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
           }
         },
         "required": [
@@ -3768,7 +4142,7 @@
               }
             ],
             "default": null,
-            "description": "CNPJ or CPF of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
+            "description": "CNPJ of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
           }
         },
         "type": "object"
@@ -3809,7 +4183,7 @@
               }
             ],
             "default": null,
-            "description": "CNPJ or CPF of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
+            "description": "CNPJ of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
           }
         },
         "required": [
@@ -3853,7 +4227,7 @@
               }
             ],
             "default": null,
-            "description": "CNPJ or CPF of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
+            "description": "CNPJ of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
           }
         },
         "required": [
@@ -3898,7 +4272,7 @@
               }
             ],
             "default": null,
-            "description": "CNPJ or CPF of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
+            "description": "CNPJ of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
           }
         },
         "required": [
@@ -4052,7 +4426,7 @@
               }
             ],
             "default": null,
-            "description": "CNPJ or CPF of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
+            "description": "CNPJ of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
           }
         },
         "required": [
@@ -4064,7 +4438,7 @@
     },
     {
       "name": "list_webhooks",
-      "description": "List where this company's events are delivered.\n\nOne row per endpoint: its id (what delete_webhook takes), URL,\nevents and whether it is active. Secrets are never returned.\nNeeds webhook:manage. Read-only.\n",
+      "description": "List where this company's events are delivered.\n\nOne row per endpoint: its id (what update_webhook and delete_webhook take), URL,\nevents and whether it is active. Secrets are never returned.\nNeeds webhook:manage. Read-only.\n",
       "inputSchema": {
         "properties": {
           "company_id": {
@@ -4093,7 +4467,7 @@
               }
             ],
             "default": null,
-            "description": "CNPJ or CPF of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
+            "description": "CNPJ of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
           }
         },
         "type": "object"
@@ -4163,12 +4537,74 @@
               }
             ],
             "default": null,
-            "description": "CNPJ or CPF of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
+            "description": "CNPJ of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
           }
         },
         "required": [
           "url",
           "secret"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "update_webhook",
+      "description": "Change which events one endpoint receives.\n\nReplaces the endpoint's events in place and keeps the deliveries\nalready queued, which deleting it and registering it again would\nlose. Confirm the new events with the user first: the list is the\nwhole list, not an addition. An unknown or inactive endpoint is\nrefused (404). Needs webhook:manage.\n",
+      "inputSchema": {
+        "properties": {
+          "webhook_id": {
+            "description": "The endpoint's id, from list_webhooks.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "events": {
+            "description": "The whole list of events to send from now on.",
+            "items": {
+              "enum": [
+                "invoice.authorized",
+                "invoice.rejected",
+                "invoice.cancelled",
+                "invoice.corrected",
+                "received_invoice.stored",
+                "received_invoice.full_document"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "company_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "UUID of the company acted for. Omit for a single company; else see list_authorized_companies. Send one, never both."
+          },
+          "company_tax_id": {
+            "anyOf": [
+              {
+                "maxLength": 18,
+                "minLength": 11,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "CNPJ of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
+          }
+        },
+        "required": [
+          "webhook_id",
+          "events"
         ],
         "type": "object"
       }
@@ -4209,7 +4645,7 @@
               }
             ],
             "default": null,
-            "description": "CNPJ or CPF of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
+            "description": "CNPJ of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
           }
         },
         "required": [
@@ -4262,9 +4698,250 @@
               }
             ],
             "default": null,
-            "description": "CNPJ or CPF of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
+            "description": "CNPJ of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
           }
         },
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_integrations",
+      "description": "Read the integrations connected to the company. Read-only.",
+      "inputSchema": {
+        "properties": {
+          "view": {
+            "description": "list: every integration with order counts. get: one. orders: its orders, a page. data_requests: its personal-data requests.",
+            "enum": [
+              "list",
+              "get",
+              "orders",
+              "data_requests"
+            ],
+            "type": "string"
+          },
+          "integration_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The id list returns. All but list need it."
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "orders only: received, pending_payment, awaiting_manual, pending_fiscal_map, pending_tax_id, pending_address, issuing, authorized, rejected, failed or cancelled."
+          },
+          "page": {
+            "anyOf": [
+              {
+                "maximum": 10000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "orders only."
+          },
+          "per_page": {
+            "anyOf": [
+              {
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "orders only; 20 if unset."
+          },
+          "company_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "UUID of the company acted for. Omit for a single company; else see list_authorized_companies. Send one, never both."
+          },
+          "company_tax_id": {
+            "anyOf": [
+              {
+                "maxLength": 18,
+                "minLength": 11,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "CNPJ of the company acted for, never the recipient or a taxpayer looked up. Omit for a single company; else see list_authorized_companies. Send one, never both."
+          }
+        },
+        "required": [
+          "view"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_account",
+      "description": "Read the user behind this connection. Needs a connected app\nlogin, not an API key. Read-only.",
+      "inputSchema": {
+        "properties": {
+          "view": {
+            "description": "profile: the user's name, e-mail and language. account: the account billed and its balance.",
+            "enum": [
+              "profile",
+              "account"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "view"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_billing",
+      "description": "Read the account's usage, plans and credit. Needs a connected\napp login, not an API key. Read-only.",
+      "inputSchema": {
+        "properties": {
+          "view": {
+            "description": "usage: the plan and its use, account-wide. usage_details: by day, money charged, next renewal. plans: plans the account can switch to. credit_transactions: the credit ledger, a page. credit_packs: packs for sale.",
+            "enum": [
+              "usage",
+              "usage_details",
+              "plans",
+              "credit_transactions",
+              "credit_packs"
+            ],
+            "type": "string"
+          },
+          "limit": {
+            "default": 20,
+            "description": "Rows per page, 1 to 100.",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "description": "Rows to skip, for the next page: offset + limit.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "since": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "credit_transactions: after this moment, with a timezone offset."
+          },
+          "type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "credit_transactions: one kind."
+          },
+          "filter_company_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "credit_transactions: one company's UUID."
+          }
+        },
+        "required": [
+          "view"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "notifications",
+      "description": "The user's notifications. Only the two mark actions write, and\nonly a read flag. Needs a connected app login, not an API key.",
+      "inputSchema": {
+        "properties": {
+          "action": {
+            "description": "list: unread first, with the unread count. mark_read: one, by notification_id. mark_all_read: every open one.",
+            "enum": [
+              "list",
+              "mark_read",
+              "mark_all_read"
+            ],
+            "type": "string"
+          },
+          "notification_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "mark_read only."
+          },
+          "limit": {
+            "default": 20,
+            "description": "Rows per page, 1 to 100.",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "description": "Rows to skip, for the next page: offset + limit.",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "action"
+        ],
         "type": "object"
       }
     }
@@ -4273,10 +4950,10 @@
     "type": "registry",
     "registry": "registry.modelcontextprotocol.io",
     "name": "io.github.stackin-io/stackin",
-    "version": "1.9.0",
+    "version": "1.12.5",
     "remoteUrl": "https://mcp.stackin.io/mcp",
-    "publishedAt": "2026-11-25T15:50:37.571535Z",
-    "fetchedAt": "2026-11-26T10:40:47.803Z",
-    "toolsSha256": "1f6944f20e69421aa0cb0978b3d085478ec8a6a1f1867ac9428b795b7d60f525"
+    "publishedAt": "2026-12-09T20:24:45.384132Z",
+    "fetchedAt": "2026-12-10T16:40:53.980Z",
+    "toolsSha256": "eff8cd82c421b759cf72e78c59b671cb8cd590f2f4932f890b897208e7493071"
   }
 }

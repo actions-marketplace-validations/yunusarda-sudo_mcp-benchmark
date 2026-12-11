@@ -1,0 +1,234 @@
+{
+  "$schema": "../schema.json",
+  "name": "tech.mcpendpoint/intelligence-suite",
+  "title": "MCP Endpoint Intelligence Suite",
+  "category": "Design, UI & 3D Media",
+  "description": "12 x402 Base USDC tools: Social Alpha & WL Scanner, Honeypot Audit, Whale Tracker & Web.",
+  "tools": [
+    {
+      "name": "alpha_scan",
+      "description": "Paid Base USDC tool ($0.020 via x402). Social alpha & whitelist verifier: scans X handles, tweet watchlists, domain RDAP age, GitHub repos, and engagement-farming bait. Returns structured JSON data.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "handles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    },
+    {
+      "name": "sports_odds",
+      "description": "Paid Base USDC tool ($0.015 via x402). Global multi-sport odds & Polymarket discrepancy scanner across all sports and leagues. Returns structured JSON data.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sport": {
+            "type": "string"
+          },
+          "league": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sport"
+        ]
+      }
+    },
+    {
+      "name": "sports_intel",
+      "description": "Paid Base USDC tool ($0.015 via x402). Real-time pre-match injury, weigh-in, lineup, and global wire intel across all sports. Returns structured JSON data.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sport": {
+            "type": "string"
+          },
+          "event": {
+            "type": "string"
+          },
+          "league": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sport",
+          "event"
+        ]
+      }
+    },
+    {
+      "name": "token_check",
+      "description": "Paid Base USDC tool ($0.010 via x402). Base and Solana token DEX liquidity, FDV ratio, pair age, and safety flag scanner. Returns structured JSON data.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "chain": {
+            "type": "string"
+          },
+          "token_address": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "chain",
+          "token_address"
+        ]
+      }
+    },
+    {
+      "name": "ecommerce_track",
+      "description": "Paid Base USDC tool ($0.010 via x402). Universal global & African e-commerce price, currency, and stock extractor. Returns structured JSON data.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ]
+      }
+    },
+    {
+      "name": "url_markdown",
+      "description": "Paid Base USDC tool ($0.005 via x402). Clean, ad-free LLM-ready Markdown extractor for any public URL. Returns structured JSON data.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ]
+      }
+    },
+    {
+      "name": "youtube_notes",
+      "description": "Paid Base USDC tool ($0.010 via x402). Timestamped YouTube transcript and structured 2-minute section notes. Returns structured JSON data.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ]
+      }
+    },
+    {
+      "name": "email_verify",
+      "description": "Paid Base USDC tool ($0.015 via x402). Bulk email syntax, disposable-domain, role-account, and DNS MX deliverability verifier. Returns structured JSON data.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "emails": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "emails"
+        ]
+      }
+    },
+    {
+      "name": "domain_health",
+      "description": "Paid Base USDC tool ($0.015 via x402). SPF, DKIM, DMARC DNS record and Spamhaus blacklist audit with actionable fixes. Returns structured JSON data.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "domain"
+        ]
+      }
+    },
+    {
+      "name": "honeypot_audit",
+      "description": "Paid Base USDC tool ($0.020 via x402). Base, Solana & EVM smart contract honeypot, buy/sell tax, mintable & rug security audit. Returns structured JSON data.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "chain": {
+            "type": "string"
+          },
+          "token_address": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "token_address"
+        ]
+      }
+    },
+    {
+      "name": "whale_tracker",
+      "description": "Paid Base USDC tool ($0.015 via x402). Live Base & Solana DEX whale swap tracker and net buy/sell orderflow scanner. Returns structured JSON data.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "chain": {
+            "type": "string"
+          },
+          "token_address": {
+            "type": "string"
+          },
+          "min_usd": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "token_address"
+        ]
+      }
+    },
+    {
+      "name": "polymarket_flow",
+      "description": "Paid Base USDC tool ($0.015 via x402). Live Polymarket 24h volume leaders, implied probabilities & CLOB spread scanner. Returns structured JSON data.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer"
+          }
+        }
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "tech.mcpendpoint/intelligence-suite",
+    "version": "2.2.0",
+    "remoteUrl": "https://mcpendpoint.tech/mcp",
+    "publishedAt": "2026-12-10T10:26:33.682547Z",
+    "fetchedAt": "2026-12-10T16:40:53.980Z",
+    "toolsSha256": "4e7604e5ec6c01ee57d45e5f5feb75f075d223ac0c00c711d61bbf2fca965ee4"
+  }
+}

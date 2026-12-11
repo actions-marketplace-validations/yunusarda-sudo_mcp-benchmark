@@ -1,0 +1,182 @@
+{
+  "$schema": "../schema.json",
+  "name": "com.mis-juegos-olimpicos/mcp",
+  "title": "Mis Juegos Olímpicos",
+  "category": "Other",
+  "description": "Juegos Olímpicos y Paralímpicos: deportes, disciplinas, atletas, países e historia.",
+  "tools": [
+    {
+      "name": "get_site_info",
+      "description": "Información pública del sitio",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "search_content",
+      "description": "Buscar publicaciones públicas autorizadas por relevancia; devuelve extractos y URL de origen",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_content",
+      "description": "Recuperar texto público por ID; usar revision en siguientes fragmentos para verificar consistencia",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 64,
+            "maxLength": 64,
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000000
+          },
+          "length": {
+            "type": "integer",
+            "minimum": 500,
+            "maximum": 12000
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_content",
+      "description": "Listar publicaciones públicas",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_sections",
+      "description": "Obtener índice de secciones de una publicación o leer una sección por section_id; conservar revision al paginar",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 64,
+            "maxLength": 64,
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "section_id": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000000
+          },
+          "section_offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000000
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000000
+          },
+          "length": {
+            "type": "integer",
+            "minimum": 500,
+            "maximum": 12000
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_citation",
+      "description": "Obtener datos para citar la página original; quote opcional verifica coincidencia literal en texto autorizado, no veracidad factual",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 64,
+            "maxLength": 64,
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "quote": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "com.mis-juegos-olimpicos/mcp",
+    "version": "0.8.0",
+    "remoteUrl": "https://mis-juegos-olimpicos.com/wp-json/lite-mcp/v1/mcp",
+    "publishedAt": "2026-12-08T19:04:17.211985Z",
+    "fetchedAt": "2026-12-09T14:35:04.273Z",
+    "toolsSha256": "e60e3026e1082c652a8f0a560e882d94acb343f037fe67fdc00cc76e9944aeba"
+  }
+}

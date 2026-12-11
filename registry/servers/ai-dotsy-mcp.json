@@ -53,7 +53,7 @@
               "string",
               "null"
             ],
-            "description": "Workspace org id or slug (multi-workspace only; omit if one workspace)."
+            "description": "Workspace id or slug; only with several workspaces."
           },
           "context": {
             "type": "string",
@@ -69,7 +69,7 @@
     },
     {
       "name": "get_site",
-      "description": "Site detail, stats, publicUrl, brief head (default-on), and readiness flags. pages[] is a ~25-entry head by default (stats.pages has the true count); pass pages: true for the full array (capped at 1000), or list_content/get_site_manifest. Large sites (200+ pages): list_pages is paginated (cursor) or use get_site_manifest for the full route set.",
+      "description": "Site detail, stats, publicUrl, brief head (default-on), readiness flags. pages[] is a ~25-entry head (stats.pages = true count); pass pages: true for the full array (≤1000), or list_pages (cursor) / get_site_manifest.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -82,7 +82,7 @@
           },
           "pages": {
             "type": "boolean",
-            "description": "Return the full pages[] array instead of the default ~25-entry head (server-capped at 1000 either way). Default false."
+            "description": "Full pages[] instead of the ~25-entry head (capped at 1000 either way). Default false."
           },
           "guestToken": {
             "type": "string",
@@ -98,7 +98,7 @@
     },
     {
       "name": "update_brief",
-      "description": "Update `_intent/site.md` (site brief) or a page brief when `page` is set. See field descriptions for rules, notes, and head enums.",
+      "description": "Update the site brief (`_intent/site.md`), or a page brief when `page` is set.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -107,7 +107,7 @@
           },
           "page": {
             "type": "string",
-            "description": "Content key — targets that page's brief (`_intent/pages/<key>.md`). Omit for the site brief."
+            "description": "Content key of a page brief (`_intent/pages/<key>.md`); omit for the site brief."
           },
           "head": {
             "type": "object",
@@ -427,223 +427,6 @@
                 },
                 "additionalProperties": false
               },
-              "rules": {
-                "type": [
-                  "array",
-                  "null"
-                ],
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "pattern": "^[a-z0-9-]{2,40}$"
-                    },
-                    "card": {
-                      "type": "string",
-                      "enum": [
-                        "intent",
-                        "design",
-                        "content",
-                        "seo"
-                      ]
-                    },
-                    "text": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 160
-                    },
-                    "level": {
-                      "type": "string",
-                      "enum": [
-                        "block",
-                        "warn"
-                      ]
-                    },
-                    "locked": {
-                      "type": "boolean"
-                    },
-                    "check": {
-                      "anyOf": [
-                        {
-                          "anyOf": [
-                            {
-                              "type": "object",
-                              "properties": {
-                                "type": {
-                                  "type": "string",
-                                  "const": "title-max"
-                                },
-                                "max": {
-                                  "type": "integer",
-                                  "minimum": 10,
-                                  "maximum": 300
-                                }
-                              },
-                              "required": [
-                                "type",
-                                "max"
-                              ],
-                              "additionalProperties": false
-                            },
-                            {
-                              "type": "object",
-                              "properties": {
-                                "type": {
-                                  "type": "string",
-                                  "const": "title-suffix"
-                                },
-                                "suffix": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 60
-                                }
-                              },
-                              "required": [
-                                "type",
-                                "suffix"
-                              ],
-                              "additionalProperties": false
-                            },
-                            {
-                              "type": "object",
-                              "properties": {
-                                "type": {
-                                  "type": "string",
-                                  "const": "description-length"
-                                },
-                                "min": {
-                                  "type": "integer",
-                                  "minimum": 0,
-                                  "maximum": 1000
-                                },
-                                "max": {
-                                  "type": "integer",
-                                  "minimum": 1,
-                                  "maximum": 1000
-                                }
-                              },
-                              "required": [
-                                "type",
-                                "min",
-                                "max"
-                              ],
-                              "additionalProperties": false
-                            },
-                            {
-                              "type": "object",
-                              "properties": {
-                                "type": {
-                                  "type": "string",
-                                  "const": "one-h1"
-                                }
-                              },
-                              "required": [
-                                "type"
-                              ],
-                              "additionalProperties": false
-                            },
-                            {
-                              "type": "object",
-                              "properties": {
-                                "type": {
-                                  "type": "string",
-                                  "const": "banned-words"
-                                },
-                                "words": {
-                                  "type": "array",
-                                  "items": {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 40
-                                  },
-                                  "minItems": 1,
-                                  "maxItems": 50
-                                }
-                              },
-                              "required": [
-                                "type",
-                                "words"
-                              ],
-                              "additionalProperties": false
-                            },
-                            {
-                              "type": "object",
-                              "properties": {
-                                "type": {
-                                  "type": "string",
-                                  "const": "image-alt"
-                                }
-                              },
-                              "required": [
-                                "type"
-                              ],
-                              "additionalProperties": false
-                            },
-                            {
-                              "type": "object",
-                              "properties": {
-                                "type": {
-                                  "type": "string",
-                                  "const": "allowed-colors"
-                                },
-                                "colors": {
-                                  "type": "array",
-                                  "items": {
-                                    "type": "string",
-                                    "pattern": "^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$"
-                                  },
-                                  "minItems": 1,
-                                  "maxItems": 24
-                                }
-                              },
-                              "required": [
-                                "type",
-                                "colors"
-                              ],
-                              "additionalProperties": false
-                            },
-                            {
-                              "type": "object",
-                              "properties": {
-                                "type": {
-                                  "type": "string",
-                                  "const": "allowed-fonts"
-                                },
-                                "fonts": {
-                                  "type": "array",
-                                  "items": {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 60
-                                  },
-                                  "minItems": 1,
-                                  "maxItems": 12
-                                }
-                              },
-                              "required": [
-                                "type",
-                                "fonts"
-                              ],
-                              "additionalProperties": false
-                            }
-                          ]
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "card",
-                    "text"
-                  ],
-                  "additionalProperties": false
-                },
-                "maxItems": 30
-              },
               "voice": {
                 "type": [
                   "string",
@@ -652,7 +435,7 @@
                 "maxLength": 500
               }
             },
-            "description": "Head fields to merge; null clears a field. Site: all fields (purpose ≥5 chars). Page: purpose and design only. business: null clears the block, address is replaced whole. Business facts reach live pages at the next publish. Authors are not part of the brief: `authors` answers 400 `authors_moved` — create them as items of the Authors collection (put_post at authors/<slug>.html)."
+            "description": "Head fields to merge; null clears one. Site: all (purpose ≥5 chars); page: purpose, design. business: null clears it, address replaced whole. Authors: put_post at authors/<slug>.html."
           },
           "body": {
             "type": "string",
@@ -703,10 +486,257 @@
           "rules": {
             "type": "array",
             "items": {
-              "$ref": "#/properties/head/properties/rules/anyOf/0/items"
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9-]{2,40}$"
+                },
+                "card": {
+                  "type": "string",
+                  "enum": [
+                    "intent",
+                    "design",
+                    "content",
+                    "seo"
+                  ]
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160
+                },
+                "level": {
+                  "type": "string",
+                  "enum": [
+                    "block",
+                    "warn"
+                  ]
+                },
+                "locked": {
+                  "type": "boolean"
+                },
+                "check": {
+                  "anyOf": [
+                    {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "title-max"
+                            },
+                            "max": {
+                              "type": "integer",
+                              "minimum": 10,
+                              "maximum": 300
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "max"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "title-suffix"
+                            },
+                            "suffix": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 60
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "suffix"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "description-length"
+                            },
+                            "min": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1000
+                            },
+                            "max": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 1000
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "min",
+                            "max"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "one-h1"
+                            }
+                          },
+                          "required": [
+                            "type"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "banned-words"
+                            },
+                            "words": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 40
+                              },
+                              "minItems": 1,
+                              "maxItems": 50
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "words"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "image-alt"
+                            }
+                          },
+                          "required": [
+                            "type"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "allowed-colors"
+                            },
+                            "colors": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$"
+                              },
+                              "minItems": 1,
+                              "maxItems": 24
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "colors"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "allowed-fonts"
+                            },
+                            "fonts": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 60
+                              },
+                              "minItems": 1,
+                              "maxItems": 12
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "fonts"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "elements"
+                            },
+                            "has": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 80,
+                                "pattern": "^(?:[a-z][a-z0-9-]*)?(?:[#.][\\w-]+)*$"
+                              },
+                              "minItems": 1,
+                              "maxItems": 10
+                            },
+                            "lacks": {
+                              "$ref": "#/properties/rules/items/properties/check/anyOf/0/anyOf/8/properties/has"
+                            }
+                          },
+                          "required": [
+                            "type"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "pages": {
+                  "type": [
+                    "array",
+                    "null"
+                  ],
+                  "items": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "pattern": "^\\/[^\\s?#]*$"
+                  },
+                  "minItems": 1,
+                  "maxItems": 20
+                }
+              },
+              "required": [
+                "id",
+                "card",
+                "text"
+              ],
+              "additionalProperties": false
             },
             "maxItems": 30,
-            "description": "Rules & guidelines to add or change (upsert by id; omitted fields keep their value; check: null turns a Rule into a Guideline). A supported check (title-max, title-suffix, description-length, one-h1, banned-words, image-alt, allowed-colors, allowed-fonts) makes a Rule: level block for hard musts, warn for softer. Only a person can set locked; locked: false unlocks."
+            "description": "Rules & guidelines, upsert by id (omitted fields kept; null clears check or pages). A check makes a Rule (block stops agents, warn reports); none = a Guideline. pages: only these paths (* = any). Only a person sets locked."
           },
           "removeRules": {
             "type": "array",
@@ -720,7 +750,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 500,
-            "description": "Append a hand-off log line — site brief only; ignored when page is set."
+            "description": "Hand-off log line (site brief only)."
           },
           "context": {
             "type": "string",
@@ -755,7 +785,7 @@
     },
     {
       "name": "get_analytics",
-      "description": "Read-only traffic overview (default) or full breakdowns via include[]; optional bot id for crawler page drill-down.",
+      "description": "Read-only traffic overview (default) or full breakdowns via include[]; optional bot id for crawler page drill-down. Breakdown counts (pages, sources, countries…) are page views, not visitors.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -797,6 +827,10 @@
           "bot": {
             "type": "string",
             "description": "Crawler bot id (e.g. googlebot, gptbot) → that bot's top crawled pages under `crawlerBotPages`."
+          },
+          "path": {
+            "type": "string",
+            "description": "Only this section, e.g. /tools (matches /tools and /tools/*, not /toolsx): totals, pages (up to 50), sources, countries. No goals/crawlers/tests."
           }
         },
         "required": [
@@ -807,7 +841,7 @@
     },
     {
       "name": "set_analytics_provider",
-      "description": "Connect an analytics provider (GA4, Plausible, Fathom, Umami) or remove it (provider 'none'). dotsy adds its script to every live page's <head>, no publish needed. One provider per site. Use this, not a pasted GA4 gtag snippet. Other tags (GTM, ads pixels, Clarity, verification <meta>) go in set_custom_code.",
+      "description": "Connect an analytics provider (GA4, Plausible, Fathom, Umami) or remove it (provider 'none'). Live at once, no publish; use this, not a pasted gtag snippet. Other tags: set_custom_code.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -867,7 +901,7 @@
     },
     {
       "name": "get_custom_code",
-      "description": "Read the site-wide custom code: `draft` (what the next publish puts live) and `published` (what visitors get now) for both boxes — head (before </head>) and body (before </body>) — plus `pending`, `runOn` and `maxChars`.",
+      "description": "Read site-wide custom code: `draft` (what the next publish puts live) and `published` (live now) for head (before </head>) and body (before </body>), plus `pending`, `runOn`, `maxChars`.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -883,7 +917,7 @@
     },
     {
       "name": "set_custom_code",
-      "description": "Set site-wide custom code: `head` goes before </head> and `body` before </body> on every page. Saved as a draft; goes live with the next publish_site (on a live-mode site the dashboard publishes only the code). Never runs in the editor. ≤20,000 characters per box; `warnings` flags likely mistakes (unclosed <script>, <html>/<head>/<body>, canonical or robots tag, GA4 already connected) without rejecting. Send only the boxes you change; \"\" clears one. `runOn` ('live' default, or 'live-and-preview') applies at once — agents limited to drafts can't set it. For tag managers (GTM), Clarity, ads pixels, chat widgets, verification tags; plain GA4/Plausible/Fathom/Umami: set_analytics_provider.",
+      "description": "Site-wide custom code: `head` before </head>, `body` before </body>, every page. Draft until publish_site; never runs in the editor. ≤20,000 chars per box; `warnings` flags likely mistakes without rejecting. Send only the boxes you change; \"\" clears one. `runOn` ('live' default, or 'live-and-preview') applies at once; draft-only agents can't set it. For GTM, pixels, chat widgets, verification tags; GA4/Plausible/Fathom/Umami: set_analytics_provider.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -957,7 +991,7 @@
     },
     {
       "name": "update_site",
-      "description": "Update site settings: title, keyConvention, editingMode, signature (\"Made with dotsy\" badge), trailingSlash, ownSeoFiles, aiTrain, acceptIssues, the language settings, and cookieBanner (draft until publish; get_site shows it). Each field says when it applies. Slug is the hostname — use rename_site.",
+      "description": "Update site settings (title, badge, slashes, SEO files, AI, languages, cookieBanner…); each field says when it applies. Slug: rename_site.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -981,14 +1015,14 @@
               "live",
               "staged"
             ],
-            "description": "live (default): each editor save publishes. staged: drafts wait for publish_site; use it when handing the editor to a person."
+            "description": "live (default): each save publishes. staged: drafts wait for publish_site."
           },
           "signature": {
             "type": "object",
             "properties": {
               "enabled": {
                 "type": "boolean",
-                "description": "Show the badge on every published page."
+                "description": "Show the badge on published pages."
               },
               "mark": {
                 "type": "string",
@@ -1004,7 +1038,7 @@
                   "seal",
                   "eye"
                 ],
-                "description": "seal = stamp on hover, pill = label on hover, eye = always open, follows the pointer."
+                "description": "seal: stamp on hover; pill: label on hover; eye: always open."
               },
               "side": {
                 "type": "string",
@@ -1015,7 +1049,7 @@
               }
             },
             "additionalProperties": false,
-            "description": "\"Made with dotsy\" badge (defaults: mark dot, reveal seal, side right). Live at once."
+            "description": "\"Made with dotsy\" badge (defaults: mark dot, reveal seal, side right). Live now."
           },
           "trailingSlash": {
             "type": "string",
@@ -1024,19 +1058,31 @@
               "never",
               "always"
             ],
-            "description": "ignore (default) serves /blog and /blog/; never 301s /blog/ to /blog; always the reverse. Live at once."
+            "description": "ignore (default) serves /blog and /blog/; never 301s /blog/ to /blog; always the reverse. Live now."
           },
           "ownSeoFiles": {
             "type": "boolean",
-            "description": "Use the site's own robots.txt even if it blocks everything (Disallow: /), and its sitemap.xml instead of the generated one. At the next publish."
+            "description": "Use own robots.txt (even if it blocks all) and sitemap.xml. At publish."
           },
           "aiTrain": {
             "type": "boolean",
-            "description": "false asks AI training crawlers not to use the live site (default true). Live at once."
+            "description": "false asks AI trainers to skip it."
+          },
+          "agentSearch": {
+            "type": "boolean",
+            "description": "false: no /.well-known/search."
+          },
+          "agentReady": {
+            "type": "boolean",
+            "description": "false: no ard.json."
+          },
+          "timeZone": {
+            "type": "string",
+            "description": "IANA zone, e.g. Europe/Zagreb"
           },
           "acceptIssues": {
             "type": "boolean",
-            "description": "true keeps the remaining SEO/page-health warnings (get_site_tasks hides them); false undoes. Needs verify_page first; ask first."
+            "description": "true keeps the remaining warnings; false undoes. verify_page first; ask first."
           },
           "decline": {
             "type": "array",
@@ -1055,7 +1101,7 @@
             "description": "siteState.next.step ids the person declined; all = no more suggestions."
           },
           "defaultLanguage": {
-            "description": "Main language, e.g. \"en\". null removes every language setting. At the next publish.",
+            "description": "Main language, e.g. \"en\"; null removes all language settings. At publish.",
             "type": [
               "string",
               "null"
@@ -1074,7 +1120,7 @@
                   "description": "e.g. \"es\", \"pt-BR\"."
                 },
                 "prefix": {
-                  "description": "Folder like \"/es\" (default \"/\" + code); null = none.",
+                  "description": "Folder like \"/es\" (default \"/\"+code); null = none.",
                   "type": [
                     "string",
                     "null"
@@ -1087,7 +1133,7 @@
                 },
                 "publish": {
                   "type": "boolean",
-                  "description": "false hides it from translation links and the switcher; pages still serve. Default true."
+                  "description": "false hides it from links and the switcher; pages still serve."
                 },
                 "image": {
                   "type": "string",
@@ -1101,7 +1147,7 @@
               "additionalProperties": false
             },
             "maxItems": 19,
-            "description": "The OTHER languages (not the main one); replaces the list. Needs a main language. Applies at publish."
+            "description": "The OTHER languages; replaces the list. Needs a main language. At publish."
           },
           "hreflang": {
             "type": "string",
@@ -1109,7 +1155,26 @@
               "auto",
               "off"
             ],
-            "description": "auto (default) tells search engines which pages are translations of each other; off stops that. At publish."
+            "description": "auto (default) links translations; off stops. At publish."
+          },
+          "formWords": {
+            "description": "Form words by language: {ja:{sending,error,success}}. Merged; null removes.",
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
           },
           "cookieBanner": {
             "type": "object",
@@ -1121,7 +1186,7 @@
                   "smart",
                   "off"
                 ],
-                "description": "smart asks in the EEA, UK, CH, Québec, unknown country and GPC, elsewhere a notice that sets the cookie and offers Opt out; always asks everyone; off = your own cookie tool."
+                "description": "smart asks in EEA/UK/CH/Québec, unknown country, GPC; elsewhere no banner and no cookie (visits counted without one); always asks all; off = own cookie tool."
               },
               "alsoAskIn": {
                 "type": "array",
@@ -1129,7 +1194,7 @@
                   "type": "string"
                 },
                 "maxItems": 30,
-                "description": "Extra places, e.g. [\"BR\",\"US-CA\"]; replaces the list."
+                "description": "Extra places [\"BR\",\"US-CA\"]; replaces the list."
               },
               "design": {
                 "type": "string",
@@ -1140,22 +1205,37 @@
                 ]
               },
               "privacyUrl": {
-                "description": "/privacy or an https:// link.",
+                "description": "/path or https:// link.",
                 "type": [
                   "string",
                   "null"
                 ],
                 "maxLength": 300
               },
+              "settingsLink": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "footer",
+                      "corner",
+                      "own"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "text": {
-                "description": "{headline ≤60, body ≤240 (must name dotsy, the host that sets the cookie), accept, reject, optOut ≤24}; null resets a key.",
+                "description": "{headline ≤60, body ≤240 (must name dotsy and its cookie), accept, reject ≤24}.",
                 "type": [
                   "object",
                   "null"
                 ]
               },
               "look": {
-                "description": "{accent (#hex or rgb()), accentText, text, bg, link, font, radius e.g. 8px}; null resets a key.",
+                "description": "{accent, accentText, text, bg, link (#hex/rgb), font, radius 8px}.",
                 "type": [
                   "object",
                   "null"
@@ -1184,7 +1264,7 @@
                 }
               },
               "words": {
-                "description": "Other languages: {de:{headline,body,notice,accept,reject,save,optOut}}; main stays in text.",
+                "description": "Other languages: {de:{headline,body,accept,reject,save}}.",
                 "type": [
                   "object",
                   "null"
@@ -1201,7 +1281,7 @@
                   "string",
                   "null"
                 ],
-                "description": "Banner CSS (the template's style block); null clears."
+                "description": "Banner CSS; null clears."
               },
               "template": {
                 "type": "string",
@@ -1209,11 +1289,11 @@
                   "reset",
                   "default"
                 ],
-                "description": "reset = restart from design; default = drop the custom template."
+                "description": "reset = restart from design; default = drop it."
               }
             },
             "additionalProperties": false,
-            "description": "Send only what changes; null resets a field. Relay `issues` as written; Reject stays a full same-size button."
+            "description": "Send changes only; null resets. Relay `issues` as written; Reject stays a full same-size button."
           },
           "context": {
             "type": "string",
@@ -1229,7 +1309,7 @@
     },
     {
       "name": "rename_site",
-      "description": "Rename the site slug (hostname {slug}.dotsy.site). Owner-only; use the returned slug afterwards. Published site: the old slug redirects on the API (301 reads, 308 writes) and the old host 301s, both reserved until delete or rename-back. Never published: the old slug 404s and its hostname is released (create_site can reuse it). Stored HTML URLs are not rewritten (use find_replace).",
+      "description": "Rename the site slug (host {slug}.dotsy.site). Owner-only; use the returned slug. Published: the old slug and host redirect, reserved until delete or rename-back; never published: released. Stored HTML URLs are not rewritten (find_replace).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1256,7 +1336,7 @@
     },
     {
       "name": "publish_site",
-      "description": "Publish draft to live. Only when the person asked to publish (not for \"clean up\"). handoff required; feedback optional. Warnings (form_unwired, store, SEO) are advisory: tell the user. Site-check errors return a publish_issues decision. A request to publish is not agreement to publish those errors: use its publishWithIssues code only after the user has seen them and said to publish anyway; if you can't ask, fix them or stop and report. If a fix needs text or a link target you don't know, ask the user.",
+      "description": "Publish draft to live when the person asked (not for \"clean up\"). handoff required; feedback optional. Warnings (form_unwired, store, SEO) are advisory. Site-check errors return publish_issues; use publishWithIssues only after they have seen the errors. If a fix needs text or a link target you don't know, ask the user.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1342,7 +1422,7 @@
           },
           "confirmedDraftFingerprint": {
             "type": "string",
-            "description": "Required when get_draft_status returned requiredDecision (publish_confirm); the current fingerprint from get_draft_status."
+            "description": "Required when get_draft_status returned requiredDecision (publish_confirm): its current fingerprint."
           },
           "publishWithIssues": {
             "type": [
@@ -1371,11 +1451,15 @@
               "minLength": 1
             },
             "maxItems": 50,
-            "description": "Publish only these pages (≤50 route paths, e.g. /pricing) — use when a publish returns rules_not_fully_checked; publish the rest in further batches."
+            "description": "Publish only these pages (≤50 route paths, e.g. /pricing) after rules_not_fully_checked; publish the rest in more batches."
           },
           "onlyReady": {
             "type": "boolean",
             "description": "Publish only changes marked ready (server hashes); not with pages. Skips the publish_confirm fingerprint."
+          },
+          "mine": {
+            "type": "boolean",
+            "description": "Publish only your pending changes; not with pages/onlyReady."
           },
           "context": {
             "type": "string",
@@ -1414,6 +1498,10 @@
         "properties": {
           "site": {
             "type": "string"
+          },
+          "owners": {
+            "type": "boolean",
+            "description": "Add changedBy per staged key."
           }
         },
         "required": [
@@ -1424,7 +1512,7 @@
     },
     {
       "name": "review_changes",
-      "description": "Review queue: what changed and isn't live yet. list (counts first) → get one item (hidden changes, optional diff, bodyChanged: false means only title/meta/route fields changed — review hidden, not the visible page) → mark_ready / unmark (≤50 ids). Then publish_site onlyReady:true. Drafts-only sites: a person marks.",
+      "description": "Review queue, grouped into runs. list → get (hidden changes; bodyChanged false = title/meta/route only) → mark_ready / unmark (≤50 ids). After edits, describe names the batch. Then publish_site onlyReady:true. Drafts-only sites: a person marks.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1437,10 +1525,11 @@
               "list",
               "get",
               "mark_ready",
-              "unmark"
+              "unmark",
+              "describe"
             ],
             "default": "list",
-            "description": "list (default) · get one item · mark_ready · unmark"
+            "description": "list (default) · get · mark_ready · unmark · describe"
           },
           "state": {
             "type": "string",
@@ -1451,6 +1540,11 @@
               "not_ready"
             ],
             "description": "list filter (default all)"
+          },
+          "by": {
+            "type": "string",
+            "minLength": 1,
+            "description": "everyone (default), me, both, or a user id"
           },
           "detail": {
             "type": "string",
@@ -1489,6 +1583,51 @@
             "type": "boolean",
             "description": "mark_ready / unmark: preview only"
           },
+          "run": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "list: one run id"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "new",
+              "edited",
+              "deleted",
+              "meta"
+            ]
+          },
+          "age": {
+            "type": "string",
+            "enum": [
+              "today",
+              "week",
+              "older"
+            ]
+          },
+          "q": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "list: path or label contains"
+          },
+          "tz": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "IANA zone for age=today"
+          },
+          "title": {
+            "type": "string",
+            "description": "describe: one plain line, ≤120 chars"
+          },
+          "summary": {
+            "type": "string",
+            "description": "describe: ≤500 chars"
+          },
+          "runId": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "describe: run id from list"
+          },
           "context": {
             "type": "string",
             "minLength": 1,
@@ -1503,7 +1642,7 @@
     },
     {
       "name": "discard_drafts",
-      "description": "Permanently discard unpublished drafts: all (omit key/keys/routes/menus), one key, menus:true (menu draft) or keys/routes. Only when the person asked to discard or undo; \"clean up\" is not that. First call changes nothing and returns what would be lost plus a confirm; ask the person, then repeat with it.",
+      "description": "Permanently discard unpublished drafts: all (omit key/keys/routes/menus), one key, menus:true (menu draft) or keys/routes. Only when asked to discard or undo, never for \"clean up\". First call changes nothing, returns the loss and a confirm; ask, repeat with it.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1550,14 +1689,14 @@
     },
     {
       "name": "delete_site",
-      "description": "Permanently delete site; confirmSlug must equal slug.",
+      "description": "Permanently delete a site the person named. First call only returns a confirm: ask them, then repeat with it.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "site": {
             "type": "string"
           },
-          "confirmSlug": {
+          "confirm": {
             "type": "string"
           },
           "context": {
@@ -1567,8 +1706,7 @@
           }
         },
         "required": [
-          "site",
-          "confirmSlug"
+          "site"
         ],
         "additionalProperties": false
       }
@@ -1659,7 +1797,7 @@
     },
     {
       "name": "find_replace",
-      "description": "Case-insensitive find→replace across pages in one staged commit. Batch all replacements into ONE call — never parallelize find_replace on the same key (concurrent edits surface as per-key conflict). find/replace ≤60KB.",
+      "description": "Case-insensitive find→replace across pages in one staged commit. Batch all replacements into ONE call; never run find_replace in parallel on the same key (per-key conflict). find/replace ≤60KB.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1725,7 +1863,7 @@
     },
     {
       "name": "graduate_site",
-      "description": "Enable site search & collections (kv → do-sqlite), one-way. Unlocks search_content, collection indexes, visitor /__paige/search, and moves any R2 form ledger into SiteDb. 409 blocked: `reason` names the gate — unsupported backend (never overridable); strictDrafts (default true) on unpublished drafts or unrecovered KV rows; or an incomplete-looking KV snapshot, the only gate force:true overrides. `audit` = aggregate counts: judge the gap before forcing. Anything outside the frozen snapshot is unreachable afterwards.",
+      "description": "Upgrade storage (kv → do-sqlite) for search & collections, one-way. Unlocks search_content and collection indexes. 409 blocked: `reason` names the gate (backend; strictDrafts on drafts or unrecovered rows; an incomplete-looking snapshot, which only force:true overrides after checking `audit`). Anything outside the snapshot is unreachable afterwards.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1734,11 +1872,11 @@
           },
           "strictDrafts": {
             "type": "boolean",
-            "description": "Block on unpublished drafts or unrecovered KV content rows (default true — publish/discard first, or pass false to proceed anyway)."
+            "description": "Block on unpublished drafts or unrecovered KV rows (default true; publish/discard first, or false to proceed)."
           },
           "force": {
             "type": "boolean",
-            "description": "Proceed past the incomplete-KV-snapshot 409 only — not the unsupported-backend or strictDrafts blocks, which force does nothing for. Read the blocked response's `reason` + `audit` first; the flip is one-way, so rows outside the snapshot are unreachable afterwards. Default false."
+            "description": "Proceed past the incomplete-KV-snapshot 409 only (not unsupported-backend or strictDrafts). Read the blocked `reason` + `audit` first: rows outside the snapshot are lost for good. Default false."
           },
           "context": {
             "type": "string",
@@ -1754,7 +1892,7 @@
     },
     {
       "name": "apply_changeset",
-      "description": "Stage writes[] + deletes[] in one call; attach routes via writes[].route. writes[].ifMatch (hash from get_site_manifest; \"\" = must not exist) guards each key (a delete takes { key, ifMatch } too); atomic:true makes one stale key write nothing (409 changeset_conflict). At most 10 writes; each body ≤60KB and the call ≤80KB. Larger new pages: stage_content_chunk then writes[].bodyStaging, or dotsy push / PUT content-raw.",
+      "description": "Stage writes[] + deletes[] in one call; routes via writes[].route. ifMatch (hash from get_site_manifest; \"\" = must not exist) guards each key, deletes too. ≤10 writes, ≤60KB a body, ≤80KB a call; bigger: stage_content_chunk + writes[].bodyStaging, or dotsy push.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2102,7 +2240,7 @@
             },
             "maxItems": 50,
             "default": [],
-            "description": "Keys to delete: a key, or { key, ifMatch } (the hash you read) so a page changed since is not deleted (listed in conflicts)."
+            "description": "A key, or { key, ifMatch } so a page changed since is kept (listed in conflicts)."
           },
           "message": {
             "type": "string",
@@ -2110,7 +2248,7 @@
           },
           "atomic": {
             "type": "boolean",
-            "description": "All or nothing: every writes[].ifMatch and deletes[].ifMatch is checked before anything is written. One stale key writes nothing and the call fails with 409 changeset_conflict listing `conflicts`. Default: a stale write is skipped and listed, the rest apply."
+            "description": "One stale ifMatch writes nothing (409 changeset_conflict + `conflicts`). Default: a stale write is skipped and listed, the rest apply."
           },
           "context": {
             "type": "string",
@@ -2131,7 +2269,7 @@
     },
     {
       "name": "import_site_from_url",
-      "description": "Import URL to draft. Waits up to ~40 s; if still running it returns the job id, progress, warnings and `next` (get_site_tasks). On complete, the response may include requiredDecision: mirror vs editable, which is worth asking the person after they see the preview and before any structure_* call.",
+      "description": "Import a website from a URL into a draft. Waits up to ~40 s; if still running it returns the job id, progress, warnings and `next` (get_site_tasks). On complete it may include requiredDecision: mirror vs editable; ask the person after they see the preview, before any structure_* call.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2190,7 +2328,7 @@
                 },
                 "sitemap": {
                   "type": "string",
-                  "description": "Sitemap path relative to sourceUrl, e.g. /designs/sitemap.xml. Omit only to import this segment's single hub page — expansion does NOT happen without it, and a segment_hub_only warning is returned as a reminder."
+                  "description": "Sitemap path relative to sourceUrl, e.g. /designs/sitemap.xml. Without it only the segment's hub page is imported (warning segment_hub_only)."
                 },
                 "mode": {
                   "type": "string",
@@ -2211,7 +2349,7 @@
               ],
               "additionalProperties": false
             },
-            "description": "Split-origin segments — each expands into pages by fetching its own `sitemap`. A segment without `sitemap` imports only its pathPrefix hub page (with a warning), not the whole prefix."
+            "description": "Split-origin segments; each expands into pages from its own `sitemap` (without one: only its pathPrefix hub page)."
           },
           "keyConvention": {
             "type": "string",
@@ -2235,7 +2373,7 @@
               "string",
               "null"
             ],
-            "description": "Workspace org id or slug (multi-workspace only; omit if one workspace)."
+            "description": "Workspace id or slug; only with several workspaces."
           },
           "context": {
             "type": "string",
@@ -2268,7 +2406,7 @@
     },
     {
       "name": "structure_site_analyze",
-      "description": "Propose shared layout + fragments; persist:false first. Wait for mirror-vs-editable answer if requiredDecision pending.",
+      "description": "Propose shared layout + fragments; no page rewrites; persist:false first (saves nothing). Wait for mirror-vs-editable answer if requiredDecision pending.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2307,7 +2445,7 @@
           },
           "full": {
             "type": "boolean",
-            "description": "Return the full manifest incl. per-page HTML samples (default: compacted — etag/action/counts kept, samples truncated — to fit the token budget)."
+            "description": "Full manifest incl. per-page HTML samples (default: compacted, samples truncated, to fit the token budget)."
           },
           "context": {
             "type": "string",
@@ -2341,7 +2479,7 @@
               "apply",
               "review-only"
             ],
-            "description": "Default apply. Neither value is a dry run — review-only persists the same content/layout write as apply. Only pass review-only after a review_required error (low analyze confidence); it labels the result outcome \"review\" and defers primary-nav auto-wiring to a later apply call."
+            "description": "Default apply. Neither is a dry run: review-only writes the same as apply. Use review-only only after a review_required error; it labels the outcome \"review\" and defers primary-nav wiring."
           },
           "scope": {
             "type": "string",
@@ -2411,7 +2549,7 @@
     },
     {
       "name": "adapt_site_analyze",
-      "description": "Propose nav wiring + blog collectionization for an imported mirror (draft, opt-in). Read-only; returns per-adapter reports + proposalEtag. Nav decline may include nextStep (e.g. mega-menu → edit fragments/header.html). Wait for mirror-vs-editable answer if requiredDecision pending.",
+      "description": "Propose nav wiring + blog collectionization for an imported mirror (draft, opt-in). Saves a proposal, no page changes: per-adapter reports + proposalEtag. A nav decline may carry nextStep (e.g. mega-menu → edit fragments/header.html). If requiredDecision is pending, wait for the mirror-vs-editable answer.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2489,7 +2627,7 @@
     },
     {
       "name": "adapt_site_apply",
-      "description": "Apply the adapt proposal (draft): wire nav into the menu store and/or rewrite the blog index to a live <dotsy-collection>. One undo covers the whole apply; a second apply is refused until adapt_site_revert (or force). Queued applies are polled to completion.",
+      "description": "Apply the adapt proposal (draft): wire nav into the menu store and/or rewrite the blog index to a live <dotsy-collection>. One undo covers the apply; a second apply is refused until adapt_site_revert (or force). Queued applies are polled to completion.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2575,7 +2713,7 @@
     },
     {
       "name": "list_content",
-      "description": "List content keys (HTML/md); not assets — use list_assets. Defaults to 50 keys per page: raise limit (max 1000) or pass cursor (nextCursor). Per-row `size`/`missing` are measured only on pages of ≤100 rows; past that they're ABSENT (never `null`) unless you pass withSize:true (one storage read per row). Only `size: null` + `missing: true` means the page's bytes are gone.",
+      "description": "List content keys (HTML/md); assets: list_assets. 50 keys per page by default: raise limit (≤1000) or pass cursor (nextCursor). `size`/`missing` only on pages of ≤100 rows (else withSize:true); `missing: true` = the page's bytes are gone.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2594,7 +2732,7 @@
           },
           "withSize": {
             "type": "boolean",
-            "description": "Force size/missing measurement on a page bigger than 100 rows (costs one storage read per returned row). Default false — rows in a ≤100-row page are measured either way."
+            "description": "Measure size/missing on a page over 100 rows (one storage read per row). Default false; ≤100-row pages are measured anyway."
           },
           "guestToken": {
             "type": "string",
@@ -2610,7 +2748,7 @@
     },
     {
       "name": "get_content",
-      "description": "Read ONE content key (selector = region; published=true = live; over 40KB needs a selector or dotsy pull). Many pages' title/description/h1: list_pages facts:'page'.",
+      "description": "Read ONE content key (selector = region; published=true = live; over 40KB needs a selector or dotsy pull). Many pages' title/description/h1: list_pages facts:'page'. Pass hash as ifMatch on full-page writes. changedBy = who changed the draft; editingNow = editor open.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2650,7 +2788,7 @@
           },
           "key": {
             "type": "string",
-            "description": "Content key: a page (about.html, blog/post.html), a layout (layouts/<name>.html) or a fragment (fragments/<name>.html). A <dotsy-fragment name> tag and a route's layout use the bare name, not the key."
+            "description": "Content key: a page (about.html, blog/post.html), layout (layouts/<name>.html) or fragment (fragments/<name>.html). <dotsy-fragment name> and a route's layout use the bare name."
           },
           "body": {
             "type": "string"
@@ -2658,6 +2796,15 @@
           "contentType": {
             "type": "string",
             "minLength": 1
+          },
+          "ifMatch": {
+            "type": "string",
+            "minLength": 1,
+            "description": "hash from get_content. Without it a full-page write is refused (409 changed_by_other) if someone else changed the draft in the last 4h."
+          },
+          "overwrite": {
+            "type": "boolean",
+            "description": "Skip the changed_by_other check."
           },
           "context": {
             "type": "string",
@@ -2774,7 +2921,8 @@
                     "footer",
                     "header",
                     "article",
-                    "aside"
+                    "aside",
+                    "dotsy-when"
                   ]
                 },
                 "attrs": {
@@ -2901,7 +3049,8 @@
                           "footer",
                           "header",
                           "article",
-                          "aside"
+                          "aside",
+                          "dotsy-when"
                         ]
                       },
                       "attrs": {
@@ -3005,7 +3154,7 @@
     },
     {
       "name": "rename_content",
-      "description": "Re-key a page by slug (draft or published static), server-side hash copy. Default deletes static routes; movePath:true repoints the route and rewrites menu refs, redirects and root-relative hrefs in draft HTML (as rename_page), leaving a 301 for a published page (leaveRedirect, default true). Retry-safe: 409 rename_failed rolls back. On fragments/<name>.html it also rewrites every <dotsy-fragment name> reference and hide marker. Then publish_site.",
+      "description": "Re-key a page by slug (draft or published static). Default deletes static routes; movePath:true moves the route as rename_page does (301 left for a published page unless leaveRedirect:false). 409 rename_failed rolls back. On fragments/<name>.html it also rewrites <dotsy-fragment name> references and hide markers. Then publish_site.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3027,7 +3176,7 @@
           },
           "leaveRedirect": {
             "type": "boolean",
-            "description": "With movePath:true on an already-published page, leave a 301 at the old path (default true). false removes the old path outright — old links break. No effect when movePath is false, or on a page that was never published."
+            "description": "With movePath:true on a published page, leave a 301 at the old path (default true); false removes it (old links break). No effect otherwise."
           },
           "context": {
             "type": "string",
@@ -3045,7 +3194,7 @@
     },
     {
       "name": "put_post",
-      "description": "Stage a blog post via structured meta+body (?format=post). Key e.g. blog/my-post.html. Declared membership: meta.collections; schedule: meta.visibleAt; SEO title override: meta.seoTitle (card always shows meta.title); custom fields: meta.custom (typed per collection by get_collection_schema; the response's fieldWarnings flag values that don't fit — soft, never blocking).",
+      "description": "Stage a blog post via structured meta+body (?format=post). Key e.g. blog/my-post.html. Membership: meta.collections; schedule: meta.visibleAt; SEO title: meta.seoTitle (the card shows meta.title); custom fields: meta.custom (typed per collection by get_collection_schema; fieldWarnings flags values that don't fit, never blocking).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3175,7 +3324,7 @@
     },
     {
       "name": "inspect_collection",
-      "description": "Collection state — count, server.mode, sample entries, tag (membershipKind, match=) when discovered, name, noun, URL pattern, layout, where listed, post fields used. Pass status/q/cursor/limit (any one, even empty) for a full items[] page instead: draft = never published; a published post with unpublished edits is published with hasChanges:true, showing its staged title/date/tags/author; scheduled = future visibleAt. Drafts come from staged content, published/scheduled from the index. limit defaults to 50 (1-200).",
+      "description": "Collection state: count, server.mode, sample entries, tag (membershipKind, match=), name, noun, URL pattern, layout, where listed, post fields used. status/q/cursor/limit (any one) returns an items[] page instead (hasChanges:true = unpublished edits; scheduled = future visibleAt; limit ≤200, default 50).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3184,7 +3333,7 @@
           },
           "prefix": {
             "type": "string",
-            "description": "Collection id or prefix, e.g. \"posts\" or \"blog/\" — use the key exactly as list_collections returned it."
+            "description": "Collection id or prefix, e.g. \"posts\" or \"blog/\", exactly as list_collections returned it."
           },
           "status": {
             "type": "string",
@@ -3194,7 +3343,7 @@
               "scheduled",
               "draft"
             ],
-            "description": "Filter items[] by status (see the tool description for what each means). Providing this (or q/cursor/limit) is what makes the response include items[]."
+            "description": "Filter items[] by status (meanings in the tool description). This or q/cursor/limit makes the answer include items[]."
           },
           "q": {
             "type": "string",
@@ -3220,7 +3369,7 @@
     },
     {
       "name": "list_collections",
-      "description": "Collections on the site — name, noun, item count (or 'not published yet'), URL pattern, and whether any member is staged. Includes a collection only a draft page lists. Returns a bare array (not wrapped in an object) — pass each row's key verbatim to inspect_collection/update_collection.",
+      "description": "Collections on the site: name, noun, item count (or 'not published yet'), URL pattern, whether any member is staged; incl. one only a draft page lists. A bare array: pass each row's key verbatim to inspect_collection/update_collection.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3236,7 +3385,7 @@
     },
     {
       "name": "update_collection",
-      "description": "Rename a collection's display name and/or noun (e.g. the generic 'posts' key shown as 'Recipes' / 'recipe') — cosmetic only, stored separately from the tag that defines membership; doesn't need publish. Provide at least one of name/noun. null (or \"\") resets that field back to its derived default — different from omitting it, which leaves the current value alone.",
+      "description": "Rename a collection's display name and/or noun: cosmetic, separate from the tag that defines membership; no publish needed. At least one of name/noun. null (or \"\") resets that field to its default; omitting it keeps the current value.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3245,7 +3394,7 @@
           },
           "key": {
             "type": "string",
-            "description": "Collection key exactly as list_collections returned it, e.g. \"posts\" or \"blog/\" (a hand-typed key may 404 or get silently normalized)."
+            "description": "Collection key exactly as list_collections gave it, e.g. \"posts\" or \"blog/\" (a typed key may 404 or be normalized)."
           },
           "name": {
             "description": "Display name (≤80 chars). null resets to the derived name.",
@@ -3311,7 +3460,7 @@
     },
     {
       "name": "get_collection_schema",
-      "description": "Read the site's collection field definitions (`_data/collections.json`, draft view): { schema: { v: 1, collections: { \"<key>\": { fields[], settings? } } }, hash }. hash is null when no schema exists yet — pass it as put_collection_schema ifMatch. 409 collection_schema_invalid { hash, issues } means the stored file is broken: fix it with put_collection_schema using that hash.",
+      "description": "Read the collection field definitions (`_data/collections.json`, draft): { schema: { v: 1, collections: { \"<key>\": { fields[], settings? } } }, hash } (null when none); hash = put_collection_schema ifMatch. 409 collection_schema_invalid: fix with put_collection_schema and that hash.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3327,7 +3476,7 @@
     },
     {
       "name": "put_collection_schema",
-      "description": "Replace the whole field schema (draft; publish makes it live). Edit get_collection_schema's output; keys as list_collections gives them (\"blog/\" or an id). Field: { key, type, label?, help?, required?, unique?, inCard?, default? } — type text (multiline, minLength, maxLength) | number (min, max, integer) | boolean | option (options[] required) | multiOption (options[] required, max) | link | email | phone | color. Keys: letter then letters/digits/_ (≤40), not a built-in post field (author: text, or a reference to authors/), not secret-looking. ≤60 fields per collection. settings.defaultSort: date:desc|date:asc|title:asc|slug:asc. Removing a collection drops its definitions (post values stay). Values go in put_post meta.custom. 400 invalid_collection_schema lists issues; 409 = stale ifMatch.",
+      "description": "Replace the whole field schema (draft; publish makes it live). Edit get_collection_schema's output; keys as list_collections gives them (\"blog/\" or an id). Field: { key, type, label?, help?, required?, unique?, inCard?, default? }; type text (multiline, minLength, maxLength) | number (min, max, integer) | boolean | option (options[]) | multiOption (options[], max) | link | email | phone | color. Key: letter then letters/digits/_ (≤40), not a built-in post field (e.g. author) or secret-looking; ≤60 fields. Removing a collection keeps post values. settings.defaultSort: date:desc|date:asc|title:asc|slug:asc. Values go in put_post meta.custom. 400 invalid_collection_schema lists issues; 409 = stale ifMatch.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3690,7 +3839,7 @@
     },
     {
       "name": "infer_collection_schema",
-      "description": "Suggest fields for one collection from a sample of its items' meta.custom values (published data, else drafts) — writes nothing. Returns { sampled, suggestions: [{ field: { key, type, options? }, count, samples, defined }], skipped }. Review, then add the ones you want via put_collection_schema.",
+      "description": "Suggest fields for one collection from its items' meta.custom values (published, else drafts); writes nothing. Add the ones you want via put_collection_schema.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3779,7 +3928,7 @@
     },
     {
       "name": "verify_page",
-      "description": "Pre-publish lint (tags, assets, layout, SEO, speed and accessibility). Summary first: health issues grouped by code, each with fix:{tool,args,fill?} — supply the fill args, then call. health.summary counts are whole-site (groups/codes filter only issues and assets). Pair with preview_page — see get_skill('verify').",
+      "description": "Pre-publish lint (tags, assets, layout, SEO, speed, accessibility). Summary first: health issues by code, each with fix:{tool,args,fill?}: supply the fill args, then call. health.summary counts are whole-site (groups/codes filter only issues and assets). Pair with preview_page; see get_skill('verify').",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3880,7 +4029,7 @@
     },
     {
       "name": "get_site_outline",
-      "description": "Site shape: every layout and shared section (`sections`: fragments/* by name, with page count, file exists, staged-change flag), whether a layout is missing, redirects count, menus grouped by where they show, and collections with their page placements, without listing every page. Indexing mirrors list_pages (a fresh import may still be indexing).",
+      "description": "Site shape without listing every page: each layout and shared section (`sections`), missing layouts, redirects count, menus by where they show, collections with their page placements. Indexing mirrors list_pages (a fresh import may still be indexing).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -4030,7 +4179,7 @@
     },
     {
       "name": "detach_section",
-      "description": "Give one page its own copy of a shared section; every other page keeps the shared one. A draft — publish_site to go live. A section the layout places is hidden on that page instead (share_section name + hide).",
+      "description": "Give one page its own copy of a shared section; other pages keep the shared one. Draft until publish_site. A section the layout places is hidden on that page instead (share_section name + hide).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -4103,7 +4252,7 @@
     },
     {
       "name": "put_route",
-      "description": "Create/replace route; contentKey derived from path if omitted. On a field that accepts null (contentKey, redirectTo, redirectStatus, preserveQuery), sending null clears it back to its default.",
+      "description": "Create/replace a route; contentKey derived from path if omitted. null on a nullable field (contentKey, redirectTo, redirectStatus, preserveQuery) clears it to its default.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -4314,7 +4463,7 @@
     },
     {
       "name": "patch_route",
-      "description": "Partial route update (only sent fields change; an OMITTED field is left alone). On a nullable field (contentKey, redirectTo, redirectStatus, preserveQuery), null CLEARS it to its default — unlike omitting it. To set redirectTo/redirectStatus, send purpose: \"redirect\" in the SAME call (only what's sent is checked, even on an existing redirect) or it 400s invalid_body.",
+      "description": "Partial route update (only sent fields change; an OMITTED field is left alone). On a nullable field (contentKey, redirectTo, redirectStatus, preserveQuery), null CLEARS it to its default — unlike omitting it. To set redirectTo/redirectStatus, send purpose: \"redirect\" in the SAME call or it 400s invalid_body.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -4525,7 +4674,7 @@
     },
     {
       "name": "rename_page",
-      "description": "Change a page's URL: moves route `from` to `to`. Menu links and redirects to the old path retarget; a 301 stays at the old path (leaveRedirect). Root-relative and {slug}.dotsy.site hrefs in draft HTML are rewritten (linksRewritten; linksRewriteTruncated past 100 keys, 500 with full search). Retry-safe. rename_experiment_running: end the A/B test first; rename_target_exists is a 200 if `to` already serves it. Then publish_site.",
+      "description": "Change a page's URL: moves route `from` to `to`. Menu links and redirects to the old path retarget; a 301 stays at the old path (leaveRedirect). Draft HTML links to it are rewritten (cap 100 keys). rename_experiment_running: end the A/B test first; rename_target_exists is a 200 if `to` already serves it. Then publish_site.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -4544,7 +4693,7 @@
           },
           "leaveRedirect": {
             "type": "boolean",
-            "description": "Leave a 301 from the old path to the new one (default true). false removes the old path outright — old links break."
+            "description": "Leave a 301 from the old path to the new one (default true); false removes the old path (old links break)."
           },
           "context": {
             "type": "string",
@@ -4936,7 +5085,7 @@
     },
     {
       "name": "put_menu_item",
-      "description": "Partial upsert one menu item: send only the fields to change; omitted fields keep their stored value and parent: null moves it to the top level. data/attrs merge per key (data: {desc} keeps data.icon; a null value removes that key). A new id needs label, kind and ref (parent defaults to null, sort to the end) and dedupes by (menu, ref). An existing id updates that item. Remove html/childTemplate via put_menu_doc.",
+      "description": "Partial upsert of one menu item: send only the fields to change (omitted ones keep their value; parent: null = top level). data/attrs merge per key (a null value removes that key). A new id needs label, kind and ref (parent null, sort last) and dedupes by (menu, ref). Remove html/childTemplate via put_menu_doc.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -5095,7 +5244,7 @@
     },
     {
       "name": "get_menu_doc",
-      "description": "Read the whole menu doc (all menus + shell/template), etag for put_menu_doc, and issues (by item id) — page_not_routable, page_missing, page_dead_link, page_is_redirect — computed from the draft routes, so a link that won't show or leads nowhere shows up before publish.",
+      "description": "Read the whole menu doc (all menus + shell/template), etag for put_menu_doc, and issues by item id from the draft routes (a link that won't show or leads nowhere), before publish.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -5119,7 +5268,7 @@
     },
     {
       "name": "put_menu_doc",
-      "description": "Replace the whole menu doc (ifMatch from get_menu_doc required). Each item may omit menu — the enclosing menu key in doc is used.",
+      "description": "Replace the whole menu doc (ifMatch from get_menu_doc required): send back every key you got, nulls too; one field → put_menu_item.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -5249,7 +5398,7 @@
     },
     {
       "name": "list_assets",
-      "description": "CMS uploads under assets/ only — not mirrored clone CDN (get_site mirroredAssets or import warmJob). Not content — use list_content. Live in the editor and preview at once; on the live site after the next publish.",
+      "description": "CMS uploads under assets/ only, not the mirrored clone CDN (get_site mirroredAssets or import warmJob). Content: list_content.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -5273,7 +5422,7 @@
     },
     {
       "name": "get_asset",
-      "description": "Read one asset (metadata + base64 + stored sha256). sha256 is the stored blob; may differ from upload bodySha256 when IMAGES re-encodes rasters. Live in the editor and preview at once; on the live site after the next publish.",
+      "description": "Read one asset (metadata + base64 + stored sha256). sha256 is the stored blob; may differ from upload bodySha256 when IMAGES re-encodes rasters.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -5283,7 +5432,7 @@
           "key": {
             "type": "string",
             "minLength": 1,
-            "description": "Path after /assets/ on the site — e.g. photos/hero.webp or style.css. Do not prefix with assets/ or /. Uploaded files are live in the editor and draft preview at once; the published site picks them up at the next publish."
+            "description": "Path after /assets/, e.g. photos/hero.webp or style.css (no assets/ or / prefix)."
           }
         },
         "required": [
@@ -5295,7 +5444,7 @@
     },
     {
       "name": "bulk_put_assets",
-      "description": "Upload 1–200 CMS assets; key = path after /assets/, or sitePath for an exact URL path (e.g. /ads.txt). Each item: exactly one of bodyBase64, bodyText (plain text for .css/.js/.mjs/.json/.svg/.txt/.xml only, not .html), or importFromUrl. Up to 5 MB per asset (10 MB paid); the 60KB page limit doesn't apply. Big files: importFromUrl or dotsy push. Optional bodySha256 checks sent bytes; response sha256 = stored bytes. JPEG/PNG/static GIF become WebP (key photo.webp; /assets/photo.jpg still serves it): use the response key in CSS/JS; optimize:false keeps your bytes; animated GIFs kept. Live in editor/preview at once; live site after next publish.",
+      "description": "Upload 1–200 CMS assets; key = path after /assets/, or sitePath for an exact URL path (e.g. /ads.txt). Each item: one of bodyBase64, bodyText (text types, not .html) or importFromUrl. ≤5 MB per asset (10 MB paid; no 60KB page limit). Big files: importFromUrl or dotsy push. JPEG/PNG/still GIF become WebP (/assets/photo.jpg still serves it): use the response key in CSS/JS; optimize:false keeps your bytes. Live in editor/preview at once; live site after publish.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -5379,7 +5528,7 @@
           "key": {
             "type": "string",
             "minLength": 1,
-            "description": "Path after /assets/ on the site — e.g. photos/hero.webp or style.css. Do not prefix with assets/ or /. Uploaded files are live in the editor and draft preview at once; the published site picks them up at the next publish."
+            "description": "Path after /assets/, e.g. photos/hero.webp or style.css (no assets/ or / prefix)."
           },
           "context": {
             "type": "string",
@@ -5396,7 +5545,7 @@
     },
     {
       "name": "optimize_assets",
-      "description": "Shrink heavy images in place: JPEG/PNG/still GIF → WebP at the same address, so no HTML changes. keys = site paths from verify_page health.assets[].ref — /assets/… or clone paths like /wp-content/… (1–50 per call). Skips animated, already-small and non-images (`skipped`); idempotent. The original is kept under .originals (never served). Spends the daily image budget like an upload — dryRun:true reports the saving without spending it. The draft serves the smaller file at once; live after you publish (some imported files sooner).",
+      "description": "Shrink heavy images in place: JPEG/PNG/still GIF → WebP at the same address (no HTML change). keys = site paths from verify_page health.assets[].ref (/assets/… or clone paths like /wp-content/…), 1–50 a call. Skips animated, small and non-images (`skipped`); idempotent; originals kept (never served). Spends the daily image budget (dryRun:true: saving only). Draft at once; live after you publish (some imported files sooner).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -5433,7 +5582,7 @@
     },
     {
       "name": "speed_compare",
-      "description": "Old site vs dotsy site, five Lighthouse categories. get (default): latest result; run: start a test (minutes); history: last 20 results (`id`: one + state; `compareTo`: changes vs another); `auto` (+`on`): daily check after publish; share: public page + image of the latest LIVE result; unshare: take it down; fix: apply ticked fixes (or `fixes`: shrink, eager_first_image, video_on_tap, load_later; `scripts` [{ref, load}]) to the DRAFT, re-test. engine psi = Google PageSpeed Insights, lh = dotsy speed test (never call it PageSpeed). Quote only scores it returns.",
+      "description": "Old site vs dotsy site, five Lighthouse categories. get (default): latest result; run: start a test (minutes); history: last 20 results (`id`: one + state; `compareTo`: changes vs another); `auto` (+`on`): daily check after publish; share: public page + image of the latest LIVE result; unshare; fix: apply ticked fixes (or `fixes`: shrink, eager_first_image, video_on_tap, load_later; `scripts` [{ref, load}]) to the DRAFT, re-test. engine psi = Google PageSpeed Insights, lh = dotsy speed test (never call it PageSpeed). Quote only returned scores.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -5513,7 +5662,7 @@
     },
     {
       "name": "translate_page",
-      "description": "Stage draft copies of pages in another language: copied as is, language set, linked to the original as a translation (menus not copied). Then translate the bodies, write them in one apply_changeset, and publish_site. Target path = language folder + source path unless an item sets `path`; an existing path is left untouched.",
+      "description": "Create draft copies of pages for another language (no text is translated): copied as is, language set, linked to the original as a translation (menus not copied). Then translate the bodies in one apply_changeset and publish_site. Target path = language folder + source path unless an item sets `path`; an existing path is left untouched.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -5724,7 +5873,7 @@
     },
     {
       "name": "get_activity",
-      "description": "List site activity or fetch one change diff (pass id). Filters: who, state, actor (me), since, until, limit≤20. Notes from context are visible to everyone on the site — no secrets.",
+      "description": "List site activity or one change's diff (id). Filters: who, state, actor (me incl. requests for you), since, until, limit≤20. Notes from context are visible to everyone on the site: no secrets.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -5814,7 +5963,7 @@
     },
     {
       "name": "restore_version",
-      "description": "Bring an earlier published version back as unpublished changes (page content only — routes, menus, images and settings stay). version: a number from list_versions, or \"previous\". dryRun: show what would change. Then review and publish_site, or discard_drafts to undo; publish:true makes it live at once.",
+      "description": "Bring an earlier published version back as unpublished changes (page content only; routes, menus, images and settings stay). version: from list_versions, or \"previous\". dryRun: show what would change. Then publish_site (or discard_drafts to undo); publish:true makes it live at once.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -5875,7 +6024,7 @@
     },
     {
       "name": "undo_publish",
-      "description": "Take back the last publish at once: restores the previous version of the pages it changed and publishes them; the undone changes stay as unpublished changes (`restaged`). On a live-mode site nothing is kept: the answer has `redo.version` — restore_version with it and publish: true brings it back. publishVersion = what publish_site returned. not_latest if another publish landed since. If its publish fails, the undo stays unpublished — publish_site finishes it.",
+      "description": "Take back the last publish at once: restores and publishes the previous version of the pages it changed; the undone changes stay unpublished (`restaged`). Live-mode site: nothing is kept, but `redo.version` + restore_version with publish: true brings it back. publishVersion = from publish_site; not_latest if another publish landed since; if its publish fails, publish_site finishes it.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -5956,7 +6105,7 @@
               "string",
               "null"
             ],
-            "description": "Workspace org id or slug (multi-workspace only; omit if one workspace)."
+            "description": "Workspace id or slug; only with several workspaces."
           }
         },
         "additionalProperties": false
@@ -5970,7 +6119,7 @@
         "properties": {
           "site": {
             "type": "string",
-            "description": "Site it happened on. Omit for an account-level issue. Stored as about.site; the ticket is filed in dotsy's inbox."
+            "description": "Site it happened on; omit for an account-level issue. Stored as about.site; filed in dotsy's inbox."
           },
           "kind": {
             "type": "string",
@@ -6149,7 +6298,7 @@
     },
     {
       "name": "get_popups",
-      "description": "Read popups. No id: the popups (status, draft vs published, 7-day views and conversion), site-wide rules, site look and plan limit. id: one popup (config, body, css, fill-ins, warnings). view templates: the template catalog. view stats + id: views, closes, conversions by day (range 7d/30d/90d; available:false = no data store yet). preview + id: a draft link and whether it would show.",
+      "description": "Read popups. No id: the list (status, pending, 7-day views, conversion), site rules, look, plan limit. id: one popup (config, body, css, warnings). view templates: catalog. stats + id: daily views, closes, conversions. codeLists: prize code lists. preview + id: draft link.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -6165,7 +6314,8 @@
             "type": "string",
             "enum": [
               "templates",
-              "stats"
+              "stats",
+              "codeLists"
             ]
           },
           "range": {
@@ -6183,7 +6333,7 @@
           },
           "previewAs": {
             "type": "object",
-            "description": "What-if for preview: {path, device: desktop|tablet|mobile, visitor: new|returning, now: ISO time, state: {closedDaysAgo, convertedDaysAgo, views, viewsThisVisit}}."
+            "description": "What-if {path, device, visitor: new|returning, now: ISO, state: {closedDaysAgo, convertedDaysAgo, views, viewsThisVisit}}."
           }
         },
         "required": [
@@ -6194,7 +6344,7 @@
     },
     {
       "name": "put_popup",
-      "description": "Create or edit a popup: modal, slide-in, fullscreen, or an announcement bar (show.as barTop/barBottom), e.g. a newsletter box; or send settings / look to change the site-wide popup rules / look. One target per call. Staged: live at publish_site. New: template + fill (get_popups view templates), or name + show.as + where.include + body. Edit: send only what changes; config objects merge, null removes an optional key, arrays replace. id + status live|paused alone starts or stops it; add publish:true to apply that status now (use for a stop). get_skill('popups') first.",
+      "description": "Create or edit a popup (modal, slide-in, fullscreen, bar via show.as), or send settings / look (site-wide) or codeList. One target per call. Staged: live at publish_site. New: template + fill, or name + show.as + where.include + body. Edit: send only what changes; objects merge, null removes, arrays replace. id + status alone starts or stops it; publish:true applies it now (for a stop). get_skill('popups') first.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -6204,7 +6354,7 @@
           "id": {
             "type": "string",
             "maxLength": 40,
-            "description": "Edit this popup, or create with this id. Omit to create."
+            "description": "Edit this popup, or create with this id."
           },
           "name": {
             "type": "string",
@@ -6212,7 +6362,7 @@
           },
           "template": {
             "type": "string",
-            "description": "Create from this template id (get_popups view templates). Starts paused."
+            "description": "Template id (view templates). Starts paused."
           },
           "fill": {
             "type": "object",
@@ -6238,11 +6388,11 @@
                 }
               ]
             },
-            "description": "Template fill-ins by name, e.g. {headline, text, buttonLink, image:{src,alt}}. Works on an existing popup too."
+            "description": "Fill-ins {headline, text, buttonLink, image:{src,alt}}; also edits."
           },
           "body": {
             "type": "string",
-            "description": "Full body HTML (replaces it). No <script> or on*=."
+            "description": "Body HTML (replaces). No <script> or on*=."
           },
           "html": {
             "type": "string",
@@ -6250,7 +6400,7 @@
           },
           "css": {
             "type": "string",
-            "description": "The popup's own CSS, unprefixed (dotsy scopes it). \"\" clears."
+            "description": "The popup's CSS, unprefixed (scoped for you). \"\" clears."
           },
           "status": {
             "type": "string",
@@ -6258,7 +6408,7 @@
               "live",
               "paused"
             ],
-            "description": "Draft status; live only after publish_site."
+            "description": "Draft status; live after publish_site."
           },
           "show": {
             "type": "object",
@@ -6266,7 +6416,7 @@
           },
           "when": {
             "type": "object",
-            "description": "{any:[{delay:secs}|{scroll:%}|{exit:{sensitivity}}|{click:selector}]}: opens on the first; [] = only from a link or JS."
+            "description": "{any:[{delay:secs}|{scroll:%}|{exit:{sensitivity}}|{click:selector}]}; [] = link/JS only."
           },
           "where": {
             "type": "object",
@@ -6291,15 +6441,31 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 100,
-            "description": "Higher wins a shared slot (default 50)."
+            "description": "Higher wins a slot (default 50)."
           },
           "after": {
             "type": "object",
-            "description": "After a form send: {do:thanks}|{do:page,path}|{do:close,seconds}|{do:open,popupId}|{do:download,asset}"
+            "description": "After send: {do:thanks}|{do:page,path}|{do:close,seconds}|{do:open,popupId}|{do:download,asset}"
           },
           "goal": {
             "type": "object",
             "description": "{type:form|click}"
+          },
+          "labels": {
+            "type": "object",
+            "properties": {
+              "sending": {
+                "type": "string"
+              },
+              "error": {
+                "type": "string"
+              },
+              "success": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "description": "Form words, merged; \"\" clears one."
           },
           "publish": {
             "type": "boolean",
@@ -6307,11 +6473,11 @@
           },
           "settings": {
             "type": "object",
-            "description": "Site-wide rules, not a popup: {slots:{overlay 0-3, barTop 0-1, barBottom 0-1} shown at once, maxPerVisit 1-10, mobileGuard: hold full-screen popups on phones}."
+            "description": "Site rules: {slots:{overlay 0-3, barTop 0-1, barBottom 0-1}, maxPerVisit 1-10, mobileGuard}."
           },
           "look": {
             "type": "object",
-            "description": "The site look popups wear, not a popup: {vars:{font, headingFont, text, heading, bg, link, accent, accentText, radius, shadow, fieldBorder, fieldBg, fieldRadius}, button:{classes, sample}|null, read:{page} re-reads the site, reset}."
+            "description": "Site look: {vars:{font, headingFont, text, heading, bg, link, accent, accentText, radius, shadow, fieldBorder, fieldBg, fieldRadius}, button:{classes, sample}|null, read:{page}, reset}."
           },
           "context": {
             "type": "string",
@@ -6327,7 +6493,7 @@
     },
     {
       "name": "delete_popup",
-      "description": "Delete a popup (body and settings). Staged: it leaves the live site at the next publish_site.",
+      "description": "Delete a popup (staged until publish_site) or a code list (codeList).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -6347,6 +6513,113 @@
           }
         },
         "required": [
+          "site"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_integrations",
+      "description": "Where form/popup sign-ups go (Mailchimp, Resend, Slack, any URL): integrations, connections, app inputs. id: one. runs: History. get_skill('integrations') first.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "site": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "runs": {
+            "type": "object",
+            "description": "{status, cursor, limit}"
+          }
+        },
+        "required": [
+          "site"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "put_integration",
+      "description": "Save a whole integration: when form or popup is sent, mapping fills app inputs. New = off; edits keep on/off. preview: the request, nothing sent. No key: requestConnection, give the owner setupUrl. Keys, on, tests: dashboard only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "site": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "connectorId": {
+            "type": "string",
+            "enum": [
+              "any-url",
+              "slack",
+              "mailchimp",
+              "resend",
+              "babylovegrowth"
+            ]
+          },
+          "form": {
+            "type": "string"
+          },
+          "popup": {
+            "type": "string"
+          },
+          "connectionId": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "mapping": {
+            "type": "object"
+          },
+          "consent": {
+            "type": "object"
+          },
+          "preview": {
+            "type": "boolean"
+          },
+          "requestConnection": {
+            "type": "boolean"
+          },
+          "context": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Why this call."
+          }
+        },
+        "required": [
+          "site",
+          "connectorId",
+          "mapping"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "delete_integration",
+      "description": "Delete an integration and its History (not its connection).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "site": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "context": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Why this call."
+          }
+        },
+        "required": [
           "site",
           "id"
         ],
@@ -6355,7 +6628,7 @@
     },
     {
       "name": "add_custom_domain",
-      "description": "Connect apex and/or www on a paid plan; starts a DNS connect session.",
+      "description": "Connect apex and/or www (uses a domain slot); starts a DNS connect.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -6540,7 +6813,7 @@
     },
     {
       "name": "set_up_bare_domain",
-      "description": "Set up an EXISTING bare domain (example.com) that doesn't open the site (www works). Refuses if dotsy already serves it; deletes nothing. domain.dnsRecords: (1) _acme-challenge CNAME (apex_cert); (2) once issueState is issued, replace the old @ records (action delete) with the A/AAAA rows. cancel:true (while canCancelSetUp) restores everything; 409 too_late_to_stop once @ points at dotsy. Other 409: www_not_connected, already_serving, not_supported, not_needed. 503: retry.",
+      "description": "Set up an EXISTING bare domain (example.com) that doesn't open the site (www works). Refuses if dotsy already serves it; deletes nothing. domain.dnsRecords: (1) _acme-challenge CNAME (apex_cert); (2) once issueState is issued, replace the old @ records (action delete) with the A/AAAA rows. cancel:true (while canCancelSetUp) restores everything; 409 too_late_to_stop once @ points at dotsy. Other 409: www_not_connected, already_serving, not_supported, not_needed.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -6602,7 +6875,7 @@
     },
     {
       "name": "list_form_submissions",
-      "description": "List form submissions (metadata + bounded field preview — not full PII). Works on kv and do-sqlite backends.",
+      "description": "List form submissions (metadata + bounded field preview — not full PII; a prize wheel entry also has `prize`). Works on kv and do-sqlite backends.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -6612,7 +6885,7 @@
           "form": {
             "type": "string",
             "minLength": 1,
-            "description": "Form id from dotsy-config, e.g. contact"
+            "description": "Form id from dotsy-config, e.g. contact; a popup's form is its popup id"
           },
           "limit": {
             "type": "integer",
@@ -6642,7 +6915,7 @@
     },
     {
       "name": "form_recipients",
-      "description": "Who a site's forms may email. A form's `to` address gets submissions only when it is a verified site member or confirmed a one-click link we email it (no account needed). action: `list` (confirmed + waiting addresses), `status` (one address: member | confirmed | pending | expired | unconfirmed), `request` (email the confirm link; 7 days, single use; max 3 per address, 20 per site and 50 per account a day), `revoke` (stop form emails to a confirmed address). A publish already sends the link once when a form emails an unconfirmed address. Never ask the user for the link — it goes to that inbox only.",
+      "description": "Who a site's forms may email. A form's `to` address gets submissions only when it is a verified site member or confirmed a one-click link we email it. action: `list`, `status` (one address), `request` (email the confirm link; 7 days; 3 per address, 20 per site, 50 per account a day), `revoke`. Never ask the user for the link.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -6734,7 +7007,7 @@
     },
     {
       "name": "mark_notifications_read",
-      "description": "Mark Update notifications read (ids or all). Needs-you Actions refuse with 422 action_not_markable — fix the cause (it clears itself); only the person can dismiss them in the dashboard.",
+      "description": "Mark Update notifications read (ids or all). Needs-you Actions refuse with 422 action_not_markable: fix the cause (it clears itself); only the person can dismiss them in the dashboard.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -6772,7 +7045,7 @@
               "string",
               "null"
             ],
-            "description": "Workspace org id or slug (multi-workspace only; omit if one workspace)."
+            "description": "Workspace id or slug; only with several workspaces."
           },
           "status": {
             "type": "string",
@@ -6904,10 +7177,10 @@
     "type": "registry",
     "registry": "registry.modelcontextprotocol.io",
     "name": "ai.dotsy/mcp",
-    "version": "0.9.35",
+    "version": "0.9.86",
     "remoteUrl": "https://mcp.dotsy.ai/mcp",
-    "publishedAt": "2026-11-25T16:28:43.543244Z",
-    "fetchedAt": "2026-11-26T10:40:47.803Z",
-    "toolsSha256": "56d9548fdfaad994ec514330c69dc2b3b006c40b3389dee523553026f8959cb8"
+    "publishedAt": "2026-12-10T09:33:56.611176Z",
+    "fetchedAt": "2026-12-10T16:40:53.980Z",
+    "toolsSha256": "d2b9f720ea651f9af38b5479d4bb3db5941bdb09ea444775d61ba6c05c1cb440"
   }
 }

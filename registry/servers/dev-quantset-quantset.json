@@ -1,0 +1,3328 @@
+{
+  "$schema": "../schema.json",
+  "name": "dev.quantset/quantset",
+  "title": "QuantSet Market & Quant Data",
+  "category": "Finance, Crypto & Web3",
+  "description": "Ask your AI which stocks are cheap. 90k+ symbols, 67 countries, filings & ETFs. 250 free credits.",
+  "repository": "https://github.com/quantset/quantset-js",
+  "tools": [
+    {
+      "name": "get_rate_card",
+      "description": "Look up the active credit price and billing unit for each API operation before planning a workflow. Returns the published rules and rate-card version. Free with an authenticated call.",
+      "inputSchema": {
+        "properties": {
+          "max_credits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999999999,
+            "description": "Credit ceiling for this call. A request whose maximum charge exceeds it is refused before delivery."
+          },
+          "workflow": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Optional workflow or skill identifier (e.g. dcf-valuation, portfolio-xray, comps-analysis) to group tool calls in billing reports."
+          }
+        },
+        "type": "object",
+        "title": "get_rate_cardArguments",
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_capabilities",
+      "description": "Discover dataset coverage, supported market namespaces, and statement fields before choosing a research tool. For current US trading hours use get_market_status. Free with an authenticated call.",
+      "inputSchema": {
+        "properties": {
+          "max_credits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999999999,
+            "description": "Credit ceiling for this call. A request whose maximum charge exceeds it is refused before delivery."
+          },
+          "workflow": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Optional workflow or skill identifier (e.g. dcf-valuation, portfolio-xray, comps-analysis) to group tool calls in billing reports."
+          }
+        },
+        "type": "object",
+        "title": "get_capabilitiesArguments",
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_market_status",
+      "description": "Check whether the US equity market is open now or at a specified time. Returns session status and timing; get_quotes supplies listing prices. Free with an authenticated call.",
+      "inputSchema": {
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "At",
+            "description": "UTC ISO timestamp; default is now"
+          },
+          "max_credits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999999999,
+            "description": "Credit ceiling for this call. A request whose maximum charge exceeds it is refused before delivery."
+          },
+          "workflow": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Optional workflow or skill identifier (e.g. dcf-valuation, portfolio-xray, comps-analysis) to group tool calls in billing reports."
+          }
+        },
+        "type": "object",
+        "title": "get_market_statusArguments",
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_instruments",
+      "description": "Resolve a ticker or company name to a listing before requesting data. Returns a page of canonical IDs, exchanges and currencies. Use the ID to disambiguate cross-listed companies. Authenticated calls use the active rate card. Set max_credits for a per-call spending limit.",
+      "inputSchema": {
+        "properties": {
+          "q": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Ticker, name or sector text, for example nvidia.",
+            "title": "Q"
+          },
+          "namespace": {
+            "anyOf": [
+              {
+                "enum": [
+                  "us",
+                  "global",
+                  "crypto",
+                  "index"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Limit results to US, global, crypto, or index instruments.",
+            "title": "Namespace"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Exact country filter, such as United-Kingdom or Japan.",
+            "title": "Country"
+          },
+          "exchange": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Exact exchange filter, such as NASDAQ or LSE.",
+            "title": "Exchange"
+          },
+          "sector": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Exact standard warehouse sector.",
+            "title": "Sector"
+          },
+          "sector_coverage": {
+            "anyOf": [
+              {
+                "enum": [
+                  "direct",
+                  "linked_isin",
+                  "kjhq_only",
+                  "industry_only",
+                  "not_applicable",
+                  "unclassified"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Filter by sector evidence status.",
+            "title": "Sector Coverage"
+          },
+          "has_financials": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Only listings with financial statements.",
+            "title": "Has Financials"
+          },
+          "active_only": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Only actively trading listings (excludes delisted/stale symbols).",
+            "title": "Active Only"
+          },
+          "sort_by": {
+            "anyOf": [
+              {
+                "enum": [
+                  "instrument_id",
+                  "relevance",
+                  "market_cap_b",
+                  "pe_ttm",
+                  "dividend_yield_pct",
+                  "rev_growth_qoq_pct"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Sort order; use relevance when searching by text.",
+            "title": "Sort By"
+          },
+          "limit": {
+            "default": 20,
+            "description": "Maximum results to return.",
+            "maximum": 1000,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Pass the previous page's next_cursor with the same filters and snapshot_id. A null next_cursor ends pagination.",
+            "title": "Cursor"
+          },
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Omit for the current warehouse generation. Reuse a returned snapshot_id to pin a read. HTTP 409 means the generation changed and the read must restart.",
+            "title": "Snapshot Id"
+          },
+          "max_credits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999999999,
+            "description": "Credit ceiling for this call. A request whose maximum charge exceeds it is refused before delivery."
+          },
+          "workflow": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Optional workflow or skill identifier (e.g. dcf-valuation, portfolio-xray, comps-analysis) to group tool calls in billing reports."
+          }
+        },
+        "type": "object",
+        "title": "list_instrumentsArguments",
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_quotes",
+      "description": "Get the latest available daily price and volume for one or more listings in one batch. Returns dated quote rows. Use get_price_history for a series. Authenticated calls use the active rate card. Set max_credits for a per-call spending limit.",
+      "inputSchema": {
+        "properties": {
+          "tickers": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Tickers",
+            "type": "array",
+            "description": "JSON array of distinct listing symbols or canonical IDs, e.g. [\"NVDA\", \"global:SHEL.L\"]."
+          },
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Snapshot Id",
+            "description": "Omit for the current warehouse generation. Reuse a returned snapshot_id to pin a read. HTTP 409 means the generation changed and the read must restart."
+          },
+          "max_credits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999999999,
+            "description": "Credit ceiling for this call. A request whose maximum charge exceeds it is refused before delivery."
+          },
+          "workflow": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Optional workflow or skill identifier (e.g. dcf-valuation, portfolio-xray, comps-analysis) to group tool calls in billing reports."
+          }
+        },
+        "required": [
+          "tickers"
+        ],
+        "type": "object",
+        "title": "get_quotesArguments",
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_price_history",
+      "description": "Read daily OHLCV history for one listing. The newest window arrives first with rows oldest-first inside each page. Continue with next_cursor and snapshot_id. Use get_intraday_bars for hourly US bars. Authenticated calls use the active rate card. Set max_credits for a per-call spending limit.",
+      "inputSchema": {
+        "properties": {
+          "ticker": {
+            "title": "Ticker",
+            "type": "string",
+            "description": "Listing symbol such as NVDA or a canonical ID such as us:NVDA. Use list_instruments to resolve ambiguity."
+          },
+          "start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start",
+            "description": "First date to include, as an ISO date (YYYY-MM-DD)."
+          },
+          "end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End",
+            "description": "Last date to include, as an ISO date (YYYY-MM-DD)."
+          },
+          "limit": {
+            "default": 500,
+            "maximum": 20000,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer",
+            "description": "Maximum number of rows to return."
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Cursor",
+            "description": "Pass the previous page's next_cursor with the same filters and snapshot_id. A null next_cursor ends pagination."
+          },
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Snapshot Id",
+            "description": "Omit for the current warehouse generation. Reuse a returned snapshot_id to pin a read. HTTP 409 means the generation changed and the read must restart."
+          },
+          "basis": {
+            "default": "raw",
+            "enum": [
+              "raw",
+              "comparable"
+            ],
+            "title": "Basis",
+            "type": "string",
+            "description": "raw preserves all bars; comparable starts at the latest split or unit discontinuity."
+          },
+          "max_credits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999999999,
+            "description": "Credit ceiling for this call. A request whose maximum charge exceeds it is refused before delivery."
+          },
+          "workflow": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Optional workflow or skill identifier (e.g. dcf-valuation, portfolio-xray, comps-analysis) to group tool calls in billing reports."
+          }
+        },
+        "required": [
+          "ticker"
+        ],
+        "type": "object",
+        "title": "get_price_historyArguments",
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_intraday_bars",
+      "description": "Read hourly US price and volume bars over a timestamp or exchange-date range. Returns dated OHLCV rows. Use get_price_history for daily history. Authenticated calls use the active rate card. Set max_credits for a per-call spending limit.",
+      "inputSchema": {
+        "properties": {
+          "ticker": {
+            "title": "Ticker",
+            "type": "string",
+            "description": "Listing symbol such as NVDA or a canonical ID such as us:NVDA. Use list_instruments to resolve ambiguity."
+          },
+          "start": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start",
+            "description": "Inclusive start as an ISO timestamp or exchange-local date (YYYY-MM-DD)."
+          },
+          "end": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End",
+            "description": "Inclusive end as an ISO timestamp or exchange-local date (YYYY-MM-DD)."
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "maximum": 20000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Limit",
+            "description": "Maximum number of rows to return. Defaults to 5000 rows.",
+            "minimum": 1,
+            "maximum": 20000
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Cursor",
+            "description": "Pass the previous page's next_cursor with the same filters and snapshot_id. A null next_cursor ends pagination."
+          },
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Snapshot Id",
+            "description": "Omit for the current warehouse generation. Reuse a returned snapshot_id to pin a read. HTTP 409 means the generation changed and the read must restart."
+          },
+          "max_credits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999999999,
+            "description": "Credit ceiling for this call. A request whose maximum charge exceeds it is refused before delivery."
+          },
+          "workflow": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Optional workflow or skill identifier (e.g. dcf-valuation, portfolio-xray, comps-analysis) to group tool calls in billing reports."
+          }
+        },
+        "required": [
+          "ticker"
+        ],
+        "type": "object",
+        "title": "get_intraday_barsArguments",
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_company_snapshot",
+      "description": "Get one listing’s latest warehouse snapshot, including price, valuation multiples and available financial metrics. The context view returns one research pack with multi-year highlights, top holders, peers and recent news. The listing view returns the identity record for a canonical ID. Use get_financial_metrics to compare ratios across reporting periods. Authenticated calls use the active rate card. Set max_credits for a per-call spending limit.",
+      "inputSchema": {
+        "properties": {
+          "ticker": {
+            "title": "Ticker",
+            "type": "string",
+            "description": "Listing symbol such as NVDA or a canonical ID such as us:NVDA. The listing view needs the canonical ID."
+          },
+          "view": {
+            "default": "snapshot",
+            "enum": [
+              "snapshot",
+              "context",
+              "listing"
+            ],
+            "title": "View",
+            "type": "string",
+            "description": "Use snapshot for price, valuation and financial metrics, context for one research pack with highlights, top holders, peers and recent news, or listing for the identity record."
+          },
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Snapshot Id",
+            "description": "Omit for the current warehouse generation. Reuse a returned snapshot_id to pin a read. HTTP 409 means the generation changed and the read must restart. Applies to snapshot, listing."
+          },
+          "max_credits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999999999,
+            "description": "Credit ceiling for this call. A request whose maximum charge exceeds it is refused before delivery."
+          },
+          "workflow": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Optional workflow or skill identifier (e.g. dcf-valuation, portfolio-xray, comps-analysis) to group tool calls in billing reports."
+          }
+        },
+        "required": [
+          "ticker"
+        ],
+        "type": "object",
+        "title": "get_company_snapshotArguments",
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_peers",
+      "description": "Find comparable companies for a listing using its warehouse sector or industry classification. Returns peer identities and comparison fields for a starting universe. The screen_stocks tool applies your own selection thresholds. Authenticated calls use the active rate card. Set max_credits for a per-call spending limit.",
+      "inputSchema": {
+        "properties": {
+          "ticker": {
+            "title": "Ticker",
+            "type": "string",
+            "description": "Listing symbol such as NVDA or a canonical ID such as us:NVDA. Use list_instruments to resolve ambiguity."
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Limit",
+            "description": "Maximum number of rows to return. Defaults to 15 rows.",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Snapshot Id",
+            "description": "Omit for the current warehouse generation. Reuse a returned snapshot_id to pin a read. HTTP 409 means the generation changed and the read must restart."
+          },
+          "max_credits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999999999,
+            "description": "Credit ceiling for this call. A request whose maximum charge exceeds it is refused before delivery."
+          },
+          "workflow": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Optional workflow or skill identifier (e.g. dcf-valuation, portfolio-xray, comps-analysis) to group tool calls in billing reports."
+          }
+        },
+        "required": [
+          "ticker"
+        ],
+        "type": "object",
+        "title": "get_peersArguments",
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_financial_statements",
+      "description": "Compare reported income, balance-sheet or cash-flow line items across listings. Returns rows by instrument and reporting period with currency, filing availability and values. Set as_of for a historical cutoff. The all kind returns the three statements of one listing together, and as_reported returns the company's own XBRL line items by filing. Use get_line_items to pick named fields across many listings, or get_financial_metrics for calculated ratios. Authenticated calls use the active rate card. Set max_credits for a per-call spending limit.",
+      "inputSchema": {
+        "properties": {
+          "tickers": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Tickers",
+            "type": "array",
+            "description": "JSON array of listing symbols or canonical IDs, e.g. [\"NVDA\", \"global:SHEL.L\"]. The all and as_reported kinds read exactly one listing."
+          },
+          "kind": {
+            "enum": [
+              "income",
+              "balance_sheet",
+              "cash_flow",
+              "all",
+              "as_reported"
+            ],
+            "title": "Kind",
+            "type": "string",
+            "description": "Choose income, balance_sheet or cash_flow for standardized line items, all for the three statements of one listing together, or as_reported for the company's own XBRL line items by filing."
+          },
+          "period": {
+            "default": "annual",
+            "enum": [
+              "annual",
+              "quarterly"
+            ],
+            "title": "Period",
+            "type": "string",
+            "description": "Reporting period. Applies to income, balance_sheet, cash_flow, all."
+          },
+          "limit_per_instrument": {
+            "default": 8,
+            "maximum": 40,
+            "minimum": 1,
+            "title": "Limit Per Instrument",
+            "type": "integer",
+            "description": "Maximum reporting periods for each requested listing. At most 20 filings for as_reported."
+          },
+          "start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start",
+            "description": "First date to include, as an ISO date (YYYY-MM-DD). Applies to income, balance_sheet, cash_flow."
+          },
+          "end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End",
+            "description": "Last date to include, as an ISO date (YYYY-MM-DD). Applies to income, balance_sheet, cash_flow."
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "As Of",
+            "description": "Point-in-time date, YYYY-MM-DD. Returns only statements that were publicly filed on or before this date. Rows without a known filing date are excluded. Applies to income, balance_sheet, cash_flow."
+          },
+          "form": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Form",
+            "description": "SEC form to read for as_reported, such as 10-K or 10-Q. Defaults to 10-K. Applies to as_reported."
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Cursor",
+            "description": "Pass the previous page's next_cursor with the same filters and snapshot_id. A null next_cursor ends pagination. Applies to income, balance_sheet, cash_flow."
+          },
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Snapshot Id",
+            "description": "Omit for the current warehouse generation. Reuse a returned snapshot_id to pin a read. HTTP 409 means the generation changed and the read must restart."
+          },
+          "max_credits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999999999,
+            "description": "Credit ceiling for this call. A request whose maximum charge exceeds it is refused before delivery."
+          },
+          "workflow": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Optional workflow or skill identifier (e.g. dcf-valuation, portfolio-xray, comps-analysis) to group tool calls in billing reports."
+          }
+        },
+        "required": [
+          "tickers",
+          "kind"
+        ],
+        "type": "object",
+        "title": "get_financial_statementsArguments",
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_line_items",
+      "description": "Read only the statement fields you name, for up to 50 listings in one call. Returns one row per listing and period with the chosen values. Use it to line up peers on a few figures, including trailing twelve months. Use get_financial_statements for whole statements. Authenticated calls use the active rate card. Set max_credits for a per-call spending limit.",
+      "inputSchema": {
+        "properties": {
+          "tickers": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Tickers",
+            "type": "array",
+            "description": "JSON array of 1 to 50 listing symbols or canonical IDs."
+          },
+          "line_items": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 30,
+            "minItems": 1,
+            "title": "Line Items",
+            "type": "array",
+            "description": "JSON array of 1 to 30 statement field names, such as revenue or free_cash_flow. get_capabilities lists the statement fields."
+          },
+          "period": {
+            "default": "annual",
+            "enum": [
+              "annual",
+              "quarterly",
+              "ttm"
+            ],
+            "title": "Period",
+            "type": "string",
+            "description": "Use annual, quarterly, or ttm for the trailing twelve months."
+          },
+          "start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start",
+            "description": "Earliest period end to include, as YYYY-MM-DD."
+          },
+          "end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End",
+            "description": "Latest period end to include, as YYYY-MM-DD."
+          },
+          "limit_per_instrument": {
+            "default": 4,
+            "maximum": 40,
+            "minimum": 1,
+            "title": "Limit Per Instrument",
+            "type": "integer",
+            "description": "Maximum reporting periods for each requested listing."
+          },
+          "max_credits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999999999,
+            "description": "Credit ceiling for this call. A request whose maximum charge exceeds it is refused before delivery."
+          },
+          "workflow": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Optional workflow or skill identifier (e.g. dcf-valuation, portfolio-xray, comps-analysis) to group tool calls in billing reports."
+          }
+        },
+        "required": [
+          "tickers",
+          "line_items"
+        ],
+        "type": "object",
+        "title": "get_line_itemsArguments",
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_fundamentals",
+      "description": "Browse standardized US company fundamentals across listings, including reported revenue, EPS and growth. Use get_financial_statements for specific tickers and fiscal periods. Authenticated calls use the active rate card. Set max_credits for a per-call spending limit.",
+      "inputSchema": {
+        "properties": {
+          "limit": {
+            "default": 50,
+            "title": "Limit",
+            "type": "integer",
+            "description": "Maximum number of rows to return.",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Cursor",
+            "description": "Pass the previous page's next_cursor with the same filters and snapshot_id. A null next_cursor ends pagination."
+          },
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Snapshot Id",
+            "description": "Omit for the current warehouse generation. Reuse a returned snapshot_id to pin a read. HTTP 409 means the generation changed and the read must restart."
+          },
+          "max_credits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999999999,
+            "description": "Credit ceiling for this call. A request whose maximum charge exceeds it is refused before delivery."
+          },
+          "workflow": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Optional workflow or skill identifier (e.g. dcf-valuation, portfolio-xray, comps-analysis) to group tool calls in billing reports."
+          }
+        },
+        "type": "object",
+        "title": "get_fundamentalsArguments",
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_estimates_and_earnings",
+      "description": "Compare EPS or revenue forecasts, price targets, dated ratings, reported earnings surprises or scheduled releases. Choose one view per call. Use calendar without a ticker for a market-wide schedule. The releases, guidance, non_gaap and kpis views read a company's own earnings release, and feed lists results as they are filed. Consensus and global estimates can return a live observation on an unpinned read. Authenticated calls use the active rate card. Set max_credits for a per-call spending limit.",
+      "inputSchema": {
+        "properties": {
+          "view": {
+            "enum": [
+              "estimates",
+              "analyst_ratings",
+              "consensus",
+              "earnings",
+              "calendar",
+              "releases",
+              "feed",
+              "guidance",
+              "non_gaap",
+              "kpis"
+            ],
+            "title": "View",
+            "type": "string",
+            "description": "Use estimates for forecasts, analyst_ratings for dated grades, consensus for targets and recommendations, earnings for actuals and surprises, calendar for scheduled reports, releases for cited passages of the earnings release, guidance, non_gaap and kpis for figures extracted from it, or feed for newly filed results across the market."
+          },
+          "ticker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Ticker",
+            "description": "Required for every view except calendar and feed. Omit for the market-wide earnings calendar or feed. Applies to estimates, analyst_ratings, consensus, earnings, calendar, releases, guidance, non_gaap, kpis."
+          },
+          "metric": {
+            "anyOf": [
+              {
+                "enum": [
+                  "eps",
+                  "revenue"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Metric",
+            "description": "Which estimate to return: eps or revenue. Applies to estimates."
+          },
+          "start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start",
+            "description": "First date to include, as an ISO date (YYYY-MM-DD). Applies to analyst_ratings, calendar, feed."
+          },
+          "end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End",
+            "description": "Last date to include, as an ISO date (YYYY-MM-DD). Applies to analyst_ratings, calendar, feed."
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Limit",
+            "description": "Maximum rows by view are estimates 200, analyst_ratings 200, earnings 100, calendar 1000, releases 8, feed 200, guidance 12, non_gaap 12, kpis 12. Applies to estimates, analyst_ratings, earnings, calendar, releases, feed, guidance, non_gaap, kpis.",
+            "minimum": 1
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "As Of",
+            "description": "Only return estimates recorded on or before this date, YYYY-MM-DD. Applies to estimates."
+          },
+          "history": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "History",
+            "description": "Include historical forecast periods in addition to active named buckets. Applies to estimates."
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Cursor",
+            "description": "Pass the previous page's next_cursor with the same filters and snapshot_id. A null next_cursor ends pagination. Applies to analyst_ratings, earnings, calendar."
+          },
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Snapshot Id",
+            "description": "Omit for the current warehouse generation. Reuse a returned snapshot_id to pin a read. HTTP 409 means the generation changed and the read must restart. Applies to estimates, analyst_ratings, consensus, earnings, calendar."
+          },
+          "max_credits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999999999,
+            "description": "Credit ceiling for this call. A request whose maximum charge exceeds it is refused before delivery."
+          },
+          "workflow": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Optional workflow or skill identifier (e.g. dcf-valuation, portfolio-xray, comps-analysis) to group tool calls in billing reports."
+          }
+        },
+        "required": [
+          "view"
+        ],
+        "type": "object",
+        "title": "get_estimates_and_earningsArguments",
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_corporate_actions",
+      "description": "Find dividend and split dates for a listing or across the market. Select shareholder_returns for annual aggregates or exchange_actions for supported regional events. Both require a ticker. Returns event or aggregate rows. Authenticated calls use the active rate card. Set max_credits for a per-call spending limit.",
+      "inputSchema": {
+        "properties": {
+          "kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "dividends",
+                  "splits",
+                  "shareholder_returns",
+                  "exchange_actions"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Kind",
+            "description": "Defaults to exchange_actions for an India listing and dividends otherwise. Exchange actions and annual shareholder returns require a listing selector."
+          },
+          "ticker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Ticker",
+            "description": "Listing symbol such as NVDA or a canonical ID such as us:NVDA. Use list_instruments to resolve ambiguity."
+          },
+          "start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start",
+            "description": "First date to include, as an ISO date (YYYY-MM-DD)."
+          },
+          "end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End",
+            "description": "Last date to include, as an ISO date (YYYY-MM-DD)."
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Limit",
+            "description": "Maximum number of rows to return. Defaults to 100 rows.",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Cursor",
+            "description": "Pass the previous page's next_cursor with the same filters and snapshot_id. A null next_cursor ends pagination."
+          },
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Snapshot Id",
+            "description": "Omit for the current warehouse generation. Reuse a returned snapshot_id to pin a read. HTTP 409 means the generation changed and the read must restart."
+          },
+          "max_credits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999999999,
+            "description": "Credit ceiling for this call. A request whose maximum charge exceeds it is refused before delivery."
+          },
+          "workflow": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Optional workflow or skill identifier (e.g. dcf-valuation, portfolio-xray, comps-analysis) to group tool calls in billing reports."
+          }
+        },
+        "type": "object",
+        "title": "get_corporate_actionsArguments",
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_sec_filings",
+      "description": "Read structured SEC facts and ownership disclosures. Use company_facts for XBRL values, insider views for reported trades, positions, planned sales (form_144) or one insider across issuers (insider_profile, by owner_cik). Use institutional_ownership for the holders of a stock, institutional_holders for one manager's portfolio, and beneficial_ownership for 13D and 13G stakes. Segments, debt_maturities, executive_compensation, employees and shares_outstanding return issuer-level rows, and ipos lists new registrations. Pass start on company_facts or insider_transactions (and optional transaction_code=\"P,S\" on insider_transactions) to read recent filings cheaply. For document text use get_filing_documents. Authenticated calls use the active rate card. Set max_credits for a per-call spending limit.",
+      "inputSchema": {
+        "properties": {
+          "view": {
+            "enum": [
+              "company_facts",
+              "insider_transactions",
+              "insider_holdings",
+              "institutional_ownership",
+              "segments",
+              "debt_maturities",
+              "insider_activity",
+              "insider_profile",
+              "form_144",
+              "beneficial_ownership",
+              "institutional_holders",
+              "executive_compensation",
+              "employees",
+              "shares_outstanding",
+              "ipos"
+            ],
+            "title": "View",
+            "type": "string",
+            "description": "Select XBRL company_facts, insider_transactions, insider_holdings, an insider_activity summary, one insider_profile across issuers, form_144 planned sales, beneficial_ownership (13D and 13G), institutional_ownership of a stock, institutional_holders for one manager's portfolio, operating segments, debt_maturities, executive_compensation, employees, shares_outstanding, or ipos."
+          },
+          "ticker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Ticker",
+            "description": "Listing to research. For company_facts use exactly one of ticker and issuer_cik. Required for institutional_ownership, segments, debt_maturities, insider_activity, executive_compensation, employees and shares_outstanding. Applies to company_facts, insider_transactions, insider_holdings, institutional_ownership, segments, debt_maturities, insider_activity, form_144, beneficial_ownership, executive_compensation, employees, shares_outstanding."
+          },
+          "issuer_cik": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Issuer Cik",
+            "description": "SEC identifier for the reporting company, e.g. 0000320193. For company_facts, supply this or ticker. For insider transactions choose at most one issuer selector. Applies to company_facts, insider_transactions, insider_holdings."
+          },
+          "owner_cik": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Owner Cik",
+            "description": "SEC identifier for an insider. Use this to filter by the reporting owner. Applies to insider_transactions, insider_holdings, insider_profile."
+          },
+          "concept": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Concept",
+            "description": "Limit results to one concept, such as Revenues. Applies to company_facts."
+          },
+          "transaction_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Transaction Code",
+            "description": "SEC Form 4 transaction code, e.g. P (open-market buy) or S (sale). Applies to insider_transactions."
+          },
+          "exclude_10b5_1": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Exclude 10B5 1",
+            "description": "Exclude trades reported under a Rule 10b5-1 trading plan. Applies to insider_transactions."
+          },
+          "start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start",
+            "description": "First date to include, as an ISO date (YYYY-MM-DD). Applies to company_facts, insider_transactions, insider_activity, form_144, beneficial_ownership, shares_outstanding, ipos."
+          },
+          "end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End",
+            "description": "Last date to include, as an ISO date (YYYY-MM-DD). Applies to company_facts, insider_transactions, insider_activity, form_144, beneficial_ownership, shares_outstanding, ipos."
+          },
+          "filed_before": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Filed Before",
+            "description": "Latest filing date to include, as YYYY-MM-DD. Applies to company_facts, insider_transactions, insider_holdings."
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "As Of",
+            "description": "Point-in-time date YYYY-MM-DD (uses filings with filing_date <= as_of). Applies to institutional_ownership, institutional_holders."
+          },
+          "holder": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Holder",
+            "description": "Manager name to match, such as Berkshire. Supply this or holder_cik. Applies to institutional_holders."
+          },
+          "holder_cik": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Holder Cik",
+            "description": "SEC identifier of the institutional manager, e.g. 0001067983. Applies to institutional_holders."
+          },
+          "activist_only": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Activist Only",
+            "description": "Return only Schedule 13D activist stakes. Applies to beneficial_ownership."
+          },
+          "classification": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Classification",
+            "description": "IPO filing class to return. Applies to ipos."
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Limit",
+            "description": "Maximum rows by view are company_facts 1000, insider_transactions 1000, insider_holdings 1000, institutional_ownership 500, segments 500, debt_maturities 100, insider_profile 500, form_144 100, beneficial_ownership 200, institutional_holders 500, executive_compensation 200, employees 100, shares_outstanding 500, ipos 200. Applies to company_facts, insider_transactions, insider_holdings, institutional_ownership, segments, debt_maturities, insider_profile, form_144, beneficial_ownership, institutional_holders, executive_compensation, employees, shares_outstanding, ipos.",
+            "minimum": 1
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Cursor",
+            "description": "Pass the previous page's next_cursor with the same filters and snapshot_id. A null next_cursor ends pagination. Applies to company_facts, insider_transactions, insider_holdings, shares_outstanding."
+          },
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Snapshot Id",
+            "description": "Omit for the current warehouse generation. Reuse a returned snapshot_id to pin a read. HTTP 409 means the generation changed and the read must restart. Applies to company_facts, insider_transactions, insider_holdings, institutional_ownership, segments, debt_maturities, insider_activity, insider_profile, institutional_holders, executive_compensation, employees, shares_outstanding."
+          },
+          "max_credits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999999999,
+            "description": "Credit ceiling for this call. A request whose maximum charge exceeds it is refused before delivery."
+          },
+          "workflow": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Optional workflow or skill identifier (e.g. dcf-valuation, portfolio-xray, comps-analysis) to group tool calls in billing reports."
+          }
+        },
+        "required": [
+          "view"
+        ],
+        "type": "object",
+        "title": "get_sec_filingsArguments",
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_filing_documents",
+      "description": "Find SEC filings and read their text. Use index to list a company's filings with links, search to get the paragraphs that match a query with a citation link for each, and sections to read one item of a 10-K, 10-Q or 8-K, such as 1A for risk factors or 7 for management's discussion. Quote filing text exactly and keep its citation link. item_catalog and form_types cost nothing. Use get_sec_filings for structured facts and ownership rows. Authenticated calls use the active rate card. Set max_credits for a per-call spending limit. Free views include item_catalog, form_types.",
+      "inputSchema": {
+        "properties": {
+          "view": {
+            "enum": [
+              "index",
+              "search",
+              "sections",
+              "item_catalog",
+              "form_types",
+              "scans",
+              "regional"
+            ],
+            "title": "View",
+            "type": "string",
+            "description": "Use index to list filings, search for cited paragraphs matching a query, sections for the text of one item, item_catalog and form_types for the supported codes, scans for annual filing summaries, or regional for disclosures of listings outside the US."
+          },
+          "ticker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Ticker",
+            "description": "Listing to research. Required for search, sections, scans and regional. Omit with index for a market-wide list. The regional view needs a global: listing. Applies to index, search, sections, scans, regional."
+          },
+          "q": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Q",
+            "description": "Words to find in filing paragraphs. Applies to search.",
+            "minLength": 2,
+            "maxLength": 200
+          },
+          "forms": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 10,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Forms",
+            "description": "JSON array of one to ten SEC forms to search, e.g. [\"10-K\", \"8-K\"]. Applies to search.",
+            "minItems": 1,
+            "maxItems": 10
+          },
+          "form_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Form Type",
+            "description": "Comma-separated SEC forms to list, e.g. 10-K,10-Q,8-K,4,144,SC 13D. Applies to index."
+          },
+          "form": {
+            "anyOf": [
+              {
+                "enum": [
+                  "10-K",
+                  "10-Q",
+                  "8-K"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Form",
+            "description": "Filing form to read: 10-K, 10-Q or 8-K. Defaults to 10-K. Applies to sections."
+          },
+          "item": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Item",
+            "description": "Item code to read, such as 1A, 7, 7A or 2.02. item_catalog lists the codes for each form. Applies to sections."
+          },
+          "accession_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Accession Number",
+            "description": "Read one specific filing instead of the newest. Take it from the index view. Applies to sections."
+          },
+          "include_exhibits": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Include Exhibits",
+            "description": "Add the Exhibit 99.1 earnings release when reading an 8-K. Applies to sections."
+          },
+          "issuer_cik": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Issuer Cik",
+            "description": "SEC Central Index Key for the issuer, as one to ten decimal digits. Applies to index."
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "all",
+                  "finance",
+                  "valuation"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Kind",
+            "description": "Scan to return: all, finance or valuation. Applies to scans."
+          },
+          "dataset": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Dataset",
+            "description": "Published dataset identifier for a regional listing, e.g. financial-indicators. Applies to regional."
+          },
+          "start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start",
+            "description": "First date to include, as an ISO date (YYYY-MM-DD). Applies to index."
+          },
+          "end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End",
+            "description": "Last date to include, as an ISO date (YYYY-MM-DD). Applies to index."
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Limit",
+            "description": "Maximum rows by view are index 250, search 50, scans 100, regional 200. Applies to index, search, scans, regional.",
+            "minimum": 1
+          },
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Snapshot Id",
+            "description": "Omit for the current warehouse generation. Reuse a returned snapshot_id to pin a read. HTTP 409 means the generation changed and the read must restart. Applies to item_catalog, form_types, scans, regional."
+          },
+          "max_credits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999999999,
+            "description": "Credit ceiling for this call. A request whose maximum charge exceeds it is refused before delivery."
+          },
+          "workflow": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Optional workflow or skill identifier (e.g. dcf-valuation, portfolio-xray, comps-analysis) to group tool calls in billing reports."
+          }
+        },
+        "required": [
+          "view"
+        ],
+        "type": "object",
+        "title": "get_filing_documentsArguments",
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_etf_data",
+      "description": "Look up a fund profile, inspect the securities inside a fund, or find funds holding a stock. Use holdings with a fund ticker and exposures with a stock ticker. Returns profile or constituent rows with available reporting dates and weights. Authenticated calls use the active rate card. Set max_credits for a per-call spending limit.",
+      "inputSchema": {
+        "properties": {
+          "ticker": {
+            "title": "Ticker",
+            "type": "string",
+            "description": "Use a fund ticker such as IVV for profile or holdings, or a stock ticker such as NVDA for exposures."
+          },
+          "view": {
+            "default": "profile",
+            "enum": [
+              "profile",
+              "holdings",
+              "exposures"
+            ],
+            "title": "View",
+            "type": "string",
+            "description": "Use profile for fund metadata, holdings for positions inside a fund, or exposures for funds holding a stock."
+          },
+          "q": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Q",
+            "description": "Search text, matched against ticker, exchange, country and name. Applies to holdings."
+          },
+          "sector": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Sector",
+            "description": "Limit fund positions to a constituent sector. Applies to holdings."
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "As Of",
+            "description": "Point-in-time historical date YYYY-MM-DD (uses N-PORT filings filed on or before as_of). Applies to holdings."
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Limit",
+            "description": "Maximum rows by view are holdings 2000, exposures 200. Applies to holdings, exposures.",
+            "minimum": 1
+          },
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Snapshot Id",
+            "description": "Omit for the current warehouse generation. Reuse a returned snapshot_id to pin a read. HTTP 409 means the generation changed and the read must restart."
+          },
+          "max_credits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999999999,
+            "description": "Credit ceiling for this call. A request whose maximum charge exceeds it is refused before delivery."
+          },
+          "workflow": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Optional workflow or skill identifier (e.g. dcf-valuation, portfolio-xray, comps-analysis) to group tool calls in billing reports."
+          }
+        },
+        "required": [
+          "ticker"
+        ],
+        "type": "object",
+        "title": "get_etf_dataArguments",
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_returns_and_risk",
+      "description": "Measure how a listing or a basket has performed. Returns daily returns, a dividend-reinvested series, drawdowns from the running peak, returns against a benchmark, or the daily trailing P/E. The correlations view takes 2 to 25 tickers and returns pairwise correlations with each one's volatility, cumulative return and maximum drawdown in a single call. Use get_price_history for the prices themselves. Authenticated calls use the active rate card. Set max_credits for a per-call spending limit.",
+      "inputSchema": {
+        "properties": {
+          "view": {
+            "enum": [
+              "returns",
+              "total_return",
+              "drawdowns",
+              "relative_returns",
+              "correlations",
+              "valuation_history"
+            ],
+            "title": "View",
+            "type": "string",
+            "description": "Use returns for daily returns, total_return for a dividend-reinvested series, drawdowns for the fall from the running peak, relative_returns against a benchmark, correlations across a basket, or valuation_history for the daily trailing P/E."
+          },
+          "ticker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Ticker",
+            "description": "Listing symbol or canonical ID. Required for every view except correlations. Applies to returns, total_return, drawdowns, relative_returns, valuation_history."
+          },
+          "tickers": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 25,
+                "minItems": 2,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Tickers",
+            "description": "JSON array of 2 to 25 listings to compare. An index such as index:SPX is accepted. Applies to correlations.",
+            "minItems": 2,
+            "maxItems": 25
+          },
+          "benchmark": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Benchmark",
+            "description": "A US listing or index:SPX. With index:SPX use basis price. Applies to relative_returns.",
+            "maxLength": 40
+          },
+          "basis": {
+            "anyOf": [
+              {
+                "enum": [
+                  "price",
+                  "total"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Basis",
+            "description": "Use price for price returns or total to include dividends. Applies to returns, drawdowns, relative_returns, correlations."
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "enum": [
+                  "native",
+                  "USD"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Currency",
+            "description": "USD converts international closes with dated FX rates. native keeps local units. Applies to correlations."
+          },
+          "start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start",
+            "description": "First date to include, as YYYY-MM-DD. Required for drawdowns."
+          },
+          "end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End",
+            "description": "Last date to include, as an ISO date (YYYY-MM-DD)."
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Limit",
+            "description": "Maximum rows by view are returns 2000, total_return 20000, drawdowns 2000, relative_returns 2000, valuation_history 1000. Applies to returns, total_return, drawdowns, relative_returns, valuation_history.",
+            "minimum": 1
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Cursor",
+            "description": "Pass the previous page's next_cursor with the same filters and snapshot_id. A null next_cursor ends pagination. Applies to returns, drawdowns, relative_returns, valuation_history."
+          },
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Snapshot Id",
+            "description": "Omit for the current warehouse generation. Reuse a returned snapshot_id to pin a read. HTTP 409 means the generation changed and the read must restart."
+          },
+          "max_credits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999999999,
+            "description": "Credit ceiling for this call. A request whose maximum charge exceeds it is refused before delivery."
+          },
+          "workflow": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Optional workflow or skill identifier (e.g. dcf-valuation, portfolio-xray, comps-analysis) to group tool calls in billing reports."
+          }
+        },
+        "required": [
+          "view"
+        ],
+        "type": "object",
+        "title": "get_returns_and_riskArguments",
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_market_activity",
+      "description": "Read what the market is doing around a listing: the current session, the options chain with its implied move and put/call ratios, daily short-sale volume, headlines and congressional trades. The market_snapshot view returns a quote for every active listing at once and is billed per row, so set limit and max_credits. The reference views return Japan, UK, Hong Kong and world reference bars. Use get_quotes for the latest daily quote of chosen listings. Authenticated calls use the active rate card. Set max_credits for a per-call spending limit.",
+      "inputSchema": {
+        "properties": {
+          "view": {
+            "enum": [
+              "market_snapshot",
+              "live_session",
+              "options",
+              "short_volume",
+              "news",
+              "politician_trades",
+              "reference_series",
+              "reference_prices"
+            ],
+            "title": "View",
+            "type": "string",
+            "description": "Use market_snapshot for every active listing at once, live_session for the current session of one listing, options for the chain and implied move, short_volume for daily short-sale volume, news for headlines, politician_trades for congressional disclosures, or reference_series and reference_prices for Japan, UK, Hong Kong and world reference bars."
+          },
+          "ticker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Ticker",
+            "description": "Listing symbol or canonical ID. Required for live_session, options and short_volume. Optional filter for news and politician_trades. Applies to live_session, options, short_volume, news, politician_trades."
+          },
+          "q": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Q",
+            "description": "News topic when ticker is omitted, or search text for reference series. Applies to news, reference_series."
+          },
+          "namespace": {
+            "anyOf": [
+              {
+                "enum": [
+                  "us",
+                  "global"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Namespace",
+            "description": "Snapshot US or global listings. Defaults to us. Applies to market_snapshot."
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Country",
+            "description": "Exact country filter, such as Japan. Applies to market_snapshot."
+          },
+          "asset_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Asset Type",
+            "description": "Filter by asset type, such as stock or etf. Applies to market_snapshot."
+          },
+          "active_only": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Active Only",
+            "description": "Only actively trading listings. Defaults to true. Applies to market_snapshot."
+          },
+          "interval": {
+            "anyOf": [
+              {
+                "enum": [
+                  "quote",
+                  "5m",
+                  "1d"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Interval",
+            "description": "For live_session use quote or 5m. For the reference views use 1d or 5m. Applies to live_session, reference_series, reference_prices."
+          },
+          "expiration": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Expiration",
+            "description": "Option expiration date, as YYYY-MM-DD. Defaults to the nearest expiration. Applies to options."
+          },
+          "max_strikes": {
+            "anyOf": [
+              {
+                "maximum": 200,
+                "minimum": 5,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Max Strikes",
+            "description": "Maximum strikes to return around the current price. Defaults to 40. Applies to options.",
+            "minimum": 5,
+            "maximum": 200
+          },
+          "days": {
+            "anyOf": [
+              {
+                "maximum": 252,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Days",
+            "description": "Trading days of short-sale volume to return. Defaults to 10. Applies to short_volume.",
+            "minimum": 1,
+            "maximum": 252
+          },
+          "politician": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Politician",
+            "description": "Member name to match. Applies to politician_trades."
+          },
+          "chamber": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Chamber",
+            "description": "house or senate. Applies to politician_trades."
+          },
+          "market": {
+            "anyOf": [
+              {
+                "enum": [
+                  "jp",
+                  "uk",
+                  "hk",
+                  "world"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Market",
+            "description": "Reference market: jp, uk, hk or world. Applies to reference_series, reference_prices."
+          },
+          "series_group": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Series Group",
+            "description": "Reference series group. Take it from the reference_series view. Applies to reference_series, reference_prices."
+          },
+          "symbol": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Symbol",
+            "description": "Reference series symbol. Take it from the reference_series view. Applies to reference_prices.",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start",
+            "description": "First date to include, as an ISO date (YYYY-MM-DD). Applies to reference_prices."
+          },
+          "end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End",
+            "description": "Last date to include, as an ISO date (YYYY-MM-DD). Applies to reference_prices."
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Limit",
+            "description": "Maximum rows by view are market_snapshot 20000, news 50, politician_trades 500, reference_series 1000, reference_prices 20000. Applies to market_snapshot, news, politician_trades, reference_series, reference_prices.",
+            "minimum": 1
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Cursor",
+            "description": "Pass the previous page's next_cursor with the same filters and snapshot_id. A null next_cursor ends pagination. Applies to reference_series, reference_prices."
+          },
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Snapshot Id",
+            "description": "Omit for the current warehouse generation. Reuse a returned snapshot_id to pin a read. HTTP 409 means the generation changed and the read must restart. Applies to market_snapshot, short_volume, politician_trades, reference_series, reference_prices."
+          },
+          "max_credits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999999999,
+            "description": "Credit ceiling for this call. A request whose maximum charge exceeds it is refused before delivery."
+          },
+          "workflow": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Optional workflow or skill identifier (e.g. dcf-valuation, portfolio-xray, comps-analysis) to group tool calls in billing reports."
+          }
+        },
+        "required": [
+          "view"
+        ],
+        "type": "object",
+        "title": "get_market_activityArguments",
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_macro_and_fx",
+      "description": "Discover economic series, read dated indicator values, or retrieve yield curves and FX reference rates. Use series to find IDs before requesting indicators. Use treasury_rates for the daily US Treasury curve from 1M to 30Y. Inflation, labor and GDP support historical mode. The central_bank_rates view uses a live observation. Omit snapshot_id for that view. Authenticated calls use the active rate card. Set max_credits for a per-call spending limit. Free views include series.",
+      "inputSchema": {
+        "properties": {
+          "view": {
+            "enum": [
+              "series",
+              "indicators",
+              "treasury_yields",
+              "treasury_rates",
+              "inflation",
+              "labor",
+              "gdp",
+              "central_bank_rates",
+              "fx_rates"
+            ],
+            "title": "View",
+            "type": "string",
+            "description": "Use series to discover IDs, indicators for dated values, treasury_rates for daily US Treasury yields from 1M to 30Y, treasury_yields for the curve as macro series, inflation/labor/gdp for topic packs, or central_bank_rates/fx_rates for rates."
+          },
+          "q": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Q",
+            "description": "Filter by series code, title, or category. Applies to series."
+          },
+          "series_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Series Ids",
+            "description": "JSON array of indicator IDs. Discover supported IDs with view=series. Applies to indicators."
+          },
+          "base_currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Base Currency",
+            "description": "Comma-separated 3-letter currency codes (e.g. GBP,EUR,JPY). Applies to fx_rates."
+          },
+          "latest_only": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Latest Only",
+            "description": "Return only the latest observation per series. Applies to indicators, fx_rates."
+          },
+          "start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start",
+            "description": "First date to include, as an ISO date (YYYY-MM-DD). Applies to indicators, treasury_yields, treasury_rates, fx_rates."
+          },
+          "end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End",
+            "description": "Last date to include, as an ISO date (YYYY-MM-DD). Applies to indicators, treasury_yields, treasury_rates, fx_rates."
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Limit",
+            "description": "Maximum number of rows to return. Applies to series, indicators, treasury_yields, treasury_rates, inflation, labor, gdp, fx_rates."
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Cursor",
+            "description": "Pass the previous page's next_cursor with the same filters and snapshot_id. A null next_cursor ends pagination. Applies to series, indicators, treasury_yields, treasury_rates, fx_rates."
+          },
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Snapshot Id",
+            "description": "Omit for the current warehouse generation. Reuse a returned snapshot_id to pin a read. HTTP 409 means the generation changed and the read must restart. Applies to series, indicators, treasury_yields, treasury_rates, inflation, labor, gdp, fx_rates."
+          },
+          "mode": {
+            "anyOf": [
+              {
+                "enum": [
+                  "snapshot",
+                  "historical"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Mode",
+            "description": "Use snapshot for one latest observation per series or historical for the series over time. Applies to inflation, labor, gdp."
+          },
+          "series_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Series Id",
+            "description": "Optional series ID to narrow a topic pack in historical mode. Applies to inflation, labor, gdp."
+          },
+          "max_credits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999999999,
+            "description": "Credit ceiling for this call. A request whose maximum charge exceeds it is refused before delivery."
+          },
+          "workflow": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Optional workflow or skill identifier (e.g. dcf-valuation, portfolio-xray, comps-analysis) to group tool calls in billing reports."
+          }
+        },
+        "required": [
+          "view"
+        ],
+        "type": "object",
+        "title": "get_macro_and_fxArguments",
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_financial_metrics",
+      "description": "Compare valuation, profitability, efficiency and leverage ratios across reporting periods for one listing. Returns dated ratio rows. Use get_company_snapshot for the current overview or get_financial_statements for reported line items. Authenticated calls use the active rate card. Set max_credits for a per-call spending limit.",
+      "inputSchema": {
+        "properties": {
+          "ticker": {
+            "title": "Ticker",
+            "type": "string",
+            "description": "Listing symbol such as NVDA or a canonical ID such as us:NVDA. Use list_instruments to resolve ambiguity."
+          },
+          "period": {
+            "default": "annual",
+            "enum": [
+              "annual",
+              "quarterly",
+              "ttm"
+            ],
+            "title": "Period",
+            "type": "string",
+            "description": "Reporting period."
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "As Of",
+            "description": "Point-in-time date YYYY-MM-DD (uses filings filed on or before as_of)"
+          },
+          "limit": {
+            "default": 12,
+            "maximum": 60,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer",
+            "description": "Maximum number of rows to return."
+          },
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Snapshot Id",
+            "description": "Omit for the current warehouse generation. Reuse a returned snapshot_id to pin a read. HTTP 409 means the generation changed and the read must restart."
+          },
+          "max_credits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999999999,
+            "description": "Credit ceiling for this call. A request whose maximum charge exceeds it is refused before delivery."
+          },
+          "workflow": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Optional workflow or skill identifier (e.g. dcf-valuation, portfolio-xray, comps-analysis) to group tool calls in billing reports."
+          }
+        },
+        "required": [
+          "ticker"
+        ],
+        "type": "object",
+        "title": "get_financial_metricsArguments",
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_screener_filters",
+      "description": "Discover the field names, operators and units accepted by search_screener before constructing filter rules. Returns a catalog of supported filters. Free with an authenticated call.",
+      "inputSchema": {
+        "properties": {
+          "max_credits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999999999,
+            "description": "Credit ceiling for this call. A request whose maximum charge exceeds it is refused before delivery."
+          },
+          "workflow": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Optional workflow or skill identifier (e.g. dcf-valuation, portfolio-xray, comps-analysis) to group tool calls in billing reports."
+          }
+        },
+        "type": "object",
+        "title": "get_screener_filtersArguments",
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "search_screener",
+      "description": "Screen US or global companies with explicit field/operator/value rules and optional ordering. Use get_screener_filters for valid rules. The screen_stocks tool offers preset thresholds. Returns matching listing rows and selected metrics. Authenticated calls use the active rate card. Set max_credits for a per-call spending limit.",
+      "inputSchema": {
+        "properties": {
+          "filters": {
+            "items": {
+              "$ref": "#/$defs/ScreenerFilterRule"
+            },
+            "maxItems": 25,
+            "minItems": 1,
+            "title": "Filters",
+            "type": "array",
+            "description": "Array of field/operator/value rules. Every rule must match. Get supported field names, units and operators with get_screener_filters."
+          },
+          "namespace": {
+            "default": "us",
+            "enum": [
+              "us",
+              "global"
+            ],
+            "title": "Namespace",
+            "type": "string",
+            "description": "Screen US or global listings."
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "As Of",
+            "description": "Include financial observations available by this date (YYYY-MM-DD)."
+          },
+          "order_by": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ScreenerOrderBy"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Sort the resulting rows by a supported field, ascending or descending."
+          },
+          "currency": {
+            "default": "USD",
+            "title": "Currency",
+            "type": "string",
+            "description": "Reporting currency filter for US financials (for example USD). Global screening uses the available local observations."
+          },
+          "percent_format": {
+            "default": "percent",
+            "enum": [
+              "percent",
+              "decimal"
+            ],
+            "title": "Percent Format",
+            "type": "string",
+            "description": "Use percent for percentage points (20 means 20%) or decimal for fractions (0.2 means 20%)."
+          },
+          "limit": {
+            "default": 25,
+            "maximum": 500,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer",
+            "description": "Maximum matching companies to return."
+          },
+          "max_credits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999999999,
+            "description": "Credit ceiling for this call. A request whose maximum charge exceeds it is refused before delivery."
+          },
+          "workflow": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Optional workflow or skill identifier (e.g. dcf-valuation, portfolio-xray, comps-analysis) to group tool calls in billing reports."
+          }
+        },
+        "required": [
+          "filters"
+        ],
+        "type": "object",
+        "$defs": {
+          "ScreenerFilterRule": {
+            "additionalProperties": false,
+            "properties": {
+              "field": {
+                "title": "Field",
+                "type": "string",
+                "description": "A field name returned by get_screener_filters."
+              },
+              "operator": {
+                "enum": [
+                  "gt",
+                  "lt",
+                  "gte",
+                  "lte",
+                  "eq",
+                  "in"
+                ],
+                "title": "Operator",
+                "type": "string",
+                "description": "Comparison to apply. Use an operator supported by the chosen field."
+              },
+              "value": {
+                "title": "Value",
+                "description": "Comparison value in the field’s units. Supply a list for the in operator."
+              }
+            },
+            "required": [
+              "field",
+              "operator",
+              "value"
+            ],
+            "title": "ScreenerFilterRule",
+            "type": "object"
+          },
+          "ScreenerOrderBy": {
+            "additionalProperties": false,
+            "properties": {
+              "field": {
+                "default": "market_cap",
+                "title": "Field",
+                "type": "string",
+                "description": "Field to sort the matches by."
+              },
+              "direction": {
+                "default": "desc",
+                "enum": [
+                  "asc",
+                  "desc",
+                  "ASC",
+                  "DESC"
+                ],
+                "title": "Direction",
+                "type": "string",
+                "description": "Ascending or descending sort."
+              }
+            },
+            "title": "ScreenerOrderBy",
+            "type": "object"
+          }
+        },
+        "title": "search_screenerArguments",
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "screen_stocks",
+      "description": "Find listings using preset size, valuation, growth, margin and yield thresholds. Returns a page of matches with screening metrics. For arbitrary statement line items or an explicit operator use search_screener. Authenticated calls use the active rate card. Set max_credits for a per-call spending limit.",
+      "inputSchema": {
+        "properties": {
+          "namespace": {
+            "anyOf": [
+              {
+                "enum": [
+                  "us",
+                  "global",
+                  "crypto"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Market namespace. Defaults to us.",
+            "title": "Namespace"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Exact country or comma-separated list.",
+            "title": "Country"
+          },
+          "exchange": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Exact exchange or comma-separated list.",
+            "title": "Exchange"
+          },
+          "asset_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Filter by asset_type such as stock or etf.",
+            "title": "Asset Type"
+          },
+          "min_market_cap_b": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Minimum market cap, in billions of dollars.",
+            "title": "Min Market Cap B"
+          },
+          "max_pe_ttm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Maximum trailing price to earnings ratio.",
+            "title": "Max Pe Ttm"
+          },
+          "max_pe_forward": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Maximum forward price to earnings ratio.",
+            "title": "Max Pe Forward"
+          },
+          "max_pb_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Maximum price to book ratio.",
+            "title": "Max Pb Ratio"
+          },
+          "max_ev_to_ebitda": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Maximum enterprise value to EBITDA multiple.",
+            "title": "Max Ev To Ebitda"
+          },
+          "max_ev_to_fcf": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Maximum enterprise value to free cash flow multiple.",
+            "title": "Max Ev To Fcf"
+          },
+          "max_net_debt_to_ebitda": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Maximum net debt to EBITDA multiple.",
+            "title": "Max Net Debt To Ebitda"
+          },
+          "min_rev_growth_yoy": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Minimum revenue growth over the past year, in percent.",
+            "title": "Min Rev Growth Yoy"
+          },
+          "min_rev_growth_qoq": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Minimum sequential quarterly revenue growth, in percent.",
+            "title": "Min Rev Growth Qoq"
+          },
+          "min_roic": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Minimum return on invested capital, in percent.",
+            "title": "Min Roic"
+          },
+          "min_roe": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Minimum return on equity, in percent.",
+            "title": "Min Roe"
+          },
+          "min_net_margin": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Minimum net margin, in percent.",
+            "title": "Min Net Margin"
+          },
+          "min_fcf_margin": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Minimum annual free cash flow margin, in percent.",
+            "title": "Min Fcf Margin"
+          },
+          "max_debt_to_equity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Maximum debt to equity ratio.",
+            "title": "Max Debt To Equity"
+          },
+          "min_dividend_yield": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Minimum dividend yield, in percent.",
+            "title": "Min Dividend Yield"
+          },
+          "max_share_count_change_1y": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Maximum 1Y share-count change % (use negative values such as -2 for net buyback cannibals).",
+            "title": "Max Share Count Change 1Y"
+          },
+          "sector": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Exact canonical warehouse sector, case-insensitive. See capabilities.sector_taxonomy for labels.",
+            "title": "Sector"
+          },
+          "sector_coverage": {
+            "anyOf": [
+              {
+                "enum": [
+                  "direct",
+                  "linked_isin",
+                  "kjhq_only",
+                  "industry_only",
+                  "not_applicable",
+                  "unclassified"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Filter by sector evidence status.",
+            "title": "Sector Coverage"
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Point-in-time backtest date (YYYY-MM-DD) with zero lookahead.",
+            "title": "As Of"
+          },
+          "sort_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Field to sort by. Defaults to market_cap_b.",
+            "title": "Sort By"
+          },
+          "sort_dir": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ASC",
+                  "DESC"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Sort direction. Defaults to DESC.",
+            "title": "Sort Dir"
+          },
+          "limit": {
+            "default": 25,
+            "description": "Maximum companies to return.",
+            "maximum": 500,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Pass the previous page's next_cursor with the same filters and snapshot_id. A null next_cursor ends pagination.",
+            "title": "Cursor"
+          },
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Omit for the current warehouse generation. Reuse a returned snapshot_id to pin a read. HTTP 409 means the generation changed and the read must restart.",
+            "title": "Snapshot Id"
+          },
+          "max_credits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999999999,
+            "description": "Credit ceiling for this call. A request whose maximum charge exceeds it is refused before delivery."
+          },
+          "workflow": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Optional workflow or skill identifier (e.g. dcf-valuation, portfolio-xray, comps-analysis) to group tool calls in billing reports."
+          }
+        },
+        "type": "object",
+        "title": "screen_stocksArguments",
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "submit_feedback",
+      "description": "Report a missing field, unexpected value or integration error to the Quantset operator. Each successful submission stores a note, notifies the operator and returns notes_left_today. Up to six submissions per 24 hours. Free with an authenticated call.",
+      "inputSchema": {
+        "properties": {
+          "note": {
+            "description": "Describe what you called, what you got, and what field, ticker, or data you expected (3-2000 chars).",
+            "maxLength": 2000,
+            "minLength": 3,
+            "title": "Note",
+            "type": "string"
+          },
+          "endpoint": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional endpoint or MCP tool name (e.g. '/api/v1/segments' or 'get_financial_statements').",
+            "title": "Endpoint"
+          },
+          "symbol": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional ticker or canonical ID involved (e.g. 'NVDA' or 'us:NVDA').",
+            "title": "Symbol"
+          },
+          "max_credits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999999999,
+            "description": "Credit ceiling for this call. A request whose maximum charge exceeds it is refused before delivery."
+          },
+          "workflow": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Optional workflow or skill identifier (e.g. dcf-valuation, portfolio-xray, comps-analysis) to group tool calls in billing reports."
+          }
+        },
+        "required": [
+          "note"
+        ],
+        "type": "object",
+        "title": "submit_feedbackArguments",
+        "additionalProperties": false
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "dev.quantset/quantset",
+    "version": "0.1.9",
+    "remoteUrl": "https://api.quantset.dev/mcp",
+    "publishedAt": "2026-11-28T16:09:07.897353Z",
+    "fetchedAt": "2026-11-29T10:05:39.186Z",
+    "toolsSha256": "85f8a7d1e7c60e9a6df2fe82d32d6d920a211ee2202820e1ee66f0214e80fe7f"
+  }
+}

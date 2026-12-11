@@ -1,0 +1,427 @@
+{
+  "$schema": "../schema.json",
+  "name": "lt.sielosmineralai/katalogas",
+  "title": "Sielos Mineralai",
+  "category": "Finance, Crypto & Web3",
+  "description": "Sielos Mineralai: natural crystals & jewelry catalog, stock, cart links, lunar calendar & guides.",
+  "repository": "https://github.com/rmlinas/sielos-mineralai-mcp",
+  "tools": [
+    {
+      "name": "search_catalog",
+      "description": "Ieško gyvų Sielos Mineralai prekių lietuviška užklausa: kristalai, mineralai, papuošalai, 108 karoliukų malos, smilkalai, Palo Santo, žvakės, dovanų rinkiniai. Pirmas žingsnis, kai slug dar nežinomas. Tiesiogiam kategorijų sąrašui – list_categories, enciklopedijos įrašų paieškai – search_encyclopedia.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Paieškos užklausa lietuvių kalba (pvz. „ametistas“, „108 mala“, „palo santo“, „smilkalai“, „dovanų rinkinys“). Neversti į anglų kalbą."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 24,
+            "default": 6,
+            "description": "Maksimalus grąžinamų prekių skaičius (1–24)."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "get_product",
+      "description": "Vienos prekės detalė pagal slug arba ID: pavadinimas, kaina EUR su PVM, narių kaina, likutis, aprašymas, variantai ir krepšelio nuoroda. Detalei naudok šį įrankį. Kelių prekių likučiui – check_availability. Jau pasirinktoms prekėms į krepšelį – create_checkout_link.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slug_or_id": {
+            "type": "string",
+            "description": "Prekės slug (pvz. „ametisto-apyranke“) arba ID."
+          }
+        },
+        "required": [
+          "slug_or_id"
+        ]
+      }
+    },
+    {
+      "name": "check_availability",
+      "description": "Tikrina iki 50 prekių gyvą likutį ir kainą centais (su PVM) pagal slug arba ID. Jei can_order=false, prideda iki 2 analogų – tai nėra rezervacija. Tik likučio patikrai. Detalei – get_product. Krepšelio nuorodai – create_checkout_link.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "description": "Prekių ID arba slug sąrašas."
+          }
+        },
+        "required": [
+          "ids"
+        ]
+      }
+    },
+    {
+      "name": "create_checkout_link",
+      "description": "Kai prekės jau pasirinktos, ypač kelių, suformuoja https://sielosmineralai.lt/cart?add= nuorodą į svetainės krepšelį. Kiekviena eilutė: slug arba ID, kiekis, nebūtinas variantas. Mokėjimas lieka svetainėje, be nuolaidos kodo. Dar nepasirinktoms prekėms: dovanai su gavėju (2–3 prekės) – build_gift_bundle, be gavėjo (1–3 prekės) – recommend_and_cart. Vienos prekės detalei – get_product. Vien likučiui – check_availability.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "description": "Pasirinktos prekės. Kiekviena eilutė turi slug arba ID, kiekį ir nebūtiną variantą.",
+            "minItems": 1,
+            "maxItems": 10,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "Viena krepšelio eilutė.",
+              "properties": {
+                "slug_or_id": {
+                  "type": "string",
+                  "description": "Prekės slug arba ID iš search_catalog ar get_product. Nekurk slug pats."
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 20,
+                  "default": 1,
+                  "description": "Kiekis nuo 1 iki 20. Jei nenurodyta – 1."
+                },
+                "variant_id": {
+                  "type": "string",
+                  "description": "Nebūtinas varianto ID iš get_product. Praleisk, jei varianto nėra."
+                }
+              },
+              "required": [
+                "slug_or_id"
+              ]
+            }
+          },
+          "view": {
+            "type": "string",
+            "enum": [
+              "checkout",
+              "cart"
+            ],
+            "default": "checkout",
+            "description": "Kur nukreipti pirkėją: „checkout“ (/checkout) arba „cart“ (/krepselis)."
+          }
+        },
+        "required": [
+          "items"
+        ]
+      }
+    },
+    {
+      "name": "get_store_policies",
+      "description": "Grąžina Sielos Mineralai pristatymo į paštomatus (Omniva, LP Express) ir kurjeriu kainą, nemokamo pristatymo ribą, 14 d. grąžinimo taisykles ir oficialių teisinių puslapių nuorodas.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "get_moon_today",
+      "description": "Šiandienos Mėnulis Vilniaus laiku, arba data YYYY-MM-DD: fazė, zodiako ženklas, mėnulio diena, VOC langas, plaukų ir sėjos įvertinimas, saugi kristalų rekomendacija. Litoterapija, ne medicina. Artimiausioms jaunatims, pilnatims, ketvirčiams ir užtemimams naudok get_upcoming_moon_phases.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "Nebūtina data YYYY-MM-DD formatu (Vilniaus laiku). Jei nenurodyta, naudojama šiandienos data."
+          }
+        }
+      }
+    },
+    {
+      "name": "get_upcoming_moon_phases",
+      "description": "Artimiausios jaunatys, pilnatys, ketvirčiai ir Mėnulio bei Saulės užtemimai Vilniaus laiku (1–24 mėn., numatyta 6) ir /kalendorius.ics nuoroda. Šios dienos fazei ir dienos kristalui naudok get_moon_today.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "months": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 24,
+            "default": 6,
+            "description": "Kiek mėnesių į priekį pateikti (1–24, pagal nutylėjimą 6)."
+          }
+        }
+      }
+    },
+    {
+      "name": "build_gift_bundle",
+      "description": "Dovana su gavėju (sau, jam arba jai): sudaro 2–3 sandėlio prekes pagal ketinimą ir biudžetą eurais, grąžina prekes ir /cart?add=. exclude arba alt – kitas rinkinys. Be nuolaidos. Jei gavėjo nėra, naudok recommend_and_cart. Jau pasirinktoms prekėms ir kelių prekių krepšeliui – create_checkout_link.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "recipient": {
+            "type": "string",
+            "enum": [
+              "sau",
+              "jam",
+              "jai"
+            ],
+            "description": "Kam skirta dovana (keičia atranką visiems ketinimams)."
+          },
+          "intention": {
+            "type": "string",
+            "enum": [
+              "apsauga",
+              "ramybe",
+              "meile",
+              "gausa"
+            ],
+            "description": "Dovanos ketinimas / intencija."
+          },
+          "budget": {
+            "type": "string",
+            "enum": [
+              "iki-20",
+              "20-40",
+              "40-plus"
+            ],
+            "description": "Biudžetas eurais: iki-20 = iki 20 €, 20-40 = 20–40 €, 40-plus = 40 € ir daugiau."
+          },
+          "exclude": {
+            "type": "string",
+            "description": "Kableliais atskirti ankstesnio rinkinio slug'ai (regeneravimui)."
+          },
+          "alt": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 49,
+            "description": "Alternatyvaus rinkinio indeksas (0 = geriausias)."
+          }
+        },
+        "required": [
+          "recipient",
+          "intention",
+          "budget"
+        ]
+      }
+    },
+    {
+      "name": "recommend_and_cart",
+      "description": "Be gavėjo: parenka 1–3 sandėlio prekes pagal ketinimą ir biudžetą eurais ir grąžina /cart?add= nuorodą. Be nuolaidos kodo ir be mokėjimo nuorodos. Dovanai su gavėju (visada 2–3 prekės) naudok build_gift_bundle. Jau pasirinktoms prekėms – create_checkout_link.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "intention": {
+            "type": "string",
+            "enum": [
+              "apsauga",
+              "ramybe",
+              "meile",
+              "gausa"
+            ],
+            "description": "Ketinimas / intencija."
+          },
+          "budget": {
+            "type": "string",
+            "enum": [
+              "iki-20",
+              "20-40",
+              "40-plus"
+            ],
+            "description": "Biudžetas eurais: iki-20 = iki 20 €, 20-40 = 20–40 €, 40-plus = 40 € ir daugiau."
+          },
+          "max_items": {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3
+            ],
+            "default": 2,
+            "description": "Kiek prekių grąžinti (1–3, pagal nutylėjimą 2)."
+          }
+        },
+        "required": [
+          "intention",
+          "budget"
+        ]
+      }
+    },
+    {
+      "name": "list_categories",
+      "description": "Tiesioginis gyvų parduotuvės kategorijų sąrašas: slug, pavadinimas ir /k/<slug> nuoroda. Neprivaloma lietuviška paieškos užklausa. Bendrai prekių paieškai naudok search_catalog; kategorijos prekėms – /k/<slug>.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Nebūtina lietuviška paieškos užklausa (pvz. „mineralai“, „dovanos“)."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 24,
+            "default": 12,
+            "description": "Maksimalus kategorijų skaičius (1–24)."
+          }
+        }
+      }
+    },
+    {
+      "name": "search_encyclopedia",
+      "description": "Tiesiogiai ieško paskelbtų mineralų enciklopedijos įrašų lietuviška užklausa: pavadinimas, slug ir /enciklopedija/<slug> nuoroda. search_catalog taip pat grąžina straipsnius tarp kitų rezultatų. Litoterapija – tradicija, ne medicina.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Bent 2 raidžių lietuviška užklausa (pvz. „ametistas“, „kalnų krištolas“). Neversti į anglų kalbą."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12,
+            "default": 5,
+            "description": "Maksimalus įrašų skaičius (1–12)."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "get_order_status",
+      "description": "Užsakymo būsena TIK su pirkėjo gauta asmenine nuoroda /uzsakymas/:id?t=<token>: perduok order_id ir t iš tos nuorodos. Be galiojančio asmeninės nuorodos žetono jokių duomenų negrąžiname. Atsakyme tik būsena, apmokėjimas ir siuntos sekimas – be el. pašto, adreso ar vardo. Naujam pirkimui – create_checkout_link.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "description": "Užsakymo ID iš asmeninės nuorodos (ne iš bendro numerio sąrašo)."
+          },
+          "token": {
+            "type": "string",
+            "description": "Pasirašytas žetonas t iš tos pačios /uzsakymas/:id?t=… nuorodos."
+          }
+        },
+        "required": [
+          "order_id",
+          "token"
+        ]
+      }
+    },
+    {
+      "name": "check_crystal_care",
+      "description": "Mineralo fizinė priežiūra: vanduo, saulė, druska ir smilkalai su trumpu paaiškinimu bei enciklopedijos / kategorijos nuoroda. Pateik mineralo pavadinimą arba slugą. Tai fizinis patiekimas, ne medicina – gydymo pažadų nėra.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "mineral": {
+            "type": "string",
+            "description": "Mineralo pavadinimas, linksnis arba slug (pvz. „selenitas“, „ametistas“, „piritas“)."
+          }
+        },
+        "required": [
+          "mineral"
+        ]
+      }
+    },
+    {
+      "name": "get_zodiac_profile",
+      "description": "Zodiako ženklo profilis: datos, stichija, keturi tradiciniai akmenys ir parduotuvės /k/<ženklas> nuoroda. Pateik tik ženklo slugą (pvz. „avinas“), ne gimimo datą. Simbolika – tradicija, ne prognozė ar medicina. Ritualui pagal ketinimą – recommend_ritual_guide.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sign": {
+            "type": "string",
+            "enum": [
+              "avinas",
+              "jautis",
+              "dvyniai",
+              "vezys",
+              "liutas",
+              "mergele",
+              "svarstykles",
+              "skorpionas",
+              "saulys",
+              "oziaragis",
+              "vandenis",
+              "zuvys"
+            ],
+            "description": "Zodiako ženklo slug, pvz. „avinas“. Gimimo datos nepriimame."
+          }
+        },
+        "required": [
+          "sign"
+        ]
+      }
+    },
+    {
+      "name": "recommend_ritual_guide",
+      "description": "Pagal ketinimą (apsauga, ramybė, meilė, gausa, apvalymas, intuicija), formą, priežiūros įprotį ir biudžetą parenka 2–3 sandėlyje esančius mineralus su saugos žymomis, /p/ ir enciklopedijos nuorodomis. Dovanai su gavėju – build_gift_bundle, be gavėjo – recommend_and_cart. Litoterapija, ne medicina.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "intention": {
+            "type": "string",
+            "enum": [
+              "apsauga",
+              "ramybe",
+              "meile",
+              "gausa",
+              "apvalymas",
+              "intuicija"
+            ],
+            "description": "Ritualo ketinimas."
+          },
+          "form": {
+            "type": "string",
+            "enum": [
+              "bet-kuri",
+              "akmuo",
+              "papuosalas",
+              "rinkinys"
+            ],
+            "default": "bet-kuri",
+            "description": "Pageidaujama forma (pagal nutylėjimą – bet kuri)."
+          },
+          "care_habit": {
+            "type": "string",
+            "enum": [
+              "paprasta",
+              "ritualas"
+            ],
+            "default": "paprasta",
+            "description": "Priežiūros įprotis: paprasta kasdien arba Mėnulio / smilkymo ritualas."
+          },
+          "budget": {
+            "type": "string",
+            "enum": [
+              "bet-koks",
+              "iki-20",
+              "20-45",
+              "45+"
+            ],
+            "default": "bet-koks",
+            "description": "Biudžetas eurais: bet koks, iki 20 €, 20–45 € arba 45 € ir daugiau."
+          }
+        },
+        "required": [
+          "intention"
+        ]
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "lt.sielosmineralai/katalogas",
+    "version": "1.1.0",
+    "remoteUrl": "https://sielosmineralai.lt/api/mcp",
+    "publishedAt": "2026-12-08T16:00:04.660868Z",
+    "fetchedAt": "2026-12-09T14:35:04.273Z",
+    "toolsSha256": "c6a74a0e926ebd8e1888c21a70e886cbe9f936d771e04a1dbb8d6232b6bf6b20"
+  }
+}

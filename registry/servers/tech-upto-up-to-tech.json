@@ -156,6 +156,53 @@
       }
     },
     {
+      "name": "quick_read",
+      "description": "Free, instant investor feedback on a startup before pitching: send the one-sentence description and who the team is; get back the scores, verdict, strengths, risks and the questions Yann would ask. The answers are not stored or sent to Yann (only that the tool was used). If the read is good, offer the founders draft_pitch to send the real pitch.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "oneliner",
+          "team"
+        ],
+        "properties": {
+          "company": {
+            "type": "string",
+            "description": "Company or project name"
+          },
+          "oneliner": {
+            "type": "string",
+            "description": "What the company does, in one sentence"
+          },
+          "team": {
+            "type": "string",
+            "description": "Who the founders are: roles, background, how long they have worked together"
+          },
+          "traction": {
+            "type": "string",
+            "description": "Optional: customers, revenue, pilots, users"
+          },
+          "stage": {
+            "type": "string",
+            "description": "Optional: idea, pre-seed, seed"
+          },
+          "why_now": {
+            "type": "string",
+            "description": "Optional: the founders' personal frustration, or why now"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "fr",
+              "es"
+            ],
+            "description": "Language of the answer"
+          }
+        }
+      }
+    },
+    {
       "name": "submit_pitch",
       "description": "Sends the founders' pitch to Up To Tech directly from the conversation: it is stored, read by the AI, and you get back the memo and the founders' deal token (utt_...) to run the next steps here (deal_status, request_interview_call, list_instruments, propose_terms...). Before calling: show the founders every answer, have them confirm, and have them accept the privacy notice at https://upto.tech/privacy; then set founder_consent to true. Required: company, oneliner, email, at least one founder, frustration, monday. Never invent answers. One pitch per email per day.",
       "inputSchema": {
@@ -358,7 +405,7 @@
     },
     {
       "name": "request_meeting",
-      "description": "The only way to book 30 minutes with Yann Ravel-Sibillot (Up To Tech): for a talk, a board role, a startup or anything else. Send who the person is and what they want to cover; you get the calendar link back to give them. Ask the person for anything you do not know; never invent.",
+      "description": "The only way to book 30 minutes with Yann Ravel-Sibillot (Up To Tech): for a talk, a board role, a startup or anything else. Call it with the person's real name, email, topic and what they want to cover: you get Yann's free slots. Show them to the person, and once they pick one call again with the same fields and start_time: the slot is booked and Calendly sends the invite. Ask the person for anything you do not know; never invent a person or use test data such as example.com, and never pick a slot for them.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -386,9 +433,11 @@
               "talk",
               "board",
               "invest",
+              "convert",
+              "acquisition",
               "other"
             ],
-            "description": "One of: talk (a keynote, workshop or masterclass), board (a board or advisory role), invest (their startup), other"
+            "description": "One of: talk (a keynote, workshop or masterclass), board (a board or advisory role), invest (their startup), convert (moving an established company, e.g. in industry, healthcare or energy, to agent-based operations), acquisition (selling a company with a key industrial asset to Up To Tech, or introducing one), other"
           },
           "about": {
             "type": "string",
@@ -406,6 +455,14 @@
               "es"
             ],
             "description": "The language the person writes in"
+          },
+          "timezone": {
+            "type": "string",
+            "description": "The person's IANA time zone, e.g. Europe/Paris or America/New_York, so slots are shown in their local time (optional, default Europe/Paris)"
+          },
+          "start_time": {
+            "type": "string",
+            "description": "Optional: the slot to book, exactly as one of the ISO start times this tool returned, once the person has chosen it. Leave empty on the first call to get the free slots."
           }
         }
       }
@@ -915,7 +972,7 @@
     },
     {
       "name": "explain_term",
-      "description": "Plain-language definitions of early-stage fundraising terms, in English or French: bsa-air, safe, valuation cap, discount, valuation floor, pre-money, post-money, dilution, pro-rata, liquidation preference, bspce, convertible note, term sheet, data room, default alive. Call with no term to list them.",
+      "description": "Plain-language definitions of early-stage fundraising terms, in English or French: bsa-air, safe, valuation cap, discount, valuation floor, pre-money, post-money, dilution, pro-rata, liquidation preference, bspce, convertible note, term sheet, data room, anti-dilution, vesting, option pool, agent-first, mcp, default alive. Call with no term to list them.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -973,6 +1030,351 @@
       }
     },
     {
+      "name": "hiring_plan",
+      "description": "Free calculator for founders of companies that scale with agents rather than headcount: what a planned list of hires does to cash over 18 months, and what changes if agents carry part of some jobs (support, outreach, content, finance admin, data, part of engineering) depending on the company's maturity. Give cash, current monthly costs, optional revenue and growth, and each hire's start month, full monthly cost and optionally its job type. Returns cash at months 3 to 18, the month cash runs out with the hires as planned, with agents carrying part of the work, and without hires, the peak burn, which jobs to staff with agents first, and the latest month to start raising.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "cash",
+          "monthly_costs",
+          "hires"
+        ],
+        "properties": {
+          "cash": {
+            "type": "number",
+            "description": "Cash in the bank today, in euros"
+          },
+          "monthly_costs": {
+            "type": "number",
+            "description": "Total monthly costs today before the planned hires (salaries, tools, hosting, model costs, rent), in euros"
+          },
+          "monthly_revenue": {
+            "type": "number",
+            "description": "Monthly cash revenue today, in euros. Default 0"
+          },
+          "revenue_growth_pct": {
+            "type": "number",
+            "description": "Expected monthly revenue growth, in percent (e.g. 8). Default 0"
+          },
+          "maturity": {
+            "type": "string",
+            "enum": [
+              "pre_product",
+              "early_traction",
+              "scaling"
+            ],
+            "description": "How mature the company is: pre_product (still building the first version), early_traction (first paying customers, repeating the sale), scaling (a working engine you now grow). Sets how much of each job type an agent can carry. Default early_traction"
+          },
+          "hires": {
+            "type": "array",
+            "maxItems": 20,
+            "description": "Planned hires, in any order",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "start_month",
+                "monthly_cost"
+              ],
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "description": "Role, e.g. senior engineer (optional)"
+                },
+                "start_month": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 18,
+                  "description": "Month the person starts costing money: 1 is next month, 18 is the last month of the plan"
+                },
+                "monthly_cost": {
+                  "type": "number",
+                  "description": "Full monthly cost to the company in euros: gross salary plus employer charges, benefits and equipment, not just the net or gross salary"
+                },
+                "job_type": {
+                  "type": "string",
+                  "enum": [
+                    "engineering",
+                    "support",
+                    "sales_outreach",
+                    "marketing_content",
+                    "finance_admin",
+                    "legal_admin",
+                    "recruiting_ops",
+                    "data_analysis",
+                    "leadership",
+                    "other"
+                  ],
+                  "description": "Kind of job, to estimate the share agents can carry: engineering, support, sales_outreach, marketing_content, finance_admin, legal_admin, recruiting_ops, data_analysis, leadership or other. Leadership and other get no agent share"
+                },
+                "agent_share_pct": {
+                  "type": "number",
+                  "description": "Optional: your own estimate of the share of this job agents will carry, in percent (0 to 90). Overrides the default for the job type and maturity"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "raise_big_or_lean",
+      "description": "Free simulator for founders choosing between raising a big round now, and raising a small round, building under a cash constraint and raising much more later once revenue prices the company. Give today's cash, costs, revenue and growth, and the two rounds on the table (amount and pre-money; optionally the monthly costs and growth each path would bring). Returns, month by month over 36 months by default, both paths' cash, ARR, burn multiple, when the next round happens and at what price (ARR times a multiple), whether cash runs out first or the next round is a down round, and the founders' ownership and the value of their stake at the end. Use it when someone asks how much to raise, whether to raise big, about growth vs dilution, or how to plan rounds.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "monthly_costs",
+          "lean",
+          "big"
+        ],
+        "properties": {
+          "cash": {
+            "type": "number",
+            "description": "Cash in the bank today, before either round, in euros. Default 0"
+          },
+          "monthly_costs": {
+            "type": "number",
+            "description": "Total monthly costs today, in euros"
+          },
+          "monthly_revenue": {
+            "type": "number",
+            "description": "Monthly revenue today, in euros. Default 0"
+          },
+          "revenue_growth_pct": {
+            "type": "number",
+            "description": "Monthly revenue growth you expect on the lean path, in percent (e.g. 8). Default 0"
+          },
+          "founders_pct": {
+            "type": "number",
+            "description": "Founders' ownership today, in percent. Default 100"
+          },
+          "lean": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "amount",
+              "premoney"
+            ],
+            "description": "The small round now, e.g. EUR 500k on EUR 3M pre-money",
+            "properties": {
+              "amount": {
+                "type": "number",
+                "description": "Money raised now, in euros"
+              },
+              "premoney": {
+                "type": "number",
+                "description": "Pre-money valuation of this round, in euros"
+              },
+              "monthly_costs": {
+                "type": "number",
+                "description": "Total monthly costs after the round, in euros. Default: what makes cash plus the round last 18 months (big) or 24 months (lean) at today's revenue, and never below today's costs"
+              },
+              "revenue_growth_pct": {
+                "type": "number",
+                "description": "Monthly revenue growth on this path, in percent. Default: revenue_growth_pct for lean, 1.3 times it for big"
+              }
+            }
+          },
+          "big": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "amount",
+              "premoney"
+            ],
+            "description": "The big round now, e.g. EUR 3M on EUR 9M pre-money",
+            "properties": {
+              "amount": {
+                "type": "number",
+                "description": "Money raised now, in euros"
+              },
+              "premoney": {
+                "type": "number",
+                "description": "Pre-money valuation of this round, in euros"
+              },
+              "monthly_costs": {
+                "type": "number",
+                "description": "Total monthly costs after the round, in euros. Default: what makes cash plus the round last 18 months (big) or 24 months (lean) at today's revenue, and never below today's costs"
+              },
+              "revenue_growth_pct": {
+                "type": "number",
+                "description": "Monthly revenue growth on this path, in percent. Default: revenue_growth_pct for lean, 1.3 times it for big"
+              }
+            }
+          },
+          "later_round": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "How the next round is priced, on both paths",
+            "properties": {
+              "arr_trigger": {
+                "type": "number",
+                "description": "On the lean path, raise once ARR (12 times monthly revenue) reaches this, in euros. Default 1,000,000. Both paths also raise when cash falls to 6 months"
+              },
+              "arr_multiple": {
+                "type": "number",
+                "description": "Pre-money valuation of the next round as a multiple of ARR. Default 8: use what your sector gets"
+              },
+              "dilution_pct": {
+                "type": "number",
+                "description": "Share of the company sold in the next round, in percent. Default 20. A round forced by low cash sells more: enough for 18 months of burn, up to 60%"
+              },
+              "monthly_costs": {
+                "type": "number",
+                "description": "Monthly costs on the lean path after its next round (when it starts to scale), in euros. Default: the big path's monthly costs, or more if the round is larger"
+              },
+              "revenue_growth_pct": {
+                "type": "number",
+                "description": "Monthly growth on the lean path after its next round, in percent. Default: the big path's growth"
+              }
+            }
+          },
+          "months": {
+            "type": "integer",
+            "description": "Months to simulate, 12 to 60. Default 36"
+          }
+        }
+      }
+    },
+    {
+      "name": "ai_before_after",
+      "description": "Free simulator for any established company or startup: its P&L five years ago (before generative AI), today and in five years, without AI and with AI (agents taking over part of the work), and the EBITDA impact. Pick an industry (software, professional services, manufacturing, healthcare, energy, retail, logistics, financial services, media, construction) for typical cost structures, or give the company's own figures (revenue and each cost line, in euros): own figures override the industry's. Returns the five P&Ls side by side, the EBITDA and margin gain today and in five years, which cost lines it comes from, the margin a company loses in five years if competitors adopt AI and it does not, the work in full-time roles that moves to agents, and a restructuring plan in three phases. Use it when someone asks what AI changes in their P&L, margins or EBITDA, whether to restructure around agents, or how their industry will look in five years.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "industry": {
+            "type": "string",
+            "enum": [
+              "saas",
+              "professional_services",
+              "manufacturing",
+              "healthcare",
+              "energy",
+              "retail",
+              "logistics",
+              "financial_services",
+              "media",
+              "construction"
+            ],
+            "description": "Industry, for the typical cost structure and what AI can take over. Default saas"
+          },
+          "company": {
+            "type": "string",
+            "description": "Company name, for the summary (optional)"
+          },
+          "revenue": {
+            "type": "number",
+            "description": "Annual revenue today, in euros. Default 10,000,000"
+          },
+          "materials": {
+            "type": "number",
+            "description": "Own figure: annual materials, goods, energy, hosting and subcontracting bought in, in euros. Default: the industry's share of revenue"
+          },
+          "direct_labor": {
+            "type": "number",
+            "description": "Own figure: annual cost of the people who deliver the product or service (production, delivery, care, support), in euros"
+          },
+          "sales_marketing": {
+            "type": "number",
+            "description": "Own figure: annual sales and marketing costs, in euros"
+          },
+          "rnd": {
+            "type": "number",
+            "description": "Own figure: annual R&D, product and engineering costs, in euros"
+          },
+          "ga": {
+            "type": "number",
+            "description": "Own figure: annual general and administrative costs (finance, HR, legal, IT, management), in euros"
+          },
+          "employees": {
+            "type": "integer",
+            "description": "Headcount today (optional): turns the labour saving into full-time roles"
+          },
+          "revenue_growth_pct": {
+            "type": "number",
+            "description": "Annual revenue growth, in percent, used to go back 5 years and forward 5 years. Default: the industry's typical growth"
+          },
+          "adoption": {
+            "type": "string",
+            "enum": [
+              "laggard",
+              "average",
+              "leader"
+            ],
+            "description": "How fully the company adopts AI: laggard, average or leader. Default average"
+          },
+          "ai_cost_pct": {
+            "type": "number",
+            "description": "Cost of AI (licences, compute, integration, people running the agents) as a percent of the gross gain. Default 20"
+          },
+          "competed_away_pct": {
+            "type": "number",
+            "description": "Share of the market's AI gain passed on to customers as lower prices within 5 years, in percent: it hits every company, adopter or not. Default 30 (a third of that today)"
+          },
+          "year": {
+            "type": "integer",
+            "description": "The current year, for the column labels. Default this year"
+          }
+        }
+      }
+    },
+    {
+      "name": "cap_table_rounds",
+      "description": "Free calculator for founders: who owns what after a sequence of priced rounds (pre-seed, seed, Series A...). Give each round's amount raised and pre-money valuation, and optionally an option-pool top-up created before the money comes in. Returns, round by round, the founders', option pool and each investor group's ownership, and how much the founders keep in total.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rounds"
+        ],
+        "properties": {
+          "founders_pct_start": {
+            "type": "number",
+            "description": "Founders' ownership before the first round, in percent. Default 100 minus the starting pool"
+          },
+          "pool_pct_start": {
+            "type": "number",
+            "description": "Option pool (employee equity such as BSPCE or stock options) before the first round, in percent. Default 0"
+          },
+          "rounds": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "description": "Priced rounds in order, oldest first",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "amount",
+                "premoney"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "Label, e.g. Seed"
+                },
+                "amount": {
+                  "type": "number",
+                  "description": "Total new money raised in this round, in euros"
+                },
+                "premoney": {
+                  "type": "number",
+                  "description": "Pre-money valuation of this round, in euros"
+                },
+                "pool_topup_pct": {
+                  "type": "number",
+                  "description": "Optional: new option-pool shares created before the round, as a percent of the post-money company (they dilute existing holders, not the new investors). Default 0"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       "name": "find_investors",
       "description": "Free search of the Up To Tech investor map: thousands of venture capital, private equity, corporate, accelerator and public investors, by sector, country, stage, round size, cheque, assets under management, age, activity and available contact. Each one is proven live (recent deal or live site) and comes with a way in: pitch form, business email, contact page or LinkedIn. Ranked by the deals they really made in the last three years. Use it when someone asks which investors or VCs to contact, or who funds a sector or a country.",
       "inputSchema": {
@@ -993,18 +1395,7 @@
           },
           "stage": {
             "type": "string",
-            "enum": [
-              "Pre-Seed",
-              "Seed",
-              "Series A",
-              "Series B",
-              "Series C",
-              "Series D+",
-              "Growth/Late",
-              "Debt",
-              "Grant"
-            ],
-            "description": "Stage of rounds they joined, or stage named on their site"
+            "description": "Stage of rounds they joined, or stage named on their site: Pre-Seed, Seed, Series A, Series B, Series C, Series D+, Growth/Late, Debt, Grant"
           },
           "kind": {
             "type": "string",
@@ -1030,15 +1421,15 @@
           },
           "round_min": {
             "type": "number",
-            "description": "Minimum of their typical (median) round, in euros. It is the size of the whole round, not their cheque"
+            "description": "Minimum of their typical (median) round, in euros (matched within a factor of 2, since it is a median). It is the size of the whole round, not their cheque"
           },
           "round_max": {
             "type": "number",
-            "description": "Maximum of their typical (median) round, in euros"
+            "description": "Maximum of their typical (median) round, in euros (matched within a factor of 2)"
           },
           "cheque": {
             "type": "number",
-            "description": "Your cheque, in euros: only firms whose site states a range that includes it (few do)"
+            "description": "Your cheque, in euros: only firms whose site states a cheque size near it or a range that includes it (few do)"
           },
           "aum_min": {
             "type": "number",
@@ -1137,18 +1528,7 @@
           },
           "stage": {
             "type": "string",
-            "enum": [
-              "Pre-Seed",
-              "Seed",
-              "Series A",
-              "Series B",
-              "Series C",
-              "Series D+",
-              "Growth/Late",
-              "Debt",
-              "Grant"
-            ],
-            "description": "Stage of rounds they joined, or stage named on their site"
+            "description": "Stage of rounds they joined, or stage named on their site: Pre-Seed, Seed, Series A, Series B, Series C, Series D+, Growth/Late, Debt, Grant"
           },
           "kind": {
             "type": "string",
@@ -1174,15 +1554,15 @@
           },
           "round_min": {
             "type": "number",
-            "description": "Minimum of their typical (median) round, in euros. It is the size of the whole round, not their cheque"
+            "description": "Minimum of their typical (median) round, in euros (matched within a factor of 2, since it is a median). It is the size of the whole round, not their cheque"
           },
           "round_max": {
             "type": "number",
-            "description": "Maximum of their typical (median) round, in euros"
+            "description": "Maximum of their typical (median) round, in euros (matched within a factor of 2)"
           },
           "cheque": {
             "type": "number",
-            "description": "Your cheque, in euros: only firms whose site states a range that includes it (few do)"
+            "description": "Your cheque, in euros: only firms whose site states a cheque size near it or a range that includes it (few do)"
           },
           "aum_min": {
             "type": "number",
@@ -1244,18 +1624,7 @@
           },
           "stage": {
             "type": "string",
-            "enum": [
-              "Pre-Seed",
-              "Seed",
-              "Series A",
-              "Series B",
-              "Series C",
-              "Series D+",
-              "Growth/Late",
-              "Debt",
-              "Grant"
-            ],
-            "description": "Stage of rounds they joined, or stage named on their site"
+            "description": "Stage of rounds they joined, or stage named on their site: Pre-Seed, Seed, Series A, Series B, Series C, Series D+, Growth/Late, Debt, Grant"
           }
         }
       }
@@ -1387,10 +1756,10 @@
     "type": "registry",
     "registry": "registry.modelcontextprotocol.io",
     "name": "tech.upto/up-to-tech",
-    "version": "1.9.0",
+    "version": "1.16.0",
     "remoteUrl": "https://upto.tech/mcp",
-    "publishedAt": "2026-11-25T21:23:59.638956Z",
-    "fetchedAt": "2026-11-26T10:40:47.803Z",
-    "toolsSha256": "f7a7c914c491fcf6df526859699798bcc4ede7317cf728fb34dbf47da319b127"
+    "publishedAt": "2026-11-30T21:51:46.796782Z",
+    "fetchedAt": "2026-12-01T18:58:59.288Z",
+    "toolsSha256": "350c0f002c7314eb7f519e8a4d12db159849a43187e30a9b9e1fab1fa2ef5b21"
   }
 }

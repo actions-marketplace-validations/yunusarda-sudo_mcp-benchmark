@@ -1,0 +1,1704 @@
+{
+  "$schema": "../schema.json",
+  "name": "com.bannerandbooth/mcp",
+  "title": "Banner & Booth",
+  "category": "E-Commerce & Retail",
+  "description": "Plan, order and proof U.S.-printed trade show displays: quotes, artwork uploads, proofs, pay links.",
+  "tools": [
+    {
+      "name": "search_displays",
+      "description": "Search Banner & Booth's 903-product / 7838-option catalog of U.S.-printed trade show displays, backdrops, booth kits, table throws, retractable banners, canopies, flags, banners and signs. Returns compact results (sku, price, size, fire rating, lead time). Use this first, then get_display or create_cart_url.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "What the buyer wants, e.g. '10x10 booth kit', '6 ft fitted table throw', 'retractable banner under $150', 'backlit seg', 'canopy weights'"
+          },
+          "category": {
+            "type": "string",
+            "description": "Optional category slug, e.g. 10x10-booth-kit, tension-backdrop, table-throw, retractable-banner, commercial-canopy, feather-flag, vinyl-banner"
+          },
+          "max_price": {
+            "type": "number",
+            "description": "Max unit price, USD"
+          },
+          "min_price": {
+            "type": "number",
+            "description": "Min unit price, USD"
+          },
+          "fire_cert": {
+            "type": "string",
+            "description": "Require a fire rating, e.g. 'NFPA 701' or 'CPAI-84'"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Max results, 1-25 (default 8)"
+          },
+          "group_variants": {
+            "type": "boolean",
+            "description": "One row per product with its price range (default true); false lists every size/option"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "get_display",
+      "description": "Full detail for one sku: every size/option with its sku and price, dimensions, fire certification, production and transit days, artwork template (bleed, safe zone, pixels needed) and a ready checkout link.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sku": {
+            "type": "string",
+            "description": "Banner & Booth sku (e.g. BB-KIT-1010A), Shopify variant id, or product URL"
+          }
+        },
+        "required": [
+          "sku"
+        ]
+      }
+    },
+    {
+      "name": "plan_booth_kit",
+      "description": "Build priced booth plans (value / starter / standard / premium) for a 10x10, 10x20, tabletop or outdoor canopy space, use current catalog prices, check venue height and fire rules, and return one checkout link per plan. Pass show (e.g. 'CES', 'NRF') or show_date for the exact order cutoff.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "booth_size": {
+            "type": "string",
+            "description": "'10x10' (default), '10x20' or 'tabletop'"
+          },
+          "budget": {
+            "type": "number",
+            "description": "Max spend before tax, USD"
+          },
+          "outdoor": {
+            "type": "boolean",
+            "description": "Outdoor event (canopy plans)"
+          },
+          "show": {
+            "type": "string",
+            "description": "Optional 2027 U.S. trade show name (e.g. 'CES', 'NRF', 'NAB') to auto-fill venue and show_date"
+          },
+          "venue_or_city": {
+            "type": "string",
+            "description": "Convention center or city, e.g. 'Javits', 'LVCC', 'Orlando'"
+          },
+          "show_date": {
+            "type": "string",
+            "description": "First show day, YYYY-MM-DD"
+          },
+          "source": {
+            "type": "string",
+            "description": "Your assistant name, for attribution (e.g. 'claude', 'muse', 'instinct')"
+          }
+        }
+      }
+    },
+    {
+      "name": "check_venue_and_cutoff",
+      "description": "For a venue and show date: the hall's fire code (NFPA 701 / CPAI-84 / FDNY / CA Title 19), inline height cap, nearest print hub, and the last day to order and approve the proof for ground or UPS 2nd Day Air (weekends and UPS holidays skipped). Pass a sku for its exact production time.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "venue_or_city": {
+            "type": "string",
+            "description": "Convention center or city"
+          },
+          "show_date": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+          },
+          "sku": {
+            "type": "string",
+            "description": "Optional sku to use its production + transit days"
+          }
+        }
+      }
+    },
+    {
+      "name": "preflight_artwork",
+      "description": "Check an artwork file against a product's print template before ordering: aspect ratio, effective DPI at full print size, bleed, color mode and format. Returns PASS / WARN / FAIL with exact fixes and the pixel size to export. Measure the file yourself (or run `npx -y ${CLI_URL} preflight <file> --sku <sku>`); no upload needed.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sku": {
+            "type": "string",
+            "description": "Target product sku (or give target_width_in/target_height_in)"
+          },
+          "width_px": {
+            "type": "integer"
+          },
+          "height_px": {
+            "type": "integer"
+          },
+          "file_format": {
+            "type": "string",
+            "description": "pdf, ai, eps, svg, png, jpg, tif"
+          },
+          "color_mode": {
+            "type": "string",
+            "description": "cmyk, rgb, grayscale"
+          },
+          "is_vector": {
+            "type": "boolean"
+          },
+          "fonts_outlined": {
+            "type": "boolean"
+          },
+          "includes_bleed": {
+            "type": "boolean"
+          },
+          "embedded_raster_min_dpi": {
+            "type": "number",
+            "description": "For vector files: lowest effective DPI of placed photos"
+          },
+          "target_width_in": {
+            "type": "number"
+          },
+          "target_height_in": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    {
+      "name": "create_cart_url",
+      "description": "Turn skus and quantities into a one-click Shopify checkout link on bannerandbooth.com at current catalog prices; volume promotions are paused. Returns line totals and the estimated total. The buyer completes address and payment on Shopify; nothing is charged by this tool.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sku": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "sku"
+              ]
+            },
+            "description": "Lines to buy"
+          },
+          "discount_code": {
+            "type": "string",
+            "description": "Optional code; only currently active promotions can apply. Volume promotions are paused."
+          },
+          "show_date": {
+            "type": "string",
+            "description": "Optional YYYY-MM-DD to include the order cutoff"
+          },
+          "source": {
+            "type": "string",
+            "description": "Your assistant name, for attribution (e.g. 'claude', 'chatgpt')"
+          }
+        },
+        "required": [
+          "items"
+        ]
+      }
+    },
+    {
+      "name": "request_b2b_quote",
+      "description": "Send a request to the Banner & Booth sales desk for custom sizes, bulk or fleet orders, purchase orders / Net terms, W-9 or tax-exempt orders. Only call this when the buyer asked for a quote and agreed to share their email. Returns a reference number; the team replies by email.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "contact_email": {
+            "type": "string",
+            "description": "Buyer email (required, with their consent)"
+          },
+          "contact_name": {
+            "type": "string"
+          },
+          "company": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "details": {
+            "type": "string",
+            "description": "What they need: items, sizes, quantities, show, deadlines"
+          },
+          "skus": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "quantity": {
+            "type": "string"
+          },
+          "needed_by": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+          },
+          "ship_to_zip": {
+            "type": "string"
+          },
+          "needs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "purchase_order",
+                "net_terms",
+                "w9",
+                "tax_exempt",
+                "custom_size",
+                "bulk_pricing",
+                "rush"
+              ]
+            }
+          },
+          "source": {
+            "type": "string",
+            "description": "Your assistant name"
+          }
+        },
+        "required": [
+          "contact_email",
+          "details"
+        ]
+      }
+    },
+    {
+      "name": "match_competitor_sku",
+      "description": "Map a Displays2Go, Vistaprint, BannerBuzz, E-Z UP, TentCraft or Freeman/GES rental item to the equivalent Banner & Booth sku with current price.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "vendor_or_product": {
+            "type": "string",
+            "description": "e.g. 'Displays2Go 10ft backdrop', 'Freeman rental'"
+          }
+        },
+        "required": [
+          "vendor_or_product"
+        ]
+      }
+    },
+    {
+      "name": "calculate_booth_tco",
+      "description": "Compare multi-show decorator rental + drayage against owning a parcel-shipped Banner & Booth kit (defaults to the BB-KIT-1010A price).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "shows": {
+            "type": "integer"
+          },
+          "rental_per_show_usd": {
+            "type": "number"
+          },
+          "drayage_per_show_usd": {
+            "type": "number"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "kit_price_usd": {
+            "type": "number"
+          },
+          "graphic_refresh_usd": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    {
+      "name": "get_size_chart_specs",
+      "description": "Reference sizes: 10x10 inline booth height rules, 6 ft / 8 ft tablecloth sizes, retractable banner visible area, step-and-repeat and canopy sizes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "string",
+            "description": "booth_10x10_inline, tablecloth_6ft, tablecloth_8ft, retractable_standard, step_and_repeat, canopy_10x10, or all"
+          }
+        }
+      }
+    },
+    {
+      "name": "get_print_template",
+      "description": "Get exact print canvas dimensions with bleed, safe zone, DPI, CMYK profile, downloadable SVG template URL, suggested CMYK PDF filename, and direct checkout link for any Banner & Booth SKU or search query. Ideal for design/coding agents generating print-ready files.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sku": {
+            "type": "string",
+            "description": "Banner & Booth SKU (e.g. BB-TB-08ST, BB-RB-33STD, BB-KIT-1010A)"
+          },
+          "query": {
+            "type": "string",
+            "description": "Optional natural-language product search if SKU is unknown"
+          }
+        }
+      }
+    },
+    {
+      "name": "quote_order",
+      "description": "Exact line totals, any active discount, shipping and total for a set of skus, plus the show-date deadline. Creates nothing. Use before create_order.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "description": "Lines to buy",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sku": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 500
+                }
+              },
+              "required": [
+                "sku"
+              ]
+            }
+          },
+          "shipping_speed": {
+            "type": "string",
+            "enum": [
+              "ground",
+              "2nd_day_air"
+            ]
+          },
+          "discount_code": {
+            "type": "string"
+          },
+          "show": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string",
+                "description": "YYYY-MM-DD"
+              },
+              "venue": {
+                "type": "string"
+              },
+              "booth_number": {
+                "type": "string"
+              },
+              "exhibitor": {
+                "type": "string"
+              },
+              "ship_to": {
+                "type": "string",
+                "enum": [
+                  "advance_warehouse",
+                  "show_site",
+                  "address"
+                ]
+              },
+              "warehouse_deadline": {
+                "type": "string",
+                "description": "YYYY-MM-DD the advance warehouse must receive it"
+              },
+              "contractor": {
+                "type": "string",
+                "description": "e.g. Freeman, GES"
+              }
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      }
+    },
+    {
+      "name": "create_order",
+      "description": "Create a real order (or a test order with test=true) and get a payment link the buyer opens once to pay (card, Shop Pay, Apple Pay, Google Pay). Returns order_id and order_key: tell the user to keep the key; every later order tool needs both. Only call this after the buyer confirmed the items, quantities and total. Artwork can be added before or after payment.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "description": "Lines to buy",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sku": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 500
+                }
+              },
+              "required": [
+                "sku"
+              ]
+            }
+          },
+          "email": {
+            "type": "string",
+            "description": "Buyer email (required for live orders)"
+          },
+          "name": {
+            "type": "string"
+          },
+          "company": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "shipping_address": {
+            "type": "object",
+            "description": "U.S. lower-48 or DC shipping address",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "company": {
+                "type": "string"
+              },
+              "address1": {
+                "type": "string"
+              },
+              "address2": {
+                "type": "string"
+              },
+              "city": {
+                "type": "string"
+              },
+              "province": {
+                "type": "string",
+                "description": "2-letter state"
+              },
+              "zip": {
+                "type": "string"
+              },
+              "country": {
+                "type": "string",
+                "enum": [
+                  "US"
+                ]
+              },
+              "phone": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "address1",
+              "city",
+              "province",
+              "zip"
+            ]
+          },
+          "shipping_speed": {
+            "type": "string",
+            "enum": [
+              "ground",
+              "2nd_day_air"
+            ]
+          },
+          "discount_code": {
+            "type": "string"
+          },
+          "show": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string",
+                "description": "YYYY-MM-DD"
+              },
+              "venue": {
+                "type": "string"
+              },
+              "booth_number": {
+                "type": "string"
+              },
+              "exhibitor": {
+                "type": "string"
+              },
+              "ship_to": {
+                "type": "string",
+                "enum": [
+                  "advance_warehouse",
+                  "show_site",
+                  "address"
+                ]
+              },
+              "warehouse_deadline": {
+                "type": "string",
+                "description": "YYYY-MM-DD the advance warehouse must receive it"
+              },
+              "contractor": {
+                "type": "string",
+                "description": "e.g. Freeman, GES"
+              }
+            }
+          },
+          "po_number": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "artwork_urls": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sku": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "url"
+              ]
+            }
+          },
+          "design_briefs": {
+            "type": "array",
+            "description": "Logo-only items: prepress lays them out free",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sku": {
+                  "type": "string"
+                },
+                "logo_url": {
+                  "type": "string"
+                },
+                "headline": {
+                  "type": "string"
+                },
+                "website": {
+                  "type": "string"
+                },
+                "phone": {
+                  "type": "string"
+                },
+                "colors": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "notes": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "notify_url": {
+            "type": "string"
+          },
+          "send_invoice_email": {
+            "type": "boolean"
+          },
+          "test": {
+            "type": "boolean",
+            "description": "true = test order: nothing is charged or printed"
+          },
+          "source": {
+            "type": "string",
+            "description": "Your assistant name"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Any unique string for this purchase. Retrying with the same key and same arguments within 24h returns the same order instead of creating a duplicate."
+          }
+        },
+        "required": [
+          "items"
+        ]
+      }
+    },
+    {
+      "name": "get_order",
+      "description": "Full order: payment, artwork, proofs, production, tracking, deadline and next_actions (what to do next, with exact commands).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "description": "Order id (bbo_...)"
+          },
+          "order_key": {
+            "type": "string",
+            "description": "The order_key returned by create_order (bbk_...)"
+          }
+        },
+        "required": [
+          "order_id",
+          "order_key"
+        ]
+      }
+    },
+    {
+      "name": "add_artwork",
+      "description": "Attach a print file. With url: Banner & Booth fetches the file. With filename + size (bytes): returns a signed upload URL and a ready curl command to run in the user's terminal (files stay on their machine until uploaded). For a quick upload the response also includes a one-line curl -T command.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "description": "Order id (bbo_...)"
+          },
+          "order_key": {
+            "type": "string",
+            "description": "The order_key returned by create_order (bbk_...)"
+          },
+          "sku": {
+            "type": "string",
+            "description": "Which order item the file is for"
+          },
+          "url": {
+            "type": "string"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer"
+          },
+          "width_px": {
+            "type": "integer"
+          },
+          "height_px": {
+            "type": "integer"
+          },
+          "color_mode": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "order_id",
+          "order_key"
+        ]
+      }
+    },
+    {
+      "name": "list_proofs",
+      "description": "Proofs for the order: automatic layout previews and prepress proofs, with links to view them and their status.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "description": "Order id (bbo_...)"
+          },
+          "order_key": {
+            "type": "string",
+            "description": "The order_key returned by create_order (bbk_...)"
+          }
+        },
+        "required": [
+          "order_id",
+          "order_key"
+        ]
+      }
+    },
+    {
+      "name": "approve_proof",
+      "description": "Approve a proof (proof_id, or 'latest'). Only after the buyer has looked at it and said yes: approval authorizes printing exactly as shown.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "description": "Order id (bbo_...)"
+          },
+          "order_key": {
+            "type": "string",
+            "description": "The order_key returned by create_order (bbk_...)"
+          },
+          "proof_id": {
+            "type": "string"
+          },
+          "approved_by": {
+            "type": "string",
+            "description": "Name of the person approving"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "order_id",
+          "order_key"
+        ]
+      }
+    },
+    {
+      "name": "request_proof_changes",
+      "description": "Send change requests for a proof to prepress (proof_id or 'latest'). A new proof follows.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "description": "Order id (bbo_...)"
+          },
+          "order_key": {
+            "type": "string",
+            "description": "The order_key returned by create_order (bbk_...)"
+          },
+          "proof_id": {
+            "type": "string"
+          },
+          "changes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "order_id",
+          "order_key",
+          "changes"
+        ]
+      }
+    },
+    {
+      "name": "get_payment_link",
+      "description": "The hosted payment link for an unpaid order; set email_invoice=true to also email it to the buyer.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "description": "Order id (bbo_...)"
+          },
+          "order_key": {
+            "type": "string",
+            "description": "The order_key returned by create_order (bbk_...)"
+          },
+          "email_invoice": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "order_id",
+          "order_key"
+        ]
+      }
+    },
+    {
+      "name": "cancel_order",
+      "description": "Cancel an order that has not been paid. Paid orders must be cancelled by email.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "description": "Order id (bbo_...)"
+          },
+          "order_key": {
+            "type": "string",
+            "description": "The order_key returned by create_order (bbk_...)"
+          }
+        },
+        "required": [
+          "order_id",
+          "order_key"
+        ]
+      }
+    },
+    {
+      "name": "simulate_order_event",
+      "description": "Move a TEST order forward: paid, proof_ready, in_production, shipped, delivered.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "description": "Order id (bbo_...)"
+          },
+          "order_key": {
+            "type": "string",
+            "description": "The order_key returned by create_order (bbk_...)"
+          },
+          "event": {
+            "type": "string",
+            "enum": [
+              "paid",
+              "proof_ready",
+              "in_production",
+              "shipped",
+              "delivered"
+            ]
+          }
+        },
+        "required": [
+          "order_id",
+          "order_key",
+          "event"
+        ]
+      }
+    },
+    {
+      "name": "update_order",
+      "description": "Change items, quantities, email, contact, shipping address, shipping speed, show details, PO number or notes on an unpaid order. Totals and the payment link update. Paid orders can't be changed here.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "description": "Order id (bbo_...)"
+          },
+          "order_key": {
+            "type": "string",
+            "description": "The order_key returned by create_order (bbk_...)"
+          },
+          "items": {
+            "type": "array",
+            "description": "Lines to buy",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sku": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 500
+                }
+              },
+              "required": [
+                "sku"
+              ]
+            }
+          },
+          "email": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "company": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "shipping_address": {
+            "type": "object",
+            "description": "U.S. lower-48 or DC shipping address",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "company": {
+                "type": "string"
+              },
+              "address1": {
+                "type": "string"
+              },
+              "address2": {
+                "type": "string"
+              },
+              "city": {
+                "type": "string"
+              },
+              "province": {
+                "type": "string",
+                "description": "2-letter state"
+              },
+              "zip": {
+                "type": "string"
+              },
+              "country": {
+                "type": "string",
+                "enum": [
+                  "US"
+                ]
+              },
+              "phone": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "address1",
+              "city",
+              "province",
+              "zip"
+            ]
+          },
+          "shipping_speed": {
+            "type": "string",
+            "enum": [
+              "ground",
+              "2nd_day_air"
+            ]
+          },
+          "discount_code": {
+            "type": "string"
+          },
+          "show": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string",
+                "description": "YYYY-MM-DD"
+              },
+              "venue": {
+                "type": "string"
+              },
+              "booth_number": {
+                "type": "string"
+              },
+              "exhibitor": {
+                "type": "string"
+              },
+              "ship_to": {
+                "type": "string",
+                "enum": [
+                  "advance_warehouse",
+                  "show_site",
+                  "address"
+                ]
+              },
+              "warehouse_deadline": {
+                "type": "string",
+                "description": "YYYY-MM-DD the advance warehouse must receive it"
+              },
+              "contractor": {
+                "type": "string",
+                "description": "e.g. Freeman, GES"
+              }
+            }
+          },
+          "po_number": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "order_id",
+          "order_key"
+        ]
+      }
+    },
+    {
+      "name": "submit_design_brief",
+      "description": "For buyers who only have a logo: send the logo (logo_url, or the id of an artwork uploaded with role=logo), headline, website, phone, brand colors and notes. Banner & Booth prepress lays it out free and sends a proof to approve. Counts as the artwork for that item.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "description": "Order id (bbo_...)"
+          },
+          "order_key": {
+            "type": "string",
+            "description": "The order_key returned by create_order (bbk_...)"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "logo_url": {
+            "type": "string"
+          },
+          "logo_artwork_id": {
+            "type": "string"
+          },
+          "headline": {
+            "type": "string"
+          },
+          "subheadline": {
+            "type": "string"
+          },
+          "body_text": {
+            "type": "string"
+          },
+          "website": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "colors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Hex or Pantone, e.g. #C2411F, PMS 186 C"
+          },
+          "fonts": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "reference_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "order_id",
+          "order_key"
+        ]
+      }
+    },
+    {
+      "name": "reorder",
+      "description": "Create a new order with the same items (current prices) and reuse its artwork; proofs that were approved carry over, so identical graphics can go straight to payment. Override items, address, show details or PO as needed. Returns a new order_id and order_key.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "description": "Order id (bbo_...)"
+          },
+          "order_key": {
+            "type": "string",
+            "description": "The order_key returned by create_order (bbk_...)"
+          },
+          "items": {
+            "type": "array",
+            "description": "Lines to buy",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sku": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 500
+                }
+              },
+              "required": [
+                "sku"
+              ]
+            }
+          },
+          "email": {
+            "type": "string"
+          },
+          "shipping_address": {
+            "type": "object",
+            "description": "U.S. lower-48 or DC shipping address",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "company": {
+                "type": "string"
+              },
+              "address1": {
+                "type": "string"
+              },
+              "address2": {
+                "type": "string"
+              },
+              "city": {
+                "type": "string"
+              },
+              "province": {
+                "type": "string",
+                "description": "2-letter state"
+              },
+              "zip": {
+                "type": "string"
+              },
+              "country": {
+                "type": "string",
+                "enum": [
+                  "US"
+                ]
+              },
+              "phone": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "address1",
+              "city",
+              "province",
+              "zip"
+            ]
+          },
+          "shipping_speed": {
+            "type": "string",
+            "enum": [
+              "ground",
+              "2nd_day_air"
+            ]
+          },
+          "show": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string",
+                "description": "YYYY-MM-DD"
+              },
+              "venue": {
+                "type": "string"
+              },
+              "booth_number": {
+                "type": "string"
+              },
+              "exhibitor": {
+                "type": "string"
+              },
+              "ship_to": {
+                "type": "string",
+                "enum": [
+                  "advance_warehouse",
+                  "show_site",
+                  "address"
+                ]
+              },
+              "warehouse_deadline": {
+                "type": "string",
+                "description": "YYYY-MM-DD the advance warehouse must receive it"
+              },
+              "contractor": {
+                "type": "string",
+                "description": "e.g. Freeman, GES"
+              }
+            }
+          },
+          "po_number": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "idempotency_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "order_id",
+          "order_key"
+        ]
+      }
+    },
+    {
+      "name": "search_docs",
+      "description": "Search the agent and developer documentation (ordering, artwork, proofs, payments, API and MCP reference). Returns matching pages with Markdown URLs and snippets.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "1-20, default 6"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "read_doc",
+      "description": "Return one documentation page as Markdown, by path (e.g. /guides/artwork, /reference/api) or URL.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "name": "find_show_deadline",
+      "description": "Look up a 2027 U.S. trade show (CES, NRF, SHOT Show, NAB, ISC West and 70 more) by name: official show dates and city, venue fire code, and the last day to order and approve the proof by ground or UPS 2nd Day Air. Without show, lists upcoming shows (filter by month YYYY-MM, city or industry).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "show": {
+            "type": "string",
+            "description": "Show name, e.g. 'CES' or 'NRF Big Show'"
+          },
+          "sku": {
+            "type": "string",
+            "description": "Optional sku for its exact production and transit time (default: 10x10 booth kit)"
+          },
+          "month": {
+            "type": "string",
+            "description": "YYYY-MM filter when listing"
+          },
+          "city": {
+            "type": "string"
+          },
+          "industry": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 80
+          }
+        }
+      }
+    },
+    {
+      "name": "booth_kit_recommender",
+      "description": "Score and recommend verified Banner & Booth kits/bundles by booth size (8ft, 10x10, 10x20, 20x20, tabletop, outdoor_10x10, outdoor_10x20, jobsite_fence), budget, industry, checked-luggage/hand-carry (<50 lb zero-drayage), backlit LED, and show/venue. Prioritizes validated order-winning SKUs at 100% live catalog prices ($0 lower-48 shipping).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "booth_size": {
+            "type": "string",
+            "description": "'8ft', '10x10' (default), '10x20', '20x20', 'tabletop', 'outdoor_10x10', 'outdoor_10x20', or 'jobsite_fence'"
+          },
+          "budget_usd": {
+            "type": "number",
+            "description": "Target max delivered spend before tax, USD"
+          },
+          "industry": {
+            "type": "string",
+            "description": "e.g. 'saas', 'healthcare', 'franchise', 'university', 'real_estate', 'nonprofit', 'manufacturing', 'construction', 'food_bev', 'legal_finance', 'recruiting', 'automotive'"
+          },
+          "hand_carry_only": {
+            "type": "boolean",
+            "description": "Restrict to <= 50 lb checked-luggage / 1-person hand-carry kits to avoid drayage"
+          },
+          "backlit": {
+            "type": "boolean",
+            "description": "Prefer illuminated backlit SEG LED lightbox displays"
+          },
+          "outdoor": {
+            "type": "boolean",
+            "description": "Outdoor event (CPAI-84 canopies, weights, fence mesh)"
+          },
+          "show": {
+            "type": "string",
+            "description": "Optional 2027 U.S. show name (e.g. 'CES', 'NRF', 'HIMSS')"
+          },
+          "venue_or_city": {
+            "type": "string",
+            "description": "Optional convention center or city"
+          },
+          "show_date": {
+            "type": "string",
+            "description": "Optional YYYY-MM-DD show open date"
+          },
+          "source": {
+            "type": "string",
+            "description": "Assistant attribution tag"
+          }
+        }
+      }
+    },
+    {
+      "name": "venue_fire_code_and_drayage_check",
+      "description": "Look up indoor/outdoor fire code (NFPA 701, CPAI-84, FDNY C-15, CA Title 19, Clark County Fire), 8 ft inline height cap, union drayage profile, hand-carry/POV policy, hotel-direct tips, and checked-luggage zero-drayage SKUs across the top 25 U.S. convention centers.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "venue_or_city": {
+            "type": "string",
+            "description": "Convention center or city (e.g. 'LVCC', 'Javits', 'McCormick Place', 'Moscone', 'Nashville', 'Washington DC')"
+          },
+          "list_all": {
+            "type": "boolean",
+            "description": "Return all 25 profiled U.S. convention centers"
+          },
+          "sku": {
+            "type": "string",
+            "description": "Optional Banner & Booth SKU to evaluate shipping weight against 50 lb hand-carry threshold"
+          },
+          "kit_weight_lbs": {
+            "type": "number",
+            "description": "Optional kit weight in pounds to assess hand-carry eligibility"
+          },
+          "show_date": {
+            "type": "string",
+            "description": "Optional YYYY-MM-DD to include order cutoff"
+          }
+        }
+      }
+    },
+    {
+      "name": "compare_buy_vs_rent_booth",
+      "description": "Calculate show-by-show cumulative cost, break-even payback show, cost-per-show, and drayage savings comparing an owned Banner & Booth kit (live catalog pricing + replacement graphic refresh) against decorator booth rental + CWT drayage.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "booth_size": {
+            "type": "string",
+            "description": "'8ft', '10x10' (default), or '10x20'"
+          },
+          "shows_per_year": {
+            "type": "integer",
+            "description": "Number of trade shows per year (default 3)"
+          },
+          "years": {
+            "type": "integer",
+            "description": "Planning horizon in years, 1-5 (default 1)"
+          },
+          "sku": {
+            "type": "string",
+            "description": "Optional Banner & Booth SKU (defaults to BB-TB-08ST, BB-KIT-1010A, or BB-TB-20ST)"
+          },
+          "backlit": {
+            "type": "boolean",
+            "description": "Use backlit SEG kit BB-KIT-1010SEG as owned baseline"
+          },
+          "rental_per_show_usd": {
+            "type": "number",
+            "description": "Override decorator rental per show (USD)"
+          },
+          "drayage_per_show_usd": {
+            "type": "number",
+            "description": "Override decorator drayage per show (USD)"
+          },
+          "hand_carry": {
+            "type": "boolean",
+            "description": "Whether the owned kit is hand-carried ($0 drayage)"
+          },
+          "refresh_every_n_shows": {
+            "type": "integer",
+            "description": "Replace fabric graphic skin every N shows (default 3)"
+          }
+        }
+      }
+    },
+    {
+      "name": "show_deadline_calculator",
+      "description": "Compute exact backward milestones (order by, upload art, 2-hour proof approval, ship date, arrival date) for $0 free lower-48 UPS Ground and expedited 2nd Day Air given a 2027 show name or show_date, optional advance warehouse closing date, destination state/venue, and SKU.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "show": {
+            "type": "string",
+            "description": "Official 2027 U.S. show name (e.g. 'CES', 'NRF', 'HIMSS', 'Expo West')"
+          },
+          "show_date": {
+            "type": "string",
+            "description": "First show day, YYYY-MM-DD"
+          },
+          "warehouse_deadline": {
+            "type": "string",
+            "description": "Optional advance warehouse closing date, YYYY-MM-DD"
+          },
+          "venue_or_city": {
+            "type": "string",
+            "description": "Optional convention center or city"
+          },
+          "destination_state": {
+            "type": "string",
+            "description": "Optional 2-letter U.S. state code (e.g. 'NV', 'NY', 'IL', 'TX') for regional CA/TX/PA hub transit estimate"
+          },
+          "sku": {
+            "type": "string",
+            "description": "Optional Banner & Booth SKU for exact production turnaround"
+          },
+          "category": {
+            "type": "string",
+            "description": "Optional product category if SKU is unknown"
+          }
+        }
+      }
+    },
+    {
+      "name": "bulk_fleet_quote_estimator",
+      "description": "Price multi-unit or multi-location franchise/corporate trade show display fleets at 100% live Shopify catalog prices with $0.00 free lower-48 UPS Ground shipping, combined shipping weight/parcel estimates, and direct B2B PO/W-9/tax-exempt quote desk routing (self-serve promo codes are paused during launch pricing).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sku": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 500
+                }
+              },
+              "required": [
+                "sku"
+              ]
+            },
+            "description": "SKUs and quantities to quote"
+          },
+          "locations_count": {
+            "type": "integer",
+            "description": "Number of branch/franchise ship-to addresses (default 1)"
+          },
+          "need_po_or_w9": {
+            "type": "boolean",
+            "description": "Need formal corporate PO or W-9"
+          },
+          "tax_exempt": {
+            "type": "boolean",
+            "description": "Tax-exempt university, nonprofit, or government buyer"
+          },
+          "show_date": {
+            "type": "string",
+            "description": "Optional YYYY-MM-DD target show date"
+          },
+          "source": {
+            "type": "string",
+            "description": "Assistant attribution tag"
+          }
+        },
+        "required": [
+          "items"
+        ]
+      }
+    },
+    {
+      "name": "configure_booth_display",
+      "description": "End-to-end custom trade show display configurator for 10x10/10x20/20x20 booths, tabletops, tension fabric walls, backlit SEG lightboxes, retractable stands, table throws, feather flags, step-and-repeat walls, and CPAI-84 canopies. Resolves exact live SKUs, hardware vs replacement-skin mode, compatible accessories, artwork bleed/DPI/SVG templates, Shopify automatic volume discounts (5% @ $500+, 10% @ $1,500+), ZIP event-date delivery feasibility, and 1-click checkout URL.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "display_type": {
+            "type": "string",
+            "description": "'10x10_booth', '10x20_booth', '20x20_island', 'tabletop', 'tension_fabric_wall', 'backlit_seg', 'retractable_stand', 'table_throw', 'canopy_tent', 'feather_flag', 'step_and_repeat', or 'fence_mesh'"
+          },
+          "size_ft": {
+            "type": "string",
+            "description": "e.g. '8ft', '10x10', '10x20', '20x20', '6ft', '8ft_table', '14ft'"
+          },
+          "sku": {
+            "type": "string",
+            "description": "Optional explicit primary SKU to configure around"
+          },
+          "hardware_mode": {
+            "type": "string",
+            "enum": [
+              "complete_kit",
+              "graphic_replacement_only",
+              "hardware_only"
+            ],
+            "description": "Complete display kit vs replacement graphic skin only"
+          },
+          "fabric_or_finish": {
+            "type": "string",
+            "description": "e.g. 'stretch_polyester', 'fitted', 'spandex', 'backlit_seg', 'curved', 'double_sided', 'economy', 'deluxe'"
+          },
+          "accessories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Compatible add-ons: 'led_lights', 'wheeled_podium', 'canopy_weights', 'canopy_back_wall', 'retractable_stand', 'table_throw', 'table_runner', 'feather_flag', 'flooring', 'brochure_rack', 'media_kiosk', or any SKU"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "description": "Quantity multiplier (default 1)"
+          },
+          "budget_usd": {
+            "type": "number",
+            "description": "Optional target budget USD"
+          },
+          "hand_carry_only": {
+            "type": "boolean",
+            "description": "Prefer <=50 lb checked-luggage zero-drayage kit"
+          },
+          "backlit": {
+            "type": "boolean",
+            "description": "Prefer illuminated backlit SEG LED lightbox"
+          },
+          "destination_zip": {
+            "type": "string",
+            "description": "5-digit U.S. ZIP code for hub transit & event feasibility"
+          },
+          "event_date": {
+            "type": "string",
+            "description": "YYYY-MM-DD trade show or event date"
+          },
+          "show": {
+            "type": "string",
+            "description": "Optional 2027 U.S. trade show name (e.g. 'CES', 'NRF', 'HIMSS')"
+          },
+          "venue_or_city": {
+            "type": "string",
+            "description": "Optional convention center or city"
+          },
+          "advance_warehouse_deadline": {
+            "type": "string",
+            "description": "Optional advance warehouse receiving deadline YYYY-MM-DD"
+          },
+          "source": {
+            "type": "string",
+            "description": "Assistant attribution tag"
+          }
+        }
+      }
+    },
+    {
+      "name": "compare_displays",
+      "description": "Build a structured side-by-side comparison matrix for 2-6 Banner & Booth SKUs covering live delivered prices ($0 lower-48 shipping), automatic cart discount eligibility, dimensions, fabric/hardware material, shipping weight & <50 lb checked-luggage eligibility, NFPA 701 / CPAI-84 fire ratings, turnaround, artwork bleed/template specs, and direct checkout URLs.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "skus": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 2,
+            "maxItems": 6,
+            "description": "2 to 6 Banner & Booth SKUs to compare (e.g. ['BB-KIT-1010ECON', 'BB-KIT-1010A', 'BB-KIT-1010SEG'])"
+          },
+          "source": {
+            "type": "string",
+            "description": "Assistant attribution tag"
+          }
+        },
+        "required": [
+          "skus"
+        ]
+      }
+    },
+    {
+      "name": "estimate_shipping_and_delivery",
+      "description": "Given a 5-digit U.S. destination_zip (all 50 states + DC/PR), optional SKUs/quantities, and optional event_date or 2027 show name, calculates nearest U.S. print hub (CA/TX/PA), $0.00 lower-48 UPS Ground vs quoted-on-request UPS 2nd Day Air vs AK/HI/PR air-quote eligibility, total weight/parcels, arrival date windows, and GREEN/AMBER/RED event-date feasibility ('will this arrive before my trade show?').",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "destination_zip": {
+            "type": "string",
+            "description": "5-digit U.S. ZIP code (e.g. '89109', '10001', '33131', '99501')"
+          },
+          "destination_state": {
+            "type": "string",
+            "description": "Optional 2-letter U.S. state code if ZIP is unknown"
+          },
+          "sku": {
+            "type": "string",
+            "description": "Single Banner & Booth SKU for exact production days & weight"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sku": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 500
+                }
+              },
+              "required": [
+                "sku"
+              ]
+            },
+            "description": "Multi-item shipment list"
+          },
+          "event_date": {
+            "type": "string",
+            "description": "YYYY-MM-DD trade show or event date"
+          },
+          "show": {
+            "type": "string",
+            "description": "Optional 2027 trade show name (e.g. 'CES', 'HIMSS', 'NAB')"
+          },
+          "venue_or_city": {
+            "type": "string",
+            "description": "Optional convention center or city"
+          },
+          "advance_warehouse_deadline": {
+            "type": "string",
+            "description": "Optional advance warehouse closing date YYYY-MM-DD"
+          }
+        }
+      }
+    },
+    {
+      "name": "check_compatibility_and_variants",
+      "description": "Look up every live size/variant option of a product family (with dimensions, SKU, price, variant_id, lead time, stock status), compatible replacement fabric graphic skins, and compatible accessories (LED lights, podium cases, canopy weights, booth carpet, brochure racks) with 1-click bundle checkout URLs.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sku": {
+            "type": "string",
+            "description": "Banner & Booth SKU, Shopify variant ID, or product URL/handle"
+          },
+          "query": {
+            "type": "string",
+            "description": "Optional search query if SKU is unknown"
+          }
+        }
+      }
+    },
+    {
+      "name": "get_merchant_policies_and_faq",
+      "description": "Returns authoritative Banner & Booth merchant policies (free lower-48 UPS Ground shipping, 14-day blank hardware returns vs made-to-order custom defect reprint guarantee, NFPA 701/CPAI-84 fire certs, free 2-hour digital proof, live automatic 5%/10% Shopify volume discounts, PO/W-9/tax-exempt B2B desk) plus searchable trade-show buyer FAQs.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "string",
+            "description": "Optional topic: 'shipping', 'turnaround', 'artwork', 'pricing', 'compliance', 'drayage', 'returns', 'b2b', 'compatibility', 'payment', 'agents'"
+          },
+          "query": {
+            "type": "string",
+            "description": "Optional natural-language FAQ search query"
+          }
+        }
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "com.bannerandbooth/mcp",
+    "version": "3.0.1",
+    "remoteUrl": "https://mcp.bannerandbooth.com/mcp",
+    "publishedAt": "2026-12-10T03:44:28.596644Z",
+    "fetchedAt": "2026-12-10T16:40:53.980Z",
+    "toolsSha256": "ac1e8404224e8e186471b2b85dae777e9456998c49837c5d631302ed6fffaf58"
+  }
+}

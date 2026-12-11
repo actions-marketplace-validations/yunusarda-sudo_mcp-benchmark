@@ -1,0 +1,394 @@
+{
+  "$schema": "../schema.json",
+  "name": "io.github.HamzaQai/intelliacore-afip",
+  "title": "Intelliacore Fraud Intelligence",
+  "category": "Developer Tools & DevOps",
+  "description": "Domain impersonation, RIB/invoice forensics & threat screening: 16 remote HTTP / 20 stdio MCP tools.",
+  "repository": "https://github.com/HamzaQai/intelliacore-mcp-afip",
+  "tools": [
+    {
+      "name": "afip_screen_identifier",
+      "description": "Screen an IBAN, domain, URL, email, phone number, or crypto wallet against 2M+ public threat-list entries and Intelliacore's evidence rules, separating proven findings from reported sightings (1 credit).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "description": "IBAN, domain, URL, email, E.164 phone, or wallet address."
+          },
+          "identifier_type": {
+            "type": "string",
+            "default": "auto"
+          }
+        },
+        "required": [
+          "identifier"
+        ]
+      }
+    },
+    {
+      "name": "afip_inspect_rib_or_invoice",
+      "description": "Zero-storage forensic check on supplier payment-change text or Factur-X/UBL XML invoice details: detects IBAN/bank mismatch across 499 French ECB banks and SIRET anomalies (15 credits).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "Invoice text, RIB details, or payment-change email body."
+          },
+          "xml_base64": {
+            "type": "string",
+            "description": "Optional base64-encoded Factur-X/CII or UBL XML invoice."
+          },
+          "stated_bank": {
+            "type": "string",
+            "description": "Bank or supplier name stated on the invoice (e.g. BNP Paribas)."
+          }
+        }
+      }
+    },
+    {
+      "name": "afip_inspect_email_eml",
+      "description": "Inspect raw .EML email headers and body for SPF/DKIM/DMARC spoofing, Reply-To traps, lookalike sender domains, and BEC diversion (5 credits).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "raw_eml": {
+            "type": "string",
+            "description": "Raw RFC 5322 .EML headers and body."
+          }
+        },
+        "required": [
+          "raw_eml"
+        ]
+      }
+    },
+    {
+      "name": "afip_storefront_audit",
+      "description": "Evaluate whether an e-commerce store, merchant website, or vendor domain is legitimate or a scam front before purchasing or onboarding (10 credits).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url_or_domain": {
+            "type": "string",
+            "description": "Storefront URL or domain name."
+          },
+          "stated_company_or_siret": {
+            "type": "string",
+            "description": "Optional company name or French SIRET/SIREN."
+          }
+        },
+        "required": [
+          "url_or_domain"
+        ]
+      }
+    },
+    {
+      "name": "afip_brand_impersonation_scan",
+      "description": "Scan 2M+ public threat-list entries and Intelliacore's evidence rules for lookalike/typosquatting domains targeting a brand (20 credits).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "brand": {
+            "type": "string",
+            "description": "Brand keyword or primary domain (min 3 chars)."
+          },
+          "official_domains": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "default": 25
+          }
+        },
+        "required": [
+          "brand"
+        ]
+      }
+    },
+    {
+      "name": "afip_crypto_wallet_intel",
+      "description": "Validate crypto wallet format across 7 chains and query live public ledger balance/activity across 5 chains (BTC, ETH, TRX, SOL, TON) plus BTC 1-hop consolidation recipients (10 credits).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "description": "BTC, ETH, TRX, SOL, or TON wallet address."
+          },
+          "max_hops": {
+            "type": "integer",
+            "default": 5
+          }
+        },
+        "required": [
+          "address"
+        ]
+      }
+    },
+    {
+      "name": "afip_company_kyb_check",
+      "description": "Cross-check a French company name or SIREN against official INSEE SIRENE open data (5 credits).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "entity": {
+            "type": "string",
+            "description": "Company name, domain, or 9-digit SIREN."
+          }
+        },
+        "required": [
+          "entity"
+        ]
+      }
+    },
+    {
+      "name": "afip_inspect_sms_whatsapp",
+      "description": "Analyze a suspicious SMS or WhatsApp message (FR/EN/Arabic/Darija) for parcel, tax, bank-advisor, or phishing lures (2 credits).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "SMS or WhatsApp message text."
+          }
+        },
+        "required": [
+          "message"
+        ]
+      }
+    },
+    {
+      "name": "afip_catalog_and_pricing",
+      "description": "Return Intelliacore's complete microproduct catalog, credit-pack pricing, x402 USDC payment parameters, and instant key/checkout endpoints (0 credits).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "afip_inspect_invoice",
+      "description": "Zero-storage forensic inspection of a PDF and/or Factur-X/CII/UBL XML invoice in RAM: checks IBAN/BIC alignment, embedded XML vs visible PDF consistency, invoice arithmetic, and PDF structural integrity (15 credits, requires X-API-Key).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pdf_base64": {
+            "type": "string",
+            "description": "Optional base64-encoded PDF invoice."
+          },
+          "xml_base64": {
+            "type": "string",
+            "description": "Optional base64-encoded Factur-X/CII/UBL XML."
+          },
+          "stated_supplier_or_bank": {
+            "type": "string",
+            "description": "Optional expected supplier or bank name."
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "fr",
+              "en"
+            ],
+            "default": "fr"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Optional idempotency key to prevent duplicate credit debits on retry."
+          }
+        }
+      }
+    },
+    {
+      "name": "afip_inspect_invoice_batch",
+      "description": "Zero-storage forensic inspection of a ZIP archive containing up to 50 PDF/XML invoices in RAM: detects per-file anomalies plus cross-invoice IBAN/SIREN/duplicate contradictions (10 credits per analyzed file, requires X-API-Key).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "zip_base64": {
+            "type": "string",
+            "description": "Base64-encoded ZIP archive of PDF/XML invoices."
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "fr",
+              "en"
+            ],
+            "default": "fr"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Optional idempotency key to prevent duplicate credit debits on retry."
+          }
+        },
+        "required": [
+          "zip_base64"
+        ]
+      }
+    },
+    {
+      "name": "afip_compare_rib_change",
+      "description": "Zero-storage forensic comparison between a new supplier invoice/RIB and a previous reference document or previous IBAN, returning structured diff and two-validator callback checklist (20 credits, requires X-API-Key).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "new_file_base64": {
+            "type": "string",
+            "description": "Base64-encoded new PDF or XML document."
+          },
+          "previous_file_base64": {
+            "type": "string",
+            "description": "Optional base64-encoded previous reference PDF or XML document."
+          },
+          "previous_iban": {
+            "type": "string",
+            "description": "Optional previous reference IBAN (if previous_file_base64 is omitted)."
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "fr",
+              "en"
+            ],
+            "default": "fr"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Optional idempotency key to prevent duplicate credit debits on retry."
+          }
+        },
+        "required": [
+          "new_file_base64"
+        ]
+      }
+    },
+    {
+      "name": "afip_inspect_sepa_batch",
+      "description": "Zero-storage pre-bank forensic audit of an ISO 20022 SEPA XML batch (pain.001 credit transfers or pain.008 direct debits, <= 500 ops) with optional stateless N vs N-1 comparison to detect silent IBAN swaps, duplicates, shared IBANs, EMI rails, and CtrlSum tampering (20 credits, requires X-API-Key). For files > 700 KB use multipart POST /api/v1/documents/sepa/inspect.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "xml_base64": {
+            "type": "string",
+            "description": "Base64-encoded ISO 20022 pain.001 or pain.008 XML."
+          },
+          "previous_xml_base64": {
+            "type": "string",
+            "description": "Optional base64-encoded prior N-1 SEPA XML batch for stateless diff."
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "fr",
+              "en"
+            ],
+            "default": "fr"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Optional idempotency key."
+          }
+        },
+        "required": [
+          "xml_base64"
+        ]
+      }
+    },
+    {
+      "name": "afip_inspect_inbound_email",
+      "description": "Zero-storage forensic BEC triage of a forwarded supplier/invoice email (.eml base64 or raw headers + body + PDF/XML attachments) in RAM (15 credits, requires X-API-Key).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "eml_base64": {
+            "type": "string",
+            "description": "Optional base64-encoded raw RFC 822 .eml message."
+          },
+          "raw_headers": {
+            "type": "string",
+            "description": "Optional raw email headers."
+          },
+          "body_text": {
+            "type": "string",
+            "description": "Optional plain-text email body."
+          },
+          "attachment_pdf_base64": {
+            "type": "string",
+            "description": "Optional base64-encoded PDF attachment."
+          },
+          "attachment_xml_base64": {
+            "type": "string",
+            "description": "Optional base64-encoded XML attachment."
+          },
+          "stated_supplier_or_bank": {
+            "type": "string",
+            "description": "Optional stated supplier/bank name."
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "fr",
+              "en"
+            ],
+            "default": "fr"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Optional idempotency key."
+          }
+        }
+      }
+    },
+    {
+      "name": "afip_inspect_tenant_dossier",
+      "description": "Zero-storage forensic check of a French tenant income document or DGFiP tax notice (earnings arithmetic, RFR/RBG coherence, SPI format, ANTS 2D-Doc, PDF structure, zero PII retained) (15 credits, requires X-API-Key).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pdf_base64": {
+            "type": "string",
+            "description": "Optional base64-encoded PDF tenant document."
+          },
+          "text_content": {
+            "type": "string",
+            "description": "Optional extracted text or raw 2D-Doc string."
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "fr",
+              "en"
+            ],
+            "default": "fr"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Optional idempotency key."
+          }
+        }
+      }
+    },
+    {
+      "name": "afip_check_wallet_balance",
+      "description": "Return the authenticated organization's remaining prepaid credits, monthly included quota, and budget caps (0 credits, requires X-API-Key).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "io.github.HamzaQai/intelliacore-afip",
+    "version": "1.5.0",
+    "remoteUrl": "https://api.intelliacore.fr/mcp",
+    "publishedAt": "2026-12-10T06:36:10.696129Z",
+    "fetchedAt": "2026-12-10T16:40:53.980Z",
+    "toolsSha256": "c7330113122cfe78958b5e4a970fe6d03b9c3aa5fa608d2f5fe51c2598f04a6b"
+  }
+}

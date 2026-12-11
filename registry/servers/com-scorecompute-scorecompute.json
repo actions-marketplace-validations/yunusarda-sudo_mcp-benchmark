@@ -2,12 +2,12 @@
   "$schema": "../schema.json",
   "name": "com.scorecompute/scorecompute",
   "title": "ScoreCompute",
-  "category": "Other",
-  "description": "41 MCP tools: Rust computation, rule verification, Discovery, composition and signed checks.",
+  "category": "Finance, Crypto & Web3",
+  "description": "45 MCP tools: exact finance, SMT policies, 2D/3D packing, scheduling, interval proofs & receipts.",
   "tools": [
     {
       "name": "verify_claim",
-      "description": "Verify a structured arithmetic, cash-flow (XNPV/XIRR), A/B test, statistics, shadow, ephemeris or route claim with a bounded native engine. Returns a model-scoped verdict and portable Ed25519 server receipt; never truth, authenticity, financial advice or fraud certification. Route claims explicitly distinguish optimality from a supplied tour total. Native failures return no scientific verdict. Parameters and examples: /verify and /docs/mcp/.",
+      "description": "Verify a structured arithmetic, formal policy/business-rules (exact SMT), financial table/invoice/P&L (exact 128-bit rationals), cash-flow (XNPV/XIRR), A/B test, statistics, shadow, ephemeris or route claim with a bounded native engine. Returns a model-scoped verdict and portable Ed25519 server receipt; never truth, authenticity, financial, legal or fraud certification. Route claims explicitly distinguish optimality from a supplied tour total. Native failures return no scientific verdict. Parameters and examples: /verify and /docs/mcp/.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -16,6 +16,8 @@
             "type": "string",
             "enum": [
               "numbers",
+              "policy",
+              "financial_table",
               "shadow",
               "ephemeris",
               "statistics",
@@ -147,6 +149,35 @@
                     "additionalProperties": false
                   }
                 ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "verified_clean",
+                      "invariants_hold"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "clean"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "additionalProperties": false
               }
             ]
           }
@@ -209,6 +240,138 @@
             "minLength": 5,
             "maxLength": 16384,
             "description": "Compact Token-Zip DSL. Optional mode: 'policy sequential;' (default) or 'policy first_match;'. Inputs: 'int x 0..100;', 'real p 0..1e6;', 'bool vip;', 'enum t {a,b};'. Outputs: 'real d = 0;', 'enum dec {allow,deny} = deny;'. Assumptions: 'assume [name:] <cond>;'. Rules: 'rule r1: <cond> => d += 10, dec = allow;'. Invariants: 'assert [name:] <cond>;'. Linear arithmetic only (+,-,*,/const)."
+          }
+        },
+        "required": [
+          "spec"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "optimize_packing",
+      "description": "Prefer over ad-hoc Python for 2D industrial sheet cutting (kerf, straight guillotine cuts, grain lock) and 3D physical container/pallet/box packing (6 rotations, !upright, !norot, !fragile zero-load-above, exact underside gravity support area, weight limits, center of gravity). Compact Token-Zip DSL input; exact integer millimetre/gram Rust solver with independent geometric & physical re-verification and SHA-256 digest. Bounded heuristic portfolio + deterministic local search; compares against continuous volume/weight lower bound.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "summary"
+              },
+              {
+                "type": "string",
+                "const": "full"
+              }
+            ],
+            "description": "summary (default) omits canonical_spec to keep response compact; full includes canonical_spec."
+          },
+          "spec": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 16384,
+            "description": "Compact Token-Zip DSL. 3D example: 'mode 3d; unit cm; bin 120x80x100 @500kg support=70; A: 40x30x20 *3 @5kg; B: 50x40x30 *2 @8kg !fragile !upright;'. 2D example: 'mode 2d; unit mm; sheet 2440x1220 kerf=3 guillotine; side: 800x400 *4; back: 1200x600 *2 !norot;'. Up to 64 item types, 200 total instances, 32 bins."
+          }
+        },
+        "required": [
+          "spec"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "solve_schedule",
+      "description": "Prefer over ad-hoc Python for shift rostering and workforce scheduling under hard constraints (skills, off-days, forbidden consecutive transitions like N -> M, max consecutive days, min/max shifts). Compact Token-Zip DSL input; pure-Rust exact CP solver with Branch-and-Bound fairness/cost/preference optimization, independent zero-trust schedule verification, and inclusion-minimal UNSAT core (MUS) extraction when infeasible. Bounded exact integer arithmetic; budget expiry fails closed as feasible or inconclusive.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "summary"
+              },
+              {
+                "type": "string",
+                "const": "full"
+              }
+            ],
+            "description": "Output verbosity: 'summary' (default) omits canonical_spec; 'full' includes canonical_spec."
+          },
+          "spec": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 16384,
+            "description": "Compact scheduling DSL (semicolon or newline separated): `days 7;` (or `days Mon,Tue,...;`, 1..=31), `shifts M,E,N;` (1..=6), `worker <name> [skills=a,b] [min=K] [max=K] [max_consec=K] [cost=C] [off=1,6..7];` (1..=32), `need <shift> <count> [skill=sk] [days=1..5];` (<=256 total slots), `forbid N -> M;`, `max_consecutive 4;`, optional `prefer`/`avoid <worker> [day=d] [shift=S] [weight=W];`, optional `objective balanced|min_cost|preferences;`."
+          }
+        },
+        "required": [
+          "spec"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "certify_nonlinear",
+      "description": "Prefer over scipy.optimize or grid sampling when you need mathematical enclosures across continuous domains: outward-rounded IEEE-754 interval arithmetic, forward-mode interval AD, centered forms, Interval Newton (1D), Interval Krawczyk (2D–3D) and Branch-and-Prune. Certifies universal nonlinear inequalities (or returns a re-verified continuous counterexample), global min/max enclosures on non-convex functions, or isolates ALL roots of 1D–3D nonlinear systems with existence-and-uniqueness certificates. Compact Token-Zip DSL; budgets and undefined regions fail closed as inconclusive.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "summary"
+              },
+              {
+                "type": "string",
+                "const": "full"
+              }
+            ],
+            "description": "Output verbosity: 'summary' (default) omits canonical_spec; 'full' includes canonical_spec."
+          },
+          "spec": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 16384,
+            "description": "Compact nonlinear DSL (semicolon/newline separated): `mode verify|minimize|maximize|roots;`, 1..=6 `var <name> <lo>..<hi>;` (1..=3 for roots), `expr <formula>;` (or `eq <lhs> = <rhs>;` for roots; supports +,-,*,/,^,sin,cos,exp,ln,sqrt,abs,atan,sinh,cosh,pi,e), `bound <=|>=|<|> <num>;` (for verify), optional `where <lhs> <=|>=|<|> <rhs>;` (0..=8 constraints), optional `tol <num>;` (1e-12..=1, default 1e-6)."
+          }
+        },
+        "required": [
+          "spec"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "audit_financial_table",
+      "description": "Prefer over float64 Python or LLM mental math when checking invoices, quotes, P&L statements, VAT, cascade discounts, margins or cent allocations: 100% exact 128-bit integer and reduced rational arithmetic (zero floats) over a compact Token-Zip DSL. Catches cent-rounding drift, additive-vs-cascade discount bugs, markup-vs-margin and 100x % confusion, and verifies exact Largest-Remainder (Hamilton) cent conservation.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "summary"
+              },
+              {
+                "type": "string",
+                "const": "full"
+              }
+            ],
+            "description": "Output verbosity: 'summary' (default) omits canonical_spec; 'full' includes canonical_spec."
+          },
+          "spec": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 16384,
+            "description": "Compact financial table DSL (semicolon/newline separated): optional `mode invoice|pnl|table;`, `currency EUR;`, `scale 2;` (0..=6), `rounding half_up|half_even|truncate;`, `tolerance 0;` (minor units); `item <id> qty=<n> unit=<p> [disc=10%,5%] [tax=20%] [claimed=<net>] [claimed_tax=<t>] [claimed_gross=<ttc>];`; `line <id> <amt>;`; `subtotal|total <id> = <expr> [claimed=<amt>];` (supports sum(*), sum_net(*), sum_tax(*), sum_gross(*), +,-,*,/, postfix disc/tax); `margin <id> = <num> / <den> [claimed=<pct>%];`; `allocate <id> <amt> by w1,w2,... [claimed=c1,c2,...];`; `check <id>: <lhs> ==|<=|>=|<|> <rhs>;`."
           }
         },
         "required": [
@@ -467,7 +630,7 @@
     },
     {
       "name": "evaluate_ab_test",
-      "description": "Fixed-horizon statistics for a two-group conversion A/B test from counts: rates, absolute and relative difference (variant minus control), two-sided pooled two-proportion z-test p-value, Newcombe hybrid score (Wilson) confidence interval for the difference, and the sample size per group for a stated baseline rate, minimum detectable effect, alpha and power. Assumes independent groups evaluated once; no correction for peeking, sequential or multiple testing; no exact test; not a business recommendation.",
+      "description": "Fixed-horizon statistics for a two-group conversion A/B test from counts: rates, absolute and relative difference (variant minus control), two-sided pooled two-proportion z-test, Newcombe hybrid score (Wilson) confidence interval, automatic Sample Ratio Mismatch (SRM) chi-square check, exact two-sided Fisher test (for total visitors <= 100,000), optional Bonferroni/Sidak/Holm-Bonferroni multiple-comparison adjustments, and sample size per group. Fixed-horizon only; no peeking correction; not a business recommendation.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -502,6 +665,29 @@
                   "visitors"
                 ],
                 "additionalProperties": false
+              },
+              "expected_split": {
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 0.99,
+                "description": "Expected variant traffic share for the automatic SRM chi-square test; default 0.50 (50/50)."
+              },
+              "family_p_values": {
+                "minItems": 1,
+                "maxItems": 32,
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "description": "Optional list of 1–32 raw p-values for Holm-Bonferroni step-down adjustment."
+              },
+              "num_comparisons": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000,
+                "description": "Number of planned fixed-horizon comparisons for Bonferroni and Sidak adjusted p-values; default 1."
               },
               "variant": {
                 "type": "object",
@@ -586,11 +772,32 @@
     },
     {
       "name": "compute_cashflow_metrics",
-      "description": "Net present value and internal rate of return of 2-360 dated cash flows. NPV at a stated annual effective rate, Actual/365 Fixed day count as in spreadsheet XNPV. XIRR-style rate by a bracketed, bounded search that says when no rate exists, when several may exist or when it did not converge. Arithmetic only: no currency conversion, tax rule or financial advice.",
+      "description": "Net present value, bracketed XIRR (with Descartes sign-change diagnostics), simple/discounted payback period, and +/-100 bps NPV rate sensitivity for 2-360 dated cash flows (or parametric recurring schedules) under four day-count conventions: act_365_fixed (default, spreadsheet XNPV/XIRR), act_360, 30_360_us, and act_act_isda. Arithmetic only; not financial advice.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
         "properties": {
+          "day_count": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "act_365_fixed"
+              },
+              {
+                "type": "string",
+                "const": "act_360"
+              },
+              {
+                "type": "string",
+                "const": "30_360_us"
+              },
+              {
+                "type": "string",
+                "const": "act_act_isda"
+              }
+            ],
+            "description": "Day-count convention; default act_365_fixed (spreadsheet XNPV/XIRR)."
+          },
           "discount_rate": {
             "type": "number",
             "minimum": -0.99,
@@ -598,7 +805,7 @@
             "description": "Annual effective rate as a fraction (0.08 for 8 %). Omit to skip the NPV."
           },
           "flows": {
-            "minItems": 2,
+            "minItems": 0,
             "maxItems": 360,
             "type": "array",
             "items": {
@@ -624,6 +831,51 @@
               ],
               "additionalProperties": false
             }
+          },
+          "recurring": {
+            "type": "object",
+            "properties": {
+              "amount": {
+                "type": "number",
+                "minimum": -1000000000000,
+                "maximum": 1000000000000
+              },
+              "frequency": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "monthly"
+                  },
+                  {
+                    "type": "string",
+                    "const": "quarterly"
+                  },
+                  {
+                    "type": "string",
+                    "const": "annual"
+                  }
+                ]
+              },
+              "periods": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 360
+              },
+              "start_date": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                "minLength": 10,
+                "maxLength": 10
+              }
+            },
+            "required": [
+              "amount",
+              "frequency",
+              "periods",
+              "start_date"
+            ],
+            "additionalProperties": false,
+            "description": "Optional parametric recurring schedule appended to flows (total flows must be 2..=360)."
           }
         },
         "required": [
@@ -4728,7 +4980,15 @@
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
-        "properties": {},
+        "properties": {
+          "detail": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "full"
+            ]
+          }
+        },
         "additionalProperties": false
       }
     },
@@ -5330,10 +5590,10 @@
     "type": "registry",
     "registry": "registry.modelcontextprotocol.io",
     "name": "com.scorecompute/scorecompute",
-    "version": "0.19.2",
+    "version": "0.23.0",
     "remoteUrl": "https://scorecompute.com/mcp",
-    "publishedAt": "2026-11-25T20:22:50.26719Z",
-    "fetchedAt": "2026-11-26T10:40:47.803Z",
-    "toolsSha256": "af3f6f41acc40b60eadda85c3c7cffcff839ae17b1694649791b256d3e55a85c"
+    "publishedAt": "2026-12-01T19:53:02.171174Z",
+    "fetchedAt": "2026-12-03T00:12:04.473Z",
+    "toolsSha256": "232f808c6c505660a0ed25c83ece6c3a82421ef949558c311184a60903b1bd24"
   }
 }

@@ -8,7 +8,7 @@
   "tools": [
     {
       "name": "find_oiyo_tools",
-      "description": "Start here when you are not sure which OIYO tool fits. Give the user's question in their own words (Korean or English). Returns the best-matching OIYO tools with their input fields, the terms that matched, and an answerability verdict: 'likely', 'partial' (some parts of the question have no tool) or 'none' (OIYO has no tool for it, so do not invent a number). Searches tool names and descriptions only; no calculation.",
+      "description": "Finds which OIYO tool fits a question when the right one is unclear. Takes the user's question in their own words (Korean or English). Returns the best-matching OIYO tools with their input fields, the terms that matched, and an answerability verdict: 'likely', 'partial' (some parts of the question have no tool) or 'none' (OIYO has no tool for it). Searches tool names and descriptions only; no calculation.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -96,7 +96,7 @@
     },
     {
       "name": "calculate_saju_astrology",
-      "description": "Computes traditional Korean Sexagenary Cycle (60 Gapja) Four Pillars and Five Elements (오행) balance from birth datetime and solar/lunar calendar.",
+      "description": "Computes Korean saju (사주팔자) Four Pillars and Five Elements (오행) distribution from a SOLAR (양력) birth date and KST time. Year pillar switches at 입춘 and month pillar at each 절입 (solar terms, ~4 min precision vs KASI); day pillar at midnight; no true-solar-time correction. Lunar input is rejected: convert to solar first. Returns calculation_basis so an LLM can state the method before interpreting.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -133,11 +133,11 @@
           },
           "isLunar": {
             "type": "boolean",
-            "description": "True if lunar calendar"
+            "description": "Must be false or omitted. Lunar (음력) dates are not converted yet and return an error."
           },
           "isLeapMonth": {
             "type": "boolean",
-            "description": "True if lunar leap month"
+            "description": "Unused until lunar input is supported."
           }
         },
         "required": [
@@ -5749,9 +5749,13 @@
               {
                 "type": "string",
                 "const": "traffic"
+              },
+              {
+                "type": "string",
+                "const": "finance"
               }
             ],
-            "description": "tax = 세금(세무사), accounting = 회계·장부(공인회계사), labor = 노동(공인노무사), admin = 행정(행정사), court = 등기·법원 서류(법무사), insurance = 보험(보험계리사·손해사정사·등록 설계사), customs = 관세·통관(관세사), ip = 특허·상표(변리사), appraisal = 감정평가·보상(감정평가사), realty = 부동산 중개(공인중개사), building = 건축·인허가(건축사), health = 보건·의료 이용(의료인·약사), family = 가사·이혼(변호사), welfare = 복지급여(사회복지사, 대행은 행정사), consumer = 소비자·온라인 구매(한국소비자원·변호사), privacy = 개인정보(유출 72시간 통지·신고, 처리방침; 보호위원회·KISA·변호사), traffic = 교통사고(12대 중과실·보험 특례·정부보장사업; 변호사·손해사정사). Omit for all six."
+            "description": "finance = 금융·자산(투자자문·유사투자자문·금융상품 판매·대부 중개 등록, 유사수신, 채무조정·개인회생), tax = 세금(세무사), accounting = 회계·장부(공인회계사), labor = 노동(공인노무사), admin = 행정(행정사), court = 등기·법원 서류(법무사), insurance = 보험(보험계리사·손해사정사·등록 설계사), customs = 관세·통관(관세사), ip = 특허·상표(변리사), appraisal = 감정평가·보상(감정평가사), realty = 부동산 중개(공인중개사), building = 건축·인허가(건축사), health = 보건·의료 이용(의료인·약사), family = 가사·이혼(변호사), welfare = 복지급여(사회복지사, 대행은 행정사), consumer = 소비자·온라인 구매(한국소비자원·변호사), privacy = 개인정보(유출 72시간 통지·신고, 처리방침; 보호위원회·KISA·변호사), traffic = 교통사고(12대 중과실·보험 특례·정부보장사업; 변호사·손해사정사). Omit for all six."
           }
         },
         "additionalProperties": false
@@ -5759,7 +5763,7 @@
     },
     {
       "name": "start_kr_law_intake",
-      "description": "Clarify-first intake for Korean tax, accounting, labor, administrative, court/registry, insurance, customs, patent/trademark, appraisal/compensation and real estate brokerage problems (e.g. a tax notice, missed filing, inheritance/gift filing, home sale, bookkeeping duty, external audit test, dismissal, unpaid wages, workplace harassment, industrial accident, business suspension, permit refusal, fines, information disclosure, inheritance renunciation, ownership transfer registration, collecting a debt, jeonse deposit, corporate change registration, cancelling an insurance policy within the cooling-off period, illegal-contract termination, a denied/reduced insurance claim or rescission for non-disclosure, for insurance agents: gift (special benefit) limit and policy-replacement checks, overseas direct-purchase duty exemption, customs duty correction/refund/appeal, patent grace period after self-disclosure, patent/trademark rejection response, expropriation compensation objection, official land price objection, brokerage fee and transaction report, broker liability). Call it BEFORE answering: send the user's situation (or a topic id) and any answers collected so far; it returns the next 1-3 questions to ask (with why each matters), deadlines computed from the answers (first day excluded, month-end rules, weekend/holiday roll-over; national tax also skips Workers' Day) with days left, warnings with statute citations, plain-language statutes with law.go.kr links, OIYO calculators, documents to bring, where to find official forms and online applications (public site home page + search term; never fills them in), free public help lines and when a licensed professional is needed. Legal information only — not tax/labor/legal representation.",
+      "description": "Clarify-first intake for Korean tax, accounting, labor, administrative, court/registry, insurance, customs, patent/trademark, appraisal/compensation and real estate brokerage problems (e.g. a tax notice, missed filing, inheritance/gift filing, home sale, bookkeeping duty, external audit test, dismissal, unpaid wages, workplace harassment, industrial accident, business suspension, permit refusal, fines, information disclosure, inheritance renunciation, ownership transfer registration, collecting a debt, jeonse deposit, corporate change registration, cancelling an insurance policy within the cooling-off period, illegal-contract termination, a denied/reduced insurance claim or rescission for non-disclosure, for insurance agents: gift (special benefit) limit and policy-replacement checks, overseas direct-purchase duty exemption, customs duty correction/refund/appeal, patent grace period after self-disclosure, patent/trademark rejection response, expropriation compensation objection, official land price objection, brokerage fee and transaction report, broker liability). Takes the user's situation (or a topic id) and any answers collected so far, and returns the next 1-3 questions to ask (with why each matters), deadlines computed from the answers (first day excluded, month-end rules, weekend/holiday roll-over; national tax also skips Workers' Day) with days left, warnings with statute citations, plain-language statutes with law.go.kr links, OIYO calculators, documents to bring, where to find official forms and online applications (public site home page + search term; never fills them in), free public help lines and when a licensed professional is needed. Legal information only — not tax/labor/legal representation.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -5962,6 +5966,22 @@
               {
                 "type": "string",
                 "const": "traffic-driver"
+              },
+              {
+                "type": "string",
+                "const": "fin-advice-check"
+              },
+              {
+                "type": "string",
+                "const": "fin-loan-check"
+              },
+              {
+                "type": "string",
+                "const": "fin-debt-relief"
+              },
+              {
+                "type": "string",
+                "const": "fin-pro-scope"
               }
             ],
             "description": "Topic id from a previous call. Overrides situation."
@@ -6035,6 +6055,10 @@
               {
                 "type": "string",
                 "const": "traffic"
+              },
+              {
+                "type": "string",
+                "const": "finance"
               }
             ],
             "description": "Optional: restrict topic matching to one field"
@@ -6144,6 +6168,10 @@
               {
                 "type": "string",
                 "const": "traffic"
+              },
+              {
+                "type": "string",
+                "const": "finance"
               }
             ],
             "description": "Optional field filter"
@@ -6642,6 +6670,299 @@
         "required": [
           "contractText"
         ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "check_kr_employment_contract",
+      "description": "Korean employment contract (근로계약서) required-terms check for an employer or worker. Give the worker type (regular, fixed-term, part-time) and which terms the written contract contains; returns the missing required terms (근로기준법 제17조·시행령 제8조: wage, wage components/calculation/payment method, contracted hours, weekly holiday, annual leave, workplace and duties, work rules; fixed-term and part-time also need contract period and breaks (기간제법 제17조), part-time also working days and hours per day), whether a written copy was handed over, the fine/penalty exposure, and exceptions for workplaces under 5 employees or under 15 hours a week. Checklist only; never drafts the contract.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "regular"
+              },
+              {
+                "type": "string",
+                "const": "fixedTerm"
+              },
+              {
+                "type": "string",
+                "const": "partTime"
+              }
+            ],
+            "description": "regular = open-ended full-time, fixedTerm = fixed-term contract, partTime = short-time worker"
+          },
+          "written": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "wage"
+                },
+                {
+                  "type": "string",
+                  "const": "wageCalc"
+                },
+                {
+                  "type": "string",
+                  "const": "hours"
+                },
+                {
+                  "type": "string",
+                  "const": "breaks"
+                },
+                {
+                  "type": "string",
+                  "const": "holiday"
+                },
+                {
+                  "type": "string",
+                  "const": "annualLeave"
+                },
+                {
+                  "type": "string",
+                  "const": "place"
+                },
+                {
+                  "type": "string",
+                  "const": "term"
+                },
+                {
+                  "type": "string",
+                  "const": "workdays"
+                },
+                {
+                  "type": "string",
+                  "const": "rules"
+                }
+              ]
+            },
+            "description": "Terms that ARE written in the contract: wage (임금(금액)), wageCalc (임금의 구성항목·계산방법·지급방법), hours (소정근로시간), breaks (휴게시간), holiday (휴일(주휴일)), annualLeave (연차 유급휴가), place (일하는 장소와 하는 일), term (근로계약기간), workdays (근로일과 근로일별 근로시간), rules (취업규칙에서 정한 사항(제93조 1~12호))"
+          },
+          "handedOver": {
+            "type": "boolean",
+            "description": "A signed copy was handed to the worker"
+          },
+          "small": {
+            "type": "boolean",
+            "description": "Workplace has 4 or fewer regular employees"
+          },
+          "weeklyHours": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 80,
+            "description": "Contracted weekly hours (for the under-15-hours exceptions)"
+          }
+        },
+        "required": [
+          "kind",
+          "written"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "check_kr_income_tax_filing_mistakes",
+      "description": "Pre-filing check for Korean comprehensive income tax (종합소득세, 2026 income filed in May 2027): 11 common mistake patterns, answered yes / no / unknown. Patterns: other income on top of year-end settled wages (소득세법 제70조·제73조), 3.3% withheld business income that must be filed to settle or refund (제127조), other income over KRW 3 million (제14조③8호), interest+dividends over KRW 20 million (제14조③6호), private pension over KRW 15 million (제64조의4), housing rental income (제64조의2), the same dependent claimed twice (시행령 제106조), dependents over the income limit (제50조), no-bookkeeping penalty 20% (제81조의5), simple expense rate eligibility (시행령 제143조), fixing past returns (국세기본법 제45조·제45조의2·제45조의3). Returns hit patterns with fixes, citations and OIYO calculators, unanswered items as unverified, the May deadline and local income tax note. Computes no tax amount; not tax representation.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "wagePlus": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "yes"
+              },
+              {
+                "type": "string",
+                "const": "no"
+              },
+              {
+                "type": "string",
+                "const": "unknown"
+              }
+            ],
+            "description": "회사에서 연말정산을 받았고, 다른 소득(3.3% 프리랜서·사업·임대 등)도 있었나요?"
+          },
+          "withheld33": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "yes"
+              },
+              {
+                "type": "string",
+                "const": "no"
+              },
+              {
+                "type": "string",
+                "const": "unknown"
+              }
+            ],
+            "description": "3.3%를 떼고 받은 돈(강의·외주·배달 등 사업소득)이 있나요?"
+          },
+          "otherOver300": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "yes"
+              },
+              {
+                "type": "string",
+                "const": "no"
+              },
+              {
+                "type": "string",
+                "const": "unknown"
+              }
+            ],
+            "description": "원고료·강연료 같은 기타소득에서 필요경비를 뺀 금액이 1년에 300만원을 넘나요?"
+          },
+          "financialOver2000": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "yes"
+              },
+              {
+                "type": "string",
+                "const": "no"
+              },
+              {
+                "type": "string",
+                "const": "unknown"
+              }
+            ],
+            "description": "이자와 배당을 합쳐 1년에 2천만원을 넘나요?"
+          },
+          "pensionOver1500": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "yes"
+              },
+              {
+                "type": "string",
+                "const": "no"
+              },
+              {
+                "type": "string",
+                "const": "unknown"
+              }
+            ],
+            "description": "연금저축·퇴직연금에서 연금으로 받은 돈(공적연금 제외)이 1년에 1,500만원을 넘나요?"
+          },
+          "houseRent": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "yes"
+              },
+              {
+                "type": "string",
+                "const": "no"
+              },
+              {
+                "type": "string",
+                "const": "unknown"
+              }
+            ],
+            "description": "주택을 빌려주고 받은 월세·임대 수입이 있나요?"
+          },
+          "dependentShared": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "yes"
+              },
+              {
+                "type": "string",
+                "const": "no"
+              },
+              {
+                "type": "string",
+                "const": "unknown"
+              }
+            ],
+            "description": "부모님 같은 부양가족을 형제자매나 배우자도 공제받았을 수 있나요?"
+          },
+          "dependentIncome": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "yes"
+              },
+              {
+                "type": "string",
+                "const": "no"
+              },
+              {
+                "type": "string",
+                "const": "unknown"
+              }
+            ],
+            "description": "공제받는 가족 중에 1년 소득금액이 100만원(근로소득만 있으면 총급여 500만원)을 넘는 사람이 있나요?"
+          },
+          "noBooks": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "yes"
+              },
+              {
+                "type": "string",
+                "const": "no"
+              },
+              {
+                "type": "string",
+                "const": "unknown"
+              }
+            ],
+            "description": "사업소득을 장부 없이(경비율로) 신고하나요?"
+          },
+          "rateChecked": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "yes"
+              },
+              {
+                "type": "string",
+                "const": "no"
+              },
+              {
+                "type": "string",
+                "const": "unknown"
+              }
+            ],
+            "description": "단순경비율을 쓸 수 있는지 작년 수입금액으로 확인했나요?"
+          },
+          "pastMistake": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "yes"
+              },
+              {
+                "type": "string",
+                "const": "no"
+              },
+              {
+                "type": "string",
+                "const": "unknown"
+              }
+            ],
+            "description": "지난해 신고를 빠뜨렸거나 틀리게 한 것이 있나요?"
+          }
+        },
         "additionalProperties": false
       }
     },
@@ -10009,7 +10330,7 @@
     },
     {
       "name": "calculate_us_retirement_limits",
-      "description": "US 2026 401(k) deferral and IRA limits by age (catch-up 50+, 60-63 super catch-up) and the Roth IRA amount after the MAGI phase-out (IRS Notice 2025-67). Financial planning check from official scheme rules, same code as tools.oiyo.net. General information only: not financial, tax or investment advice, and no product is recommended.",
+      "description": "US 401(k) deferral and IRA limits by age for 2026 or 2027 (catch-up 50+, 60-63 super catch-up) and the Roth IRA amount after the MAGI phase-out (IRS Notice 2025-67 for 2026, IR-2026-136 for 2027). Financial planning check from official scheme rules, same code as tools.oiyo.net. General information only: not financial, tax or investment advice, and no product is recommended.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -10018,7 +10339,13 @@
             "type": "integer",
             "minimum": 18,
             "maximum": 100,
-            "description": "Age at the end of 2026"
+            "description": "Age at the end of the tax year"
+          },
+          "year": {
+            "type": "integer",
+            "minimum": 2026,
+            "maximum": 2027,
+            "description": "2026 or 2027. Left out: the current calendar year, so it becomes 2027 on 1 January 2027"
           },
           "magi": {
             "type": "number",
@@ -11271,6 +11598,2436 @@
       }
     },
     {
+      "name": "get_de_tax_calendar",
+      "description": "Germany tax calendar 2026: next due dates for Umsatzsteuer-Voranmeldung, Lohnsteuer-Anmeldung, income and trade tax prepayments and the annual returns, for a monthly or quarterly filer. Same code as tools.oiyo.net, from official sources read on 2 Dec 2026; items that could not be verified are flagged in the result and not computed. General information only: not tax, legal or financial advice, nothing is filed.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "today": {
+            "type": "string",
+            "maxLength": 200,
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Today YYYY-MM-DD (default: server date)"
+          },
+          "vat": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "monthly"
+              },
+              {
+                "type": "string",
+                "const": "quarterly"
+              },
+              {
+                "type": "string",
+                "const": "none"
+              }
+            ],
+            "description": "USt-Voranmeldung rhythm"
+          },
+          "payroll": {
+            "type": "boolean",
+            "description": "Has employees (Lohnsteuer-Anmeldung)"
+          },
+          "prepayments": {
+            "type": "boolean",
+            "description": "Pays income or corporate tax prepayments"
+          },
+          "tradeTax": {
+            "type": "boolean",
+            "description": "Pays Gewerbesteuer prepayments"
+          },
+          "advised": {
+            "type": "boolean",
+            "description": "Returns prepared by a tax adviser (later annual deadline)"
+          }
+        },
+        "required": [
+          "vat"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calculate_de_grunderwerbsteuer",
+      "description": "Germany Grunderwerbsteuer by Bundesland (3.5% to 6.5%) on the purchase price less separately priced inventory. Same code as tools.oiyo.net, from official sources read on 2 Dec 2026; items that could not be verified are flagged in the result and not computed. General information only: not tax, legal or financial advice, nothing is filed.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "price": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Kaufpreis (EUR)"
+          },
+          "land": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "BW"
+              },
+              {
+                "type": "string",
+                "const": "BY"
+              },
+              {
+                "type": "string",
+                "const": "BE"
+              },
+              {
+                "type": "string",
+                "const": "BB"
+              },
+              {
+                "type": "string",
+                "const": "HB"
+              },
+              {
+                "type": "string",
+                "const": "HH"
+              },
+              {
+                "type": "string",
+                "const": "HE"
+              },
+              {
+                "type": "string",
+                "const": "MV"
+              },
+              {
+                "type": "string",
+                "const": "NI"
+              },
+              {
+                "type": "string",
+                "const": "NW"
+              },
+              {
+                "type": "string",
+                "const": "RP"
+              },
+              {
+                "type": "string",
+                "const": "SL"
+              },
+              {
+                "type": "string",
+                "const": "SN"
+              },
+              {
+                "type": "string",
+                "const": "ST"
+              },
+              {
+                "type": "string",
+                "const": "SH"
+              },
+              {
+                "type": "string",
+                "const": "TH"
+              }
+            ],
+            "description": "Bundesland code"
+          },
+          "inventory": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Separately priced movable inventory (EUR)"
+          }
+        },
+        "required": [
+          "price",
+          "land"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calculate_de_minijob",
+      "description": "Germany Minijob 2026: earnings limit check, employer flat-rate contributions (business or private household) and the employee's pension share unless exempted. Same code as tools.oiyo.net, from official sources read on 2 Dec 2026; items that could not be verified are flagged in the result and not computed. General information only: not tax, legal or financial advice, nothing is filed.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "monthlyPay": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Monthly pay (EUR)"
+          },
+          "hours": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 400,
+            "description": "Hours per month"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "business"
+              },
+              {
+                "type": "string",
+                "const": "household"
+              }
+            ],
+            "description": "Employer type"
+          },
+          "rvExempt": {
+            "type": "boolean",
+            "description": "Employee exempted from pension insurance"
+          },
+          "privateInsured": {
+            "type": "boolean",
+            "description": "Employee privately health insured"
+          }
+        },
+        "required": [
+          "monthlyPay",
+          "kind"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calculate_de_employer_cost",
+      "description": "Germany employer cost 2026 on top of gross salary: employer shares of pension, health, long-term care and unemployment insurance up to the contribution ceilings, plus levies you enter. Same code as tools.oiyo.net, from official sources read on 2 Dec 2026; items that could not be verified are flagged in the result and not computed. General information only: not tax, legal or financial advice, nothing is filed.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "monthlyGross": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Monthly gross salary (EUR)"
+          },
+          "extraRate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10,
+            "description": "Health fund Zusatzbeitrag %"
+          },
+          "u1Rate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10,
+            "description": "U1 levy %"
+          },
+          "u2Rate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5,
+            "description": "U2 levy %"
+          }
+        },
+        "required": [
+          "monthlyGross"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calculate_de_afa",
+      "description": "Germany depreciation (AfA, § 7 EStG): linear pro rata, degressive (up to 3 times linear, max 30%, purchases 1 Jul 2025 to 31 Dec 2027) or electric vehicle schedule 75/10/5/5/3/2, year by year. Same code as tools.oiyo.net, from official sources read on 2 Dec 2026; items that could not be verified are flagged in the result and not computed. General information only: not tax, legal or financial advice, nothing is filed.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "cost": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Acquisition cost (EUR)"
+          },
+          "life": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Useful life in years"
+          },
+          "purchase": {
+            "type": "string",
+            "maxLength": 200,
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Purchase date YYYY-MM-DD"
+          },
+          "method": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "linear"
+              },
+              {
+                "type": "string",
+                "const": "degressive"
+              },
+              {
+                "type": "string",
+                "const": "ev"
+              }
+            ],
+            "description": "Method"
+          }
+        },
+        "required": [
+          "cost",
+          "life",
+          "purchase",
+          "method"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "compare_cn_year_end_bonus_tax",
+      "description": "China 全年一次性奖金: tax when taxed separately (monthly rate table, 公告2023年第30号) versus added to 综合所得, and which is lower. Same code as tools.oiyo.net, from official sources read on 2 Dec 2026; items that could not be verified are flagged in the result and not computed. General information only: not tax, legal or financial advice, nothing is filed.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "salary": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "年工资薪金收入额 (CNY)"
+          },
+          "bonus": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "全年一次性奖金 (CNY)"
+          },
+          "deductions": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "专项扣除、专项附加扣除等合计 (CNY)"
+          }
+        },
+        "required": [
+          "salary",
+          "bonus"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "estimate_cn_annual_tax_settlement",
+      "description": "China 个人所得税综合所得年度汇算: tax for the year against tax prepaid, giving the refund or amount to pay, and whether filing is exempt. Same code as tools.oiyo.net, from official sources read on 2 Dec 2026; items that could not be verified are flagged in the result and not computed. General information only: not tax, legal or financial advice, nothing is filed.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "income": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "综合所得收入额 (CNY)"
+          },
+          "special": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "专项扣除 (CNY)"
+          },
+          "additional": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "专项附加扣除 (CNY)"
+          },
+          "other": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "其他扣除 (CNY)"
+          },
+          "donation": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "准予扣除的捐赠 (CNY)"
+          },
+          "relief": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "减免税额 (CNY)"
+          },
+          "prepaid": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "已预缴税额 (CNY)"
+          }
+        },
+        "required": [
+          "income",
+          "prepaid"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calculate_cn_employer_social_insurance_cost",
+      "description": "China employer cost of social insurance and housing fund from the local rates you enter (rates differ by city and are not built in). Same code as tools.oiyo.net, from official sources read on 2 Dec 2026; items that could not be verified are flagged in the result and not computed. General information only: not tax, legal or financial advice, nothing is filed.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "wage": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "月工资 (CNY)"
+          },
+          "base": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "社保缴费基数 (CNY)"
+          },
+          "pension": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 30,
+            "description": "养老保险单位比例 %"
+          },
+          "medical": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 20,
+            "description": "医疗保险单位比例 %"
+          },
+          "unemployment": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5,
+            "description": "失业保险单位比例 %"
+          },
+          "injury": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5,
+            "description": "工伤保险比例 %"
+          },
+          "housing": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 12,
+            "description": "住房公积金单位比例 %"
+          },
+          "housingBase": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "公积金缴存基数 (CNY)"
+          }
+        },
+        "required": [
+          "wage",
+          "pension",
+          "medical",
+          "unemployment",
+          "injury",
+          "housing"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calculate_tw_nhi_supplementary_premium",
+      "description": "Taiwan 二代健保補充保險費 (2.11%) on a bonus, part-time pay, professional income, dividend, interest or rent, with the thresholds and the NT$10 million cap. Same code as tools.oiyo.net, from official sources read on 2 Dec 2026; items that could not be verified are flagged in the result and not computed. General information only: not tax, legal or financial advice, nothing is filed.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "bonus"
+              },
+              {
+                "type": "string",
+                "const": "partTime"
+              },
+              {
+                "type": "string",
+                "const": "professional"
+              },
+              {
+                "type": "string",
+                "const": "dividend"
+              },
+              {
+                "type": "string",
+                "const": "interest"
+              },
+              {
+                "type": "string",
+                "const": "rent"
+              }
+            ],
+            "description": "所得類別"
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "本次給付金額 (TWD)"
+          },
+          "insured": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "當月投保金額 (TWD), bonus only"
+          },
+          "bonusBefore": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "今年已領獎金累計 (TWD), bonus only"
+          }
+        },
+        "required": [
+          "kind",
+          "amount"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calculate_tw_employer_cost",
+      "description": "Taiwan employer cost per employee: 勞保 and 就保 (70% employer share), 健保 (60% × 1.56), 勞退 6% and the occupational accident rate you enter. Same code as tools.oiyo.net, from official sources read on 2 Dec 2026; items that could not be verified are flagged in the result and not computed. General information only: not tax, legal or financial advice, nothing is filed.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "wage": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "月薪 (TWD)"
+          },
+          "laborInsured": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "勞保投保薪資 (TWD)"
+          },
+          "healthInsured": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "健保投保金額 (TWD)"
+          },
+          "pensionRate": {
+            "type": "number",
+            "minimum": 6,
+            "maximum": 100,
+            "description": "勞退提繳率 %"
+          },
+          "injuryRate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5,
+            "description": "職災保險費率 %"
+          }
+        },
+        "required": [
+          "wage"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calculate_tw_house_land_tax",
+      "description": "Taiwan 房地合一稅 2.0: rate by holding period (45%, 35%, 20%, 15%), the self-use NT$4 million exemption at 10%, and tax on the gain. Same code as tools.oiyo.net, from official sources read on 2 Dec 2026; items that could not be verified are flagged in the result and not computed. General information only: not tax, legal or financial advice, nothing is filed.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "price": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "成交價額 (TWD)"
+          },
+          "cost": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "取得成本 (TWD)"
+          },
+          "expenses": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "費用 (TWD)"
+          },
+          "landIncrease": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "土地漲價總數額 (TWD)"
+          },
+          "years": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "持有年數"
+          },
+          "resident": {
+            "type": "boolean",
+            "description": "境內居住者"
+          },
+          "selfUse": {
+            "type": "boolean",
+            "description": "自住滿6年"
+          },
+          "special20": {
+            "type": "boolean",
+            "description": "符合20%稅率的特殊情形"
+          }
+        },
+        "required": [
+          "price",
+          "cost",
+          "years"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calculate_fr_notary_fees",
+      "description": "France frais de notaire on a home purchase: droits de mutation at the departmental rate, the notary's émoluments scale, TVA and the contribution de sécurité immobilière. Same code as tools.oiyo.net, from official sources read on 2 Dec 2026; items that could not be verified are flagged in the result and not computed. General information only: not tax, legal or financial advice, nothing is filed.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "price": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Prix d'achat (EUR)"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "ancien"
+              },
+              {
+                "type": "string",
+                "const": "neuf"
+              }
+            ],
+            "description": "Type de bien"
+          },
+          "departmentRate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.06,
+            "description": "Taux départemental as a fraction, e.g. 0.05"
+          },
+          "primoAccedant": {
+            "type": "boolean",
+            "description": "Premier achat de résidence principale"
+          },
+          "debours": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Débours et formalités (EUR)"
+          }
+        },
+        "required": [
+          "price"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calculate_fr_unemployment_benefit",
+      "description": "France ARE (allocation chômage): daily and monthly benefit from the salaire journalier de référence (40.4% + fixed part or 57%, capped at 75%, minimum, dégressivité for high pay). Same code as tools.oiyo.net, from official sources read on 2 Dec 2026; items that could not be verified are flagged in the result and not computed. General information only: not tax, legal or financial advice, nothing is filed.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "monthlyGross": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Salaire brut mensuel moyen (EUR)"
+          },
+          "sjr": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Salaire journalier de référence if known (EUR)"
+          },
+          "age": {
+            "type": "integer",
+            "minimum": 16,
+            "maximum": 70,
+            "description": "Âge à la fin du contrat"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calculate_fr_employer_cost",
+      "description": "France employer cost 2026: cotisations patronales at the legal rates on a gross salary (the réduction générale is not computed). Same code as tools.oiyo.net, from official sources read on 2 Dec 2026; items that could not be verified are flagged in the result and not computed. General information only: not tax, legal or financial advice, nothing is filed.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "monthlyGross": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Salaire brut mensuel (EUR)"
+          },
+          "reducedRates": {
+            "type": "boolean",
+            "description": "Apply the reduced maladie and allocations familiales rates"
+          },
+          "atRate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 20,
+            "description": "Taux accidents du travail %"
+          },
+          "fiftyPlus": {
+            "type": "boolean",
+            "description": "Entreprise de 50 salariés ou plus"
+          }
+        },
+        "required": [
+          "monthlyGross"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calculate_es_unemployment_benefit",
+      "description": "Spain prestación por desempleo: 70% of the base reguladora for the first 180 days and 60% after, with the minimum and maximum you enter. Same code as tools.oiyo.net, from official sources read on 2 Dec 2026; items that could not be verified are flagged in the result and not computed. General information only: not tax, legal or financial advice, nothing is filed.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "base": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Base reguladora mensual (EUR)"
+          },
+          "contributedDays": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5000,
+            "description": "Días cotizados"
+          },
+          "min": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Cuantía mínima (EUR), optional"
+          },
+          "max": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Cuantía máxima (EUR), optional"
+          }
+        },
+        "required": [
+          "base"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calculate_es_plusvalia_municipal",
+      "description": "Spain plusvalía municipal: objective method (valor catastral del suelo × coefficient) against the real gain method, with the coefficient and rate from your ayuntamiento. Same code as tools.oiyo.net, from official sources read on 2 Dec 2026; items that could not be verified are flagged in the result and not computed. General information only: not tax, legal or financial advice, nothing is filed.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "landValue": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Valor catastral del suelo (EUR)"
+          },
+          "coefficient": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "Coeficiente del ayuntamiento"
+          },
+          "years": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Años de tenencia"
+          },
+          "months": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 11,
+            "description": "Meses adicionales"
+          },
+          "reduction": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 60,
+            "description": "Reducción %"
+          },
+          "salePrice": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Precio de venta (EUR)"
+          },
+          "purchasePrice": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Precio de compra (EUR)"
+          },
+          "landShare": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Porcentaje del suelo %"
+          },
+          "rate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 30,
+            "description": "Tipo de gravamen %"
+          }
+        },
+        "required": [
+          "landValue",
+          "coefficient",
+          "years",
+          "rate"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "estimate_es_renta_result",
+      "description": "Spain Renta: rough result (a devolver or a pagar) from the base liquidable, mínimo personal, deductions and retenciones, using the state scale and the Madrid scale as an example. Same code as tools.oiyo.net, from official sources read on 2 Dec 2026; items that could not be verified are flagged in the result and not computed. General information only: not tax, legal or financial advice, nothing is filed.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "base": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Base liquidable general (EUR)"
+          },
+          "minimo": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Mínimo personal y familiar (EUR)"
+          },
+          "deductions": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Deducciones en cuota (EUR)"
+          },
+          "withheld": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Retenciones e ingresos a cuenta (EUR)"
+          }
+        },
+        "required": [
+          "base",
+          "withheld"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "check_uk_making_tax_digital",
+      "description": "UK Making Tax Digital for Income Tax: whether qualifying income (self-employment plus property, before expenses) passes £50,000, £30,000 or £20,000, the start date, quarterly deadlines and exemptions (gov.uk). Same code as tools.oiyo.net, from official sources read on 2 Dec 2026; items that could not be verified are flagged in the result and not computed. General information only: not tax, legal or financial advice, nothing is filed.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "selfEmployment": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Self-employment turnover (GBP)"
+          },
+          "property": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Property income before expenses (GBP)"
+          },
+          "partnershipOnly": {
+            "type": "boolean",
+            "description": "Income is only from a partnership"
+          },
+          "exemptType": {
+            "type": "boolean",
+            "description": "Trust, no NI number or digitally excluded"
+          }
+        },
+        "required": [
+          "selfEmployment",
+          "property"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "check_us_sales_tax_nexus",
+      "description": "US sales tax economic nexus for one state: the sales and transaction thresholds and whether your figures are over, near or under. Thresholds come from a non-official chart (Pennsylvania from the state), so confirm with the state. Same code as tools.oiyo.net, from official sources read on 2 Dec 2026; items that could not be verified are flagged in the result and not computed. General information only: not tax, legal or financial advice, nothing is filed.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "state": {
+            "type": "string",
+            "maxLength": 200,
+            "pattern": "^[A-Z]{2}$",
+            "description": "Two-letter state code, DC or PR"
+          },
+          "sales": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Sales into the state in the period (USD)"
+          },
+          "transactions": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000,
+            "description": "Separate transactions into the state"
+          }
+        },
+        "required": [
+          "state",
+          "sales"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calculate_ca_registered_plan_room",
+      "description": "Canada RRSP deduction room (18% of last year's earned income up to the CRA limit), cumulative TFSA room since 2009 or age 18, and FHSA participation room ($8,000 a year, $8,000 carryforward, $40,000 lifetime). Same code as tools.oiyo.net, from official sources read on 2 Dec 2026; items that could not be verified are flagged in the result and not computed. General information only: not tax, legal or financial advice, nothing is filed.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "year": {
+            "type": "integer",
+            "minimum": 2026,
+            "maximum": 2027,
+            "description": "Year: 2026 or 2027"
+          },
+          "earnedIncomePrev": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Earned income in the previous year (CAD)"
+          },
+          "pensionAdjustment": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Pension adjustment (CAD)"
+          },
+          "unusedRrspRoom": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Unused RRSP room carried forward (CAD)"
+          },
+          "birthYear": {
+            "type": "integer",
+            "minimum": 1900,
+            "maximum": 2010,
+            "description": "Year of birth, for TFSA room"
+          },
+          "tfsaContributed": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Total TFSA contributions so far (CAD)"
+          },
+          "tfsaWithdrawn": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "TFSA withdrawals before this year (CAD)"
+          },
+          "fhsaPriorYears": {
+            "maxItems": 15,
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 40000
+            },
+            "description": "FHSA contributions for each earlier year since opening, oldest first ([] if opened this year)"
+          }
+        },
+        "required": [
+          "earnedIncomePrev"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calculate_ca_cpp_ei",
+      "description": "Canada CPP, CPP2 and EI for the year for an employee, the employer's share, or both halves for a self-employed person (2026 or 2027; left out, the current calendar year). Quebec not modelled. Same code as tools.oiyo.net, from official sources read on 2 Dec 2026; items that could not be verified are flagged in the result and not computed. General information only: not tax, legal or financial advice, nothing is filed.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "earnings": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Pay or net self-employment income for the year (CAD)"
+          },
+          "year": {
+            "type": "integer",
+            "minimum": 2026,
+            "maximum": 2027,
+            "description": "2026 or 2027. Left out: the current calendar year, so it becomes 2027 on 1 January 2027"
+          },
+          "worker": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "employee"
+              },
+              {
+                "type": "string",
+                "const": "self"
+              }
+            ],
+            "description": "Employee or self-employed"
+          },
+          "eiOptIn": {
+            "type": "boolean",
+            "description": "Self-employed and opted in to EI special benefits"
+          }
+        },
+        "required": [
+          "earnings"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calculate_ca_self_employed_tax",
+      "description": "Canada self-employed 2026: both halves of CPP and CPP2 plus federal and provincial (Ontario, BC, Alberta) income tax with the basic personal amounts only, as an amount to set aside. Same code as tools.oiyo.net, from official sources read on 2 Dec 2026; items that could not be verified are flagged in the result and not computed. General information only: not tax, legal or financial advice, nothing is filed.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "netIncome": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Net self-employment income (CAD)"
+          },
+          "province": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "on"
+              },
+              {
+                "type": "string",
+                "const": "bc"
+              },
+              {
+                "type": "string",
+                "const": "ab"
+              }
+            ],
+            "description": "Province"
+          },
+          "eiOptIn": {
+            "type": "boolean",
+            "description": "Opted in to EI special benefits"
+          }
+        },
+        "required": [
+          "netIncome"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "check_ca_gst_hst_registration",
+      "description": "Canada GST/HST small supplier test: $30,000 in a single calendar quarter or over the last four quarters ($50,000 for public service bodies), the effective date and the 29-day deadline (CRA RC4022). Same code as tools.oiyo.net, from official sources read on 2 Dec 2026; items that could not be verified are flagged in the result and not computed. General information only: not tax, legal or financial advice, nothing is filed.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "quarters": {
+            "minItems": 1,
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10000000000000
+            },
+            "description": "Taxable revenue of the last four calendar quarters, oldest first; the last entry is the current quarter"
+          },
+          "publicServiceBody": {
+            "type": "boolean",
+            "description": "Public service body ($50,000 threshold)"
+          },
+          "taxiOrRideShare": {
+            "type": "boolean",
+            "description": "Taxi or ride-sharing business"
+          }
+        },
+        "required": [
+          "quarters"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calculate_ca_federal_termination",
+      "description": "Canada Labour Code Part III (federally regulated employers only): notice weeks (2, then 1 per completed year from 3 years, max 8), pay in lieu and severance pay (2 days' wages per year, minimum 5). Same code as tools.oiyo.net, from official sources read on 2 Dec 2026; items that could not be verified are flagged in the result and not computed. General information only: not tax, legal or financial advice, nothing is filed.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "years": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60,
+            "description": "Completed years of service"
+          },
+          "months": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 11,
+            "description": "Extra months"
+          },
+          "weeklyWage": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Regular weekly wages (CAD)"
+          },
+          "daysPerWeek": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7,
+            "description": "Days worked per week"
+          },
+          "justCause": {
+            "type": "boolean",
+            "description": "Dismissed for just cause"
+          },
+          "resigned": {
+            "type": "boolean",
+            "description": "Employee resigned"
+          }
+        },
+        "required": [
+          "years",
+          "weeklyWage"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calculate_ca_crs_score",
+      "description": "Canada Express Entry Comprehensive Ranking System score from the IRCC table as changed on 3 Nov 2026: core, spouse, skill transferability and additional points. High-wage job offer points and draw cut-offs are not computed. Same code as tools.oiyo.net, from official points tables read on 2 Dec 2026; items that could not be verified are flagged in the result and not computed. General information only: not immigration advice, no application is made, and a score does not mean a visa will be granted.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "age": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Age"
+          },
+          "education": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "none"
+              },
+              {
+                "type": "string",
+                "const": "secondary"
+              },
+              {
+                "type": "string",
+                "const": "one_year"
+              },
+              {
+                "type": "string",
+                "const": "two_year"
+              },
+              {
+                "type": "string",
+                "const": "bachelor"
+              },
+              {
+                "type": "string",
+                "const": "two_or_more"
+              },
+              {
+                "type": "string",
+                "const": "master"
+              },
+              {
+                "type": "string",
+                "const": "phd"
+              }
+            ],
+            "description": "Highest education"
+          },
+          "firstLanguage": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "english"
+              },
+              {
+                "type": "string",
+                "const": "french"
+              }
+            ],
+            "description": "First official language"
+          },
+          "firstClb": {
+            "minItems": 4,
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 12
+            },
+            "description": "First official language CLB levels: speaking, listening, reading, writing"
+          },
+          "secondClb": {
+            "minItems": 4,
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 12
+            },
+            "description": "Second official language CLB levels (0 if none)"
+          },
+          "canadianWorkYears": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 40,
+            "description": "Years of skilled work in Canada"
+          },
+          "highWage": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "none"
+              },
+              {
+                "type": "string",
+                "const": "x1_3"
+              },
+              {
+                "type": "string",
+                "const": "x1_5"
+              },
+              {
+                "type": "string",
+                "const": "x2"
+              }
+            ],
+            "description": "12 months in a high-wage occupation in Canada, by multiple of the median wage"
+          },
+          "foreignWorkYears": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 40,
+            "description": "Years of skilled work outside Canada"
+          },
+          "tradeCertificate": {
+            "type": "boolean",
+            "description": "Canadian certificate of qualification in a trade"
+          },
+          "spouse": {
+            "type": "object",
+            "properties": {
+              "education": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "none"
+                  },
+                  {
+                    "type": "string",
+                    "const": "secondary"
+                  },
+                  {
+                    "type": "string",
+                    "const": "one_year"
+                  },
+                  {
+                    "type": "string",
+                    "const": "two_year"
+                  },
+                  {
+                    "type": "string",
+                    "const": "bachelor"
+                  },
+                  {
+                    "type": "string",
+                    "const": "two_or_more"
+                  },
+                  {
+                    "type": "string",
+                    "const": "master"
+                  },
+                  {
+                    "type": "string",
+                    "const": "phd"
+                  }
+                ],
+                "description": "Their highest education"
+              },
+              "clb": {
+                "minItems": 4,
+                "maxItems": 4,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 12
+                },
+                "description": "Their first official language CLB levels"
+              },
+              "canadianWorkYears": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 40,
+                "description": "Their years of skilled work in Canada"
+              }
+            },
+            "required": [
+              "education",
+              "clb"
+            ],
+            "additionalProperties": false,
+            "description": "Accompanying spouse or partner who is not a citizen or permanent resident; omit if none"
+          },
+          "sibling": {
+            "type": "boolean",
+            "description": "Brother or sister in Canada"
+          },
+          "canadianStudy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "none"
+              },
+              {
+                "type": "string",
+                "const": "one_or_two"
+              },
+              {
+                "type": "string",
+                "const": "three_plus"
+              }
+            ],
+            "description": "Post-secondary credential completed in Canada"
+          },
+          "nomination": {
+            "type": "boolean",
+            "description": "Provincial or territorial nomination"
+          }
+        },
+        "required": [
+          "age",
+          "education",
+          "firstClb"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calculate_au_skilled_points",
+      "description": "Australia skilled migration points from the Home Affairs table for the Skilled Independent visa (subclass 189): age, English, skilled employment (capped at 20), qualifications, Australian study items and partner skills. The pass mark and nomination points are not on the table and are not computed. Same code as tools.oiyo.net, from official points tables read on 2 Dec 2026; items that could not be verified are flagged in the result and not computed. General information only: not immigration advice, no application is made, and a score does not mean a visa will be granted.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "age": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Age at invitation"
+          },
+          "english": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "competent"
+              },
+              {
+                "type": "string",
+                "const": "proficient"
+              },
+              {
+                "type": "string",
+                "const": "superior"
+              }
+            ],
+            "description": "English level"
+          },
+          "overseasWorkYears": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Years of skilled work outside Australia in the last 10 years"
+          },
+          "australianWorkYears": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Years of skilled work in Australia in the last 10 years"
+          },
+          "qualification": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "none"
+              },
+              {
+                "type": "string",
+                "const": "recognised_award"
+              },
+              {
+                "type": "string",
+                "const": "diploma_trade"
+              },
+              {
+                "type": "string",
+                "const": "bachelor"
+              },
+              {
+                "type": "string",
+                "const": "doctorate"
+              }
+            ],
+            "description": "Highest qualification"
+          },
+          "specialistEducation": {
+            "type": "boolean",
+            "description": "Australian research master's or doctorate in a STEM or ICT field"
+          },
+          "australianStudy": {
+            "type": "boolean",
+            "description": "Meets the Australian study requirement"
+          },
+          "professionalYear": {
+            "type": "boolean",
+            "description": "Completed a Professional Year in Australia"
+          },
+          "communityLanguage": {
+            "type": "boolean",
+            "description": "Credentialled community language"
+          },
+          "regionalStudy": {
+            "type": "boolean",
+            "description": "Studied while living in regional Australia"
+          },
+          "partner": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "single_or_au_partner"
+              },
+              {
+                "type": "string",
+                "const": "skilled_partner"
+              },
+              {
+                "type": "string",
+                "const": "english_partner"
+              },
+              {
+                "type": "string",
+                "const": "other"
+              }
+            ],
+            "description": "Partner situation"
+          }
+        },
+        "required": [
+          "age",
+          "english",
+          "qualification",
+          "partner"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calculate_jp_hsp_points",
+      "description": "Japan Highly Skilled Professional (i)(b) points for specialised or technical work under the Ministry of Justice ordinance No. 37 of 2014: degree, career, salary by age band, age and special additions, against the 70-point line and the 3 million yen minimum salary. Categories (a) and (c) are not computed. Same code as tools.oiyo.net, from official points tables read on 2 Dec 2026; items that could not be verified are flagged in the result and not computed. General information only: not immigration advice, no application is made, and a score does not mean a visa will be granted.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "age": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Age"
+          },
+          "degree": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "none"
+              },
+              {
+                "type": "string",
+                "const": "bachelor"
+              },
+              {
+                "type": "string",
+                "const": "master"
+              },
+              {
+                "type": "string",
+                "const": "mba"
+              },
+              {
+                "type": "string",
+                "const": "doctor"
+              }
+            ],
+            "description": "Highest degree (mba = professional degree in business management)"
+          },
+          "multipleFields": {
+            "type": "boolean",
+            "description": "Master's or doctorates in more than one field"
+          },
+          "careerYears": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Years of experience in the work"
+          },
+          "annualSalary": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Annual salary in Japan (JPY)"
+          },
+          "research": {
+            "type": "boolean",
+            "description": "Research record: patent, 3 funded projects or 3 papers"
+          },
+          "qualification": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "none"
+              },
+              {
+                "type": "string",
+                "const": "one"
+              },
+              {
+                "type": "string",
+                "const": "two_or_more"
+              }
+            ],
+            "description": "Related Japanese national qualifications or designated IT exams"
+          },
+          "employer": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "none"
+              },
+              {
+                "type": "string",
+                "const": "innovation"
+              },
+              {
+                "type": "string",
+                "const": "innovation_sme"
+              }
+            ],
+            "description": "Employer has designated innovation support (and is an SME)"
+          },
+          "smeResearch": {
+            "type": "boolean",
+            "description": "SME with research spending over 3 percent of revenue"
+          },
+          "foreignQualification": {
+            "type": "boolean",
+            "description": "Recognised foreign qualification or award"
+          },
+          "japaneseDegree": {
+            "type": "boolean",
+            "description": "Degree from a Japanese university"
+          },
+          "japanese": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "none"
+              },
+              {
+                "type": "string",
+                "const": "intermediate"
+              },
+              {
+                "type": "string",
+                "const": "advanced"
+              }
+            ],
+            "description": "Japanese ability shown by test"
+          },
+          "growthField": {
+            "type": "boolean",
+            "description": "Works in a designated growth-field project"
+          },
+          "designatedUniversity": {
+            "type": "boolean",
+            "description": "Degree from a university designated by the Minister"
+          },
+          "training": {
+            "type": "boolean",
+            "description": "Completed designated training"
+          },
+          "financialBusiness": {
+            "type": "boolean",
+            "description": "Works in a designated financial business"
+          },
+          "localGovernmentSupport": {
+            "type": "boolean",
+            "description": "Employer supported by a recognised local government scheme"
+          }
+        },
+        "required": [
+          "age",
+          "degree",
+          "annualSalary"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "check_uk_skilled_worker_salary",
+      "description": "UK Skilled Worker visa salary rule: the higher of the fixed minimum and a share of the occupation's going rate, for the standard route (41,700 pounds) and the lower-pay routes (new entrant, STEM or non-STEM PhD, immigration salary list, postdoctoral). The going rate must be supplied from the GOV.UK table; hourly minimums are not computed. Same code as tools.oiyo.net, from official points tables read on 2 Dec 2026; items that could not be verified are flagged in the result and not computed. General information only: not immigration advice, no application is made, and a score does not mean a visa will be granted.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "salary": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Annual salary offered (GBP)"
+          },
+          "goingRate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Going rate for the occupation code (GBP a year)"
+          },
+          "route": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "standard"
+              },
+              {
+                "type": "string",
+                "const": "new_entrant"
+              },
+              {
+                "type": "string",
+                "const": "stem_phd"
+              },
+              {
+                "type": "string",
+                "const": "non_stem_phd"
+              },
+              {
+                "type": "string",
+                "const": "salary_list"
+              },
+              {
+                "type": "string",
+                "const": "postdoc"
+              }
+            ],
+            "description": "Salary rule that applies"
+          }
+        },
+        "required": [
+          "salary",
+          "goingRate"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "check_au_tax_residency",
+      "description": "Australian tax residency for an individual under the ATO's four tests: resides, domicile (unless the permanent place of abode is abroad), 183 days (unless the usual place of abode is abroad with no intention to take up residence) and Commonwealth superannuation. Working holiday maker and temporary resident tax rules are not checked. Same code as tools.oiyo.net, from official guidance read on 3 Dec 2026; items that could not be verified are flagged in the result and not computed. General information only: not tax or pension advice, and a tax treaty can change the result.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "resides": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "yes"
+              },
+              {
+                "type": "string",
+                "const": "no"
+              },
+              {
+                "type": "string",
+                "const": "unsure"
+              }
+            ],
+            "description": "Does the person reside in Australia in the ordinary sense"
+          },
+          "daysInAustralia": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 366,
+            "description": "Days in Australia in the income year (1 July to 30 June)"
+          },
+          "usualAbodeAbroadNoIntention": {
+            "type": "boolean",
+            "description": "Usual place of abode is outside Australia and there is no intention to take up residence"
+          },
+          "domicileInAustralia": {
+            "type": "boolean",
+            "description": "Domicile is in Australia"
+          },
+          "permanentAbodeAbroad": {
+            "type": "boolean",
+            "description": "Permanent place of abode is outside Australia"
+          },
+          "commonwealthSuper": {
+            "type": "boolean",
+            "description": "Australian Government employee overseas in the CSS or PSS scheme, or their spouse or child under 16"
+          }
+        },
+        "required": [
+          "resides"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "check_ca_tax_residency",
+      "description": "Canadian tax residency status under CRA guidance: factual resident (significant residential ties), deemed resident (183 days or more without ties and not a treaty resident elsewhere, or government service abroad), deemed non-resident (treaty resident elsewhere) or non-resident. Secondary ties are listed, not weighed. Same code as tools.oiyo.net, from official guidance read on 3 Dec 2026; items that could not be verified are flagged in the result and not computed. General information only: not tax or pension advice, and a tax treaty can change the result.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "significantTies": {
+            "type": "boolean",
+            "description": "Has a home in Canada, or a spouse, common-law partner or dependants in Canada"
+          },
+          "daysInCanada": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 366,
+            "description": "Days in Canada in the tax year (part days count)"
+          },
+          "treatyResidentElsewhere": {
+            "type": "boolean",
+            "description": "Resident of another country under its tax treaty with Canada"
+          },
+          "governmentAbroad": {
+            "type": "boolean",
+            "description": "Lived abroad as a government employee, Canadian Forces member or on a Global Affairs Canada program"
+          }
+        },
+        "required": [
+          "significantTies"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calculate_us_foreign_earned_income_exclusion",
+      "description": "US foreign earned income exclusion for a citizen or resident alien abroad: the yearly maximum (130,000 dollars for 2025, 132,900 dollars for 2026, 137,300 dollars for 2027) prorated by qualifying days over 365, against foreign earned income, with the housing expense limit. The housing exclusion, the bona fide residence test and the foreign tax credit limit are not computed. Same code as tools.oiyo.net, from official guidance read on 3 Dec 2026; items that could not be verified are flagged in the result and not computed. General information only: not tax or pension advice, and a tax treaty can change the result.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "year": {
+            "type": "integer",
+            "minimum": 2025,
+            "maximum": 2027,
+            "description": "Tax year: 2025, 2026 or 2027 (default 2026)"
+          },
+          "earnedIncome": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Foreign earned income for the year (USD)"
+          },
+          "qualifyingDays": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 365,
+            "description": "Qualifying days in the tax year (365 for a full year)"
+          }
+        },
+        "required": [
+          "earnedIncome"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calculate_jp_foreign_tax_credit",
+      "description": "Japan foreign tax credit limit for a resident (NTA Tax Answer No.1240, law as of 1 April 2026): income tax times adjusted foreign-source income over total income, then the special reconstruction income tax (2.1 percent) by the same ratio, then local inhabitant tax at 30 percent of the income tax limit, with the 3-year carry-forward of excess tax or unused limit. Which foreign taxes qualify is not checked. Same code as tools.oiyo.net, from official guidance read on 3 Dec 2026; items that could not be verified are flagged in the result and not computed. General information only: not tax or pension advice, and a tax treaty can change the result.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "incomeTax": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Japanese income tax for the year before this credit (JPY)"
+          },
+          "totalIncome": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Total income for the year (JPY)"
+          },
+          "foreignSourceIncome": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Adjusted foreign-source income (JPY)"
+          },
+          "foreignTax": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Foreign income tax paid, converted to JPY"
+          }
+        },
+        "required": [
+          "incomeTax",
+          "totalIncome",
+          "foreignSourceIncome",
+          "foreignTax"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "check_uk_state_pension_abroad",
+      "description": "UK State Pension when living abroad: whether the pension gets the yearly increase in the country of residence (EEA, Gibraltar, Switzerland and social security agreement countries, but not Canada or New Zealand) and whether UK qualifying years plus years in those countries reach the 10-year minimum. The weekly rate is not computed. Same code as tools.oiyo.net, from official guidance read on 3 Dec 2026; items that could not be verified are flagged in the result and not computed. General information only: not tax or pension advice, and a tax treaty can change the result.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "country": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Country of residence in English, for example Spain, USA, Canada, Australia"
+          },
+          "ukQualifyingYears": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60,
+            "description": "UK National Insurance qualifying years"
+          },
+          "abroadYears": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60,
+            "description": "Years of contributions in the EEA, Switzerland or an agreement country"
+          }
+        },
+        "required": [
+          "country"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calculate_ca_oas_abroad",
+      "description": "Canada Old Age Security for a person living outside Canada: the 20-year residence rule (10 years inside Canada), the partial pension of years after age 18 over 40 times the maximum (762.50 dollars a month at 65 to 74, 838.75 at 75 and over, as shown on Canada.ca on 3 Dec 2026), and non-resident tax for the countries read from the Canada.ca table (25 percent unless a treaty lowers it). Social security agreement totalization and the recovery tax are not computed. Same code as tools.oiyo.net, from official guidance read on 3 Dec 2026; items that could not be verified are flagged in the result and not computed. General information only: not tax or pension advice, and a tax treaty can change the result.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "yearsInCanadaAfter18": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 80,
+            "description": "Years lived in Canada after age 18"
+          },
+          "age75OrOver": {
+            "type": "boolean",
+            "description": "Aged 75 or over"
+          },
+          "livingOutsideCanada": {
+            "type": "boolean",
+            "description": "Lives outside Canada (default true)"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "United Kingdom"
+              },
+              {
+                "type": "string",
+                "const": "United States"
+              },
+              {
+                "type": "string",
+                "const": "Australia"
+              },
+              {
+                "type": "string",
+                "const": "New Zealand"
+              },
+              {
+                "type": "string",
+                "const": "Switzerland"
+              },
+              {
+                "type": "string",
+                "const": "Germany"
+              },
+              {
+                "type": "string",
+                "const": "Netherlands"
+              },
+              {
+                "type": "string",
+                "const": "Italy"
+              },
+              {
+                "type": "string",
+                "const": "Philippines"
+              },
+              {
+                "type": "string",
+                "const": "Another country"
+              }
+            ],
+            "description": "Country of residence"
+          }
+        },
+        "required": [
+          "yearsInCanadaAfter18"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "plan_leaving_country_tax",
+      "description": "Tax steps and dates for the year a person leaves the UK, Japan, Australia or Canada: UK form P85 or the SA109 pages with a posted return (31 October), Japan return through a tax agent (16 February to 15 March) or by the departure date without one, Australia part-year tax-free threshold and deemed disposal of assets, Canada non-resident date and Form NR73. Canada's emigrant deemed disposition rules, UK split-year cases and Japan's local tax and exit tax are not computed. Same code as tools.oiyo.net, from official guidance read on 3 Dec 2026; items that could not be verified are flagged in the result and not computed. General information only: not tax or pension advice, and a tax treaty can change the result.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "country": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "UK"
+              },
+              {
+                "type": "string",
+                "const": "JP"
+              },
+              {
+                "type": "string",
+                "const": "AU"
+              },
+              {
+                "type": "string",
+                "const": "CA"
+              }
+            ],
+            "description": "Country being left"
+          },
+          "departure": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Departure date, YYYY-MM-DD"
+          },
+          "selfAssessment": {
+            "type": "boolean",
+            "description": "UK: usually files a Self Assessment return"
+          },
+          "taxAgent": {
+            "type": "boolean",
+            "description": "Japan: a tax agent is appointed before leaving"
+          },
+          "monthsResident": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 12,
+            "description": "Australia: months as a resident in the income year"
+          },
+          "temporaryResident": {
+            "type": "boolean",
+            "description": "Australia: temporary resident"
+          }
+        },
+        "required": [
+          "country",
+          "departure"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calculate_au_help_repayment",
+      "description": "Australia HELP and study loan compulsory repayment for 2025-26 or 2026-27 under the marginal system (15c and 17c per dollar over the thresholds, 10% of all income at the top), from repayment income (ATO). Same code as tools.oiyo.net, from official sources read on 2 Dec 2026; items that could not be verified are flagged in the result and not computed. General information only: not tax, legal or financial advice, nothing is filed.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "year": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "2025-26"
+              },
+              {
+                "type": "string",
+                "const": "2026-27"
+              }
+            ],
+            "description": "Income year"
+          },
+          "taxableIncome": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Taxable income (AUD)"
+          },
+          "fringeBenefits": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Reportable fringe benefits (AUD)"
+          },
+          "investmentLoss": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Net investment losses (AUD)"
+          },
+          "superContributions": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Reportable super contributions (AUD)"
+          },
+          "foreignIncome": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Exempt foreign employment income (AUD)"
+          },
+          "debt": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Loan balance (AUD), caps the repayment"
+          }
+        },
+        "required": [
+          "taxableIncome"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calculate_au_transfer_duty",
+      "description": "Australia transfer (stamp) duty at general rates for New South Wales (2026/27, incl. premium property duty) or Queensland. Other states and concessions are not computed. Same code as tools.oiyo.net, from official sources read on 2 Dec 2026; items that could not be verified are flagged in the result and not computed. General information only: not tax, legal or financial advice, nothing is filed.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "state": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "nsw"
+              },
+              {
+                "type": "string",
+                "const": "qld"
+              }
+            ],
+            "description": "State"
+          },
+          "value": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Price or dutiable value (AUD)"
+          },
+          "residential": {
+            "type": "boolean",
+            "description": "Residential land (NSW premium duty)"
+          }
+        },
+        "required": [
+          "state",
+          "value"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calculate_au_redundancy_pay",
+      "description": "Australia redundancy pay and notice under the National Employment Standards: weeks by years of service (4 to 16, then 12 from 10 years), the small business exclusion and the extra notice week over 45. Same code as tools.oiyo.net, from official sources read on 2 Dec 2026; items that could not be verified are flagged in the result and not computed. General information only: not tax, legal or financial advice, nothing is filed.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "years": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 60,
+            "description": "Years of continuous service"
+          },
+          "weeklyBasePay": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Weekly base pay for ordinary hours (AUD)"
+          },
+          "weeklyFullPay": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Weekly full pay (AUD)"
+          },
+          "age": {
+            "type": "integer",
+            "minimum": 15,
+            "maximum": 100,
+            "description": "Age"
+          },
+          "smallBusiness": {
+            "type": "boolean",
+            "description": "Employer has fewer than 15 employees"
+          },
+          "casual": {
+            "type": "boolean",
+            "description": "Casual employee"
+          }
+        },
+        "required": [
+          "years",
+          "weeklyBasePay"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "check_au_gst_registration",
+      "description": "Australia GST registration: current and projected GST turnover against $75,000 ($150,000 for non-profits), the 21-day deadline, and the taxi and ride-sourcing rule (ATO). Same code as tools.oiyo.net, from official sources read on 2 Dec 2026; items that could not be verified are flagged in the result and not computed. General information only: not tax, legal or financial advice, nothing is filed.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "last11Months": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Turnover in the previous 11 months (AUD)"
+          },
+          "thisMonth": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Turnover this month (AUD)"
+          },
+          "next11Months": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Expected turnover in the next 11 months (AUD)"
+          },
+          "nonProfit": {
+            "type": "boolean",
+            "description": "Non-profit organisation"
+          },
+          "taxiOrRideSourcing": {
+            "type": "boolean",
+            "description": "Taxi, limousine or ride-sourcing driver"
+          }
+        },
+        "required": [
+          "last11Months",
+          "thisMonth",
+          "next11Months"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "check_au_rental_bond",
+      "description": "Australia rental bond maximum for Queensland (4 weeks' rent, all bonds together) or Victoria (one month's rent up to $900 a week) and the lodgement deadline. Other states not covered. Same code as tools.oiyo.net, from official sources read on 2 Dec 2026; items that could not be verified are flagged in the result and not computed. General information only: not tax, legal or financial advice, nothing is filed.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "state": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "qld"
+              },
+              {
+                "type": "string",
+                "const": "vic"
+              }
+            ],
+            "description": "State"
+          },
+          "weeklyRent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Weekly rent (AUD)"
+          },
+          "asked": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Bond asked for (AUD)"
+          }
+        },
+        "required": [
+          "state",
+          "weeklyRent"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calculate_sg_stamp_duty",
+      "description": "Singapore Buyer's Stamp Duty (1% to 6% tiers from 15 Feb 2023) and Additional Buyer's Stamp Duty by buyer profile (rates from 27 Apr 2023). Remissions not modelled. Same code as tools.oiyo.net, from official sources read on 2 Dec 2026; items that could not be verified are flagged in the result and not computed. General information only: not tax, legal or financial advice, nothing is filed.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "value": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Purchase price or market value, whichever is higher (SGD)"
+          },
+          "residential": {
+            "type": "boolean",
+            "description": "Residential property"
+          },
+          "buyer": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "sc"
+              },
+              {
+                "type": "string",
+                "const": "spr"
+              },
+              {
+                "type": "string",
+                "const": "foreigner"
+              },
+              {
+                "type": "string",
+                "const": "entity"
+              }
+            ],
+            "description": "Singapore Citizen, Permanent Resident, foreigner or entity"
+          },
+          "propertyCount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3,
+            "description": "Which residential property this will be: 1, 2 or 3 (third or later)"
+          }
+        },
+        "required": [
+          "value"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_sg_tax_calendar",
+      "description": "Singapore IRAS due dates for 2026 (16 dates: individual, corporate, GST, employer records, international), with the next one and days left. 2027 dates were not published when checked. Same code as tools.oiyo.net, from official sources read on 2 Dec 2026; items that could not be verified are flagged in the result and not computed. General information only: not tax, legal or financial advice, nothing is filed.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "all"
+              },
+              {
+                "type": "string",
+                "const": "individual"
+              },
+              {
+                "type": "string",
+                "const": "corporate"
+              },
+              {
+                "type": "string",
+                "const": "gst"
+              },
+              {
+                "type": "string",
+                "const": "employer"
+              },
+              {
+                "type": "string",
+                "const": "international"
+              }
+            ],
+            "description": "Kind of tax"
+          },
+          "today": {
+            "type": "string",
+            "maxLength": 200,
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Today YYYY-MM-DD (default: server date)"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calculate_sg_tdsr",
+      "description": "Singapore TDSR (55%) and MSR (30%) for a property loan: income after the 30% haircut on variable and rental income, the 4% (residential) or 5% test rate floor, and the largest loan that fits (MAS). Same code as tools.oiyo.net, from official sources read on 2 Dec 2026; items that could not be verified are flagged in the result and not computed. General information only: not tax, legal or financial advice, nothing is filed.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "fixedIncome": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Fixed gross monthly income (SGD)"
+          },
+          "variableIncome": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Variable monthly income, average (SGD)"
+          },
+          "rentalIncome": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Rental income per month (SGD)"
+          },
+          "otherDebts": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Other monthly debt repayments (SGD)"
+          },
+          "otherPropertyLoans": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Other property loan instalments per month (SGD)"
+          },
+          "loan": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Loan wanted (SGD)"
+          },
+          "ratePct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 20,
+            "description": "Loan interest rate %"
+          },
+          "years": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 35,
+            "description": "Loan tenure in years"
+          },
+          "residential": {
+            "type": "boolean",
+            "description": "Residential property"
+          },
+          "msrApplies": {
+            "type": "boolean",
+            "description": "HDB flat or executive condominium within its minimum occupation period"
+          }
+        },
+        "required": [
+          "fixedIncome",
+          "years"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "get_jp_tax_calendar",
       "description": "Japanese sole proprietor tax deadlines for a year: income tax return and payment for the previous year (3/15, filing from 2/16, NTA No.2020), consumption tax for individuals (3/31, No.6601), prepaid income tax (予定納税) 7/31 and 11/30 when the base amount is 150,000 JPY or more (No.2040), and the blue return application (3/15, or within 2 months of opening a business on or after 1/16, No.2070). Weekend deadlines move to the next weekday (国税通則法 第10条②). Japan, as of 2026-11-21 (e-Gov current law and NTA Tax Answer). General information and estimates only; individual tax advice and return preparation are reserved to 税理士 (税理士法 第52条).",
       "inputSchema": {
@@ -11621,7 +14378,7 @@
     },
     {
       "name": "calculate_us_self_employment_tax",
-      "description": "US 2026 self-employment tax (15.3% on 92.35% of net earnings, Social Security part capped at the $184,500 wage base after W-2 wages), Additional Medicare 0.9% above $200,000/$250,000, half-SE deduction, QBI deduction 20% with the $400 minimum (only below the $201,750/$403,500 threshold), and 2026 federal income tax with the standard deduction ($16,100/$32,200). United States federal, tax year 2026, as of 2026-11-21 (IRS publications, Rev. Proc. 2025-32, eCFR). General information and estimates only; no individual advice, return preparation or IRS representation (31 CFR Part 10).",
+      "description": "US self-employment tax for 2026 or 2027 (15.3% on 92.35% of net earnings, Social Security part capped at the wage base after W-2 wages: $184,500 for 2026, $192,300 for 2027), Additional Medicare 0.9% above $200,000/$250,000, half-SE deduction, QBI deduction 20% with the minimum ($400 for 2026, $415 for 2027; only below the threshold of $201,750/$403,500 for 2026, $208,300/$416,600 for 2027), and federal income tax with the standard deduction ($16,100/$32,200 for 2026, $16,600/$33,200 for 2027; Rev. Proc. 2026-35). United States federal, tax year 2026, as of 2026-11-21 (IRS publications, Rev. Proc. 2025-32, eCFR). General information and estimates only; no individual advice, return preparation or IRS representation (31 CFR Part 10).",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -11656,6 +14413,12 @@
             "minimum": 0,
             "maximum": 10000000000000,
             "description": "Other taxable income (USD)"
+          },
+          "year": {
+            "type": "integer",
+            "minimum": 2026,
+            "maximum": 2027,
+            "description": "2026 or 2027. Left out: the current calendar year, so it becomes 2027 on 1 January 2027"
           }
         },
         "required": [
@@ -15008,7 +17771,7 @@
     },
     {
       "name": "check_us_estate_gift_exclusion",
-      "description": "US federal estate and gift tax 2026: amount above the $15,000,000 basic exclusion, gifts to one person above the $19,000 annual exclusion, Form 706 due 9 months after death (+6 months with Form 4768), Form 709 due April 15. Rates and state taxes are not computed. United States (irs.gov), as of 2026-11-22. General information and estimates only: no tax advice, no representation, no filing; values that could not be verified are flagged in the result, not computed.",
+      "description": "US federal estate and gift tax for 2026 and 2027: amount above the basic exclusion ($15,000,000 for deaths in 2026, $15,480,000 in 2027), gifts to one person above the annual exclusion ($19,000 in 2026, $20,000 in 2027), Form 706 due 9 months after death (+6 months with Form 4768), Form 709 due April 15. Rates and state taxes are not computed. United States (irs.gov), as of 2026-11-22. General information and estimates only: no tax advice, no representation, no filing; values that could not be verified are flagged in the result, not computed.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -15036,6 +17799,12 @@
             "minimum": 2000,
             "maximum": 2100,
             "description": "Gift year"
+          },
+          "year": {
+            "type": "integer",
+            "minimum": 2026,
+            "maximum": 2027,
+            "description": "2026 or 2027, used when no date of death is given. Left out: the current calendar year"
           }
         },
         "additionalProperties": false
@@ -15537,7 +18306,7 @@
     },
     {
       "name": "calculate_us_employer_cost",
-      "description": "US employer FICA for 2026: Social Security 6.2% up to the $184,500 wage base plus Medicare 1.45% with no cap; no employer match on the 0.9% Additional Medicare Tax. FUTA, state unemployment and workers' compensation are not included. United States (IRS Topic 751, SSA), as of 2026-11-22. General estimate only: not payroll or tax advice, no filing. Items not verified are listed as not included.",
+      "description": "US employer FICA for 2026 or 2027: Social Security 6.2% up to the wage base ($184,500 for 2026, $192,300 for 2027) plus Medicare 1.45% with no cap; no employer match on the 0.9% Additional Medicare Tax. FUTA, state unemployment and workers' compensation are not included. United States (IRS Topic 751, SSA), as of 2026-11-22. General estimate only: not payroll or tax advice, no filing. Items not verified are listed as not included.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -15547,6 +18316,12 @@
             "minimum": 0,
             "maximum": 10000000000000,
             "description": "Annual wages for one employee (USD)"
+          },
+          "year": {
+            "type": "integer",
+            "minimum": 2026,
+            "maximum": 2027,
+            "description": "2026 or 2027. Left out: the current calendar year, so it becomes 2027 on 1 January 2027"
           }
         },
         "required": [
@@ -16300,7 +19075,7 @@
     },
     {
       "name": "calculate_us_take_home",
-      "description": "US employee take-home pay for 2026: federal income tax with the standard deduction (single or married filing jointly) and employee FICA (Social Security 6.2% to $184,500, Medicare 1.45%, 0.9% Additional Medicare withheld over $200,000). State and local tax, pre-tax deductions and credits are not included. US (IRS Topic 751, IR-2025-103), as of 2026-11-22. General estimate for one year: not tax advice, not the payroll withholding.",
+      "description": "US employee take-home pay for 2026 or 2027: federal income tax with the standard deduction (single or married filing jointly) and employee FICA (Social Security 6.2% to $184,500 for 2026 and $192,300 for 2027, Medicare 1.45%, 0.9% Additional Medicare withheld over $200,000). State and local tax, pre-tax deductions and credits are not included. US (IRS Topic 751, IR-2025-103, IR-2026-133, SSA), as of 2026-11-22. General estimate for one year: not tax advice, not the payroll withholding.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -16323,6 +19098,12 @@
               }
             ],
             "description": "Filing status"
+          },
+          "year": {
+            "type": "integer",
+            "minimum": 2026,
+            "maximum": 2027,
+            "description": "2026 or 2027. Left out: the current calendar year, so it becomes 2027 on 1 January 2027"
           }
         },
         "required": [
@@ -19244,7 +22025,7 @@
     },
     {
       "name": "start_world_law_intake",
-      "description": "Start here for a tax, job-ending, renting, consumer or court question about Japan (JP), the United States (US; renting covers California and New York), France (FR), Spain (ES), mainland China (CN), the United Kingdom (UK; renting covers England), Taiwan (TW), Germany (DE) or Singapore (SG). Pass the question in the user's own language; returns the best-matching local OIYO tool (MCP tool name and tools.oiyo.net page in the local language), the free official help channel for that area, and for tax questions who may give paid tax advice in that country. Pass audience 'person' for someone's own job, home, purchase, claim, inheritance or residency, or 'pro' for running a business or advising one (filing calendars, penalties, appeals, depreciation, VAT, payroll cost, e-invoicing); every tool in the result is tagged with its audience. Routing and general information only: no legal or tax advice, no representation, no filing.",
+      "description": "Routes a tax, job-ending, renting, consumer or court question about Japan (JP), the United States (US; renting covers California and New York), France (FR), Spain (ES), mainland China (CN), the United Kingdom (UK; renting covers England), Taiwan (TW), Germany (DE) or Singapore (SG). Pass the question in the user's own language; returns the best-matching local OIYO tool (MCP tool name and tools.oiyo.net page in the local language), the free official help channel for that area, and for tax questions who may give paid tax advice in that country. Pass audience 'person' for someone's own job, home, purchase, claim, inheritance or residency, or 'pro' for running a business or advising one (filing calendars, penalties, appeals, depreciation, VAT, payroll cost, e-invoicing); every tool in the result is tagged with its audience. Routing and general information only: no legal or tax advice, no representation, no filing.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -19774,7 +22555,7 @@
     },
     {
       "name": "visit_practice_office",
-      "description": "Open the OIYO practice office for a country and room: tax, labor (employment), admin (permits, renting, consumer, customs), legal (registry, court costs, limitation, family, inheritance) trade (customs, small-parcel import duty and VAT: open for KR, JP, UK, CA) or plan (saving, pensions, loans); the Korea floor also has insurance (claims, medical expense cover, car accidents), realty (brokerage, renting, buying, registration), biz (start-up, franchise) and welfare (benefits, medical costs, care). Returns the five intake questions that change the answer, the calculators and checkers (with their MCP tool names), the Claude skills and the free official help for that room. Leave out room to list the rooms with tool counts. Start here when you do not know which tool fits. General information only; no advice, representation or filing.",
+      "description": "Open the OIYO practice office for a country and room: tax, labor (employment), admin (permits, renting, consumer, customs), legal (registry, court costs, limitation, family, inheritance) trade (customs, small-parcel import duty and VAT: open for KR, JP, UK, CA) or plan (saving, pensions, loans); the Korea floor also has insurance (claims, medical expense cover, car accidents), realty (brokerage, renting, buying, registration), biz (start-up, franchise) and welfare (benefits, medical costs, care). Returns the five intake questions that change the answer, the calculators and checkers (with their MCP tool names), the Claude skills and the free official help for that room. Leave out room to list the rooms with tool counts; useful when the right tool is not yet known. General information only; no advice, representation or filing.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -19931,10 +22712,10 @@
     "type": "registry",
     "registry": "registry.modelcontextprotocol.io",
     "name": "io.github.yuli3/oiyo-calculations",
-    "version": "1.76.0",
+    "version": "1.82.0",
     "remoteUrl": "https://api-oiyo.861106.workers.dev/mcp",
-    "publishedAt": "2026-11-23T22:59:24.427317Z",
-    "fetchedAt": "2026-11-24T12:15:48.059Z",
-    "toolsSha256": "5562cd717f0bb816ce397ce2868b9c9e1a30f157c8d32294ba3361f71dc9961d"
+    "publishedAt": "2026-12-10T02:41:34.687709Z",
+    "fetchedAt": "2026-12-10T16:40:53.980Z",
+    "toolsSha256": "0dff94aec2ba9d8060938c4f48ed6b64e2d1445fbb50c3fc1b4a1546c185f53d"
   }
 }

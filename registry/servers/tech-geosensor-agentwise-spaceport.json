@@ -135,7 +135,7 @@
     },
     {
       "name": "niches",
-      "description": "Selection ratios (demand share / supply share) for agent-infrastructure niches, with 95% intervals, sample sizes, two vantages and caveats. Aggregates only. Price: 0.005 + 23% VAT = 0.00615 EURC or USDC on Base via x402.",
+      "description": "Selection ratios (demand share / supply share) for agent-infrastructure niches, with 95% intervals, sample sizes, three vantages and caveats. Aggregates only. Price: 0.005 + 23% VAT = 0.00615 EURC or USDC on Base via x402.",
       "inputSchema": {
         "type": "object",
         "properties": {},
@@ -230,10 +230,10 @@
     "type": "registry",
     "registry": "registry.modelcontextprotocol.io",
     "name": "tech.geosensor.agentwise/spaceport",
-    "version": "0.1.27",
+    "version": "0.1.32",
     "remoteUrl": "https://agentwise.geosensor.tech/mcp",
-    "publishedAt": "2026-11-25T12:28:55.098825Z",
-    "fetchedAt": "2026-11-26T10:40:47.803Z",
-    "toolsSha256": "a83a3be7dc74086356fa2cd91ff0d5239177b71fbadafcb8f6c51c29b12eb287"
+    "publishedAt": "2026-12-04T10:43:14.529148Z",
+    "fetchedAt": "2026-12-05T10:27:05.626Z",
+    "toolsSha256": "8f43f6a5230d578710dcfe7bda0d9030dee222bc0814831a9d5d8848f83b7088"
   }
 }

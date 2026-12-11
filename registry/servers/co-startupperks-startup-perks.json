@@ -1,0 +1,379 @@
+{
+  "$schema": "../schema.json",
+  "name": "co.startupperks/startup-perks",
+  "title": "StartupPerks",
+  "category": "Finance, Crypto & Web3",
+  "description": "Find startup credits, 2027 burn savings and startup banking across 3,000+ verified programs.",
+  "tools": [
+    {
+      "name": "find_startup_perks",
+      "description": "Rank the startup credits and perks one specific company can claim, from a catalog of 3,100+ programs (AWS Activate, Google for Startups, Microsoft for Startups, NVIDIA Inception, Anthropic, Stripe Atlas, Mercury, HubSpot and more). Use it when the user describes their own startup and asks what they can get or qualify for; use search_startup_perks to look up a provider or topic without a company profile, and get_startup_perk for one program's full terms. It checks each program's stated eligibility (stage, funding gate, raised-amount cap, company age, region) against the profile, ranks the categories the user needs first and takes each need in turn, and leaves out programs whose applications are paused or closed. Returns up to 25 programs, each with the value as the provider states it, whether the company qualifies and why, how to claim it, and a link to the StartupPerks page (where to check the full terms and apply; a direct apply link where StartupPerks has one), plus a realistic claimable total (one program per provider, cloud counted once). Read-only; values are headline maximums, not guarantees.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "maxLength": 600,
+            "description": "The startup in the user's own words, e.g. \"pre-seed AI startup in Berlin, bootstrapped, needs GPU credits and a business bank account\". Anything not given in the structured fields below is read from this text."
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "idea",
+              "pre-seed",
+              "seed",
+              "series-a",
+              "series-b-plus"
+            ],
+            "description": "Company stage."
+          },
+          "funding": {
+            "type": "string",
+            "enum": [
+              "bootstrapped",
+              "vc-backed",
+              "accelerator"
+            ],
+            "description": "How the company is funded: bootstrapped (no outside investors), vc-backed (angel or VC money), or accelerator (in an accelerator or incubator portfolio)."
+          },
+          "raised_usd": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Total outside funding raised so far, in USD (0 if none). Programs with a raised-amount cap are checked against it."
+          },
+          "company_age_years": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Years since the company was founded."
+          },
+          "region": {
+            "type": "string",
+            "maxLength": 60,
+            "description": "Where the company is based: a country, city or region such as \"US\", \"UK\", \"Germany\", \"EU\", \"India\" or \"Singapore\"."
+          },
+          "needs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "cloud-infra",
+                "databases-data",
+                "ai-ml",
+                "banking-fintech",
+                "finance-ops",
+                "dev-tools",
+                "productivity-saas",
+                "marketing-sales",
+                "security-legal-hr"
+              ]
+            },
+            "uniqueItems": true,
+            "description": "Perk categories the startup wants, ranked above everything else: cloud-infra (Cloud & Infrastructure), databases-data (Databases & Data), ai-ml (AI & ML), banking-fintech (Banking & Fintech), finance-ops (Finance & Ops), dev-tools (Developer Tools), productivity-saas (Productivity & SaaS), marketing-sales (Marketing & Sales), security-legal-hr (Security, Legal & HR). Omit for all categories."
+          },
+          "provider": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "Only programs from this provider, e.g. \"AWS\", \"Google Cloud\", \"Stripe\". Leave empty unless the user asked about a specific provider."
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "balanced",
+              "value",
+              "eligibility",
+              "reputable"
+            ],
+            "description": "Ranking emphasis: balanced (default), value (biggest benefit first), eligibility (easiest to qualify first), reputable (best-verified first)."
+          },
+          "only_qualifying": {
+            "type": "boolean",
+            "description": "Only return programs the startup fully qualifies for."
+          },
+          "include_gated": {
+            "type": "boolean",
+            "description": "Also include referral-only and accelerator-only programs the startup may not reach on its own."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 25,
+            "description": "How many programs to return (default 10)."
+          }
+        }
+      }
+    },
+    {
+      "name": "search_startup_perks",
+      "description": "Search the catalog of 3,100+ startup programs by provider, program or topic. Use it for questions like \"Does Stripe have a startup program?\" or \"Which providers give GPU credits?\", or to browse a category, a benefit type, or programs open to any startup without investor or accelerator backing; use find_startup_perks instead when the user wants what a specific company qualifies for. A provider or program name returns only programs that carry that name; a topic (CRM, banking, GPU, payroll) also matches the category that covers it, and rarer words weigh more. Programs whose applications are paused or closed are left out. Returns up to 25 programs with the stated value, the primary eligibility gate and links, plus a page to browse more. Read-only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "A provider, program or topic, e.g. \"AWS Activate\", \"Stripe\", \"GPU credits\", \"free CRM\", \"business bank account\". Leave empty to list by filters only."
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "cloud-infra",
+              "databases-data",
+              "ai-ml",
+              "banking-fintech",
+              "finance-ops",
+              "dev-tools",
+              "productivity-saas",
+              "marketing-sales",
+              "security-legal-hr"
+            ],
+            "description": "Limit to one category."
+          },
+          "benefit_type": {
+            "type": "string",
+            "enum": [
+              "Credits",
+              "Free plan",
+              "Discount",
+              "Cash & rewards",
+              "Program"
+            ],
+            "description": "Limit to one kind of benefit."
+          },
+          "open_to_any_startup": {
+            "type": "boolean",
+            "description": "Only programs with no investor, accelerator or referral requirement."
+          },
+          "min_value_usd": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Only programs whose stated value is at least this many USD."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 25,
+            "description": "How many programs to return (default 10)."
+          }
+        }
+      }
+    },
+    {
+      "name": "get_startup_perk",
+      "description": "Return the full terms of one startup program. Use it after find_startup_perks or search_startup_perks by passing the slug from a result's details_url, or with a program or provider name when the user asks about one program (for example \"What are the terms of AWS Activate Founders?\"). Returns what the program gives, every eligibility gate (stages, funding requirement, raised-amount and company-age caps, regions), other requirements, expiry, how to claim, the application status and when it was last verified, the StartupPerks page to apply from (and a direct apply link where StartupPerks has one), up to 3 open alternatives from other providers in the same category, and the category guide. Returns an error when nothing matches; search_startup_perks can then find the program. Read-only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "The program's StartupPerks slug or page URL, as returned in details_url by the other tools (e.g. \"aws-activate-founders-package\")."
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "The program or provider name when no slug is known, e.g. \"NVIDIA Inception\"."
+          }
+        }
+      }
+    },
+    {
+      "name": "calculate_startup_burn_credits",
+      "description": "Estimate a startup's 2027 annual software burn, Year-1 verified credit savings, added tool runway, and recommended 4-track claim stack (business banking, cloud and AI credits, CRM and growth, payroll and legal) tailored to stage, funding, team size, and monthly spend (and a direct apply link where StartupPerks has one). Read-only; values are headline maximums verified from official provider pages.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "stage": {
+            "type": "string",
+            "enum": [
+              "idea",
+              "pre-seed",
+              "seed",
+              "series-a",
+              "series-b-plus"
+            ],
+            "description": "Startup stage (idea, pre-seed, seed, series-a, series-b-plus)."
+          },
+          "funding": {
+            "type": "string",
+            "enum": [
+              "bootstrapped",
+              "vc-backed",
+              "accelerator"
+            ],
+            "description": "How the company is funded (bootstrapped, vc-backed, accelerator)."
+          },
+          "team_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 250,
+            "description": "Number of team members (default 4 for pre-seed)."
+          },
+          "monthly_spend_usd": {
+            "type": "number",
+            "minimum": 250,
+            "maximum": 500000,
+            "description": "Estimated monthly cloud, AI and SaaS spend in USD."
+          }
+        }
+      }
+    },
+    {
+      "name": "compare_startup_banking",
+      "description": "Compare startup business bank accounts, multi-currency accounts, and corporate spend cards side by side with verified monthly fees, yield and cashback rewards, US versus non-US founder eligibility, and links to StartupPerks program pages; a direct apply link where StartupPerks has one. Read-only; every figure is sourced from the provider's official pages.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "founder_residency": {
+            "type": "string",
+            "enum": [
+              "us",
+              "non-us",
+              "any"
+            ],
+            "description": "Founder residency filter: us, non-us (international founders opening a US or multi-currency account), or any."
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "idea",
+              "pre-seed",
+              "seed",
+              "series-a",
+              "series-b-plus"
+            ],
+            "description": "Optional startup stage."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "Number of banking and spend options to return (default 6)."
+          }
+        }
+      }
+    },
+    {
+      "name": "build_startup_credit_stack",
+      "description": "Build an exact claimable Year-1 startup credit stack and ordered claim queue tailored to stage, legal entity, team size, and priority needs (prioritizing US/global banking, AWS/AI credits, contract e-sign, payroll, and founder ops), plus the best-matching stage/entity credit playbook (and a direct apply link where StartupPerks has one). Read-only; values are headline maximums verified from official provider pages.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "stage": {
+            "type": "string",
+            "enum": [
+              "idea",
+              "pre-seed",
+              "seed",
+              "series-a"
+            ],
+            "description": "Startup stage: idea, pre-seed, seed, or series-a."
+          },
+          "entity": {
+            "type": "string",
+            "enum": [
+              "delaware-c-corp",
+              "us-llc",
+              "non-us-forming-us",
+              "eu-uk-global",
+              "unincorporated"
+            ],
+            "description": "Legal entity and incorporation status: delaware-c-corp, us-llc, non-us-forming-us, eu-uk-global, or unincorporated."
+          },
+          "team_size": {
+            "type": "string",
+            "enum": [
+              "solo",
+              "small",
+              "growing",
+              "scale"
+            ],
+            "description": "Team headcount bucket: solo, small (2-5), growing (6-20), or scale (21-50+)."
+          },
+          "needs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "banking",
+                "cloud-aws",
+                "ai-gpu",
+                "esign-legal",
+                "payroll-hr",
+                "crm-email",
+                "security-ops"
+              ]
+            },
+            "uniqueItems": true,
+            "description": "Priority credit categories: banking, cloud-aws, ai-gpu, esign-legal, payroll-hr, crm-email, security-ops."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 4,
+            "maximum": 12,
+            "description": "Number of ordered claim queue steps to return (default 8)."
+          }
+        }
+      }
+    },
+    {
+      "name": "extend_startup_credit_runway",
+      "description": "Calculate exact Year-1 runway dollars saved and extra software runway months from team size, monthly cloud/travel/SaaS burn, and entity stage, returning an ordered claim stack and step-by-step qualification & activation checklists (and a direct apply link where StartupPerks has one). Read-only; verified from official provider pages.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "entity_stage": {
+            "type": "string",
+            "enum": [
+              "pre-incorporation",
+              "pre-seed-us",
+              "pre-seed-non-us",
+              "seed-us",
+              "seed-global"
+            ],
+            "description": "Startup legal entity and funding stage (pre-incorporation, pre-seed-us, pre-seed-non-us, seed-us, seed-global)."
+          },
+          "team_size": {
+            "type": "string",
+            "enum": [
+              "solo",
+              "small",
+              "growing",
+              "scaling"
+            ],
+            "description": "Team size bucket: solo (1), small (2-5), growing (6-15), or scaling (16-50)."
+          },
+          "monthly_cloud_usd": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 50000,
+            "description": "Estimated monthly cloud & AI infrastructure spend in USD (default 1500)."
+          },
+          "monthly_travel_usd": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 30000,
+            "description": "Estimated monthly business travel & corporate card spend in USD (default 800)."
+          },
+          "monthly_saas_usd": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 30000,
+            "description": "Estimated monthly SaaS, email, e-sign, and payroll software spend in USD (default 750)."
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "co.startupperks/startup-perks",
+    "version": "1.0.2",
+    "remoteUrl": "https://startupperks.co/mcp",
+    "publishedAt": "2026-12-09T01:56:17.942787Z",
+    "fetchedAt": "2026-12-09T14:35:04.273Z",
+    "toolsSha256": "f315c91205c051a49be3a0ac697a89e772b7de4c18088abc0e6de75727caa587"
+  }
+}

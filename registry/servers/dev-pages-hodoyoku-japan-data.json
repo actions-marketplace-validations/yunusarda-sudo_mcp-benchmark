@@ -2,8 +2,8 @@
   "$schema": "../schema.json",
   "name": "dev.pages.hodoyoku/japan-data",
   "title": "Hodoyoku Japan data",
-  "category": "Observability & Analytics",
-  "description": "Japan visa work check, instant & deep web research, monitors, quakes, JMA warnings. x402.",
+  "category": "Social, Media & Knowledge",
+  "description": "Japan public-comment watch & search, gov tenders (官公需), social-insurance & 特商法 checks, JMA. x402.",
   "tools": [
     {
       "name": "get_japan_ticket_drops",
@@ -44,6 +44,27 @@
           },
           "days": {
             "type": "number"
+          }
+        }
+      }
+    },
+    {
+      "name": "get_japan_weather_forecast",
+      "description": "Official JMA weather forecast for one Japan forecast office, in English: 3-day area forecast (weather, wind, waves, 6-hour precipitation probability, min/max °C) plus 7-day outlook with A/B/C confidence and normals. Costs 0.01 USDC via x402. Use office code (e.g. 130000) or area name (e.g. Tokyo, Osaka); call list_japan_warning_offices for the table.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "office": {
+            "type": "string",
+            "description": "JMA office code, e.g. 130000"
+          },
+          "area": {
+            "type": "string",
+            "description": "English or Japanese area name, e.g. Tokyo"
+          },
+          "days": {
+            "type": "number",
+            "description": "Weekly outlook days 1-7 (default 7)"
           }
         }
       }
@@ -129,6 +150,614 @@
         "required": [
           "query"
         ]
+      }
+    },
+    {
+      "name": "check_japanese_text",
+      "description": "Japanese text check (proofreading / localization QA): deterministic rules for ra-nuki, sa-ire, double keigo, service keigo, idiom misuse, katakana misspellings, 表記ゆれ, です/ます vs だ/である mix, width/punctuation mix, long sentences, kanji ratio and translationese, with English explanations and fixes, plus an optional AI copy-edit with revised text. Costs 0.02 USDC via x402.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "Japanese text, up to 4000 characters"
+          },
+          "audience": {
+            "type": "string",
+            "enum": [
+              "business",
+              "casual",
+              "public",
+              "technical"
+            ],
+            "description": "Default business"
+          },
+          "ai": {
+            "type": "boolean",
+            "description": "Add AI copy-edit suggestions and revised text (default true)"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    },
+    {
+      "name": "check_japanese_ad_claims",
+      "description": "Japanese ad-claim compliance screening: flags risky wording in Japanese ads, product pages and SNS posts under 薬機法 (cure/disease claims, rejuvenation, body-function, safety guarantees, doctor endorsements), 景品表示法 (No.1/superlatives without basis, double pricing, fake urgency, subscription traps) and ステマ規制 (missing #PR disclosure), with English explanations and safer alternatives. Cautionary screening against public guidelines, not legal advice. Costs 0.05 USDC via x402.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "Japanese ad / product copy / SNS post, up to 4000 characters"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "cosmetics",
+              "quasi_drug",
+              "health_food",
+              "food",
+              "supplement",
+              "medical_device",
+              "drug",
+              "beauty_service",
+              "general"
+            ],
+            "description": "Product category (default general); stricter rules for cosmetics/foods"
+          },
+          "sponsored": {
+            "type": "boolean",
+            "description": "true if paid/gifted/commissioned content (checks ad disclosure strictly)"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    },
+    {
+      "name": "check_japan_tokushoho_disclosure",
+      "description": "Japan e-commerce legal-disclosure check (特定商取引法に基づく表記): pass the page text or a public https URL; returns item-by-item status (seller name, representative, address, phone, e-mail, tax-inclusive price, shipping amount, other fees, payment method/timing, delivery timing, returns/cancellation, software environment, and 定期購入 total/count/cancellation), completeness %, English explanations and fix templates. Rule-based, not legal advice. Costs 0.03 USDC via x402.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "Text of the 特定商取引法に基づく表記 page, up to 8000 characters"
+          },
+          "url": {
+            "type": "string",
+            "description": "Public https URL of the page (used when text is omitted)"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "physical",
+              "digital",
+              "service",
+              "subscription"
+            ],
+            "description": "What is sold (default physical)"
+          },
+          "seller_type": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "corporation",
+              "individual"
+            ],
+            "description": "Default auto (detects 株式会社 etc.)"
+          }
+        }
+      }
+    },
+    {
+      "name": "check_japan_premium_limits",
+      "description": "Japan prize & giveaway limit check (景品表示法 景品規制): pass the campaign text (e.g. 「3,000円以上ご購入で抽選で1名に5万円分」) and/or structured fields; returns the classification (一般懸賞 / 共同懸賞 / 総付景品・先着 / オープン懸賞), the top-prize and total-budget limits, over-limit amounts, the カード合わせ (complete-gacha) ban and fixes in English. Rule-based, not legal advice. Costs 0.02 USDC via x402.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "Campaign description in Japanese or English, up to 4000 characters"
+          },
+          "campaign_type": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "lottery",
+              "joint",
+              "everyone",
+              "open"
+            ],
+            "description": "Default auto (detected from text)"
+          },
+          "purchase_required": {
+            "type": "boolean",
+            "description": "Entry/gift requires a purchase"
+          },
+          "store_visit": {
+            "type": "boolean",
+            "description": "Entry/gift requires a store visit (来店)"
+          },
+          "transaction_value_yen": {
+            "type": "number",
+            "description": "取引価額: product price or minimum purchase amount in yen"
+          },
+          "prize_value_yen": {
+            "type": "number",
+            "description": "Top prize market value in yen"
+          },
+          "prize_count": {
+            "type": "number",
+            "description": "Number of top prizes"
+          },
+          "prizes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "value_yen": {
+                  "type": "number"
+                },
+                "count": {
+                  "type": "number"
+                }
+              }
+            },
+            "description": "All prize tiers"
+          },
+          "expected_sales_yen": {
+            "type": "number",
+            "description": "Expected sales during the campaign (for the 2%/3% total cap)"
+          }
+        }
+      }
+    },
+    {
+      "name": "start_japan_trip_check",
+      "description": "Japan itinerary risk check (0.01 USDC per leg via x402, 1-20 legs). Give legs of {date YYYY-MM-DD, place: prefecture or city in English/Japanese, e.g. Kyoto, 札幌, Hakone}. One call bundles, per leg, the official JMA forecast (weather, precipitation probability, temperatures), JMA warnings/advisories in effect, felt earthquakes in the last 24 h, and Japan national holidays + New Year closure rules, and returns risk ok/caution/alert with English reasons. Returns job_id (re-read free with get_japan_trip_check). JMA feeds are fetched before payment settles (failure = not charged).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "legs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string"
+                },
+                "place": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "date",
+                "place"
+              ]
+            },
+            "description": "1-20 itinerary legs"
+          }
+        },
+        "required": [
+          "legs"
+        ]
+      }
+    },
+    {
+      "name": "get_japan_trip_check",
+      "description": "Free. Re-read a Japan itinerary risk check by job_id (kept 7 days).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "description": "UUID returned by start_japan_trip_check"
+          }
+        },
+        "required": [
+          "job_id"
+        ]
+      }
+    },
+    {
+      "name": "start_japan_closure_watch",
+      "description": "Start a 30-day Japan closure-notice watch (0.02 USDC per URL via x402, 1-10 URLs). Give official Japanese pages of shops, restaurants, city halls, clinics, hospitals, museums or banks; we re-read them once a day (around 09:05-09:55 JST) and record NEW 休業・臨時休業・年末年始・短縮営業・営業再開 notices in English (dates, hours, Japanese source sentence) versus the previous check. Returns watch_id; poll with get_japan_closure_watch (free). Optional webhook gets a POST when a new notice appears. Pages are fetched before payment settles (fetch failure = not charged).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "1-10 public https official pages (top page or お知らせ/news page)"
+          },
+          "webhook": {
+            "type": "string",
+            "description": "Optional public https URL to POST when new notices appear"
+          },
+          "follow_links": {
+            "type": "boolean",
+            "description": "Follow up to 2 same-site お知らせ/年末年始 links when a page has no dated notice (default true)"
+          }
+        },
+        "required": [
+          "urls"
+        ]
+      }
+    },
+    {
+      "name": "get_japan_closure_watch",
+      "description": "Free. Poll a Japan closure-notice watch by watch_id: current notices per page and the history of new notices.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "watch_id": {
+            "type": "string",
+            "description": "UUID returned by start_japan_closure_watch"
+          }
+        },
+        "required": [
+          "watch_id"
+        ]
+      }
+    },
+    {
+      "name": "start_japan_closure_check",
+      "description": "Start an async Japan closure & holiday-hours extraction job (0.01 USDC per URL via x402, 1-10 URLs). Give public Japanese pages of shops, restaurants, museums, city halls, banks, clinics or hotels; returns a job_id immediately, poll with get_japan_closure_check. Results in English: closed dates/ranges (年末年始, 臨時休業), short hours with times, reopen date, open-as-usual dates, regular closing weekdays, each with the Japanese source sentence and source_url. Pages are fetched before payment settles.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "1-10 public https pages (the notice page or the venue's top/news page)"
+          },
+          "from": {
+            "type": "string",
+            "description": "Optional window start YYYY-MM-DD (default today JST)"
+          },
+          "to": {
+            "type": "string",
+            "description": "Optional window end YYYY-MM-DD (default +120 days)"
+          },
+          "follow_links": {
+            "type": "boolean",
+            "description": "Follow up to 2 same-site お知らせ/年末年始 links when a page has no dated notice (default true)"
+          }
+        },
+        "required": [
+          "urls"
+        ]
+      }
+    },
+    {
+      "name": "get_japan_closure_check",
+      "description": "Free. Poll a Japan closure & holiday-hours job by job_id returned from start_japan_closure_check.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "description": "UUID returned when the job was created"
+          }
+        },
+        "required": [
+          "job_id"
+        ]
+      }
+    },
+    {
+      "name": "start_japan_ec_audit",
+      "description": "Start an async Japan e-commerce page audit job (costs 0.08 USDC via x402). Give a product/LP page url (or its Japanese text) and optionally the 特定商取引法に基づく表記 page; returns a job_id immediately, poll with get_japan_ec_audit. The report bundles 特商法 disclosure completeness, 薬機法/景品表示法/ステマ ad-claim risks, 景品規制 sweepstakes limits and Japanese text quality into one prioritized English fix plan. Pages are fetched before payment settles. Rule-based, not legal advice.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Public https product / landing page to audit"
+          },
+          "text": {
+            "type": "string",
+            "description": "Or the page copy in Japanese, up to 12000 characters"
+          },
+          "tokushoho_url": {
+            "type": "string",
+            "description": "Optional public https 特定商取引法に基づく表記 page (otherwise the main page is checked)"
+          },
+          "tokushoho_text": {
+            "type": "string",
+            "description": "Or the 特商法 page text, up to 12000 characters"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "cosmetics",
+              "quasi_drug",
+              "health_food",
+              "food",
+              "supplement",
+              "medical_device",
+              "drug",
+              "beauty_service",
+              "general"
+            ],
+            "description": "Product category for ad-claim rules, default general"
+          },
+          "tokushoho_category": {
+            "type": "string",
+            "enum": [
+              "physical",
+              "digital",
+              "service",
+              "subscription"
+            ],
+            "description": "Default physical"
+          },
+          "sponsored": {
+            "type": "boolean",
+            "description": "Page/post is paid or gifted promotion (ステマ disclosure check)"
+          },
+          "campaign": {
+            "type": "object",
+            "description": "Optional sweepstakes/giveaway fields as in check_japan_premium_limits (text, transaction_value_yen, prize_value_yen, prize_count, prizes, expected_sales_yen)"
+          }
+        }
+      }
+    },
+    {
+      "name": "get_japan_ec_audit",
+      "description": "Free. Poll a Japan e-commerce page audit job by job_id returned from start_japan_ec_audit.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "description": "UUID returned when the job was created"
+          }
+        },
+        "required": [
+          "job_id"
+        ]
+      }
+    },
+    {
+      "name": "start_japan_public_comment_watch",
+      "description": "Start a 30-day watch on Japan public comments (パブリック・コメント / 意見公募, regulatory consultations) from the official e-Gov RSS. 0.03 USDC per filter via x402, 1-5 filters; each filter = e-Gov category (code 1-53 or slug such as finance-insurance, labor, social-insurance, it-digital, telecom, health) and/or Japanese keyword q and/or ministry (FSA, MHLW, METI, MLIT, MIC ...). Once a day (about 10:00-10:50 JST) we record NEW consultations, NEW results and deadline-soon alerts. Returns watch_id plus the current matching consultations as a baseline; poll with get_japan_public_comment_watch (free). Optional webhook POST on changes. Feeds are fetched before payment settles (failure = not charged).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "filters": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "category": {
+                  "type": "string"
+                },
+                "q": {
+                  "type": "string"
+                },
+                "ministry": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "1-5 filters, e.g. [{category:'finance-insurance', ministry:'FSA'}, {q:'個人情報'}]"
+          },
+          "include_results": {
+            "type": "boolean",
+            "description": "Also alert on published results (default true)"
+          },
+          "deadline_alert_days": {
+            "type": "number",
+            "description": "Alert when a matching consultation's comment deadline is within N days (0-30, default 7, 0 = off)"
+          },
+          "webhook": {
+            "type": "string",
+            "description": "Optional public https URL to POST when changes appear"
+          }
+        },
+        "required": [
+          "filters"
+        ]
+      }
+    },
+    {
+      "name": "get_japan_public_comment_watch",
+      "description": "Free. Poll a Japan public-comment watch by watch_id: current matching consultations, latest results and the change history (new_consultation / new_result / deadline_soon).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "watch_id": {
+            "type": "string",
+            "description": "UUID returned by start_japan_public_comment_watch"
+          }
+        },
+        "required": [
+          "watch_id"
+        ]
+      }
+    },
+    {
+      "name": "list_japan_public_comments",
+      "description": "List Japan public comment consultations (パブリック・コメント / 意見公募) from the official e-Gov RSS: draft ministerial ordinances, notices and guidelines currently open for comment (status=open, default) or their published results (status=results). Filter by category (e-Gov code 1-53 or slug such as finance-insurance, labor, social-insurance, it-digital, telecom, health), Japanese keyword q (title/contact), ministry abbreviation (FSA, MHLW, METI, MLIT, MIC, MOJ, MOF ...) and closing_within_days. Returns structured JSON with English category and ministry, ISO proposal date, comment deadline (+09:00) and days_left, result/promulgation dates and comments_submitted, title_ja and e-Gov URL. Costs 0.01 USDC per query via x402.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "open (default) | results"
+          },
+          "category": {
+            "type": "string",
+            "description": "e-Gov category code 1-53 or slug, e.g. 37 / finance-insurance, 46 / labor, 50 / social-insurance, 1 / it-digital"
+          },
+          "q": {
+            "type": "string",
+            "description": "Japanese keyword matched in title/contact, e.g. 個人情報, 暗号資産, 食品表示"
+          },
+          "ministry": {
+            "type": "string",
+            "description": "Ministry abbreviation: FSA, MHLW, METI, MLIT, MIC, MOJ, MOF, MEXT, MAFF, MOE, MOD, MOFA, CAO, CAA, PPC, DA, JFTC, NPA"
+          },
+          "closing_within_days": {
+            "type": "number",
+            "description": "Only open consultations whose deadline is within N days"
+          },
+          "limit": {
+            "type": "number",
+            "description": "1-50, default 20"
+          }
+        }
+      }
+    },
+    {
+      "name": "search_japan_government_tenders",
+      "description": "Search Japan government tenders / public procurement notices (官公需: ministries, prefectures, cities, national universities, public corporations) from the official 官公需情報ポータルサイト. Filter by Japanese keyword q (e.g. システム, 清掃, 翻訳), organization, prefecture (English/Japanese name or JIS code, comma-separated), category (goods|construction|services) and since/until publication date. Returns newest first with English category/procedure/prefecture, ISO submission deadline / opening / performance-end dates extracted from the notice (令和 converted), and document URLs. Costs 0.01 USDC per search via x402.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "Japanese keyword (title/body), e.g. システム開発, 清掃, 翻訳, ドローン"
+          },
+          "organization": {
+            "type": "string",
+            "description": "Ordering organization, e.g. 防衛省, 東京都, 国土交通省"
+          },
+          "prefecture": {
+            "type": "string",
+            "description": "Prefecture(s): Tokyo, 大阪府 or JIS code 13; comma-separate up to 10"
+          },
+          "category": {
+            "type": "string",
+            "description": "goods | construction | services"
+          },
+          "since": {
+            "type": "string",
+            "description": "Published on/after YYYY-MM-DD (JST)"
+          },
+          "until": {
+            "type": "string",
+            "description": "Published on/before YYYY-MM-DD"
+          },
+          "limit": {
+            "type": "number",
+            "description": "1-50, default 20"
+          }
+        }
+      }
+    },
+    {
+      "name": "check_japan_social_insurance",
+      "description": "Japan social & employment insurance eligibility (社会保険・雇用保険の加入要否) for payroll/HR/onboarding: give scheduled weekly hours, optional monthly days, contract length, student status, age and the company's insured headcount; returns required / not_required for health insurance, 厚生年金, 介護保険, 雇用保険 and 労災 with reasons, upcoming changes for that worker (company-size threshold 51→36 on 2027-10-01→21→11→none by 2035-10; 雇用保険 10h/week from 2028-10-01; the 88,000円 wage requirement was abolished 2026-10-01) and the filings to make. Pass employees[] for up to 50 at once. Rule-based, not legal advice. Costs 0.01 USDC per employee via x402.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "weekly_hours": {
+            "type": "number",
+            "description": "Scheduled (所定) weekly hours for one employee (or use monthly_hours)"
+          },
+          "monthly_hours": {
+            "type": "number",
+            "description": "Scheduled monthly hours (converted ×12/52)"
+          },
+          "monthly_days": {
+            "type": "number",
+            "description": "Scheduled working days per month (for the 3/4 test)"
+          },
+          "age": {
+            "type": "number"
+          },
+          "student": {
+            "type": "string",
+            "description": "none | daytime | night | correspondence | leave | graduating_continuing"
+          },
+          "contract_months": {
+            "type": "number",
+            "description": "Fixed-term length in months (omit for indefinite)"
+          },
+          "renewal_expected": {
+            "type": "boolean"
+          },
+          "insured_count": {
+            "type": "number",
+            "description": "Company-wide number of health/pension insured employees (法人番号単位) — decides the 特定適用事業所 threshold"
+          },
+          "employer_type": {
+            "type": "string",
+            "description": "corporation (default) | sole_proprietor | government"
+          },
+          "regular_employees": {
+            "type": "number",
+            "description": "Sole proprietors: regular employees (5+ makes it compulsory in statutory industries)"
+          },
+          "industry": {
+            "type": "string",
+            "description": "Sole proprietors: e.g. restaurant/food_service, accommodation, hairdressing, agriculture (non-statutory) or other"
+          },
+          "fulltime_weekly_hours": {
+            "type": "number",
+            "description": "Full-time staff weekly hours (default 40)"
+          },
+          "fulltime_monthly_days": {
+            "type": "number"
+          },
+          "voluntary_application": {
+            "type": "boolean",
+            "description": "Company opted in by labor-management agreement (任意特定適用事業所)"
+          },
+          "as_of": {
+            "type": "string",
+            "description": "YYYY-MM-DD (default today JST); rules follow this date"
+          },
+          "employees": {
+            "type": "array",
+            "description": "Batch: up to 50 employee objects with the same per-employee fields (and an optional employer object at top level)",
+            "items": {
+              "type": "object"
+            }
+          },
+          "employer": {
+            "type": "object",
+            "description": "Shared employer fields for a batch"
+          }
+        }
+      }
+    },
+    {
+      "name": "check_japan_job_posting",
+      "description": "Japan job-posting compliance check (求人票の法定明示事項, 職業安定法 incl. April 2024 amendment): pass the Japanese posting text or a public https URL; returns item-by-item status (employer, duties + 変更の範囲, work location + 変更の範囲, contract period, renewal cap for fixed-term, probation, hours, overtime, breaks, holidays, wages, insurance, passive-smoking measures), 固定残業代 disclosure gaps, age-limit and gender-wording violations, and a regional minimum-wage comparison. English fixes. Rule-based, not legal advice. Costs 0.03 USDC via x402.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "Japanese job posting (求人票/募集要項) text, up to 8000 characters"
+          },
+          "url": {
+            "type": "string",
+            "description": "Public https URL of the posting (used when text is omitted)"
+          },
+          "prefecture": {
+            "type": "string",
+            "description": "Work prefecture for the minimum-wage check (e.g. Tokyo, 13, 大阪府). Default: detected from text"
+          },
+          "monthly_hours": {
+            "type": "number",
+            "description": "月平均所定労働時間 for converting monthly pay (default 173.8, flagged as estimate)"
+          }
+        }
       }
     },
     {
@@ -302,10 +931,10 @@
     "type": "registry",
     "registry": "registry.modelcontextprotocol.io",
     "name": "dev.pages.hodoyoku/japan-data",
-    "version": "1.6.0",
+    "version": "1.20.0",
     "remoteUrl": "https://hodoyoku.pages.dev/mcp",
-    "publishedAt": "2026-11-25T17:01:59.406482Z",
-    "fetchedAt": "2026-11-26T10:40:47.803Z",
-    "toolsSha256": "d517b56788dc34b7e8e782c1da4a9fb4672cd04a650195d4e803b197361e5df0"
+    "publishedAt": "2026-12-10T05:03:36.25375Z",
+    "fetchedAt": "2026-12-10T16:40:53.980Z",
+    "toolsSha256": "dd8af012f6384bd1bcf6c9e93548c7d3fbe3db3359819923d715d93ac7606250"
   }
 }

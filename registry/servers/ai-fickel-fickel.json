@@ -1,0 +1,180 @@
+{
+  "$schema": "../schema.json",
+  "name": "ai.fickel/fickel",
+  "title": "FICKEL by FickelUSA",
+  "category": "E-Commerce & Retail",
+  "description": "FickelUSA merch. Search, start an order, or request a planning guide (available on request).",
+  "tools": [
+    {
+      "name": "search_catalog",
+      "description": "Search FickelUSA custom promotional products (logo apparel, drinkware, bags, hats, pens and more). Plain words and natural requests both work (e.g. \"travel mug\", \"embroidered polo\", \"gifts for employees\", \"trade show giveaways\"). Returns up to 10 products with id, name, category, image, page_url (a plain product page to share), and — for most items that are not apparel or headwear — buy_url, the exact fickelusa.com product page where the buyer completes the purchase. FICKEL does not take payment. Apparel, headwear, and screen-printed products omit buy_url and use request_quote because the artwork is reviewed through a quote (most items start around 100 pieces). Use the id with get_product, buy_now, or request_quote.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "What to look for, e.g. \"travel mug\", \"embroidered polo\", \"tote bag\".",
+            "maxLength": 80
+          },
+          "limit": {
+            "type": "integer",
+            "description": "How many results to return (1 to 10, default 5).",
+            "minimum": 1,
+            "maximum": 10
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_product",
+      "description": "Get one FickelUSA product by id: name, category, image (hero), images (full gallery), imageAlts, page_url, description, details, available colors and sizes, decoration methods, and how to buy. Most products that are not apparel or headwear include buy_url (the fickelusa.com page where the buyer completes the purchase). Apparel, headwear, and screen-printed products use request_quote instead, because the artwork is reviewed through a quote (most items start around 100 pieces). request_quote remains available for custom or large orders. FICKEL does not take payment.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Product id from search_catalog (16 characters).",
+            "pattern": "^[0-9a-f]{16}$"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "buy_now",
+      "description": "Get the steps to buy a product. For most products that are not apparel or headwear this returns buy_url, the exact fickelusa.com product page (the same link as the FICKELUSA.COM label in the FICKEL app). The buyer completes the purchase on that page. FICKEL does not take payment. If the product is apparel, headwear, or screen printed, buy_url is omitted and the steps point to request_quote so the artwork can be reviewed (most items start around 100 pieces).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "product_id": {
+            "type": "string",
+            "description": "Product id from search_catalog (16 characters).",
+            "pattern": "^[0-9a-f]{16}$"
+          }
+        },
+        "required": [
+          "product_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "request_quote",
+      "description": "Start an order with the FickelUSA team for apparel, headwear, or a screen-printed product (artwork review) or for a custom or large order. Requests sent through this tool start at 100 pieces; most items start around 100 pieces. This only creates a pending request for the team to review: no order is confirmed, no payment is taken and nothing ships. Returns a reference number; FickelUSA confirms the details and pricing by email. For most products that are not apparel, headwear, or screen printed, use buy_now instead and have the buyer complete the purchase on the fickelusa.com page.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "product_id": {
+            "type": "string",
+            "description": "Product id from search_catalog.",
+            "pattern": "^[0-9a-f]{16}$"
+          },
+          "quantity": {
+            "type": "integer",
+            "description": "Number of pieces (100 or more for requests sent through this tool).",
+            "minimum": 100
+          },
+          "contact_name": {
+            "type": "string",
+            "description": "Full name of the person starting the order.",
+            "maxLength": 100
+          },
+          "company": {
+            "type": "string",
+            "description": "Company or organization name.",
+            "maxLength": 120
+          },
+          "email": {
+            "type": "string",
+            "description": "Email address where FickelUSA should send the quote.",
+            "maxLength": 254
+          },
+          "needed_by": {
+            "type": "string",
+            "description": "Optional date the buyer would like the items, YYYY-MM-DD. This is a request only: FickelUSA confirms timing with the quote and does not guarantee dates.",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "notes": {
+            "type": "string",
+            "description": "Optional notes, e.g. sizes or colors. Links are removed.",
+            "maxLength": 1000
+          },
+          "imprint_notes": {
+            "type": "string",
+            "description": "Optional logo or imprint notes, e.g. \"1-color logo on left chest\".",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "product_id",
+          "quantity",
+          "contact_name",
+          "company",
+          "email"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "request_guide",
+      "description": "Request one of FickelUSA’s planning guides, which are available on request and are not posted at a public URL. The three guides are: Decoration Methods (screen print vs. embroidery vs. laser engraving); Artwork & Proofs (how to prep a logo file and review a proof); Conference & Onboarding Merch (how to plan conference, event, and new-hire merch for orders of 100 pieces or more). Only send a request when the person you are helping asks for a guide and gives their own name and email. Company and a short note are optional. This queues the request for the FickelUSA team; the guide is emailed from sales@fickelusa.com after the team reviews the request. No price is included. This is not an order and not a quote.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "guide": {
+            "type": "string",
+            "description": "Which guide to request: decoration-methods, artwork-and-proofs, or conference-and-onboarding-merch.",
+            "enum": [
+              "decoration-methods",
+              "artwork-and-proofs",
+              "conference-and-onboarding-merch"
+            ]
+          },
+          "contact_name": {
+            "type": "string",
+            "description": "Full name of the person requesting the guide.",
+            "maxLength": 100
+          },
+          "email": {
+            "type": "string",
+            "description": "Email address where FickelUSA should send the guide.",
+            "maxLength": 254
+          },
+          "company": {
+            "type": "string",
+            "description": "Optional company or organization name.",
+            "maxLength": 120
+          },
+          "notes": {
+            "type": "string",
+            "description": "Optional note, e.g. which event or products they are planning. Links are removed.",
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "guide",
+          "contact_name",
+          "email"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "ai.fickel/fickel",
+    "version": "1.0.2",
+    "remoteUrl": "https://fickel.ai/mcp",
+    "publishedAt": "2026-12-03T18:26:42.942526Z",
+    "fetchedAt": "2026-12-04T03:00:13.369Z",
+    "toolsSha256": "127c25ccf8c8cdf65e40ed29bbfe81fd00ff19c5b816798dd9d18f16cb06ad57"
+  }
+}

@@ -1,0 +1,641 @@
+{
+  "$schema": "../schema.json",
+  "name": "app.foxaway/foxaway",
+  "title": "FoxAway",
+  "category": "Travel, Maps & Navigation",
+  "description": "Cheap flights from Russia and the CIS: fares, deals, flight status, airport boards and visas.",
+  "repository": "https://github.com/evgertner/foxaway-mcp",
+  "tools": [
+    {
+      "name": "find_cheap_flights",
+      "description": "Use this when the user asks what a flight costs on a route (a day, a month or the next 90 days, within a budget) or wants the cheapest flight from their city: «сколько стоит билет Москва — Стамбул», «how much is a flight from Tashkent to Dubai». Without destination: the cheapest places to fly. 300+ departure cities, most in Russia, Central Asia and the Caucasus. Flexible days: price_calendar. Returns options with price, stops, price age and a link; other dates: nearby_dates. If nothing fits: the closest options and what was relaxed. Flights only, no trains or booking; status: flight_status.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "origin": {
+            "type": "string",
+            "description": "Departure city: name in Russian or English or IATA code (e.g. 'Москва', 'Ташкент', 'Алматы', 'MOW', 'LIS').",
+            "maxLength": 60
+          },
+          "destination": {
+            "type": "string",
+            "description": "Destination city or country: name in Russian or English, IATA city code or ISO-2 country code (e.g. 'Стамбул', 'Turkey', 'IST', 'TR').",
+            "maxLength": 60
+          },
+          "depart": {
+            "type": "string",
+            "description": "Departure date YYYY-MM-DD or month YYYY-MM. Optional.",
+            "pattern": "^\\d{4}-\\d{2}(-\\d{2})?$"
+          },
+          "return_date": {
+            "type": "string",
+            "description": "Return date YYYY-MM-DD for a round trip (only with an exact depart date). Optional.",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "max_price": {
+            "type": "number",
+            "description": "Budget per person, in `currency`. Optional.",
+            "minimum": 1
+          },
+          "currency": {
+            "type": "string",
+            "description": "ISO code of max_price currency: USD, EUR, RUB, GBP, AED, TRY, KZT, UZS, KGS, TJS, TMT, AZN, AMD, GEL, BYN, MDL, UAH, CNY, THB; other codes (INR, JPY, SAR…) when a live rate exists. Prices are shown in this currency with USD alongside; default RUB for Russian cities, else USD.",
+            "maxLength": 3
+          },
+          "citizenship": {
+            "type": "string",
+            "description": "Passport country (name or ISO-2), if the user said it: each option then carries a visa mark (needed or not).",
+            "maxLength": 60
+          },
+          "adults": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9,
+            "description": "Adults (12+), default 1. Prices stay per 1 adult; the link opens the search for everyone."
+          },
+          "children_ages": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 17
+            },
+            "maxItems": 9,
+            "description": "Ages of children on the travel date, e.g. [7, 1]; under 2 = infant without a seat."
+          },
+          "infants": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9,
+            "description": "Infants under 2 without a seat (if ages are not given)."
+          },
+          "checked_baggage": {
+            "type": "boolean",
+            "description": "The user needs checked baggage. Baggage is not checked in prices; the answer says so."
+          },
+          "direct_only": {
+            "type": "boolean",
+            "description": "Only direct flights; options with unknown stops are left out."
+          },
+          "max_stops": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3,
+            "description": "At most this many stops."
+          },
+          "max_duration_hours": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 72,
+            "description": "Longest acceptable outbound travel time, hours; options with unknown duration are left out."
+          },
+          "min_nights": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60,
+            "description": "Round trip of at least N nights (when there is no exact return date)."
+          },
+          "max_nights": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60,
+            "description": "Round trip of at most N nights."
+          },
+          "include_nearby": {
+            "type": "boolean",
+            "description": "Also check nearby departure cities (e.g. Samarkand for Tashkent) on the same dates; results in from_nearby."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30,
+            "description": "How many options (default 5)."
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "ru",
+              "en"
+            ],
+            "description": "Answer language; default: the user's locale, else Russian."
+          }
+        },
+        "required": [
+          "origin"
+        ]
+      }
+    },
+    {
+      "name": "explore_destinations",
+      "description": "Use this when the user has no destination yet: where to fly cheaply from a city (300+ departure cities), cheapest first, by period, budget, region, country, theme (sea, warm, visa_free, weekend) or N nights — also loose wishes: «удиви меня», «куда сбежать от зимы», «I have $300 and a week». visa_free needs citizenship. Returns destinations with date, price, usual price, price age and a FoxAway link; if nothing fits, the closest options and what was relaxed. A named route: find_cheap_flights; flexible days on one route: price_calendar. Flights only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "origin": {
+            "type": "string",
+            "description": "Departure city: name in Russian or English or IATA code (e.g. 'Москва', 'Ташкент', 'Алматы', 'MOW', 'LIS').",
+            "maxLength": 60
+          },
+          "when": {
+            "type": "string",
+            "description": "Period: 7d, weekend, month (next 30 days, default), half (6 months), all, or a month YYYY-MM."
+          },
+          "mood": {
+            "type": "string",
+            "enum": [
+              "mountains",
+              "nature",
+              "city",
+              "culture",
+              "food",
+              "romance",
+              "family",
+              "wellness",
+              "party",
+              "adventure",
+              "shopping",
+              "music",
+              "sport",
+              "ski",
+              "winter"
+            ],
+            "description": "Kind of place when the user describes a mood rather than a destination: mountains, nature, romance, food…"
+          },
+          "theme": {
+            "type": "string",
+            "enum": [
+              "sea",
+              "warm",
+              "visa_free",
+              "weekend"
+            ],
+            "description": "sea — by the sea, only where the month has beach weather (air and sea temperature, item.climate), warm — warm places, visa_free — no visa for `citizenship`, weekend — this weekend."
+          },
+          "max_price": {
+            "type": "number",
+            "minimum": 1,
+            "description": "Budget per person in `currency`."
+          },
+          "currency": {
+            "type": "string",
+            "maxLength": 3,
+            "description": "ISO code of max_price currency: USD, EUR, RUB, GBP, AED, TRY, KZT, UZS, KGS, TJS, TMT, AZN, AMD, GEL, BYN, MDL, UAH, CNY, THB; other codes (INR, JPY, SAR…) when a live rate exists. Prices are shown in this currency with USD alongside."
+          },
+          "region": {
+            "type": "string",
+            "description": "europe, asia, schengen, middle_east, africa, latam, cis, oceania, … Optional."
+          },
+          "country": {
+            "type": "string",
+            "description": "Only this destination country (name or ISO-2). Optional.",
+            "maxLength": 60
+          },
+          "visa_free": {
+            "type": "boolean",
+            "description": "Only destinations without a visa for `citizenship`. Pass citizenship when known; without it the visa filter is not applied and the answer says so."
+          },
+          "citizenship": {
+            "type": "string",
+            "description": "Passport country (name or ISO-2): RU, UZ, KZ, BY. Pass it if the user said it; without it the answer lists the four passports when their rules differ.",
+            "maxLength": 60
+          },
+          "round_trip": {
+            "type": "boolean",
+            "description": "Round trip instead of one way."
+          },
+          "nights": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60,
+            "description": "Trip length in nights (implies round trip)."
+          },
+          "adults": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9,
+            "description": "Adults (12+), default 1. Prices stay per 1 adult; the link opens the search for everyone."
+          },
+          "children_ages": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 17
+            },
+            "maxItems": 9,
+            "description": "Ages of children on the travel date, e.g. [7, 1]; under 2 = infant without a seat."
+          },
+          "infants": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9,
+            "description": "Infants under 2 without a seat (if ages are not given)."
+          },
+          "checked_baggage": {
+            "type": "boolean",
+            "description": "The user needs checked baggage. Baggage is not checked in prices; the answer says so."
+          },
+          "direct_only": {
+            "type": "boolean",
+            "description": "Only direct flights; options with unknown stops are left out."
+          },
+          "max_stops": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3,
+            "description": "At most this many stops."
+          },
+          "max_duration_hours": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 72,
+            "description": "Longest acceptable outbound travel time, hours; options with unknown duration are left out."
+          },
+          "min_nights": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60,
+            "description": "Round trip of at least N nights (when there is no exact return date)."
+          },
+          "max_nights": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60,
+            "description": "Round trip of at most N nights."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30,
+            "description": "How many destinations (default 6)."
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "ru",
+              "en"
+            ],
+            "description": "Answer language; default: the user's locale, else Russian."
+          }
+        },
+        "required": [
+          "origin"
+        ]
+      }
+    },
+    {
+      "name": "price_calendar",
+      "description": "Use this when dates are flexible: the cheapest days of a month on one route (destination), or up to 20 destinations compared in one call (destinations, cities or countries): «в какие дни декабря дешевле в Стамбул», «сравни Стамбул, Дубай и Анталью», «Türkiye mi Gürcistan mı daha ucuz». month defaults to the current one; trip=rt for round trips. Returns the cheapest days with price, price age and a FoxAway link, the usual price and cheaper months. Do not use for one fixed date: use find_cheap_flights. next_step: tracking link for the month; offer it once.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "origin": {
+            "type": "string",
+            "description": "Departure city: name in Russian or English or IATA code (e.g. 'Москва', 'Ташкент', 'Алматы', 'MOW', 'LIS').",
+            "maxLength": 60
+          },
+          "destination": {
+            "type": "string",
+            "description": "Destination city or country: name in Russian or English, IATA city code or ISO-2 country code (e.g. 'Стамбул', 'Turkey', 'IST', 'TR').",
+            "maxLength": 60
+          },
+          "destinations": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 60
+            },
+            "maxItems": 20,
+            "description": "Several destinations at once (cities or countries), instead of destination."
+          },
+          "month": {
+            "type": "string",
+            "description": "Month YYYY-MM (default: current, or the next one with prices).",
+            "pattern": "^\\d{4}-\\d{2}$"
+          },
+          "trip": {
+            "type": "string",
+            "enum": [
+              "ow",
+              "rt"
+            ],
+            "description": "ow — one way (default), rt — round trip (days of departure)."
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "ru",
+              "en"
+            ],
+            "description": "Answer language; default: the user's locale, else Russian."
+          }
+        },
+        "required": [
+          "origin"
+        ]
+      }
+    },
+    {
+      "name": "deals_now",
+      "description": "Use this when the user asks for current flight deals or last-minute cheap tickets: fresh finds noticeably cheaper than the route's usual price («горящие билеты из Ташкента», «flight deals from Almaty this week»). With origin: from that city; without it: from all cities. Returns deals, biggest saving on top, with dates, price, usual price, price age and a FoxAway link; none now: says so and lists cheap destinations. Do not use for a specific route or dates: use find_cheap_flights or price_calendar. next_step: such deals daily in Telegram; offer it once.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "origin": {
+            "type": "string",
+            "description": "Departure city (optional): name or IATA code.",
+            "maxLength": 60
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30,
+            "description": "How many (default 6)."
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "ru",
+              "en"
+            ],
+            "description": "Answer language; default: the user's locale, else Russian."
+          }
+        }
+      }
+    },
+    {
+      "name": "trip_brief",
+      "description": "Use this when the user prepares a trip to a destination: visa for RU, UZ, KZ or BY passports (needed or not, how to apply, processing time), best season, warnings, money, eSIM, customs, daily costs, checklist: «нужна ли виза», «что взять с собой», «Gürcistan'a vize gerekiyor mu». citizenship: the passport; without it, if the four passports differ, the answer lists each. month adds the season and usual weather; airline adds its baggage allowance. Returns a brief with official links; bookings: travel_services. Do not use for a forecast for the coming days or flight status (flight_status). Russian answers may also carry partner promo codes for hotels, tours and transfers there (promo_codes, biggest discount first): give each with its link, its «Реклама» line and where it works (field where) as they are.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "destination": {
+            "type": "string",
+            "description": "Destination city or country: name in Russian or English, IATA city code or ISO-2 country code (e.g. 'Стамбул', 'Turkey', 'IST', 'TR').",
+            "maxLength": 60
+          },
+          "citizenship": {
+            "type": "string",
+            "description": "Passport country (name or ISO-2): RU, UZ, KZ, BY. Pass it if the user said it; without it the answer lists the four passports when their rules differ.",
+            "maxLength": 60
+          },
+          "month": {
+            "type": "string",
+            "description": "Travel month YYYY-MM (optional: season and usual weather of the month).",
+            "pattern": "^\\d{4}-\\d{2}$"
+          },
+          "airline": {
+            "type": "string",
+            "description": "Airline name or IATA code (optional): its baggage allowance by fare.",
+            "maxLength": 40
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "ru",
+              "en"
+            ],
+            "description": "Answer language; default: the user's locale, else Russian."
+          }
+        },
+        "required": [
+          "destination"
+        ]
+      }
+    },
+    {
+      "name": "travel_services",
+      "description": "Use this when the user asks where to book something for a trip to a destination: hotels, eSIM, travel insurance, airport transfer, excursions, package tours («где снять отель в Стамбуле», «travel insurance for Georgia»). kinds limits the list (default: all); depart and return_date fill booking dates; origin is for package tours. Returns one link per service: FoxAway country guides and third-party services; give them as they are. FoxAway does not book or take payments. Flight prices: find_cheap_flights. Not for general shopping such as luggage or clothes. Russian answers may also carry partner promo codes for the trip (promo_codes, biggest discount first): give each with its link, its «Реклама» line and where it works (field where: a code works only in those countries) as they are; the code itself is shown on the partner site after the link.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "destination": {
+            "type": "string",
+            "description": "Destination city or country: name in Russian or English, IATA city code or ISO-2 country code (e.g. 'Стамбул', 'Turkey', 'IST', 'TR').",
+            "maxLength": 60
+          },
+          "origin": {
+            "type": "string",
+            "description": "Departure city (optional, for package tours).",
+            "maxLength": 60
+          },
+          "depart": {
+            "type": "string",
+            "description": "Arrival date YYYY-MM-DD (optional).",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "return_date": {
+            "type": "string",
+            "description": "Departure back YYYY-MM-DD (optional).",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "kinds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "hotel",
+                "esim",
+                "insurance",
+                "transfer",
+                "excursions",
+                "tour"
+              ]
+            },
+            "description": "Only these services (optional)."
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "ru",
+              "en"
+            ],
+            "description": "Answer language; default: the user's locale, else Russian."
+          }
+        },
+        "required": [
+          "destination"
+        ]
+      }
+    },
+    {
+      "name": "follow_price",
+      "description": "Use this when the user asks to watch a fare or be told when it drops («следи за ценой», «напомни, когда подешевеет», «alert me when the price drops»), or says they are not ready to buy or the price is too high. Returns a one-tap link to the FoxAway Telegram bot that turns on free price tracking for a route (exact dates or a month) after the user presses Start; the FoxAway bot messages the user when the fare drops. Nothing is set before that. Current prices: find_cheap_flights. Flights only; delays of a booked flight: flight_status.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "origin": {
+            "type": "string",
+            "description": "Departure city: name in Russian or English or IATA code (e.g. 'Москва', 'Ташкент', 'Алматы', 'MOW', 'LIS').",
+            "maxLength": 60
+          },
+          "destination": {
+            "type": "string",
+            "description": "Destination city or country: name in Russian or English, IATA city code or ISO-2 country code (e.g. 'Стамбул', 'Turkey', 'IST', 'TR').",
+            "maxLength": 60
+          },
+          "depart": {
+            "type": "string",
+            "description": "Departure date YYYY-MM-DD or month YYYY-MM to track (optional).",
+            "pattern": "^\\d{4}-\\d{2}(-\\d{2})?$"
+          },
+          "return_date": {
+            "type": "string",
+            "description": "Return date YYYY-MM-DD for a round trip (optional, with an exact depart date).",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "ru",
+              "en"
+            ],
+            "description": "Answer language; default: the user's locale, else Russian."
+          }
+        },
+        "required": [
+          "origin",
+          "destination"
+        ]
+      }
+    },
+    {
+      "name": "flight_status",
+      "description": "Use this for one flight: delay, cancellation, check-in opening and link, terminal, gate, boarding, landing, baggage belt, codeshare, connection risk («HY601 задерживается?», «из какого терминала мой вылет?», «когда откроется регистрация», «пора выезжать встречать жену?», «успею на пересадку 50 мин?»). Number as SU1234 or су 1234; no number: from, to, date. A whole airport board: airport_board. Status covers about a week ahead; not found: the answer says so. Never invent reasons. Returns a free Telegram link that follows this exact flight: offer it once («сообщи, если рейс задержат»).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "flight": {
+            "type": "string",
+            "maxLength": 12,
+            "description": "Flight number: airline code and number, e.g. 'HY 601', 'SU1234'. Empty — search by from/to."
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Departure date YYYY-MM-DD (local). Optional: the nearest flight."
+          },
+          "from": {
+            "type": "string",
+            "maxLength": 60,
+            "description": "Departure airport IATA code (TAS) or, without a number, the departure city. Optional."
+          },
+          "to": {
+            "type": "string",
+            "maxLength": 60,
+            "description": "Destination city, only to find a flight without its number. Optional."
+          },
+          "time": {
+            "type": "string",
+            "maxLength": 5,
+            "description": "Approximate departure time HH:MM, only without a number. Optional."
+          },
+          "connection_min": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1440,
+            "description": "Connection time in minutes after this flight lands. Optional."
+          },
+          "connection_flight": {
+            "type": "string",
+            "maxLength": 12,
+            "description": "The next flight number for a connection check. Optional."
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "ru",
+              "en"
+            ],
+            "description": "Answer language; default: the user's locale, else Russian."
+          }
+        }
+      }
+    },
+    {
+      "name": "airport_board",
+      "description": "Use this when the user asks what departs or lands at an airport: now, from an hour (after) or tomorrow; only delayed or cancelled (status); to or from one city or of one airline («какие рейсы сейчас вылетают из Ташкента», «когда прилетает самолет из Москвы» — arrivals with destination Москва, «табло Шереметьево»). Airport as a city, name or IATA code (Ташкент, TAS, Шереметьево, SVO); a city with several airports: the answer says which have data. Returns flights with status, delay, gate, belt, delay and cancellation stats and the board page; an empty board says so. One flight: flight_status.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "airport": {
+            "type": "string",
+            "description": "Airport or city: name or IATA code (TAS, Ташкент, Шереметьево, SVO).",
+            "maxLength": 60
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "dep",
+              "arr"
+            ],
+            "description": "dep — departures (default), arr — arrivals."
+          },
+          "day": {
+            "type": "string",
+            "enum": [
+              "now",
+              "tomorrow"
+            ],
+            "description": "now — the nearest flights from now (default), tomorrow — tomorrow's flights."
+          },
+          "after": {
+            "type": "string",
+            "pattern": "^\\d{1,2}:\\d{2}$",
+            "description": "Only flights from this local time HH:MM (e.g. '18:00'); for tomorrow morning add day=tomorrow. Optional."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "delayed",
+              "cancelled",
+              "boarding",
+              "checkin",
+              "departed",
+              "arrived",
+              "on_time"
+            ],
+            "description": "Only flights in this state: delayed, cancelled, boarding, checkin, departed, arrived, on_time. Optional."
+          },
+          "destination": {
+            "type": "string",
+            "maxLength": 60,
+            "description": "Only flights to (or from, for arrivals) this city. Optional."
+          },
+          "airline": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Only this airline: IATA code or name (HY, Uzbekistan Airways, Аэрофлот). Optional."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 15,
+            "description": "How many flights (default 10)."
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "ru",
+              "en"
+            ],
+            "description": "Answer language; default: the user's locale, else Russian."
+          }
+        },
+        "required": [
+          "airport"
+        ]
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "app.foxaway/foxaway",
+    "version": "1.0.4",
+    "remoteUrl": "https://foxaway.app/mcp",
+    "publishedAt": "2026-12-10T14:34:14.801518Z",
+    "fetchedAt": "2026-12-10T16:40:53.980Z",
+    "toolsSha256": "bbcfedbe9a04b652451afdb7da2ad58d6703025317b93cddf8898c17a2e98048"
+  }
+}

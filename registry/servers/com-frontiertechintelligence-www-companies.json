@@ -1,0 +1,155 @@
+{
+  "$schema": "../schema.json",
+  "name": "com.frontiertechintelligence.www/companies",
+  "title": "Frontier Tech Intelligence",
+  "category": "Other",
+  "description": "Rankings and sourced records of 3,000+ companies in AI infrastructure, humanoids, robotics and space",
+  "tools": [
+    {
+      "name": "search_companies",
+      "description": "Find companies by name among the 3,000+ companies with a public page. Returns names and page addresses.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Company name or part of it, e.g. \"Figure\" or \"Rocket Lab\"."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 25,
+            "description": "How many to return."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "get_company",
+      "description": "The open record of one company: what it does, where it is based, its rank on our lists and in its field, its scores on eight measures, its latest signals with sources, and up to 3 peers.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "company": {
+            "type": "string",
+            "description": "Company name or the slug of its page, e.g. \"apptronik\"."
+          }
+        },
+        "required": [
+          "company"
+        ]
+      }
+    },
+    {
+      "name": "get_list",
+      "description": "A Top 100 list as published (AI Infra 100, Humanoids 100, Robotics 100, Space 100): rank, name, Overall score, layer, segment, country and one line each.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "list": {
+            "type": "string",
+            "enum": [
+              "ai-infra",
+              "humanoids",
+              "robotics",
+              "space"
+            ],
+            "description": "The list: ai-infra, humanoids, robotics or space."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "How many rows, 1 to 100. Without it: the first 25."
+          }
+        },
+        "required": [
+          "list"
+        ]
+      }
+    },
+    {
+      "name": "get_field_ranking",
+      "description": "The top 10 companies of one category of a Top 100 list (for example launch providers in Space, or general-purpose humanoids), worldwide or in one country, with score and what each does. With an unknown category, returns the categories there are.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "list": {
+            "type": "string",
+            "enum": [
+              "ai-infra",
+              "humanoids",
+              "robotics",
+              "space"
+            ],
+            "description": "The list: ai-infra, humanoids, robotics or space."
+          },
+          "field": {
+            "type": "string",
+            "description": "The category or segment, e.g. \"General-purpose\" or \"Launch\"."
+          },
+          "country": {
+            "type": "string",
+            "description": "Optional country, e.g. \"China\" or \"United States\"."
+          }
+        },
+        "required": [
+          "list",
+          "field"
+        ]
+      }
+    },
+    {
+      "name": "get_signals",
+      "description": "Signals (news items) on one company or one field (AI infrastructure, humanoids, robotics or space), newest first: date, headline, outlet and the link to the source. Covers the last 90 days.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "company": {
+            "type": "string",
+            "description": "Optional company name or the slug of its page, e.g. \"apptronik\". A company, a list, or both."
+          },
+          "list": {
+            "type": "string",
+            "enum": [
+              "ai-infra",
+              "humanoids",
+              "robotics",
+              "space"
+            ],
+            "description": "Optional field: ai-infra, humanoids, robotics or space."
+          },
+          "since": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Optional first day, YYYY-MM-DD. Without it, and at most: 90 days back."
+          },
+          "until": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Optional last day, YYYY-MM-DD. Without it: today."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 25,
+            "description": "How many signals, 1 to 25. Without it: 10."
+          }
+        }
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "com.frontiertechintelligence.www/companies",
+    "version": "1.1.0",
+    "remoteUrl": "https://www.frontiertechintelligence.com/mcp",
+    "publishedAt": "2026-12-02T21:58:37.185508Z",
+    "fetchedAt": "2026-12-03T00:12:04.473Z",
+    "toolsSha256": "c4f66776f15b423d7fbda367cae814a85f31347c6b1be3e2c96666c793ceea60"
+  }
+}

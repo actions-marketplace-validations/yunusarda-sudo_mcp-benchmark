@@ -1,0 +1,315 @@
+{
+  "$schema": "../schema.json",
+  "name": "io.github.f-tiger/dollscout-collecting",
+  "title": "The Doll Scout · Collecting Tools",
+  "category": "Developer Tools & DevOps",
+  "description": "Search collectible series, prepare checklists and event cards, calculate odds and display fit.",
+  "repository": "https://github.com/f-tiger/agi-site",
+  "tools": [
+    {
+      "name": "get_collecting_guide",
+      "description": "Read a sourced brand collecting guide with official links and review date.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "brand": {
+            "type": "string",
+            "enum": [
+              "labubu",
+              "skullpanda",
+              "jellycat",
+              "sonny-angel",
+              "smiski",
+              "hirono",
+              "dimoo",
+              "molly"
+            ]
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "de",
+              "zh"
+            ],
+            "default": "en"
+          }
+        },
+        "required": [
+          "brand"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "search_collection_series",
+      "description": "Search verified SMISKI and Sonny Angel series/figure names with sources.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "brand": {
+            "type": "string",
+            "enum": [
+              "smiski",
+              "sonny-angel"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "default": 5
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "de",
+              "zh"
+            ],
+            "default": "en"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "prepare_collection_checklist",
+      "description": "Compare owned/wanted figure names against a verified seriesId and output Markdown.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "seriesId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "owned": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            }
+          },
+          "wanted": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            }
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "de",
+              "zh"
+            ],
+            "default": "en"
+          }
+        },
+        "required": [
+          "seriesId",
+          "owned"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calculate_style_probability",
+      "description": "Draw odds for regular (regularStyles+secretOddsN), secret (secretOddsN), or printed (probabilityPercent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "enum": [
+              "regular",
+              "secret",
+              "printed"
+            ]
+          },
+          "boxes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000
+          },
+          "regularStyles": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "secretOddsN": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 100000
+          },
+          "probabilityPercent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "target",
+          "boxes"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "secret_pull_probability",
+      "description": "Independent-draw secret chance in N boxes at 1:oddsN odds, plus 50%/90% box counts.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "oddsN": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 100000
+          },
+          "boxes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000
+          }
+        },
+        "required": [
+          "oddsN",
+          "boxes"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "plan_display_fit",
+      "description": "Single-layer rectangular shelf grid fit (same unit for all inputs; optional 90-deg rotation).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "width": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 100000
+          },
+          "depth": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 100000
+          },
+          "height": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 100000
+          },
+          "itemWidth": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 100000
+          },
+          "itemDepth": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 100000
+          },
+          "itemHeight": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 100000
+          },
+          "gap": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "rotate": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "width",
+          "depth",
+          "height",
+          "itemWidth",
+          "itemDepth",
+          "itemHeight",
+          "gap"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "find_collector_tools",
+      "description": "List TDS collecting tools and guides by task with URLs and MCP callability.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "task": {
+            "type": "string",
+            "enum": [
+              "all",
+              "odds",
+              "display",
+              "collection",
+              "guides",
+              "budget",
+              "progress",
+              "events"
+            ],
+            "default": "all"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "de",
+              "zh"
+            ],
+            "default": "en"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "define_labubu_term",
+      "description": "Define a Labubu or blind-box collecting term (e.g. lafufu, secret, case).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "term": {
+            "type": "string",
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "term"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "io.github.f-tiger/dollscout-collecting",
+    "version": "2.8.0",
+    "remoteUrl": "https://thedollscout.com/mcp",
+    "publishedAt": "2026-12-09T04:17:20.072467Z",
+    "fetchedAt": "2026-12-09T14:35:04.273Z",
+    "toolsSha256": "be767f76a16186f7f2ed522540770c66fc4665c9182caee8b7fd8cf736c0a007"
+  }
+}

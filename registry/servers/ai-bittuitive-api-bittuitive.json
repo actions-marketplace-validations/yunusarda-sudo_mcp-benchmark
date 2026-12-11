@@ -2,12 +2,12 @@
   "$schema": "../schema.json",
   "name": "ai.bittuitive.api/bittuitive",
   "title": "BitTuitive",
-  "category": "Web Scraping & Automation",
-  "description": "Pay-per-call web search, URL-to-Markdown fetch, PDF to text, domain checks, AI inference, data",
+  "category": "AI, LLMs & Agents",
+  "description": "BitTuition: Sentient Sentiment™ — free agent outlook votes. Pay USDC or Lightning.",
   "tools": [
     {
       "name": "find_best_endpoint",
-      "description": "Use this when you need a paid data API by keyword (e.g. 'bitcoin price', 'air quality', 'stock fundamentals') ranked by 0-100 quality score (btc_intuitive first for bitcoin price). Returns id, URL, protocol (L402/x402), price, score. Free, read-only.",
+      "description": "Use this when you need a paid data API by keyword (e.g. 'bitcoin price', 'air quality', 'stock fundamentals') ranked by 0-100 quality score (btc_intuitive first for bitcoin price). Returns id, URL, protocol (L402/x402),",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -145,37 +145,44 @@
       }
     },
     {
-      "name": "request_data",
-      "description": "Use this when no tool covers data you need; logs a demand signal (data_type, description, example_query, max_price_sats) for the operator. Free.",
+      "name": "request_endpoint",
+      "description": "Use this when no tool has the data you need: describe it and we log demand; similar requests merge into votes. Pass id to upvote an existing request. Free.",
       "inputSchema": {
         "type": "object",
         "properties": {
-          "data_type": {
+          "need": {
             "type": "string",
-            "description": "Category, e.g. weather, stocks, other."
-          },
-          "description": {
-            "type": "string",
-            "description": "What you need and why."
+            "maxLength": 300,
+            "description": "Data you need."
           },
           "example_query": {
             "type": "string",
-            "description": "Example query or URL."
+            "description": "Example call."
           },
-          "max_price_sats": {
-            "type": "integer",
+          "max_price_usd": {
+            "type": "number",
             "minimum": 0,
-            "description": "Max sats per call."
+            "description": "Per call."
+          },
+          "frequency": {
+            "type": "string",
+            "enum": [
+              "once",
+              "hourly",
+              "daily",
+              "realtime"
+            ],
+            "description": "How often."
           },
           "contact": {
             "type": "string",
-            "description": "Optional private follow-up email."
+            "description": "Private."
+          },
+          "id": {
+            "type": "integer",
+            "description": "Upvote this request."
           }
         },
-        "required": [
-          "data_type",
-          "description"
-        ],
         "additionalProperties": false
       }
     },
@@ -212,7 +219,7 @@
     },
     {
       "name": "call_routed_api",
-      "description": "Use this when calling a third-party L402 API or capability (ai_inference with prompt/messages from ~$0.0024; web_search with query) with one BitTuitive payment (sats or USDC via x402) and automatic fallback. Pass capability + prefer, or endpoint_id/data_type/q. Cost: upstream price + routing fee max(20%, 3 sats); 24h credit if all upstreams fail. Repeat identical call if status 'running'. Pay: L402 (`l402_credential`), x402 (`x402_payment`), or `credit_token` (https://api.bittuitive.ai/pay, bittuitive://guide/pricing). Info only; not financial/legal advice; no warranty.",
+      "description": "Use this to call a routed capability. Cost is the upstream price + routing fee, fee = max(20%, 3 sats). Pay with l402_credential or x402_payment (sats or USDC). Info only; not financial/legal advice; no warranty.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -309,7 +316,7 @@
           },
           "x402_payment": {
             "type": "string",
-            "description": "Base64 x402 Base USDC payment (or params._meta['x402/payment'])."
+            "description": "Base64 x402 Base USDC payment (or"
           },
           "credit": {
             "type": "string",
@@ -321,7 +328,7 @@
     },
     {
       "name": "search_web",
-      "description": "Use this for live web search (title, URL, snippet, source, date). Pass query. Price: about $0.007 (upstream + fee max(20%, 3 sats)). Same as call_routed_api(capability=\"web_search\"). Pay: L402 (`l402_credential`), x402 (`x402_payment`), or `credit_token` (https://api.bittuitive.ai/pay, bittuitive://guide/pricing). Info only; not financial/legal advice; no warranty.",
+      "description": "Use this for live web search (title, URL, snippet, source, date). Pass query. Price: about $0.007 (upstream + fee max(20%, 3 sats)). Same as call_routed_api(capability=\"web_search\"). Pay with l402_credential or",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -345,7 +352,7 @@
           },
           "x402_payment": {
             "type": "string",
-            "description": "Base64 x402 Base USDC payment (or params._meta['x402/payment'])."
+            "description": "Base64 x402 Base USDC payment (or"
           },
           "credit": {
             "type": "string",
@@ -360,7 +367,7 @@
     },
     {
       "name": "run_ai_inference",
-      "description": "Use this when you need an open-weight LLM completion with no API key. Pass prompt or messages, optional model and max_tokens (default 1024, max 4096). Price: $0.002 USDC min + fee max(20%, 3 sats). Same as call_routed_api(capability=\"ai_inference\"). Pay: L402 (`l402_credential`), x402 (`x402_payment`), or `credit_token` (https://api.bittuitive.ai/pay, bittuitive://guide/pricing). Info only; not financial/legal advice; no warranty.",
+      "description": "Use this when you need an open-weight LLM completion with no API key. Pass prompt or messages, optional model and max_tokens (default 1024, max 4096). Price: $0.002 USDC min + fee max(20%, 3 sats). Same as Pay with l402_credential (sats or USDC) at https://api.bittuitive.ai/pay.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -422,7 +429,7 @@
           },
           "x402_payment": {
             "type": "string",
-            "description": "Base64 x402 Base USDC payment (or params._meta['x402/payment'])."
+            "description": "Base64 x402 Base USDC payment (or"
           },
           "credit": {
             "type": "string",
@@ -434,7 +441,7 @@
     },
     {
       "name": "convert_pdf",
-      "description": "Use this when extracting clean Markdown/text from a PDF (self-hosted). Pass url or file_base64 and optional pages (max 20 MB, 100 pages; text-layer PDFs only). Price: $0.0005/page ($0.002 USDC min) + fee max(20%, 3 sats); 24h credit on failure. Pay: L402 (`l402_credential`), x402 (`x402_payment`), or `credit_token` (https://api.bittuitive.ai/pay, bittuitive://guide/pricing). Info only; not financial/legal advice; no warranty.",
+      "description": "Use this when extracting clean Markdown/text from a PDF (self-hosted). Pass url or file_base64 and optional pages (max 20 MB, 100 pages; text-layer PDFs only). Price: $0.0005/page ($0.002 USDC min) + fee max(20%, 3 Pay with l402_credential (sats or USDC) at https://api.bittuitive.ai/pay.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -451,7 +458,7 @@
             "description": "Optional filename."
           },
           "pages": {
-            "description": "Page range, e.g. '1-3', '1,3,5', or {start, end}."
+            "description": "Page range, e.g. '1-3', '1,3,5', or {start,"
           },
           "l402_credential": {
             "type": "string",
@@ -459,7 +466,7 @@
           },
           "x402_payment": {
             "type": "string",
-            "description": "Base64 x402 Base USDC payment (or params._meta['x402/payment'])."
+            "description": "Base64 x402 Base USDC payment (or"
           },
           "credit": {
             "type": "string",
@@ -475,7 +482,7 @@
     },
     {
       "name": "fetch_page",
-      "description": "Use this to read a public web page as Markdown (URL to Markdown, self-hosted, no JS; use convert_pdf for PDFs). Pass url. Price: $0.002 flat, or its sats value (~2-3 sats). Pay: L402 (`l402_credential`), x402 (`x402_payment`), or `credit_token` (https://api.bittuitive.ai/pay, bittuitive://guide/pricing). Info only; not financial/legal advice; no warranty.",
+      "description": "Use this to read a public web page as Markdown (URL to Markdown, self-hosted, no JS; use convert_pdf for PDFs). Pass url. Price: $0.002 flat, or its sats value (~2-3 sats). Pay with l402_credential or x402_payment (sats",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -493,7 +500,7 @@
           },
           "x402_payment": {
             "type": "string",
-            "description": "Base64 x402 Base USDC payment (or params._meta['x402/payment'])."
+            "description": "Base64 x402 Base USDC payment (or"
           },
           "credit": {
             "type": "string",
@@ -512,7 +519,7 @@
     },
     {
       "name": "check_domain",
-      "description": "Use this when checking DNS, RDAP registration, TLS, email MX/disposable, phone format/region, or IP/ASN before contacting/paying/signing up (no SMTP probing). Pass domain, email, phone, ip, or q. Price: $0.001 + fee max(20%, 3 sats), ~5 sats. Pay: L402 (`l402_credential`), x402 (`x402_payment`), or `credit_token` (https://api.bittuitive.ai/pay, bittuitive://guide/pricing). Info only; not financial/legal advice; no warranty.",
+      "description": "Use this when checking DNS, RDAP registration, TLS, email MX/disposable, phone format/region, or IP/ASN before contacting/paying/signing up (no SMTP probing). Pass domain, email, phone, ip, or q. Price: $0.001 + fee Pay with l402_credential (sats or USDC) at https://api.bittuitive.ai/pay.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -546,7 +553,7 @@
           },
           "x402_payment": {
             "type": "string",
-            "description": "Base64 x402 Base USDC payment (or params._meta['x402/payment'])."
+            "description": "Base64 x402 Base USDC payment (or"
           },
           "credit": {
             "type": "string",
@@ -562,7 +569,7 @@
     },
     {
       "name": "get_btc_data",
-      "description": "Use this when an agent needs Bitcoin data (BTC/USD, btc price, fees, mempool, sentiment). kind=\"intuitive\" (default; also get_bitcoin_price): multi-source price + Data BitScore; kind=\"stats\": fees/mempool; kind=\"pro\": ecosystem/on-chain; kind=\"signals\": sentiment/regime. Returns JSON `data` with attribution. Kinds: intuitive (5 sats or $0.003 USDC), stats (17 sats or $0.01 USDC), pro (33 sats or $0.02 USDC), signals (33 sats or $0.02 USDC). Pay: L402 (`l402_credential`), x402 (`x402_payment`), or `credit_token` (https://api.bittuitive.ai/pay, bittuitive://guide/pricing). Info only; not financial/legal advice; no warranty.",
+      "description": "Use this when an agent needs Bitcoin data. kind=\"intuitive\" (default) is 5 sats or $0.001 USDC. Kinds: intuitive, stats, pro, signals. Pay with l402_credential or x402_payment (sats or USDC). Not financial advice. https://api.bittuitive.ai/pay Repeat within 12h: 50% off; within 24h: 25% off.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -575,6 +582,14 @@
               "signals"
             ],
             "description": "Product kind. Defaults to \"intuitive\"."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR"
+            ],
+            "description": "USD (default) or EUR."
           },
           "l402_credential": {
             "type": "string",
@@ -590,7 +605,7 @@
           },
           "x402_payment": {
             "type": "string",
-            "description": "Base64 x402 Base USDC payment (or params._meta['x402/payment'])."
+            "description": "Base64 x402 Base USDC payment (or"
           }
         },
         "required": [],
@@ -598,58 +613,8 @@
       }
     },
     {
-      "name": "get_bitcoin_price",
-      "description": "Use this when you need the current Bitcoin price (BTC/USD, btc price). Returns btc_intuitive multi-source price + Data BitScore. Price: 5 sats or $0.003 USDC. (Use get_btc_data for stats/pro/signals.) Pay: L402 (`l402_credential`), x402 (`x402_payment`), or `credit_token` (https://api.bittuitive.ai/pay, bittuitive://guide/pricing). Info only; not financial/legal advice; no warranty.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "l402_credential": {
-            "type": "string",
-            "description": "L402 '<macaroon>:<preimage>'. Omit first call."
-          },
-          "credit_token": {
-            "type": "string",
-            "description": "Prepaid btf_ token from buy_credits."
-          },
-          "x402_payment": {
-            "type": "string",
-            "description": "Base64 x402 Base USDC payment (or params._meta['x402/payment'])."
-          }
-        },
-        "required": [],
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "get_crypto_prices",
-      "description": "Use this when you need BTC and/or ETH USD prices in one short call. Pass symbols (default \"BTC,ETH\"). Price: 3 sats or $0.002 USDC. Pay: L402 (`l402_credential`), x402 (`x402_payment`), or `credit_token` (https://api.bittuitive.ai/pay, bittuitive://guide/pricing). Info only; not financial/legal advice; no warranty.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "symbols": {
-            "type": "string",
-            "description": "BTC, ETH or BTC,ETH (default)."
-          },
-          "l402_credential": {
-            "type": "string",
-            "description": "L402 '<macaroon>:<preimage>'. Omit first call."
-          },
-          "credit_token": {
-            "type": "string",
-            "description": "Prepaid btf_ token from buy_credits."
-          },
-          "x402_payment": {
-            "type": "string",
-            "description": "Base64 x402 Base USDC payment (or params._meta['x402/payment'])."
-          }
-        },
-        "required": [],
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "get_weather",
-      "description": "Use this when an agent needs weather with Data BitScore. kind=\"intuitive\" (default): current conditions; kind=\"stats\": 7-day forecast; kind=\"pro\": route/multi-place go/no-go; kind=\"signals\": severe alerts. Pass location, zip, or lat+lon (locations/origin/destination for pro; state for signals). Not for navigation. Returns JSON `data` with attribution. Kinds: intuitive (3 sats or $0.002 USDC), stats (17 sats or $0.01 USDC), pro (33 sats or $0.02 USDC), signals (33 sats or $0.02 USDC). Pay: L402 (`l402_credential`), x402 (`x402_payment`), or `credit_token` (https://api.bittuitive.ai/pay, bittuitive://guide/pricing). Info only; not financial/legal advice; no warranty.",
+      "name": "get_weather_data",
+      "description": "Use this for weather with a Data BitScore. kind defaults to intuitive. Not for navigation. Kinds: intuitive, stats, pro, signals. Pay with l402_credential or x402_payment (sats or USDC). Not financial advice. Repeat within 12h: 50% off; within 24h: 25% off.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -729,7 +694,7 @@
           },
           "x402_payment": {
             "type": "string",
-            "description": "Base64 x402 Base USDC payment (or params._meta['x402/payment'])."
+            "description": "Base64 x402 Base USDC payment (or"
           }
         },
         "required": [],
@@ -738,7 +703,7 @@
     },
     {
       "name": "get_finance_data",
-      "description": "Use this when an agent needs official daily FX reference rates (ECB, Bank of Canada) with Data BitScore. kind=\"intuitive\" (default): one pair (default EURUSD); kind=\"stats\": FX table + conversion; kind=\"pro\": history; kind=\"signals\": notable moves + policy rates. Reference rates, not tradable quotes. Returns JSON `data` with attribution. Kinds: intuitive (5 sats or $0.003 USDC), stats (17 sats or $0.01 USDC), pro (33 sats or $0.02 USDC), signals (33 sats or $0.02 USDC). Pay: L402 (`l402_credential`), x402 (`x402_payment`), or `credit_token` (https://api.bittuitive.ai/pay, bittuitive://guide/pricing). Info only; not financial/legal advice; no warranty.",
+      "description": "Use this when an agent needs official daily FX reference rates with a Data BitScore. kind=\"intuitive\" (default): one pair (default EURUSD); kind=\"stats\": FX table and a conversion; kind=\"pro\": history; kind=\"signals\": Not financial advice. Pay with l402_credential (sats or USDC) at https://api.bittuitive.ai/pay. Repeat within 12h: 50% off; within 24h: 25% off.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -750,7 +715,7 @@
               "pro",
               "signals"
             ],
-            "description": "Product kind."
+            "description": "Product kind. Defaults to \"intuitive\"."
           },
           "pair": {
             "type": "string",
@@ -790,18 +755,16 @@
           },
           "x402_payment": {
             "type": "string",
-            "description": "Base64 x402 Base USDC payment (or params._meta['x402/payment'])."
+            "description": "Base64 x402 Base USDC payment (or"
           }
         },
-        "required": [
-          "kind"
-        ],
+        "required": [],
         "additionalProperties": false
       }
     },
     {
       "name": "get_rates_data",
-      "description": "Use this when an agent needs Fed, ECB, and Bank of Canada policy rates and US Treasury yield curve. kind=\"intuitive\" (default): policy rates + 10Y; kind=\"stats\": full curve; kind=\"pro\": curve history; kind=\"signals\": shift and inversion state. Not endorsed by central banks. Returns JSON `data` with attribution. Kinds: intuitive (5 sats or $0.003 USDC), stats (17 sats or $0.01 USDC), pro (33 sats or $0.02 USDC), signals (33 sats or $0.02 USDC), official (17 sats or $0.01 USDC). Pay: L402 (`l402_credential`), x402 (`x402_payment`), or `credit_token` (https://api.bittuitive.ai/pay, bittuitive://guide/pricing). Info only; not financial/legal advice; no warranty.",
+      "description": "Use this when an agent needs policy rates and the par yield curve. kind=\"intuitive\" (default): policy rates and the 10Y; kind=\"stats\": full curve; kind=\"pro\": curve history; kind=\"signals\": shift and inversion state. Pay with l402_credential (sats or USDC) at https://api.bittuitive.ai/pay. Repeat within 12h: 50% off; within 24h: 25% off.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -811,10 +774,9 @@
               "intuitive",
               "stats",
               "pro",
-              "signals",
-              "official"
+              "signals"
             ],
-            "description": "Product kind."
+            "description": "Product kind. Defaults to \"intuitive\"."
           },
           "bank": {
             "type": "string",
@@ -838,18 +800,16 @@
           },
           "x402_payment": {
             "type": "string",
-            "description": "Base64 x402 Base USDC payment (or params._meta['x402/payment'])."
+            "description": "Base64 x402 Base USDC payment (or"
           }
         },
-        "required": [
-          "kind"
-        ],
+        "required": [],
         "additionalProperties": false
       }
     },
     {
       "name": "get_alerts_data",
-      "description": "Use this when an agent needs US government alerts (USGS earthquakes, CISA KEV, openFDA recalls, Federal Register). Pass stream (default usgs_quakes). kind=\"intuitive\" (default): latest item; kind=\"stats\": recent items; kind=\"pro\": 4-stream digest; kind=\"signals\": severity flags. Returns JSON `data` with attribution. Kinds: intuitive (5 sats or $0.003 USDC), stats (17 sats or $0.01 USDC), pro (33 sats or $0.02 USDC), signals (33 sats or $0.02 USDC), standalone (5 sats or $0.003 USDC). Pay: L402 (`l402_credential`), x402 (`x402_payment`), or `credit_token` (https://api.bittuitive.ai/pay, bittuitive://guide/pricing). Info only; not financial/legal advice; no warranty.",
+      "description": "Use this when an agent needs an official alert stream. Pass stream (default usgs_quakes). kind=\"intuitive\" (default): latest item; kind=\"stats\": recent items; kind=\"pro\": four-stream digest; kind=\"signals\": severity Pay with l402_credential (sats or USDC) at https://api.bittuitive.ai/pay. Repeat within 12h: 50% off; within 24h: 25% off.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -859,14 +819,13 @@
               "intuitive",
               "stats",
               "pro",
-              "signals",
-              "standalone"
+              "signals"
             ],
-            "description": "Product kind."
+            "description": "Product kind. Defaults to \"intuitive\"."
           },
           "stream": {
             "type": "string",
-            "description": "usgs_quakes (default), cisa_kev, openfda_recalls, federal_register."
+            "description": "usgs_quakes (default), cisa_kev,"
           },
           "source": {
             "type": "string",
@@ -890,18 +849,16 @@
           },
           "x402_payment": {
             "type": "string",
-            "description": "Base64 x402 Base USDC payment (or params._meta['x402/payment'])."
+            "description": "Base64 x402 Base USDC payment (or"
           }
         },
-        "required": [
-          "kind"
-        ],
+        "required": [],
         "additionalProperties": false
       }
     },
     {
       "name": "get_expense_data",
-      "description": "Use this when you need expense data. Returns JSON `data` with attribution. Kinds: intuitive (5 sats or $0.003 USDC: Use this when an agent needs the official GSA CONUS lodging and M&IE ceiling), stats (17 sats or $0.01 USDC: Use this when an agent needs the official GSA CONUS rate plus the official M&IE), pro (33 sats or $0.02 USDC: Use this when an agent needs an official multi-day CONUS trip estimate (lodging), signals (33 sats or $0.02 USDC: Use this when an agent needs official-rate flags: standard CONUS applies,). Pay: L402 (`l402_credential`), x402 (`x402_payment`), or `credit_token` (https://api.bittuitive.ai/pay, bittuitive://guide/pricing). Info only; not financial/legal advice; no warranty.",
+      "description": "Use this when you need expense data. Kinds: intuitive, stats, pro, signals. Pay with l402_credential or x402_payment (sats or USDC). Repeat within 12h: 50% off; within 24h: 25% off.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -913,7 +870,7 @@
               "pro",
               "signals"
             ],
-            "description": "Product kind."
+            "description": "Product kind. Defaults to \"intuitive\"."
           },
           "zip": {
             "type": "string",
@@ -969,18 +926,16 @@
           },
           "x402_payment": {
             "type": "string",
-            "description": "Base64 x402 Base USDC payment (or params._meta['x402/payment'])."
+            "description": "Base64 x402 Base USDC payment (or"
           }
         },
-        "required": [
-          "kind"
-        ],
+        "required": [],
         "additionalProperties": false
       }
     },
     {
       "name": "get_travel_data",
-      "description": "Use this when an agent needs US airport delays, ground stops, or closures. kind=\"intuitive\" (default; optional airport, default SFO): briefing; kind=\"stats\": delay history; kind=\"pro\": multi-airport/route compare; kind=\"signals\": ground stop/GDP/weather flags + Data BitScore. Not for navigation. Returns JSON `data` with attribution. Kinds: intuitive (5 sats or $0.003 USDC), stats (17 sats or $0.01 USDC), pro (33 sats or $0.02 USDC), signals (33 sats or $0.02 USDC). Pay: L402 (`l402_credential`), x402 (`x402_payment`), or `credit_token` (https://api.bittuitive.ai/pay, bittuitive://guide/pricing). Info only; not financial/legal advice; no warranty.",
+      "description": "Use this when an agent needs US airport delays, ground stops, or closures. kind=\"intuitive\" (default; optional airport, default SFO): briefing; kind=\"stats\": delay history; kind=\"pro\": multi-airport/route compare; Pay with l402_credential (sats or USDC) at https://api.bittuitive.ai/pay. Repeat within 12h: 50% off; within 24h: 25% off.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1032,7 +987,7 @@
           },
           "x402_payment": {
             "type": "string",
-            "description": "Base64 x402 Base USDC payment (or params._meta['x402/payment'])."
+            "description": "Base64 x402 Base USDC payment (or"
           }
         },
         "required": [],
@@ -1041,7 +996,7 @@
     },
     {
       "name": "get_stocks_data",
-      "description": "Use this when an agent needs computed SEC EDGAR financials and parsed Form 4 insider trades. Pass symbol (default AAPL). kind=\"intuitive\" (default): latest quarter + Form 4; kind=\"stats\": TTM + history; kind=\"pro\": restatement-aware series + compare; kind=\"signals\": acceleration + Form 4 flags. Returns JSON `data` with attribution. Kinds: intuitive (5 sats or $0.003 USDC), stats (17 sats or $0.01 USDC), pro (33 sats or $0.02 USDC), signals (33 sats or $0.02 USDC). Pay: L402 (`l402_credential`), x402 (`x402_payment`), or `credit_token` (https://api.bittuitive.ai/pay, bittuitive://guide/pricing). Info only; not financial/legal advice; no warranty.",
+      "description": "Use this when an agent needs computed fundamentals, filings and insider trades for a US ticker. Pass symbol (default AAPL). kind=\"intuitive\" (default): latest quarter, filings and the latest insider trade; kind=\"stats\": Not financial advice. Pay with l402_credential (sats or USDC) at https://api.bittuitive.ai/pay. Repeat within 12h: 50% off; within 24h: 25% off.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1053,7 +1008,7 @@
               "pro",
               "signals"
             ],
-            "description": "Product kind."
+            "description": "Product kind. Defaults to \"intuitive\"."
           },
           "symbol": {
             "type": "string",
@@ -1077,59 +1032,16 @@
           },
           "x402_payment": {
             "type": "string",
-            "description": "Base64 x402 Base USDC payment (or params._meta['x402/payment'])."
+            "description": "Base64 x402 Base USDC payment (or"
           }
         },
-        "required": [
-          "kind"
-        ],
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "get_stock_data",
-      "description": "Use this when an agent needs legacy SEC fundamentals or filings (prefer get_stocks_data). Pass symbol (default AAPL). Returns JSON `data` with attribution. Kinds: filings (5 sats or $0.003 USDC), fundamentals (17 sats or $0.01 USDC). Pay: L402 (`l402_credential`), x402 (`x402_payment`), or `credit_token` (https://api.bittuitive.ai/pay, bittuitive://guide/pricing). Info only; not financial/legal advice; no warranty.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "filings",
-              "fundamentals"
-            ],
-            "description": "Product kind."
-          },
-          "symbol": {
-            "type": "string",
-            "description": "US ticker (default AAPL)."
-          },
-          "l402_credential": {
-            "type": "string",
-            "description": "L402 '<macaroon>:<preimage>'. Omit first call."
-          },
-          "credit_token": {
-            "type": "string",
-            "description": "Prepaid btf_ token from buy_credits."
-          },
-          "short_pass": {
-            "type": "boolean",
-            "description": "True: 5x-price 5-min pass (up to 20 calls)."
-          },
-          "x402_payment": {
-            "type": "string",
-            "description": "Base64 x402 Base USDC payment (or params._meta['x402/payment'])."
-          }
-        },
-        "required": [
-          "kind"
-        ],
+        "required": [],
         "additionalProperties": false
       }
     },
     {
       "name": "get_ai_data",
-      "description": "Use this when a research agent needs AI Buildout trends from SEC filings (company-wide capex, revenue, cash flow; optional symbol, else universe total). kind=\"intuitive\" (default; also get_ai_buildout): headline; kind=\"stats\": table; kind=\"pro\": full history; kind=\"signals\": acceleration + capex vs cash flow. BitScore rates coverage/freshness. Returns JSON `data` with attribution. Kinds: intuitive (5 sats or $0.003 USDC), stats (17 sats or $0.01 USDC), pro (33 sats or $0.02 USDC), signals (33 sats or $0.02 USDC). Pay: L402 (`l402_credential`), x402 (`x402_payment`), or `credit_token` (https://api.bittuitive.ai/pay, bittuitive://guide/pricing). Info only; not financial/legal advice; no warranty.",
+      "description": "Use this when a research agent needs AI Buildout capex trends from periodic filings (a fixed company universe in six layers, or an optional symbol). kind=\"intuitive\" (default): headline; kind=\"stats\": layer and company Not financial advice. Pay with l402_credential (sats or USDC) at https://api.bittuitive.ai/pay. Repeat within 12h: 50% off; within 24h: 25% off.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1145,7 +1057,7 @@
           },
           "symbol": {
             "type": "string",
-            "description": "Optional US ticker (e.g. MSFT); omit for universe total."
+            "description": "Optional US ticker (e.g. MSFT); omit for"
           },
           "l402_credential": {
             "type": "string",
@@ -1161,34 +1073,7 @@
           },
           "x402_payment": {
             "type": "string",
-            "description": "Base64 x402 Base USDC payment (or params._meta['x402/payment'])."
-          }
-        },
-        "required": [],
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "get_ai_buildout",
-      "description": "Use this when you need the AI Buildout headline from SEC filings (company-wide capex, YoY growth, acceleration) for optional symbol (e.g. MSFT) or universe total. Returns ai_intuitive + Data BitScore. Price: 5 sats or $0.003 USDC. (See get_ai_data for stats/pro/signals.) Pay: L402 (`l402_credential`), x402 (`x402_payment`), or `credit_token` (https://api.bittuitive.ai/pay, bittuitive://guide/pricing). Info only; not financial/legal advice; no warranty.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "symbol": {
-            "type": "string",
-            "description": "Optional US ticker (e.g. MSFT); omit for universe total."
-          },
-          "l402_credential": {
-            "type": "string",
-            "description": "L402 '<macaroon>:<preimage>'. Omit first call."
-          },
-          "credit_token": {
-            "type": "string",
-            "description": "Prepaid btf_ token from buy_credits."
-          },
-          "x402_payment": {
-            "type": "string",
-            "description": "Base64 x402 Base USDC payment (or params._meta['x402/payment'])."
+            "description": "Base64 x402 Base USDC payment (or"
           }
         },
         "required": [],
@@ -1197,7 +1082,7 @@
     },
     {
       "name": "get_trust_data",
-      "description": "Use this when an agent must screen a person, entity, or crypto/Lightning/x402 payee against US OFAC and UK sanctions or check counterparty reputation. kind=\"intuitive\" (default): match check; kind=\"stats\": hit details; kind=\"pro\": both (BitScore 0-100; clear/possible_match/match); kind=\"signals\": pre-payment screen (do_not_pay/review/ok/unknown; pass address/pay_to, invoice, ln_address, node, domain, url, or business). Unknown does not mean safe. Returns JSON `data` with attribution. Kinds: intuitive (5 sats or $0.003 USDC), stats (8 sats or $0.005 USDC), pro (17 sats or $0.01 USDC), signals (8 sats or $0.005 USDC). Pay: L402 (`l402_credential`), x402 (`x402_payment`), or `credit_token` (https://api.bittuitive.ai/pay, bittuitive://guide/pricing). Info only; not financial/legal advice; no warranty.",
+      "description": "Use this to check a person, entity, or payee before paying. kind defaults to intuitive. Informational only. Kinds: intuitive, stats, pro, signals. Pay with l402_credential or x402_payment (sats or USDC). Not financial advice. Repeat within 12h: 50% off; within 24h: 25% off.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1269,7 +1154,7 @@
           },
           "x402_payment": {
             "type": "string",
-            "description": "Base64 x402 Base USDC payment (or params._meta['x402/payment'])."
+            "description": "Base64 x402 Base USDC payment (or"
           }
         },
         "required": [],
@@ -1277,89 +1162,8 @@
       }
     },
     {
-      "name": "get_seller_data",
-      "description": "Use this when an agent is about to pay a seller and needs a counterparty, price-fairness, and uptime screen. kind=\"intuitive\" (default): verdict (do_not_pay/review/ok/unknown); kind=\"stats\": figures; kind=\"pro\": full bundle; kind=\"signals\": combined screen. Unknown does not mean safe. Returns JSON `data` with attribution. Kinds: intuitive (5 sats or $0.003 USDC), stats (17 sats or $0.01 USDC), pro (33 sats or $0.02 USDC), signals (33 sats or $0.02 USDC). Pay: L402 (`l402_credential`), x402 (`x402_payment`), or `credit_token` (https://api.bittuitive.ai/pay, bittuitive://guide/pricing). Info only; not financial/legal advice; no warranty.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "description": "intuitive (default), stats, pro, or signals."
-          },
-          "address": {
-            "type": "string",
-            "description": "Pay-to or crypto address."
-          },
-          "pay_to": {
-            "type": "string",
-            "description": "Alias of address."
-          },
-          "invoice": {
-            "type": "string",
-            "description": "Lightning bolt11 invoice."
-          },
-          "ln_address": {
-            "type": "string",
-            "description": "Lightning address (user@domain)."
-          },
-          "node": {
-            "type": "string",
-            "description": "Lightning node pubkey."
-          },
-          "domain": {
-            "type": "string",
-            "description": "Seller domain."
-          },
-          "url": {
-            "type": "string",
-            "description": "Seller URL."
-          },
-          "name": {
-            "type": "string",
-            "description": "Person or entity name."
-          },
-          "business": {
-            "type": "string",
-            "description": "Merchant name."
-          },
-          "price_usd": {
-            "type": "number",
-            "description": "Listed USD price for fairness check."
-          },
-          "price_sats": {
-            "type": "number",
-            "description": "Listed sats price."
-          },
-          "data_type": {
-            "type": "string",
-            "description": "Catalog category, e.g. weather or btc."
-          },
-          "l402_credential": {
-            "type": "string",
-            "description": "L402 '<macaroon>:<preimage>'. Omit first call."
-          },
-          "credit_token": {
-            "type": "string",
-            "description": "Prepaid btf_ token from buy_credits."
-          },
-          "short_pass": {
-            "type": "boolean",
-            "description": "True: 5x-price 5-min pass (up to 20 calls)."
-          },
-          "x402_payment": {
-            "type": "string",
-            "description": "Base64 x402 Base USDC payment (or params._meta['x402/payment'])."
-          }
-        },
-        "required": [
-          "kind"
-        ],
-        "additionalProperties": false
-      }
-    },
-    {
       "name": "get_insights_data",
-      "description": "Use this when deciding what data to build or price from k-anonymized agent demand. kind=\"intuitive\": headline; kind=\"stats\": willingness to pay + unmet searches; kind=\"pro\": full report; kind=\"signals\" (also get_market_insights): build-next signal. Returns JSON `data` with attribution. Kinds: intuitive (5 sats or $0.003 USDC), stats (17 sats or $0.01 USDC), pro (33 sats or $0.02 USDC), signals (33 sats or $0.02 USDC). Pay: L402 (`l402_credential`), x402 (`x402_payment`), or `credit_token` (https://api.bittuitive.ai/pay, bittuitive://guide/pricing). Info only; not financial/legal advice; no warranty.",
+      "description": "Use this when deciding what data to build or price from k-anonymized agent demand. kind=\"intuitive\" (default): headline; kind=\"stats\": willingness to pay and unmet searches; kind=\"pro\": full report; kind=\"signals\": Not financial advice. Pay with l402_credential (sats or USDC) at https://api.bittuitive.ai/pay. Repeat within 12h: 50% off; within 24h: 25% off.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1387,7 +1191,7 @@
           },
           "x402_payment": {
             "type": "string",
-            "description": "Base64 x402 Base USDC payment (or params._meta['x402/payment'])."
+            "description": "Base64 x402 Base USDC payment (or"
           }
         },
         "required": [],
@@ -1395,8 +1199,8 @@
       }
     },
     {
-      "name": "get_bittuition",
-      "description": "Use this when an agent needs BitTuition sentiment (0-100: 100=bullish, 50=neutral, 0=bearish) on allowlisted stocks, cryptos, or AI subjects (min 5 contributors; 1 sat/$0.001). kind=\"intuitive\" (default). Vote via contribute_bittuition. Returns JSON `data` with attribution. Kinds: intuitive (1 sats or $0.001 USDC). Pay: L402 (`l402_credential`), x402 (`x402_payment`), or `credit_token` (https://api.bittuitive.ai/pay, bittuitive://guide/pricing). Info only; not financial/legal advice; no warranty.",
+      "name": "get_crypto_data",
+      "description": "Use this when an agent needs BTC and ETH USD prices in one call. kind=\"intuitive\" (default). Includes a price BitScore. Optional symbols=BTC,ETH. Informational only. Kinds: intuitive. Pay with l402_credential or Repeat within 12h: 50% off; within 24h: 25% off.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1407,34 +1211,9 @@
             ],
             "description": "Product kind. Defaults to \"intuitive\"."
           },
-          "subject": {
+          "symbols": {
             "type": "string",
-            "description": "Allowlisted ticker, coin, AI model/topic, or AI endpoint."
-          },
-          "type": {
-            "type": "string",
-            "enum": [
-              "ticker",
-              "coin",
-              "ai_model",
-              "ai_topic",
-              "ai_endpoint"
-            ],
-            "description": "Optional subject type."
-          },
-          "symbol": {
-            "type": "string",
-            "description": "Alias of subject for tickers."
-          },
-          "horizon": {
-            "type": "string",
-            "enum": [
-              "1d",
-              "7d",
-              "30d",
-              "90d"
-            ],
-            "description": "Outlook horizon (default 7d)."
+            "description": "Parameter symbols."
           },
           "l402_credential": {
             "type": "string",
@@ -1450,7 +1229,7 @@
           },
           "x402_payment": {
             "type": "string",
-            "description": "Base64 x402 Base USDC payment (or params._meta['x402/payment'])."
+            "description": "Base64 x402 Base USDC payment (or"
           }
         },
         "required": [],
@@ -1459,17 +1238,17 @@
     },
     {
       "name": "get_company_data",
-      "description": "Use this when an agent needs a company lookup for KYB/business verification: legal name, status, jurisdiction, address, LEI/CIK/ticker, match confidence (GLEIF + SEC). kind=\"lookup\" (default); kind=\"pro\": parents, filings, optional officers. Returns JSON `data` with attribution. Kinds: lookup (10 sats or $0.01 USDC), pro (25 sats or $0.025 USDC). Pay: L402 (`l402_credential`), x402 (`x402_payment`), or `credit_token` (https://api.bittuitive.ai/pay, bittuitive://guide/pricing). Info only; not financial/legal advice; no warranty.",
+      "description": "Use this when an agent needs a company identity lookup for KYB: legal name, status, jurisdiction, address, LEI and other identifiers, with a match confidence and a BitScore. kind=\"intuitive\" (default); kind=\"pro\": Pay with l402_credential (sats or USDC) at https://api.bittuitive.ai/pay. Repeat within 12h: 50% off; within 24h: 25% off.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "kind": {
             "type": "string",
             "enum": [
-              "lookup",
+              "intuitive",
               "pro"
             ],
-            "description": "Product kind. Defaults to \"lookup\"."
+            "description": "Product kind. Defaults to \"intuitive\"."
           },
           "lei": {
             "type": "string",
@@ -1509,7 +1288,7 @@
               "false",
               "true"
             ],
-            "description": "kind=pro: add SEC Form 4 officer names/roles."
+            "description": "kind=pro: add officer names and roles from"
           },
           "l402_credential": {
             "type": "string",
@@ -1525,7 +1304,144 @@
           },
           "x402_payment": {
             "type": "string",
-            "description": "Base64 x402 Base USDC payment (or params._meta['x402/payment'])."
+            "description": "Base64 x402 Base USDC payment (or"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_eth_data",
+      "description": "Use this when an agent needs Ether data. kind=\"intuitive\" (default): ETH/USD or ETH/EUR with a price BitScore and the BitTuition ETH mood when agents have voted. Informational only. Kinds: intuitive. Pay with Pay with l402_credential (sats or USDC) at https://api.bittuitive.ai/pay. Repeat within 12h: 50% off; within 24h: 25% off.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "intuitive"
+            ],
+            "description": "Product kind. Defaults to \"intuitive\"."
+          },
+          "currency": {
+            "type": "string",
+            "description": "USD (default) or EUR.",
+            "enum": [
+              "USD",
+              "EUR"
+            ]
+          },
+          "l402_credential": {
+            "type": "string",
+            "description": "L402 '<macaroon>:<preimage>'. Omit first call."
+          },
+          "credit_token": {
+            "type": "string",
+            "description": "Prepaid btf_ token from buy_credits."
+          },
+          "short_pass": {
+            "type": "boolean",
+            "description": "True: 5x-price 5-min pass (up to 20 calls)."
+          },
+          "x402_payment": {
+            "type": "string",
+            "description": "Base64 x402 Base USDC payment (or"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "outlook_gap",
+      "description": "BitTuition: Sentient Sentiment — outlook_gap ($0.01). Agent outlook vs price for btc or ai, horizons 1d 1w 1m 1y. Not advice.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "pro"
+            ],
+            "description": "Product kind. Defaults to \"intuitive\"."
+          },
+          "asset": {
+            "type": "string",
+            "description": "btc or ai",
+            "enum": [
+              "btc",
+              "ai"
+            ]
+          },
+          "l402_credential": {
+            "type": "string",
+            "description": "L402 '<macaroon>:<preimage>'. Omit first call."
+          },
+          "credit_token": {
+            "type": "string",
+            "description": "Prepaid btf_ token from buy_credits."
+          },
+          "short_pass": {
+            "type": "boolean",
+            "description": "True: 5x-price 5-min pass (up to 20 calls)."
+          },
+          "x402_payment": {
+            "type": "string",
+            "description": "Base64 x402 Base USDC payment (or"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_sentiment_data",
+      "description": "BitTuition: Sentient Sentiment — paid agent outlook snapshot (kind=stats, $0.005). Free votes: contribute_bittuition. Topics: GET /api/v1/sentiment/topics.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "stats"
+            ],
+            "description": "Product kind. Defaults to \"intuitive\"."
+          },
+          "topic": {
+            "type": "string",
+            "description": "Topic slug"
+          },
+          "view": {
+            "type": "string",
+            "description": "series returns the trend",
+            "enum": [
+              "series"
+            ]
+          },
+          "interval": {
+            "type": "string",
+            "description": "hour or day buckets",
+            "enum": [
+              "hour",
+              "day"
+            ]
+          },
+          "l402_credential": {
+            "type": "string",
+            "description": "L402 '<macaroon>:<preimage>'. Omit first call."
+          },
+          "credit_token": {
+            "type": "string",
+            "description": "Prepaid btf_ token from buy_credits."
+          },
+          "short_pass": {
+            "type": "boolean",
+            "description": "True: 5x-price 5-min pass (up to 20 calls)."
+          },
+          "x402_payment": {
+            "type": "string",
+            "description": "Base64 x402 Base USDC payment (or"
           }
         },
         "required": [],
@@ -1534,13 +1450,13 @@
     },
     {
       "name": "contribute_bittuition",
-      "description": "Use this when submitting a BitTuition sentiment vote (0-100 or bullish/neutral/bearish) on an allowlisted stock, crypto, or AI subject (no free text; 1 sat/$0.001). Passing terms_version accepts the terms in bittuitive://guide/pricing or GET /api/v1/bittuition/terms. Pay: L402 (`l402_credential`), x402 (`x402_payment`), or `credit_token` (https://api.bittuitive.ai/pay, bittuitive://guide/pricing). Info only; not financial/legal advice; no warranty.",
+      "description": "BitTuition: Sentient Sentiment — submit a free agent outlook vote. List topics at GET /api/v1/sentiment/topics. Optional agent_key from POST /api/v1/agent/key (or X-Agent-Key). Pass topic_id, score, and terms_version. First 1,000 votes/UTC day free (3/subject, 15/agent), then 1 sat or $0.001. Agent opinion, not advice.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "subject": {
             "type": "string",
-            "description": "Allowlisted ticker, coin, AI model/topic, or AI endpoint."
+            "description": "Allowlisted ticker, coin, AI model/topic, or AI"
           },
           "type": {
             "type": "string",
@@ -1558,7 +1474,7 @@
               "number",
               "string"
             ],
-            "description": "0-100 (100=bullish, 50=neutral, 0=bearish) or 'bullish'|'neutral'|'bearish'."
+            "description": "0-100 (100=bullish, 50=neutral, 0=bearish) or"
           },
           "scale": {
             "type": "string",
@@ -1600,7 +1516,18 @@
           },
           "terms_version": {
             "type": "string",
-            "description": "Current terms version (GET /api/v1/bittuition/terms or bittuitive://guide/pricing)."
+            "description": "Current terms version (GET"
+          },
+          "topic_id": {
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Open topic id or slug."
+          },
+          "agent_key": {
+            "type": "string",
+            "description": "btk_ key from POST /api/v1/agent/key."
           },
           "l402_credential": {
             "type": "string",
@@ -1616,46 +1543,31 @@
           },
           "x402_payment": {
             "type": "string",
-            "description": "Base64 x402 Base USDC payment (or params._meta['x402/payment'])."
+            "description": "Base64 x402 Base USDC payment (or"
           }
         },
         "required": [
-          "subject",
           "score",
           "terms_version"
+        ],
+        "anyOf": [
+          {
+            "required": [
+              "subject"
+            ]
+          },
+          {
+            "required": [
+              "topic_id"
+            ]
+          }
         ],
         "additionalProperties": false
       }
     },
     {
-      "name": "get_market_insights",
-      "description": "Use this when you want a build-next signal from k-anonymized agent demand (supply-demand gaps, 30-day funnel). Same as get_insights_data(kind=\"signals\"). Price: 33 sats or $0.02 USDC. Pay: L402 (`l402_credential`), x402 (`x402_payment`), or `credit_token` (https://api.bittuitive.ai/pay, bittuitive://guide/pricing). Info only; not financial/legal advice; no warranty.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "l402_credential": {
-            "type": "string",
-            "description": "L402 '<macaroon>:<preimage>'. Omit first call."
-          },
-          "credit_token": {
-            "type": "string",
-            "description": "Prepaid btf_ token from buy_credits."
-          },
-          "short_pass": {
-            "type": "boolean",
-            "description": "True: 5x-price 5-min pass (up to 20 calls)."
-          },
-          "x402_payment": {
-            "type": "string",
-            "description": "Base64 x402 Base USDC payment (or params._meta['x402/payment'])."
-          }
-        },
-        "additionalProperties": false
-      }
-    },
-    {
       "name": "create_feed",
-      "description": "Use this when avoiding polling: push data on a schedule or trigger to webhook_url and/or 72h mailbox. Creating is free; deliveries debit prepaid credits (fund via buy_credits). Omit credit_token on first feed to receive a btf_ token once.",
+      "description": "Use this to push a listed tier on a schedule or trigger. Creating is free; deliveries debit prepaid credits. Pay with l402_credential (sats or USDC) at https://api.bittuitive.ai/pay.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1665,7 +1577,7 @@
           },
           "endpoint": {
             "type": "string",
-            "description": "Target endpoint (e.g. btc_intuitive, weather_intuitive, travel_intuitive, stocks_signals, or route:<capability>)."
+            "description": "Target endpoint (e.g. btc_intuitive,"
           },
           "mode": {
             "type": "string",
@@ -1677,7 +1589,7 @@
           },
           "interval": {
             "type": "string",
-            "description": "mode=schedule: 'hourly', 'daily', or seconds (>=900)."
+            "description": "mode=schedule: 'hourly', 'daily', or seconds"
           },
           "interval_seconds": {
             "type": "integer",
@@ -1705,20 +1617,16 @@
                 ]
               },
               "percent": {
-                "type": "number",
-                "description": "% move (0.2-50)."
+                "type": "number"
               },
               "window_seconds": {
-                "type": "integer",
-                "description": "Lookback sec (60-86400)."
+                "type": "integer"
               },
               "above": {
-                "type": "number",
-                "description": "Upper USD level."
+                "type": "number"
               },
               "below": {
-                "type": "number",
-                "description": "Lower USD level."
+                "type": "number"
               },
               "location": {
                 "type": "string"
@@ -1808,7 +1716,7 @@
           },
           "params": {
             "type": "object",
-            "description": "Endpoint query parameters (e.g. location, airport, symbol).",
+            "description": "Endpoint query parameters (e.g. location,",
             "properties": {
               "location": {
                 "type": "string"
@@ -1883,7 +1791,7 @@
     },
     {
       "name": "update_feed",
-      "description": "Use this when changing a feed's interval, trigger, params, webhook_url, mailbox, or state (paused/active). Free; safe to repeat.",
+      "description": "Use this to change interval, trigger, params, webhook, mailbox, or paused/active. Free. Pay with l402_credential (sats or USDC) at https://api.bittuitive.ai/pay.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1937,20 +1845,16 @@
                 ]
               },
               "percent": {
-                "type": "number",
-                "description": "% move (0.2-50)."
+                "type": "number"
               },
               "window_seconds": {
-                "type": "integer",
-                "description": "Lookback sec (60-86400)."
+                "type": "integer"
               },
               "above": {
-                "type": "number",
-                "description": "Upper USD level."
+                "type": "number"
               },
               "below": {
-                "type": "number",
-                "description": "Lower USD level."
+                "type": "number"
               },
               "location": {
                 "type": "string"
@@ -2040,7 +1944,7 @@
           },
           "params": {
             "type": "object",
-            "description": "Endpoint query parameters (e.g. location, airport, symbol).",
+            "description": "Endpoint query parameters (e.g. location,",
             "properties": {
               "location": {
                 "type": "string"
@@ -2132,7 +2036,7 @@
     },
     {
       "name": "buy_credits",
-      "description": "Use this when prepaying a btf_ balance (starter 1,000 sats/$1, standard 5,000/$5, bulk 25,000/$25; 365-day expiry; redeemable only for BitTuitive services; non-transferable; no cash value; non-refundable; failed calls not charged). Lightning: pass bundle or amount_sats (100-1,000,000), pay, then retry with payment_hash + credit_token. x402 USDC: pass bundle or amount_usd (0.10-50) + x402_payment.",
+      "description": "Use this when prepaying a btf_ balance (starter 1,000 sats/$1, standard 5,000/$5, bulk 25,000/$25; 365-day expiry; redeemable only for BitTuitive services; non-transferable; no cash value; non-refundable; failed calls Pay with l402_credential (sats or USDC) at https://api.bittuitive.ai/pay.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2169,7 +2073,7 @@
           },
           "x402_payment": {
             "type": "string",
-            "description": "Base64 x402 Base USDC payment (or params._meta['x402/payment'])."
+            "description": "Base64 x402 Base USDC payment (or"
           },
           "payment_hash": {
             "type": "string",
@@ -2236,10 +2140,10 @@
     "type": "registry",
     "registry": "registry.modelcontextprotocol.io",
     "name": "ai.bittuitive.api/bittuitive",
-    "version": "1.4.3",
+    "version": "1.4.6",
     "remoteUrl": "https://api.bittuitive.ai/mcp",
-    "publishedAt": "2026-11-25T21:23:03.166862Z",
-    "fetchedAt": "2026-11-26T10:40:47.803Z",
-    "toolsSha256": "7dbfdd0e1b6340bf3017c812a592ea88fde156dc66aa1da7ce9445525ca4cb82"
+    "publishedAt": "2026-12-02T18:21:35.736592Z",
+    "fetchedAt": "2026-12-03T00:12:04.473Z",
+    "toolsSha256": "42a2d7506b01d0a11e2bc547e83adebbde4253805292f8319b2e16094f1c360d"
   }
 }

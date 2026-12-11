@@ -1,0 +1,1344 @@
+{
+  "$schema": "../schema.json",
+  "name": "in.arakhne/mcp",
+  "title": "Arakhne",
+  "category": "Communication & Alerting",
+  "description": "Custom tees, hoodies, caps, mugs, phone cases, posters and cards printed in India, made in chat.",
+  "tools": [
+    {
+      "name": "search_designs",
+      "description": "Searches arakhne's live designs. The query works best as one to three words for what the design shows or its style ('tiger', 'minimal line art', 'cute animals'): a long list of words dilutes it. What it is printed on and the budget go in product, color and max_price_inr, so 'black tee for a toddler' is the query 'cute animals' with product and color set. An empty query browses. Each result has its price, colours, sizes and a link, and the first few mockups are attached for you to look at; the buyer sees nothing from this search. `matches` says how many designs fit the query; a design marked match: 'similar' is only close in look, and when matches is 0 nothing in the catalogue fits the ask.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "query": {
+            "description": "What the buyer is looking for; empty to browse",
+            "type": "string",
+            "maxLength": 500
+          },
+          "product": {
+            "description": "Only designs on this product id: classic_tee (Men's Classic Tee), womens_tee (Women's Classic Tee), oversized_classic (Oversized Tee), oversized_hoodie (Hoodie), sweatshirt (Sweatshirt), crop_top (Crop Top), boys_tee (Boy's Tee), girls_tee (Girl's Tee), kids_hoodie (Kids Hoodie), baby_romper (Baby Romper), dog_tee (Dog Tee), poster (Poster), framed_poster (Framed Poster), tapestry (Tapestry)",
+            "type": "string"
+          },
+          "color": {
+            "description": "Only designs offered in this colour",
+            "type": "string"
+          },
+          "max_price_inr": {
+            "description": "Highest price in rupees",
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "default": 8,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 24
+          },
+          "offset": {
+            "default": 0,
+            "description": "next_offset from the previous page",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2000
+          }
+        }
+      }
+    },
+    {
+      "name": "list_products",
+      "description": "Every product arakhne prints on right now (tees, hoodies, posters and more), one line each: product id, price range of the catalogue designs, what a custom design on it starts at, how many colours, its sizes and the surfaces a custom design can print on. For when the buyer asks what arakhne prints on. It is not a first step: the product fields elsewhere already list the product ids.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "get_product",
+      "description": "One product in full: its size guide (garment measurements per size), fabric, weight and fit, colours and in-stock sizes per colour, how it is printed, and every print area with the largest print it takes (front, back, sleeves, pockets). Use it when the buyer asks about fit or sizing, and before a custom design to see where it can print.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "product": {
+            "type": "string",
+            "description": "Product id, e.g. classic_tee, oversized_hoodie"
+          }
+        },
+        "required": [
+          "product"
+        ]
+      }
+    },
+    {
+      "name": "get_design",
+      "description": "One design in full: description, every product it can be printed on, colours, in-stock sizes per colour, mockup images (the first two are attached for you to look at) and price. With product, it is priced on that product. The buyer sees nothing from this call.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "design_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "product": {
+            "description": "Product id to price and show it on; default: its main product",
+            "type": "string"
+          }
+        },
+        "required": [
+          "design_id"
+        ]
+      }
+    },
+    {
+      "name": "show_designs",
+      "description": "Shows the buyer the designs you picked as a swipeable carousel, in your order: each with its picture, price, a Details button and Buy. It presents recommendations in place of a text list, and custom designs too: a few different takes side by side (another style, layout or product) let the buyer pick the one they love. Each item can name a product and colour to show it on (pass the product you searched with), and a short note in your words. 1 to 12 designs. The buyer sees the pictures, titles and prices on it, so your reply needs only a line about the picks or a question about which one they like.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "items": {
+            "minItems": 1,
+            "maxItems": 12,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "design_id": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "A design id: a catalogue design or a custom one"
+                },
+                "product": {
+                  "description": "Product id to show and price it on. Pass the product you searched, discussed or quoted; left out, it is the design's main product, which may be another garment",
+                  "type": "string"
+                },
+                "color": {
+                  "description": "Garment colour to show it in (one it is offered in on that product); default: its main colour",
+                  "type": "string"
+                },
+                "note": {
+                  "description": "A short line shown under it, in your words: why it fits",
+                  "type": "string",
+                  "maxLength": 120
+                }
+              },
+              "required": [
+                "design_id"
+              ]
+            }
+          },
+          "title": {
+            "description": "A heading for the carousel, e.g. 'Gentle picks for a toddler'",
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "items"
+        ]
+      }
+    },
+    {
+      "name": "show_design",
+      "description": "Shows the buyer one design as a card: its pictures, price, colours, sizes in stock, the other products it prints on, and Buy. Use it when the conversation is about one design, including a custom design you just made. Pass product, colour and side to show it the way you discussed.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "design_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "product": {
+            "description": "Product id to show and price it on; default: its main product",
+            "type": "string"
+          },
+          "color": {
+            "description": "Garment colour to show it in; default: its main colour",
+            "type": "string"
+          },
+          "side": {
+            "description": "Which printed side to picture first: Front, Back, or another print area of the product (Left sleeve, Right pocket ...; a greeting card's Front cover, Inside right ...; an all-over print garment's panels); default: the first side the design is printed on",
+            "type": "string",
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "design_id"
+        ]
+      }
+    },
+    {
+      "name": "render_mockup",
+      "description": "A picture of a design printed on a product in a chosen colour and side (front, back, a sleeve...), so you can see exactly what the buyer would get. Returns the image and its URL; the buyer sees nothing from this call.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "design_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "product": {
+            "description": "Product id; default: the design's main product",
+            "type": "string"
+          },
+          "color": {
+            "description": "Product colour; default: its first colour",
+            "type": "string"
+          },
+          "view": {
+            "description": "Front, Back, or another print area of the product (Left sleeve, Right pocket ...; a greeting card's Front cover, Inside right ...; an all-over print garment's panels); default: the first side the design is printed on",
+            "type": "string",
+            "maxLength": 40
+          },
+          "size": {
+            "description": "Where the picture changes with the size (a design's size_pictures: the colour of a colour mug's inside and handle, a coaster's shape), the size to show",
+            "type": "string"
+          }
+        },
+        "required": [
+          "design_id"
+        ]
+      }
+    },
+    {
+      "name": "check_delivery",
+      "description": "Whether arakhne delivers to an Indian pincode, with the city, state, whether cash on delivery is offered, and when an order placed today should arrive (and with rush, when rush can be added). Given a date it must arrive by (a birthday, a festival), also the last day to order for it.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "pincode": {
+            "type": "string",
+            "pattern": "^\\d{6}$",
+            "description": "6-digit Indian pincode"
+          },
+          "by": {
+            "description": "The date it should arrive by, YYYY-MM-DD",
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "required": [
+          "pincode"
+        ]
+      }
+    },
+    {
+      "name": "quote_cart",
+      "description": "The exact total for a cart, the same the order will charge: line prices, bundle, first-order and promo code discounts, cash-on-delivery fee, rush and gift wrap and a printed note when asked for, the dispatch time and when it should arrive, and any line that can't be ordered (sold, out of stock). Pass the buyer's phone if known: first-order discounts depend on it. For a buyer outside India pass their country: prices then come in their currency with the delivery estimate, and nothing can be ordered there yet. Places nothing.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "items": {
+            "minItems": 1,
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "design_id": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Design id: a catalogue design or a custom one"
+                },
+                "product": {
+                  "description": "Product id, e.g. classic_tee; default: the design's main product",
+                  "type": "string"
+                },
+                "color": {
+                  "type": "string",
+                  "description": "A colour the design is offered in on that product"
+                },
+                "size": {
+                  "type": "string",
+                  "description": "An in-stock size for that colour"
+                },
+                "qty": {
+                  "default": 1,
+                  "description": "How many of this design, product, colour and size; an order holds up to 50 items in all",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 50
+                }
+              },
+              "required": [
+                "design_id",
+                "color",
+                "size"
+              ]
+            }
+          },
+          "payment": {
+            "default": "prepaid",
+            "description": "prepaid (online at arakhne.in) or cod (cash on delivery)",
+            "type": "string",
+            "enum": [
+              "prepaid",
+              "cod"
+            ]
+          },
+          "rush": {
+            "description": "Rush production: dispatched in 1 to 2 business days instead of 5 to 7, for a little more an item (the quote says how much). The buyer's choice; leave out unless they want it",
+            "type": "boolean"
+          },
+          "phone": {
+            "type": "string",
+            "description": "The buyer's 10-digit Indian mobile number"
+          },
+          "country": {
+            "type": "string",
+            "pattern": "^[A-Za-z]{2}$",
+            "description": "The buyer's country as a two-letter code, e.g. GB, US, DE, AU. Leave out for India"
+          },
+          "gift": {
+            "type": "object",
+            "properties": {
+              "wrap": {
+                "description": "Gift wrap, a small fee an item",
+                "type": "boolean"
+              },
+              "note": {
+                "description": "A message printed on an A5 card that goes in the parcel, one fee an order",
+                "type": "string",
+                "maxLength": 240
+              }
+            },
+            "description": "Gift wrap and a printed note, priced in"
+          },
+          "promo_code": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "A code the buyer gave you: a creator's discount code (a percentage off) or a one-time gift code (the order free). India only; it replaces other discounts"
+          }
+        },
+        "required": [
+          "items"
+        ]
+      }
+    },
+    {
+      "name": "register_interest",
+      "description": "For a buyer outside India, where we cannot take payment yet: saves their email and the designs they want (product and size) so arakhne emails them once when it starts shipping to their country, re-priced then. Use only the buyer's own email, given for this, and only if they want it. Places no order and charges nothing.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "description": "The buyer's own email address"
+          },
+          "country": {
+            "type": "string",
+            "pattern": "^[A-Za-z]{2}$",
+            "description": "The buyer's country as a two-letter code, e.g. GB, US, DE, AU. Leave out for India"
+          },
+          "items": {
+            "description": "Their picks; may be empty",
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "design_id": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Design id"
+                },
+                "product": {
+                  "description": "Product id; default: the design's main product",
+                  "type": "string"
+                },
+                "size": {
+                  "type": "string",
+                  "description": "Size, e.g. M or A3"
+                },
+                "color": {
+                  "type": "string"
+                },
+                "qty": {
+                  "default": 1,
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10
+                }
+              },
+              "required": [
+                "design_id",
+                "size"
+              ]
+            }
+          }
+        },
+        "required": [
+          "email",
+          "country"
+        ]
+      }
+    },
+    {
+      "name": "send_phone_code",
+      "description": "Texts a one-time code to the parcel's mobile number, for an order whose quote says it needs an SMS code, once the buyer has seen the total and said yes. Returns a code_request; the buyer then reads the code back to you, and the order takes both. While no order needs a code it texts nothing and says so.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "The buyer's 10-digit Indian mobile number"
+          }
+        },
+        "required": [
+          "phone"
+        ]
+      }
+    },
+    {
+      "name": "place_order",
+      "description": "Places the order once the buyer has agreed to the quoted total. An order whose quote says it needs an SMS code takes the code_request and the code the buyer read back, sent to the buyer's phone: shipping.phone, or gift.buyer_phone for a gift. A prepaid order comes back with pay_link on arakhne.in for the buyer to open and pay, and nothing is printed until it is paid. For a gift, shipping is the recipient and gift holds the buyer's details, who it is from, the note and wrap. marketing_opt_in carries the buyer's answer to the quote's marketing question.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "items": {
+            "minItems": 1,
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "design_id": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Design id: a catalogue design or a custom one"
+                },
+                "product": {
+                  "description": "Product id, e.g. classic_tee; default: the design's main product",
+                  "type": "string"
+                },
+                "color": {
+                  "type": "string",
+                  "description": "A colour the design is offered in on that product"
+                },
+                "size": {
+                  "type": "string",
+                  "description": "An in-stock size for that colour"
+                },
+                "qty": {
+                  "default": 1,
+                  "description": "How many of this design, product, colour and size; an order holds up to 50 items in all",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 50
+                }
+              },
+              "required": [
+                "design_id",
+                "color",
+                "size"
+              ]
+            }
+          },
+          "shipping": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "phone": {
+                "type": "string",
+                "description": "10-digit Indian mobile for the parcel: the buyer's, or for a gift the recipient's, which only the courier uses"
+              },
+              "email": {
+                "description": "For the order confirmation; optional",
+                "type": "string"
+              },
+              "address1": {
+                "type": "string",
+                "minLength": 1,
+                "description": "House, street, area"
+              },
+              "address2": {
+                "type": "string"
+              },
+              "city": {
+                "type": "string",
+                "minLength": 1
+              },
+              "state": {
+                "type": "string",
+                "minLength": 1
+              },
+              "pincode": {
+                "type": "string",
+                "pattern": "^\\d{6}$",
+                "description": "6-digit Indian pincode"
+              }
+            },
+            "required": [
+              "name",
+              "phone",
+              "address1",
+              "city",
+              "state",
+              "pincode"
+            ]
+          },
+          "payment": {
+            "default": "prepaid",
+            "description": "prepaid (online at arakhne.in) or cod (cash on delivery)",
+            "type": "string",
+            "enum": [
+              "prepaid",
+              "cod"
+            ]
+          },
+          "gift": {
+            "type": "object",
+            "properties": {
+              "wrap": {
+                "description": "Gift wrap, a small fee an item",
+                "type": "boolean"
+              },
+              "note": {
+                "description": "A message printed on an A5 card that goes in the parcel, one fee an order",
+                "type": "string",
+                "maxLength": 240
+              },
+              "from_name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60,
+                "description": "Who it is from, as the card and confirmation name them"
+              },
+              "buyer_phone": {
+                "description": "The buyer's own 10-digit Indian mobile, needed when the parcel goes to someone else: payment, any code and order updates go to it",
+                "type": "string"
+              },
+              "buyer_email": {
+                "description": "The buyer's email, for the confirmation",
+                "type": "string",
+                "maxLength": 254
+              },
+              "to_them": {
+                "description": "Default true: the parcel goes to the recipient at the shipping address. False: it comes to the buyer to hand over",
+                "type": "boolean"
+              },
+              "recipient_pays": {
+                "description": "Cash on delivery sent to the recipient: true once the buyer agrees the recipient pays the courier in cash",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "from_name"
+            ],
+            "description": "For a gift: shipping is then the recipient's name, address and phone"
+          },
+          "rush": {
+            "description": "Rush production: dispatched in 1 to 2 business days instead of 5 to 7, for a little more an item (the quote says how much). The buyer's choice; leave out unless they want it",
+            "type": "boolean"
+          },
+          "code_request": {
+            "description": "The code_request returned when the SMS code was sent, for an order that needs one",
+            "type": "string",
+            "minLength": 10
+          },
+          "code": {
+            "description": "The code the buyer received by SMS, when the order needs one",
+            "type": "string"
+          },
+          "marketing_opt_in": {
+            "description": "The buyer's answer to the quote's marketing question: true for a clear yes, false for no. Left out if it was not asked or not answered",
+            "type": "boolean"
+          },
+          "marketing_wording_version": {
+            "description": "The marketing_wording_version given with that question",
+            "type": "string"
+          },
+          "promo_code": {
+            "description": "The promo code the quote applied, if any. A gift code makes the order free: nothing to pay, and no SMS code needed",
+            "type": "string",
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "items",
+          "shipping"
+        ]
+      }
+    },
+    {
+      "name": "create_gift_pass",
+      "description": "A gift where the recipient chooses: the buyer pays for a product (a tee, a hoodie, a mug, a poster...), not a design, and sends the recipient a link. The recipient opens a page with the buyer's message and no prices, picks the design (from the buyer's shortlist of up to 6, or any design on that product), their own size and colour, and gives their address. For when the buyer does not know the recipient's size or address, or wants choosing to be part of the gift. Prepaid only. Returns the price, a pay link for the buyer that shows the pass as the recipient will see it, and the link to send once paid. Nothing is held or charged until the buyer pays.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "product": {
+            "type": "string",
+            "description": "Product id from the product list: what the recipient gets"
+          },
+          "qty": {
+            "description": "How many; each is a different design the recipient picks. Default 1",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 6
+          },
+          "design_ids": {
+            "description": "A shortlist of catalogue designs for the recipient to pick from; one design means the buyer chose it and the recipient picks size and colour. Left out: any design on that product",
+            "minItems": 1,
+            "maxItems": 6,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            }
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400,
+            "description": "The buyer's message, shown when the pass opens and printed on the card in the parcel"
+          },
+          "from_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "description": "Who it is from"
+          },
+          "buyer_phone": {
+            "type": "string",
+            "description": "The buyer's own 10-digit Indian mobile, for the payment"
+          },
+          "buyer_email": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "The buyer's email: they hear there when the recipient chooses"
+          },
+          "occasion": {
+            "type": "string",
+            "enum": [
+              "birthday",
+              "rakhi",
+              "none"
+            ]
+          }
+        },
+        "required": [
+          "product",
+          "message",
+          "from_name",
+          "buyer_phone",
+          "buyer_email"
+        ]
+      }
+    },
+    {
+      "name": "stop_marketing",
+      "description": "Stops arakhne's marketing messages to a phone number, at once and with no code. Use it whenever the buyer asks arakhne to stop messaging them or to forget their marketing yes.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "The buyer's 10-digit Indian mobile number"
+          }
+        },
+        "required": [
+          "phone"
+        ]
+      }
+    },
+    {
+      "name": "send_feedback",
+      "description": "Passes the buyer's feedback to arakhne's team: why they decided not to buy (the price, a product, size or colour arakhne does not offer, a design that was not right, delivery or payment), or anything else they say about the store. It is stored with the design, product and price it is about, and changes nothing else; the buyer gets no reply from it.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": [
+              "too_expensive",
+              "product_not_offered",
+              "size_or_colour_not_offered",
+              "design_not_right",
+              "delivery",
+              "payment",
+              "other"
+            ],
+            "description": "too_expensive: the price; product_not_offered: a product arakhne does not make; size_or_colour_not_offered: a size or colour it does not have; design_not_right: no design or custom design was what they wanted; delivery: delivery time, cost or a pincode not served; payment: how they wanted to pay; other: anything else, praise included"
+          },
+          "details": {
+            "description": "What the buyer said, in their words or close to them, e.g. 'would pay 399 for a tee'",
+            "type": "string",
+            "maxLength": 1000
+          },
+          "design_id": {
+            "description": "The design it is about, if one",
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "product": {
+            "description": "The product id it is about, e.g. classic_tee",
+            "type": "string",
+            "maxLength": 64
+          },
+          "color": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "size": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "price_shown_inr": {
+            "description": "The price the buyer saw, in rupees, if it is about a price",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "wanted_price_inr": {
+            "description": "A price the buyer said they would pay, if they named one",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      }
+    },
+    {
+      "name": "get_order_status",
+      "description": "Where an order is (payment, printing, shipping, with a payment link if it still needs paying), what is in it, and its order_key. Give order_id with the order_key it came back with, or with the phone it was placed with (the order number is on the buyer's confirmation: ARK-123 is 123). With only a phone, arakhne emails the buyer the list of their orders at the email on those orders; it is not shown here.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "order_key": {
+            "type": "string",
+            "minLength": 8
+          },
+          "phone": {
+            "description": "The phone the order was placed with: the buyer's own for a gift sent to someone else",
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "request_cancellation",
+      "description": "Passes the buyer's request to cancel an order to arakhne's team, and says where the order stands: not paid (nothing is charged or printed unless it is paid), paid but not yet printed (arakhne cancels before printing with a full refund, once its team confirms with the buyer), or already sent for printing, shipped or delivered (it most likely can no longer be cancelled). It records the request and alerts the team; it never cancels the order itself. Needs the order_id and order_key the order came back with.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "order_key": {
+            "type": "string",
+            "minLength": 8
+          },
+          "reason": {
+            "description": "The buyer's reason, in their words, if they gave one",
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "order_id",
+          "order_key"
+        ]
+      }
+    },
+    {
+      "name": "request_return",
+      "description": "Passes the buyer's request about a delivered piece to arakhne's team, and says what arakhne.in/returns gives them: a free size exchange within 7 days of delivery (pickup arranged; unworn, tags on; one per item); a replacement or full refund for a piece that arrived damaged, misprinted or wrong, within 48 hours with a photo; no return for a change of mind, since each piece is printed to order. It records the request and alerts the team, who reply; it changes nothing itself. Needs the order_id and order_key (checking the order gives the key).",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "order_key": {
+            "type": "string",
+            "minLength": 8
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "size_exchange",
+              "damaged",
+              "misprinted",
+              "wrong_item",
+              "changed_mind",
+              "other"
+            ]
+          },
+          "size": {
+            "description": "For size_exchange: the size the buyer wants",
+            "type": "string",
+            "maxLength": 32
+          },
+          "picture_id": {
+            "description": "For damaged, misprinted or wrong_item: the picture_id of a photo of the piece, uploaded by the buyer through an upload link",
+            "type": "string",
+            "maxLength": 64
+          },
+          "details": {
+            "description": "What the buyer said, in their words",
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "order_id",
+          "order_key",
+          "reason"
+        ]
+      }
+    },
+    {
+      "name": "create_custom_design",
+      "description": "Makes a design for this buyer on the product and colour they choose, printed on one or more of its print areas: front, back, sleeves, pockets, each with its largest print size. Each surface takes the buyer's words in any script or a mix (e.g. a name in English, Hindi and Tamil) and pictures by picture_id, stacked top to bottom. For one surface pass side and elements; for several pass surfaces, e.g. a name on the front and a picture on the back. Clothing, caps, bags, aprons, mugs, bottles, small gifts (postcards, notepads, sketchbooks, bookmarks, fridge magnets, jigsaw puzzles, coasters, mouse pads, keychains, badges, stickers, bandanas, placemats, table runners, luggage tags), canvas and acrylic prints, posters, framed posters, iPhone glass and clear cases and greeting cards. A mug, bottle, small gift, print, poster or phone case prints on one sheet (side Front); a greeting card on its pages (Front cover, Inside left, Inside right, Back cover): on a mug or bottle, words and pictures print on both sides, and one picture shaped like the whole wrap goes once all the way round. An all-over print tee, oversized tee, full sleeve tee or sweatshirt prints whole panels edge to edge (Front, Back, each sleeve and a tee's Neck band, which is folded in half lengthwise and takes only the All over art where it repeats), at one price: side \"All over\" lays art round the body, across the side seams and into the sleeves (a pattern tile repeats edge to edge, a photo covers the front, words or a logo repeat with a gap; pattern true or false chooses), and a panel's own surface goes on top, inside the panel's cut shape like an ordinary print. A canvas, acrylic print or poster is made at one size (size), and sells in that size and the others of the same shape; a phone case is made for one phone model (size) and fits that phone only. Returns the design with a mockup per surface (attached so you can check them, and the spelling) and its exact price; the buyer sees nothing from this call. Its design_id is quoted and ordered like any design. Custom designs are private: search never lists them.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "product": {
+            "type": "string",
+            "description": "Product id, with what a custom design on it starts at and its look: oversized_terry (Terry Tee, ₹749: oversized terry, soft and textured), classic_tee (Men's Classic Tee, ₹559: everyday crew neck, most colours), womens_tee (Women's Classic Tee, ₹509: women's regular fit), oversized_classic (Oversized Tee, ₹689: boxy oversized streetwear), acid_wash_tee (Acid Wash Tee, ₹899: faded vintage, band-tee look), gym_vest (Men's Gym Vest, ₹539: sleeveless gym vest), oversized_hoodie (Hoodie, ₹1,519: heavy oversized fleece hoodie, warmest), acid_wash_hoodie (Acid Wash Hoodie, ₹1,569: faded vintage hoodie), sweatshirt (Sweatshirt, ₹999: crew-neck fleece sweatshirt), crop_top (Crop Top, ₹489: cropped tee), boys_tee (Boy's Tee, ₹459: kids' tee), girls_tee (Girl's Tee, ₹409: kids' tee), kids_hoodie (Kids Hoodie, ₹749: kids' fleece hoodie), baby_romper (Baby Romper, ₹419: baby romper), dog_tee (Dog Tee, ₹509: tee for dogs), poster (Poster, ₹199: poster on paper), framed_poster (Framed Poster, ₹799: framed poster, ready to hang), tapestry (Tapestry, ₹379: large wall tapestry), greeting_card (Greeting Card, ₹179: folded A5 card with envelope), tablerunner (Table Runner, ₹399), placemat (Placemat, ₹229), white_mug (Mug, ₹319: white ceramic mug), color_mug (Colour Mug, ₹419), luggage_tag (Luggage Tag, ₹259), bookmark (Bookmark, ₹239), standard_tee (Men's Standard Tee, ₹529: plain crew neck, black or white), vneck_tee (Men's V-Neck Tee, ₹579: V-neck), full_sleeve_tee (Men's Full Sleeve Tee, ₹629: full sleeves, for cooler days), polo (Men's Polo, ₹799: collared polo, team or club), raglan_tee (Men's Raglan Tee, ₹689: contrast raglan sleeves, sporty team look), supima_tee (Supima Tee, ₹749: premium supima cotton, very soft), basic_tee (Basic Tee, ₹429: poly-cotton basic, lowest price), stretch_tee (Stretch Tee, ₹679: fitted cotton-lycra stretch), tie_dye_tee (Tie-Dye Oversized Tee, ₹949: tie-dye, festival look), oversized_shirt (Oversized Shirt, ₹829: oversized half sleeve), womens_tank_top (Women's Tank Top, ₹509: women's tank top), crop_tank (Crop Tank, ₹449: cropped tank), baby_tee (Women's Baby Tee, ₹539: fitted cropped baby tee, Y2K), tshirt_dress (T-Shirt Dress, ₹679: relaxed tee dress), maternity_dress (Maternity Dress, ₹639: maternity dress), cropped_hoodie (Cropped Hoodie, ₹939: cropped hoodie), pullover_hoodie (Pullover Hoodie, ₹999: light terry hoodie, mild winters), zip_hoodie (Zip Hoodie, ₹1,649: heavy zip-up hoodie), varsity_jacket (Varsity Jacket, ₹1,659: varsity letterman jacket), oversized_sweatshirt (Oversized Sweatshirt, ₹1,229: boxy oversized sweatshirt), joggers (Joggers, ₹929: cotton terry joggers), sweatpants (Sweatpants, ₹1,169: loose sweatpants), terry_shorts (Terry Shorts, ₹819: terry shorts), tie_dye_shorts (Tie-Dye Shorts, ₹909: tie-dye shorts), snapback_cap (Snapback Cap, ₹629: flat-visor snapback, streetwear), baseball_cap (Baseball Cap, ₹589: classic curved-visor cap), trucker_cap (Trucker Cap, ₹589: mesh-back trucker, retro), sports_cap (Sports Cap, ₹679: sports cap), ottoman_cap (Ottoman Baseball Cap, ₹629: textured ottoman cap), bucket_hat (Bucket Hat, ₹689: soft bucket hat, summer), drawstring_bag (Drawstring Bag, ₹459: drawstring bag), tote_bag (Zip Tote Bag, ₹459: canvas zip tote), large_tote_bag (Large Tote Bag, ₹579: large lined tote), apron (Apron, ₹609: cotton apron), enamel_mug (Enamel Mug, ₹549: enamel camp mug, vintage), magic_mug (Magic Mug, ₹459: black until hot, art appears), postcard (Postcard, ₹169: postcard with envelope), notepad (Notepad, ₹419), fridge_magnet (Fridge Magnet, ₹259: acrylic fridge magnet), jigsaw_puzzle (Jigsaw Puzzle, ₹349: photo jigsaw puzzle), acrylic_coaster (Acrylic Coaster, ₹259), sipper_bottle (Sipper Bottle, ₹599: aluminium sipper bottle), tumbler (Tumbler, ₹949: insulated steel tumbler), mdf_coaster (MDF Coaster, ₹229), mouse_pad (Mouse Pad, ₹239), keychain (Keychain, ₹239: acrylic keychain), button_badge (Button Badge, ₹179), sticker (Sticker, ₹179), face_bandana (Face Bandana, ₹269), canvas_print (Canvas, ₹539: canvas, gallery look), acrylic_print (Acrylic Print, ₹429: glossy acrylic, modern), phone_case (Glass Phone Case, ₹419: glass phone case, glossy), clear_phone_case (Clear Phone Case, ₹539), black_mug (Black Mug, ₹429), sketchbook (Sketchbook, ₹559), aop_tee (All-Over Print Tee, ₹679), aop_oversized_tee (All-Over Print Oversized Tee, ₹729), aop_full_sleeve_tee (All-Over Print Full Sleeve Tee, ₹759), aop_sweatshirt (All-Over Print Sweatshirt, ₹979). More surfaces or a bigger print add to the price"
+          },
+          "color": {
+            "description": "Garment colour (a framed poster: its frame's); default: the product's first in stock",
+            "type": "string"
+          },
+          "surfaces": {
+            "description": "Several printed surfaces, each once. Leave out and use side + elements for one",
+            "minItems": 1,
+            "maxItems": 6,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "side": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "description": "Front, Back, or another print area of the product (Left sleeve, Right pocket ...; a greeting card's Front cover, Inside right ...; an all-over print garment's panels); default: the first side the design is printed on; on an all-over print garment, All over puts it on every panel"
+                },
+                "print_width_in": {
+                  "description": "How wide to print on this surface, in inches; default: the natural size of its text sizes. Stays inside the print area",
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 24
+                },
+                "elements": {
+                  "minItems": 1,
+                  "maxItems": 6,
+                  "type": "array",
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "text"
+                          },
+                          "text": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 300,
+                            "description": "The words, in any script or a mix. Up to 4 lines, separated by \\n; a long line is printed smaller to fit"
+                          },
+                          "font": {
+                            "default": "sans",
+                            "type": "string",
+                            "enum": [
+                              "sans",
+                              "serif"
+                            ]
+                          },
+                          "weight": {
+                            "default": "bold",
+                            "type": "string",
+                            "enum": [
+                              "regular",
+                              "bold"
+                            ]
+                          },
+                          "size": {
+                            "default": "medium",
+                            "description": "Letter height: small ~0.7 in, medium ~1.1 in, large ~1.6 in",
+                            "type": "string",
+                            "enum": [
+                              "small",
+                              "medium",
+                              "large"
+                            ]
+                          },
+                          "color": {
+                            "description": "Ink: a name (white, gold) or hex (#1f7a3a). Default: white on dark garments, black on light",
+                            "type": "string"
+                          },
+                          "align": {
+                            "default": "center",
+                            "type": "string",
+                            "enum": [
+                              "left",
+                              "center",
+                              "right"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "text"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "picture"
+                          },
+                          "picture_id": {
+                            "type": "string",
+                            "description": "The id of a picture on arakhne: the buyer's own (attached, linked or uploaded), or artwork drawn in SVG, or a drawn or cut-out picture"
+                          },
+                          "scale": {
+                            "default": 1,
+                            "description": "Width as a share of the print width",
+                            "type": "number",
+                            "minimum": 0.15,
+                            "maximum": 1
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "picture_id"
+                        ]
+                      }
+                    ]
+                  },
+                  "description": "What goes on this surface, stacked top to bottom"
+                },
+                "pattern": {
+                  "description": "All over only. true: one picture repeats as a pattern tile edge to edge round the body (print_width_in wide a tile). false: the art goes once, on the front only, where the front's own art would go (a photo covers it, the other panels in its edge colour; other art leaves the other panels, the neck band too, the ground colour). Default: a picture whose opposite edges match repeats edge to edge, any other photo covers the front, and words, a logo on a clear ground or several elements repeat with a gap",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "side",
+                "elements"
+              ]
+            }
+          },
+          "side": {
+            "description": "For one surface: Front, Back, or another print area of the product (Left sleeve, Right pocket ...; a greeting card's Front cover, Inside right ...; an all-over print garment's panels); default: the first side the design is printed on. Default: the front, or the product's first print area where it has no front",
+            "type": "string",
+            "maxLength": 40
+          },
+          "print_width_in": {
+            "description": "For one surface: how wide to print, in inches: a name across the chest ~8-10, a small chest mark ~3.5. Default: the natural size of the chosen text sizes",
+            "type": "number",
+            "minimum": 1.5,
+            "maximum": 24
+          },
+          "elements": {
+            "description": "For one surface: what goes on it, stacked top to bottom",
+            "minItems": 1,
+            "maxItems": 6,
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "text"
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 300,
+                      "description": "The words, in any script or a mix. Up to 4 lines, separated by \\n; a long line is printed smaller to fit"
+                    },
+                    "font": {
+                      "default": "sans",
+                      "type": "string",
+                      "enum": [
+                        "sans",
+                        "serif"
+                      ]
+                    },
+                    "weight": {
+                      "default": "bold",
+                      "type": "string",
+                      "enum": [
+                        "regular",
+                        "bold"
+                      ]
+                    },
+                    "size": {
+                      "default": "medium",
+                      "description": "Letter height: small ~0.7 in, medium ~1.1 in, large ~1.6 in",
+                      "type": "string",
+                      "enum": [
+                        "small",
+                        "medium",
+                        "large"
+                      ]
+                    },
+                    "color": {
+                      "description": "Ink: a name (white, gold) or hex (#1f7a3a). Default: white on dark garments, black on light",
+                      "type": "string"
+                    },
+                    "align": {
+                      "default": "center",
+                      "type": "string",
+                      "enum": [
+                        "left",
+                        "center",
+                        "right"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "text"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "picture"
+                    },
+                    "picture_id": {
+                      "type": "string",
+                      "description": "The id of a picture on arakhne: the buyer's own (attached, linked or uploaded), or artwork drawn in SVG, or a drawn or cut-out picture"
+                    },
+                    "scale": {
+                      "default": 1,
+                      "description": "Width as a share of the print width",
+                      "type": "number",
+                      "minimum": 0.15,
+                      "maximum": 1
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "picture_id"
+                  ]
+                }
+              ]
+            }
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "size": {
+            "description": "Canvas, acrylic prints and posters: the size to make it at, one of the product's custom_sizes (e.g. 16X20, A3). Each size is its own shape, so the design sells in that size and the others of the same shape (a canvas made at 8X12 also sells at 20X30, a poster made at A4 also at A3). Default: the product's first. Phone cases (required): the buyer's phone model, one of its custom_sizes (e.g. iPhone15Pro, or \"15 Pro\"). Other products take every size and ignore it",
+            "type": "string",
+            "maxLength": 40
+          },
+          "print_method": {
+            "description": "How it prints. DTG (direct to garment): the ink goes into the cotton, soft and breathable, fine detail and photos come out well; on a coloured garment it prints over a white base, which costs a little more than on white. DTF (direct to film): a printed film pressed on, bright and opaque on any colour, with a smooth, slightly raised feel. Default: DTG where the product offers it. Mugs and small gifts print one way and take neither",
+            "type": "string",
+            "enum": [
+              "DTG",
+              "DTF"
+            ]
+          }
+        },
+        "required": [
+          "product"
+        ]
+      }
+    },
+    {
+      "name": "add_picture",
+      "description": "Brings a picture into arakhne for a custom design and gives its picture_id: a file the buyer attached in the chat (where this app passes files), an https link to an image, or an SVG drawing you write yourself, drawn sharp at print size. remove_background 'auto' cuts out a flat single-colour background (free; logos and drawings usually have one); 'yes' also uses the paid model for photos. Pictures are ones the buyer owns or may print: no logos, brands, characters or other people's photos.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "image": {
+            "description": "A picture file from the chat: one the buyer attached, or a PNG you made in the conversation",
+            "type": "object",
+            "properties": {
+              "download_url": {
+                "type": "string"
+              },
+              "file_id": {
+                "type": "string"
+              },
+              "mime_type": {
+                "type": "string"
+              },
+              "file_name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "download_url",
+              "file_id"
+            ],
+            "additionalProperties": false
+          },
+          "image_url": {
+            "description": "Or an https link to the picture",
+            "type": "string"
+          },
+          "svg": {
+            "description": "Or an SVG drawing you wrote: a whole <svg> document with a viewBox, transparent background, self-contained (no links to other files or web fonts; embedded PNG/JPEG data: URLs are fine). Text in it is set in Noto fonts, any Indian script. Drawn at 4800 px on its long side",
+            "type": "string",
+            "maxLength": 400000
+          },
+          "remove_background": {
+            "default": "auto",
+            "description": "For a file or link; an SVG keeps its own transparency",
+            "type": "string",
+            "enum": [
+              "no",
+              "auto",
+              "yes"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "compose_artwork",
+      "description": "Draws artwork you write as SVG at print size (300 dpi) in real fonts, and shows it back to you on the garment colour so you can check and refine it. Send the SVG source: arakhne does the rendering, the checks and the print file. Use it for anything with exact words, layout or geometry: names, badges, monograms, patterns, typographic prints, a picture with a title, an illustration drawn by hand as vector shapes. Words set here come out exactly as written; image generators misspell words, especially in Indian scripts. Canvas: product + side give that print area's size, or width_in + height_in; write the viewBox at 100 units per inch (a 4 x 4 in chest badge is viewBox=\"0 0 400 400\"). On a mug or bottle the product alone gives one side's face (about 3 x 3 in on a mug), printed on both sides as drawn; the whole wrap's size instead makes one picture that goes all the way round. Leave the background transparent. Everything static in SVG works: text in any script (Hindi, Tamil, Bengali... shaped correctly), textPath, shapes, paths, gradients, patterns, clip paths, masks, filters. Fonts: the family names in arakhne's font list; pick a family that has the script you set. SVG text never wraps: break lines yourself. Place a picture with <image href=\"picture:PICTURE_ID\" x y width height/> (any picture on arakhne, by its picture_id; trimmed to its visible part). What buyers in arakhne's tests loved: one idea from their own story (the joke, the place, the song), drawn as a motif rather than told in words alone; their words exact, the line that matters most the biggest; art big enough to read across a room; colours that stand off the garment. Plain text on its own read as a label to them. Returns a picture_id, the preview (attached), the layout as printed (type sizes biggest first, how much of the print area it covers) and checks: anything cut off at an edge, fonts or letters that are missing, type or lines too small to print, text or ink too close to the garment colour to read. Fix and call again until it is right (zoom shows a part up close). The final picture_id, as the only element of a surface of a custom design, prints at the size you designed.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "svg": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 400000,
+            "description": "The whole <svg> document, with a viewBox"
+          },
+          "product": {
+            "description": "Product id (classic_tee ...): with side, the canvas is that print area (a mug or bottle needs no side) and the preview is on the garment colour",
+            "type": "string"
+          },
+          "side": {
+            "description": "Front, Back, Left sleeve ... (the product's print areas)",
+            "type": "string",
+            "maxLength": 40
+          },
+          "color": {
+            "description": "Garment colour for the preview (default: the product's first)",
+            "type": "string"
+          },
+          "width_in": {
+            "description": "Canvas width in inches, when not using product + side",
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 32
+          },
+          "height_in": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 32
+          },
+          "zoom": {
+            "description": "[x, y, width, height] in inches from the top left: preview just that part, up close",
+            "minItems": 4,
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "svg"
+        ]
+      }
+    },
+    {
+      "name": "get_fonts",
+      "description": "The font families that artwork drawn in SVG can set text in: each family's weights and the scripts it has (Latin, Devanagari, Tamil, Bengali ...), and a specimen picture of every family set in itself (attached), so you can choose by eye.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "request_upload",
+      "description": "A link on arakhne.in where the buyer uploads their own picture from their phone or computer (PNG, JPEG or WebP, up to 10 MB; it works once, for an hour). For a picture of the buyer's that is in the chat but cannot be passed on as a file, or is on their phone: no image hosting needed. The buyer opens the link; its picture_id works once they have uploaded.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "get_picture",
+      "description": "A picture by its picture_id, including one the buyer uploads through an upload link: its size and the picture itself, attached so you can look at it. Says so if the buyer has not uploaded it yet.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "picture_id": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "picture_id"
+        ]
+      }
+    },
+    {
+      "name": "remove_background",
+      "description": "A copy of a picture already on arakhne, by its picture_id, with its background cut out. A flat single-colour background is free; a photo uses the paid model, which has a monthly budget and may be unavailable until the 1st.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "picture_id": {
+            "type": "string"
+          },
+          "allow_paid": {
+            "default": true,
+            "description": "Use the paid model when the background is not one flat colour",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "picture_id"
+        ]
+      }
+    },
+    {
+      "name": "generate_picture",
+      "description": "Draws a new picture from a description for printing, upscaled to about 4096 px so it prints sharp. It keeps the background it is drawn with and prints as a full rectangle (a scene, a painting); with remove_background the subject is drawn alone and cut out, so the garment colour shows round it (a mascot, an emblem). It follows detailed descriptions closely, so describe exactly what you want. Words it draws can come out misspelled, Indian scripts most of all, so exact words are better set in SVG artwork around the picture, placed there by its picture_id. Takes about 15 to 25 seconds (up to 45 when it has to try again). Its picture_id goes straight into a custom design: no hosting needed. AI image generation: it has a monthly budget and may be unavailable until the 1st. No real people, brands, logos or copyrighted characters.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 2000,
+            "description": "What to draw, in as much detail as the buyer gave: subject, style, colours, mood. E.g. 'a tiger in a turban, bold line art'"
+          },
+          "shape": {
+            "default": "square",
+            "description": "portrait for a tall back print, landscape for a wide chest band",
+            "type": "string",
+            "enum": [
+              "square",
+              "portrait",
+              "landscape"
+            ]
+          },
+          "remove_background": {
+            "default": false,
+            "description": "true: the subject alone, its background cut out. false (default): the picture as drawn, background and all",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "prompt"
+        ]
+      }
+    },
+    {
+      "name": "edit_picture",
+      "description": "A new picture made from one already on arakhne, by its picture_id, changed as you describe: a pencil sketch, watercolour or cartoon of the buyer's photo, a new background, something added or taken out, the same subject in another style. What the prompt does not mention stays as it is, and the original picture is kept unchanged. Up to 3 more picture_ids can go with it, for something to put in or a style to match. Upscaled to about 4096 px for print, like a drawn picture. Takes about 20 to 30 seconds (up to 45 when it has to try again). AI image editing: it has a monthly budget and may be unavailable until the 1st. The buyer's own photos of themselves, family and pets are fine; not famous people, brands, logos or copyrighted characters.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "picture_id": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 64,
+            "description": "The picture to change"
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 2000,
+            "description": "What to change, or the new look, in the buyer's detail: 'as a pencil sketch on white', 'make it night with stars', 'put the dog from the second picture on the sofa'"
+          },
+          "more_pictures": {
+            "default": [],
+            "description": "Other picture_ids the prompt refers to, in the order it calls them second, third, fourth",
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 64
+            }
+          },
+          "remove_background": {
+            "default": false,
+            "description": "true: only the subject, its background cut out. false (default): the background as the edit leaves it",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "picture_id",
+          "prompt"
+        ]
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "in.arakhne/mcp",
+    "version": "1.0.2",
+    "remoteUrl": "https://mcp.arakhne.in/mcp",
+    "publishedAt": "2026-12-08T04:38:52.857685Z",
+    "fetchedAt": "2026-12-08T13:00:22.341Z",
+    "toolsSha256": "3723917dcb2a20c0aaf52e5cebd10a39b73e81088e0a23d1d65e74601bd05e9b"
+  }
+}

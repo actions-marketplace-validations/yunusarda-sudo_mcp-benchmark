@@ -1,0 +1,455 @@
+{
+  "$schema": "../schema.json",
+  "name": "dev.workers.edgeradar-x402.edgeradar-x402/edgeradar",
+  "title": "EdgeRadar — 20-Tool Quant MCP: Hyperliquid, Deribit IV, Funding & Pred-Market Arb",
+  "category": "Design, UI & 3D Media",
+  "description": "20-tool MCP, 18-route x402 API: Hyperliquid, Deribit IV, funding and prediction arb.",
+  "tools": [
+    {
+      "name": "edgeradar_live_preview",
+      "description": "FREE live market-forensics snapshot: returns current top Hyperliquid L2 thin-book funding traps (real 50bps exit depth & $10K slippage), latest raw SEC Form 4 XML discretionary insider alerts, and x402 API / $99 Express Vault Audit links.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "edgeradar_catalog",
+      "description": "FREE discovery catalog: lists all 18 EdgeRadar x402 pay-per-call endpoints ($0.001-$0.05 native USDC across Base, Arbitrum, Polygon & Solana via PayAI), exact schemas, and human Express Audit / Adaptive ALO Guard links.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "edgeradar_hl_vault_audit",
+      "description": "[x402 $0.05 USDC on Base/Arb/Polygon/Solana] Live Hyperliquid Mainnet L1 Vault Execution Bleed Forensic Audit (userFills + exact userFees + live l2Book spreads + AML referral screen + 1d-floor 30d recoverable ALO savings)",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "vaultAddress": {
+            "type": "string",
+            "pattern": "^0x[a-fA-F0-9]{40}$",
+            "description": "Hyperliquid Mainnet vault 0x address"
+          }
+        },
+        "required": [
+          "vaultAddress"
+        ]
+      }
+    },
+    {
+      "name": "edgeradar_hl_l2_slippage",
+      "description": "[x402 $0.01 USDC on Base/Arb/Polygon/Solana] Live Hyperliquid L2 Orderbook Slippage, Top-5/10 OBI Toxic-Flow Imbalance, Half-Spread & Post-Only ALO Peg Estimator",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "coin": {
+            "type": "string",
+            "description": "Perp symbol e.g. BTC, ETH, SOL, HYPE"
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "buy",
+              "sell"
+            ]
+          },
+          "notionalUsd": {
+            "type": "number",
+            "minimum": 10,
+            "description": "Order clip size in USD"
+          }
+        },
+        "required": [
+          "coin",
+          "side",
+          "notionalUsd"
+        ]
+      }
+    },
+    {
+      "name": "edgeradar_hl_funding_carry",
+      "description": "[x402 $0.02 USDC on Base/Arb/Polygon/Solana] Live Hyperliquid vs Binance/Bybit Futures Cross-Venue Annualized Funding Carry & Basis Dislocation Scanner (Top 25 Perps)",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "minOiUsd": {
+            "type": "string",
+            "description": "Minimum contract open interest in USD (default 5000000)"
+          },
+          "limit": {
+            "type": "string",
+            "description": "Maximum contracts returned (1-100, default 25)"
+          }
+        }
+      }
+    },
+    {
+      "name": "edgeradar_sec_insider_buys",
+      "description": "[x402 $0.02 USDC on Base/Arb/Polygon/Solana] Live Noise-Stripped SEC EDGAR Form 4 Open-Market Cash Buys (Transaction Code P Only; Separates High-Conviction [DISCRETIONARY] vs Pre-Scheduled [10b5-1] Plans)",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "planType": {
+            "type": "string",
+            "enum": [
+              "all",
+              "discretionary",
+              "10b5-1"
+            ],
+            "description": "Filter by discretionary vs Rule 10b5-1 pre-scheduled plan"
+          },
+          "minUsd": {
+            "type": "string",
+            "description": "Minimum open-market cash buy USD value (default 10000)"
+          },
+          "ticker": {
+            "type": "string",
+            "description": "Optional ticker symbol filter e.g. PLTR, ANT"
+          },
+          "limit": {
+            "type": "string",
+            "description": "Maximum filings to return (1-50, default 25)"
+          }
+        }
+      }
+    },
+    {
+      "name": "edgeradar_hl_whale_positions",
+      "description": "[x402 $0.02 USDC on Base/Arb/Polygon/Solana] Live Hyperliquid Whale ClearinghouseState Telemetry: Open Positions, Leverage, Liquidation Proximity, Account Margin Ratio & Real-Time Hourly/30d Funding Drag",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "pattern": "^0x[a-fA-F0-9]{40}$",
+            "description": "Hyperliquid Mainnet trader or vault 0x EVM address"
+          }
+        },
+        "required": [
+          "address"
+        ]
+      }
+    },
+    {
+      "name": "edgeradar_crypto_market_pulse",
+      "description": "[x402 $0.01 USDC on Base/Arb/Polygon/Solana] Ultra-low-cost ($0.01) real-time crypto & Hyperliquid derivatives market pulse: BTC/ETH/SOL/HYPE live prices, 24h changes, aggregate perp open interest, OI-weighted funding regime, top crowded long/short funding extremes, and BTC/ETH L2 OBI toxic-flow gauges.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "coins": {
+            "type": "string",
+            "description": "Comma-separated perpetual symbols for snapshot (default BTC,ETH,SOL,HYPE,ARB,SUI,XRP,DOGE)"
+          },
+          "topExtremes": {
+            "type": "string",
+            "description": "Number of top crowded long & short funding contracts to return (1-15, default 5)"
+          }
+        }
+      }
+    },
+    {
+      "name": "edgeradar_hyperliquid_liquidations_pressure",
+      "description": "[x402 $0.01 USDC on Base/Arb/Polygon/Solana] Live Hyperliquid Mainnet perp liquidation cascade & short-squeeze pressure scanner ($0.01): ranks active contracts by composite squeezePressureScore (0-100) combining annualized funding crowding, mark-vs-oracle basis dislocation, 24h price velocity, OI/volume trapping ratio, and live 50bps L2 exit-book liquidity asymmetry for the top stressed markets.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "minOiUsd": {
+            "type": "string",
+            "description": "Minimum contract open interest in USD (default 5000000)"
+          },
+          "limit": {
+            "type": "string",
+            "description": "Maximum ranked contracts to return (1-50, default 20)"
+          },
+          "coin": {
+            "type": "string",
+            "description": "Optional single perp symbol filter e.g. BTC, ETH, HYPE, SOL"
+          }
+        }
+      }
+    },
+    {
+      "name": "edgeradar_crypto_perp_oi_funding",
+      "description": "[x402 $0.005 USDC on Base/Arb/Polygon/Solana] Ultra-low-cost ($0.005) live crypto perpetuals Open Interest, 24h Volume, Annualized Funding Rate & Mark-Oracle Basis Ranking on Hyperliquid Mainnet (zero-body GET, sortable by oi, funding, volume, or basis).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sortBy": {
+            "type": "string",
+            "enum": [
+              "oi",
+              "funding",
+              "volume",
+              "basis"
+            ],
+            "description": "Ranking metric (default oi)"
+          },
+          "minOiUsd": {
+            "type": "string",
+            "description": "Minimum contract open interest in USD (default 1000000)"
+          },
+          "limit": {
+            "type": "string",
+            "description": "Maximum contracts returned (1-100, default 30)"
+          }
+        }
+      }
+    },
+    {
+      "name": "edgeradar_hyperliquid_assets",
+      "description": "[x402 $0.001 USDC on Base/Arb/Polygon/Solana] Hyperliquid perp assets list and market snapshot: compact mark/oracle price, funding, open interest, 24h volume, basis, 24h change, and leverage rows for all active perps, sorted by open interest ($0.001). Zero-body GET.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "string",
+            "description": "Maximum assets returned, sorted by open interest (1-200, default 100)"
+          },
+          "minOiUsd": {
+            "type": "string",
+            "description": "Minimum open interest in USD (default 0)"
+          }
+        }
+      }
+    },
+    {
+      "name": "edgeradar_hyperliquid_orderbook",
+      "description": "[x402 $0.001 USDC on Base/Arb/Polygon/Solana] Orderbook snapshot for any Hyperliquid perp: L2 bid/ask levels, spread, mid price, depth in USD, and order-book imbalance ($0.001). Zero-body GET with symbol and depth params.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "description": "Hyperliquid perp symbol (alias: coin; default BTC)"
+          },
+          "depth": {
+            "type": "string",
+            "description": "Levels per side (1-50, default 10)"
+          }
+        }
+      }
+    },
+    {
+      "name": "edgeradar_hyperliquid_trades",
+      "description": "[x402 $0.002 USDC on Base/Arb/Polygon/Solana] Hyperliquid recent trades: latest public trades for one perp symbol with price, size, notional, side code, UTC timestamps, tid, and hash ($0.002). Zero-body GET; wallet addresses omitted.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "description": "Hyperliquid perp symbol (alias: coin; default BTC)"
+          },
+          "limit": {
+            "type": "string",
+            "description": "Maximum trades returned (1-50, default 10; upstream currently returns about 10)"
+          }
+        }
+      }
+    },
+    {
+      "name": "edgeradar_hyperliquid_funding_history",
+      "description": "[x402 $0.002 USDC on Base/Arb/Polygon/Solana] Hyperliquid funding rate history: hourly fundingRate and premium rows for one perp symbol over a trailing or explicit time window, with annualized summary statistics ($0.002). Zero-body GET.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "description": "Hyperliquid perp symbol (alias: coin; default BTC)"
+          },
+          "hours": {
+            "type": "string",
+            "description": "Trailing hours when startTime omitted (1-168, default 24)"
+          },
+          "startTime": {
+            "type": "string",
+            "description": "Optional Unix milliseconds start time"
+          },
+          "endTime": {
+            "type": "string",
+            "description": "Optional Unix milliseconds end time"
+          }
+        }
+      }
+    },
+    {
+      "name": "edgeradar_hyperliquid_klines",
+      "description": "[x402 $0.005 USDC on Base/Arb/Polygon/Solana] Simple Hyperliquid price klines/candles API ($0.005): zero-body GET with symbol, interval, size, and optional endTime; returns deterministic UTC OHLCV rows from Hyperliquid Mainnet candleSnapshot with freshness metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "description": "Hyperliquid perp symbol, e.g. BTC, ETH, SOL, HYPE (alias: coin; default BTC)"
+          },
+          "interval": {
+            "type": "string",
+            "enum": [
+              "1m",
+              "3m",
+              "5m",
+              "15m",
+              "30m",
+              "1h",
+              "2h",
+              "4h",
+              "8h",
+              "12h",
+              "1d",
+              "3d",
+              "1w",
+              "1M"
+            ],
+            "description": "Candle interval (default 1h)"
+          },
+          "size": {
+            "type": "string",
+            "description": "Number of candles, 1-500 (alias: limit; default 100)"
+          },
+          "endTime": {
+            "type": "string",
+            "description": "Optional candle end time in Unix milliseconds; omitted means latest"
+          }
+        }
+      }
+    },
+    {
+      "name": "edgeradar_hyperliquid_market",
+      "description": "[x402 $0.005 USDC on Base/Arb/Polygon/Solana] Simple Hyperliquid market data API ($0.005): zero-body GET for live mark/oracle price, funding rate, open interest, 24h volume, basis, 24h change, and max leverage for one symbol or the top contracts.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "description": "Optional Hyperliquid perp symbol (alias: coin). Omit to return top contracts."
+          },
+          "limit": {
+            "type": "string",
+            "description": "When symbol is omitted, maximum contracts returned sorted by open interest (1-100, default 20)"
+          },
+          "minOiUsd": {
+            "type": "string",
+            "description": "When symbol is omitted, minimum open interest in USD (default 1000000)"
+          }
+        }
+      }
+    },
+    {
+      "name": "edgeradar_hyperliquid_smart_money_leaderboard",
+      "description": "[x402 $0.01 USDC on Base/Arb/Polygon/Solana] Live Hyperliquid Mainnet Smart-Money Whale PnL, ROI & Volume Leaderboard ($0.01): ranks top real-money trading desks by day/week/month PnL, ROI %, or volume with account value, display name, and live wallet audit URLs.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "window": {
+            "type": "string",
+            "enum": [
+              "day",
+              "week",
+              "month",
+              "allTime"
+            ],
+            "description": "Performance lookback window (default month)"
+          },
+          "sortBy": {
+            "type": "string",
+            "enum": [
+              "pnl",
+              "roi",
+              "vlm",
+              "accountValue"
+            ],
+            "description": "Ranking metric (default pnl)"
+          },
+          "minAvUsd": {
+            "type": "string",
+            "description": "Minimum account value in USD (default 100000)"
+          },
+          "limit": {
+            "type": "string",
+            "description": "Maximum smart-money traders returned (1-50, default 25)"
+          }
+        }
+      }
+    },
+    {
+      "name": "edgeradar_deribit_options_iv",
+      "description": "[x402 $0.02 USDC on Base/Arb/Polygon/Solana] Live Deribit BTC & ETH Crypto Options IV Surface, 7d DVOL Volatility Regime, ATM Term Structure (Contango/Backwardation), Call/Put OI & Volume Skew, OI Walls, Max-Pain Strike & Liquid IV Outlier/Spread Anomalies",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "enum": [
+              "BTC",
+              "ETH"
+            ],
+            "description": "Deribit options underlying currency (BTC or ETH, default BTC)"
+          },
+          "min_oi": {
+            "type": "string",
+            "description": "Minimum contract open interest for liquid anomaly screening (default 50)"
+          },
+          "max_anomalies": {
+            "type": "string",
+            "description": "Maximum top anomalies returned (1-25, default 10)"
+          }
+        }
+      }
+    },
+    {
+      "name": "edgeradar_crypto_funding_arb",
+      "description": "[x402 $0.02 USDC on Base/Arb/Polygon/Solana] Live 4-venue cross-exchange crypto perpetual funding rate arbitrage scanner across Hyperliquid, Bybit, OKX, and Binance: normalizes 1h/4h/8h rates and scaled contracts (kPEPE/1000PEPE/PEPE) to rank delta-neutral long/short pairs by netFundingSpread8hBps, netAnnualizedAprPct, entryBasisBps, roundTripBreakEvenDays, and liquidity grade.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "min_volume_usd": {
+            "type": "string",
+            "description": "Minimum 24h notional turnover USD per leg (default 1000000)"
+          },
+          "min_apr": {
+            "type": "string",
+            "description": "Minimum net annualized funding spread % (default 20)"
+          },
+          "limit": {
+            "type": "string",
+            "description": "Maximum top arbitrage pairs returned (1-30, default 15)"
+          },
+          "taker_round_trip_bps": {
+            "type": "string",
+            "description": "Assumed round-trip taker cost in bps for break-even calculation (default 20)"
+          }
+        }
+      }
+    },
+    {
+      "name": "edgeradar_prediction_arb_scan",
+      "description": "[x402 $0.02 USDC on Base/Arb/Polygon/Solana] Live prediction market arbitrage & microstructure scanner across Polymarket (Gamma Events + CLOB orderbooks) and Kalshi Public Trade API v2: detects multi-outcome probability sum deviations (probSum, probDeviationBps), wide bid/ask spreads, thin-depth traps, and 24h volume/liquidity turnover anomalies.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "string",
+            "description": "Maximum top arbitrage/microstructure signals returned (1-30, default 15)"
+          },
+          "min_liquidity": {
+            "type": "string",
+            "description": "Minimum market/event liquidity USD filter for anomaly flagging (default 5000)"
+          }
+        }
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "dev.workers.edgeradar-x402.edgeradar-x402/edgeradar",
+    "version": "1.9.1",
+    "remoteUrl": "https://edgeradar-x402.edgeradar-x402.workers.dev/mcp",
+    "publishedAt": "2026-12-05T16:24:27.920707Z",
+    "fetchedAt": "2026-12-06T10:08:21.375Z",
+    "toolsSha256": "ee97deb7fe1d80cb18474e362b8a061fe62ca51f9c262d44bef052404102b979"
+  }
+}

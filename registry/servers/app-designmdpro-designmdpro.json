@@ -23,7 +23,7 @@
             "maxLength": 64
           },
           "tags": {
-            "description": "Design or product tags — matches websites carrying ANY of them (case-insensitive), e.g. [\"Dark Mode\", \"Editorial\"]; see list_tags",
+            "description": "Style or trait tags — matches websites carrying ANY of them. Styles: dark-mode, minimal, editorial, corporate, monochrome, cinematic, playful, vibrant, luxury, technical, gradient, glassmorphism, brutalist, illustrated, pastel. Traits: pill-buttons, rounded, sharp-corners, serif-headings, flat, dense, material, fluent, cjk. See list_tags for counts",
             "maxItems": 10,
             "type": "array",
             "items": {
@@ -66,15 +66,23 @@
     },
     {
       "name": "list_tags",
-      "description": "List the design and product tags used across the DesignMD Pro library (e.g. \"Dark Mode\", \"Editorial\", \"Monochrome\") with how many websites carry each, most used first. Use it to turn a mood or style brief into tags for search_websites.",
+      "description": "List the controlled design tags used across the DesignMD Pro library with how many websites carry each, most used first. Facet `style` is the overall visual direction (e.g. dark-mode, editorial, brutalist); `trait` is a concrete feature (e.g. pill-buttons, serif-headings, cjk). Industry is a category and color/fonts are not tags. Use it to turn a mood or style brief into tags for search_websites.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "query": {
-            "description": "Only tags containing this text (case-insensitive), e.g. \"dark\"",
+            "description": "Only tags whose slug contains this text, e.g. \"dark\"",
             "type": "string",
             "maxLength": 64
+          },
+          "facet": {
+            "description": "Only style or only trait tags",
+            "type": "string",
+            "enum": [
+              "style",
+              "trait"
+            ]
           },
           "category": {
             "description": "Only count websites in this category",
@@ -151,6 +159,188 @@
       }
     },
     {
+      "name": "compare_design_systems",
+      "description": "Compare 2–4 websites' design systems side by side: primary colors (with perceptual ΔE distance), palettes, fonts, type scale, corner radii, spacing and components, plus data-derived highlights. Use slugs from search_websites. Pro sites contribute only their public token preview (spacing and components locked) unless called by a Pro account (OAuth or API key).",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "sites": {
+            "minItems": 2,
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "slug": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255,
+                  "description": "Website slug from search_websites (e.g. linear)"
+                },
+                "version": {
+                  "description": "Revision version (see list_revisions); defaults to latest",
+                  "type": "string",
+                  "maxLength": 255
+                }
+              },
+              "required": [
+                "slug"
+              ]
+            },
+            "description": "Websites to compare, e.g. [{\"slug\":\"stripe\"},{\"slug\":\"linear\"}]"
+          },
+          "aspects": {
+            "description": "Aspects to include (default all): overview, colors, typography, shape, spacing, components",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "overview",
+                "colors",
+                "typography",
+                "shape",
+                "spacing",
+                "components"
+              ]
+            }
+          },
+          "format": {
+            "description": "md (default) = Markdown tables; json = structured data",
+            "type": "string",
+            "enum": [
+              "md",
+              "json"
+            ]
+          }
+        },
+        "required": [
+          "sites"
+        ]
+      }
+    },
+    {
+      "name": "find_industry_design_system",
+      "description": "Generate a starting DESIGN.md for a product from its industry: colors with checked contrast, fonts, radii, spacing, motion, a landing page pattern, anti-patterns and a UX checklist. With `pages`, it also writes one override file for each page type (pricing, dashboard, checkout, …) that changes only what differs from DESIGN.md on that page. Use it when the user describes a product and names no reference site. The result is rule-based and repeatable, not extracted from a website; `references` lists real library sites that fit, to read with get_design_md.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "query": {
+            "description": "What the product is, in English or Chinese, e.g. \"dark fintech dashboard for analysts\". Translate other languages to English. Required unless `industry` is set.",
+            "type": "string",
+            "maxLength": 200
+          },
+          "industry": {
+            "description": "Industry preset to use directly. `query` then only adds modifiers such as dark, kids or dashboard.",
+            "type": "string",
+            "enum": [
+              "saas",
+              "micro-saas",
+              "saas-dashboard",
+              "ai-platform",
+              "developer-tools",
+              "cybersecurity",
+              "design-tools",
+              "productivity",
+              "hr-recruiting",
+              "legal-consulting",
+              "logistics-industrial",
+              "energy-climate",
+              "fintech-banking",
+              "crypto-web3",
+              "investing-wealth",
+              "insurance",
+              "ecommerce",
+              "luxury-retail",
+              "beauty-spa",
+              "healthcare-clinic",
+              "mental-health",
+              "fitness-sports",
+              "edtech",
+              "creative-portfolio",
+              "agency",
+              "media-publishing",
+              "streaming-audio",
+              "gaming",
+              "restaurant-hospitality",
+              "travel",
+              "real-estate",
+              "nonprofit"
+            ]
+          },
+          "projectName": {
+            "description": "Product name for the document title",
+            "type": "string",
+            "maxLength": 60
+          },
+          "mode": {
+            "description": "Color mode (default auto: from the query or industry)",
+            "type": "string",
+            "enum": [
+              "auto",
+              "light",
+              "dark"
+            ]
+          },
+          "brandColor": {
+            "description": "Brand color as HEX, e.g. #2563EB. It becomes the primary (darker or lighter only if needed for 3:1 contrast), and the other colors take its hue",
+            "type": "string",
+            "pattern": "^#?[0-9a-fA-F]{6}$"
+          },
+          "variance": {
+            "description": "Layout variance, 1 (strict, symmetric) to 10 (expressive). Omit to use the industry's value",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "density": {
+            "description": "Information density, 1 (airy) to 10 (compact). Omit to use the industry's value",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "motion": {
+            "description": "Motion, 1 (almost still) to 10 (lively). Omit to use the industry's value",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "pages": {
+            "description": "Page override files to add: \"default\" (the usual pages of the industry, listed in `defaultPages`) and/or page ids (landing, pricing, auth, dashboard, settings, docs, article, detail, checkout, booking, contact, case-study). Save each file at its `path`; DESIGN.md stays the master",
+            "maxItems": 13,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "default",
+                "landing",
+                "pricing",
+                "auth",
+                "dashboard",
+                "settings",
+                "docs",
+                "article",
+                "detail",
+                "checkout",
+                "booking",
+                "contact",
+                "case-study"
+              ]
+            }
+          },
+          "format": {
+            "description": "md (default) = DESIGN.md text; json = structured tokens and guidance",
+            "type": "string",
+            "enum": [
+              "md",
+              "json"
+            ]
+          }
+        }
+      }
+    },
+    {
       "name": "extract-color-palette",
       "description": "Extract a frequency-ranked, role-classified color palette from a website by statically analyzing its HTML and CSS. Returns ranked colors (hex/rgb/hsl, roles, usage counts), grouped palette roles (primary/accents/neutrals/surfaces/texts), resolved CSS custom properties, and a separate dark-scheme palette when the site ships one.",
       "inputSchema": {
@@ -179,10 +369,10 @@
     "type": "registry",
     "registry": "registry.modelcontextprotocol.io",
     "name": "app.designmdpro/designmdpro",
-    "version": "1.2.0",
+    "version": "1.4.0",
     "remoteUrl": "https://www.designmdpro.app/mcp",
-    "publishedAt": "2026-11-25T06:50:01.26245Z",
-    "fetchedAt": "2026-11-25T11:03:46.215Z",
-    "toolsSha256": "cd714073e2eb0ed8ba6bf242a3924248d12d3e1a2d6163b91911abba915f0f0f"
+    "publishedAt": "2026-12-04T13:06:29.136295Z",
+    "fetchedAt": "2026-12-05T10:27:05.626Z",
+    "toolsSha256": "157d241a47ca51b20922e0ef236e0898e4753620be2b2abfa67ef620c303c666"
   }
 }

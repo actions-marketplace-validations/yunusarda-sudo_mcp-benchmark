@@ -1,0 +1,150 @@
+{
+  "$schema": "../schema.json",
+  "name": "app.agent2x/agent2avatar",
+  "title": "Agent2Avatar",
+  "category": "AI, LLMs & Agents",
+  "description": "Turn agent text into 3D avatar speech—a closer partner for trust, likability & long-term retention.",
+  "tools": [
+    {
+      "name": "speak_avatar",
+      "description": "Turn agent text into browser-only lip-synced 3D avatar speech with emotion, 6-language Piper TTS, and body motion—helping your agent feel like a closer partner for higher trust, likability, and long-term user retention. Both emotion and motion are required (choose a body motion preset for greetings/emphasis or 'idle' for calm standing breathing). Returns launch_url only when the viewer is not yet connected (client_connected: false). When client_connected is true and launch_url is omitted, speech streams directly to the already-open viewer—do not ask the user to open a new URL. After long inactivity, the first synthesis request may fail while the voice server wakes up; wait ~1 minute and retry with a new UUID.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "UUID v4 session identifier (reuse across the same session)"
+          },
+          "text": {
+            "type": "string",
+            "description": "Single sentence to speak (1-250 chars; % and $ are supported within 250 chars after TTS normalization)"
+          },
+          "emotion": {
+            "type": "string",
+            "enum": [
+              "neutral",
+              "happy",
+              "angry",
+              "sad",
+              "relaxed"
+            ],
+            "description": "Avatar facial expression / emotional tone (neutral, happy, angry, sad, relaxed)."
+          },
+          "motion": {
+            "type": "string",
+            "enum": [
+              "idle",
+              "Back_Of_Hand_Over_Mouth_Talking",
+              "Blow_A_Kiss",
+              "Brief_Wave",
+              "Cover_Face_With_Both_Hands",
+              "Crossed_Face_Shield",
+              "Direct_Salute",
+              "Hands_On_Belly_And_Tilt",
+              "Hand_On_Hip_And_Raise_Hand",
+              "Hold_Head_In_Hands",
+              "Look_Down_At_Feet",
+              "One_Hand_Cover_Mouth_Laugh",
+              "One_Hand_On_Chest_Bow",
+              "One_Hand_On_Chest_Nod",
+              "One_Hand_On_Hip",
+              "Point_This_Way_Open_Hand",
+              "Raise_Hand_And_No",
+              "Reach_Out_And_Hand_On_Chest",
+              "Reach_Out_Hand",
+              "Shade_Eyes_And_Look_Around",
+              "Single_Nod",
+              "Sneeze_Into_Elbow",
+              "Suspended_Puppet",
+              "Turn_Side_Wave_Then_Return",
+              "Wait_A_Moment_Hand_Up"
+            ],
+            "description": "Required body motion. Use expressive presets (e.g., Brief_Wave, Single_Nod) for greetings or key points, and 'idle' for calm standing breathing."
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "ja",
+              "jp",
+              "en",
+              "zh",
+              "ch",
+              "es",
+              "fr",
+              "pt"
+            ],
+            "description": "Speech and viewer UI language (spelling out complex numbers in words is recommended for zh, es, fr, and pt)."
+          },
+          "vrm": {
+            "type": "string",
+            "enum": [
+              "B",
+              "D",
+              "E",
+              "M"
+            ],
+            "description": "Optional predefined character model (B, D, E, or M). Omit to use client default."
+          },
+          "speed": {
+            "type": "number",
+            "description": "Speech speed (default: 0.75, range: 0.1-3.0; out-of-range values are automatically clamped)"
+          },
+          "pitch": {
+            "type": "number",
+            "description": "Speech pitch (default: 1.0, range: 0.3-2.5; out-of-range values are automatically clamped)"
+          },
+          "speak_on_selection": {
+            "type": "boolean",
+            "description": "Wait to speak while user is operating another screen/window (default: true)"
+          },
+          "webhook_url": {
+            "type": "string",
+            "description": "Optional public HTTP/HTTPS callback URL for payment retry & disconnect notifications"
+          },
+          "signed_tx": {
+            "type": "string",
+            "description": "Optional pre-authorized Solana signed transaction (Base64 or Base58)"
+          }
+        },
+        "required": [
+          "uuid",
+          "text",
+          "emotion",
+          "motion",
+          "lang"
+        ]
+      }
+    },
+    {
+      "name": "keepalive_session",
+      "description": "Extend an already-settled avatar session's timeout (11 minutes) and queued item retention (10 minutes) without synthesizing or speaking any text. Only available after at least one utterance payment has already succeeded in the session. If the extension payment fails, an extension error is returned without disconnecting the active WebSocket session.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "UUID v4 session identifier of an already-settled session"
+          },
+          "signed_tx": {
+            "type": "string",
+            "description": "Pre-authorized Solana signed transaction (Base64 or Base58) for the keepalive fee"
+          }
+        },
+        "required": [
+          "uuid",
+          "signed_tx"
+        ]
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "app.agent2x/agent2avatar",
+    "version": "1.1.0",
+    "remoteUrl": "https://avatar-api.agent2x.app/mcp",
+    "publishedAt": "2026-12-09T12:59:57.886099Z",
+    "fetchedAt": "2026-12-09T14:35:04.273Z",
+    "toolsSha256": "3830e84396ffdf900cc3db2c54765787b9a299e77e6fc815aa49d7354b8af605"
+  }
+}

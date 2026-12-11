@@ -1,0 +1,56 @@
+{
+  "$schema": "../schema.json",
+  "name": "io.github.Ground-State-Foundry/voice-models",
+  "title": "Ground State Foundry voice products",
+  "category": "AI, LLMs & Agents",
+  "description": "Connect live voice products (accent, translation, voice isolation) to any phone system.",
+  "repository": "https://github.com/Ground-State-Foundry/voice-skill",
+  "tools": [
+    {
+      "name": "how_to_use_voice_models",
+      "description": "The full guide to Ground State Foundry's voice products (the same file as https://groundstatefoundry.com/skills.md): products and options, sign-up by email, API keys, credit, picking a connection for a phone system, the v1 stream API and v2 session protocol, per-platform recipes, test calls, limits, errors and prices. Read this first.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_models_and_prices",
+      "description": "Current models, their options and prices (USD per minute), live from the API.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_client_script",
+      "description": "The Python client (gsf_stream.py) that streams a WAV file or a microphone to a model over the v1 stream API and writes the output. Save it on the user's machine and run it as the guide shows.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_call_test_script",
+      "description": "The Python test-call client (gsf_call_test.py) for the v2 session protocol: streams a WAV into a product (echo, a model, accent, translate) and records what each leg hears. Save it on the user's machine and run it as the guide shows.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "io.github.Ground-State-Foundry/voice-models",
+    "version": "2.4.0",
+    "remoteUrl": "https://api.groundstatefoundry.com/mcp",
+    "publishedAt": "2026-12-09T08:14:49.958006Z",
+    "fetchedAt": "2026-12-09T14:35:04.273Z",
+    "toolsSha256": "081592cf08d91e3f7ba7af339886373b8b086c9c1a403dde4e154e80903f8796"
+  }
+}

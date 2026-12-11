@@ -1,0 +1,1559 @@
+{
+  "$schema": "../schema.json",
+  "name": "io.github.supermarco74/mcp-mcpgarden",
+  "title": "Dati ufficiali italiani per agenti",
+  "category": "AI, LLMs & Agents",
+  "description": "Dati italiani ufficiali, bandi, imprese e servizi AI per agenti. Pagamento x402 (USDC) o credito.",
+  "repository": "https://github.com/supermarco74/mcp-mcpgarden",
+  "tools": [
+    {
+      "name": "itaref",
+      "description": "Dati di riferimento italiani: tassi BCE (deposito, riferimento), cambi EUR (USD, CNY, GBP), aliquote IVA con il riferimento di legge. Ogni valore con fonte ufficiale, data di vigore e ultima verifica. La verifica delle partite IVA e' un tool separato (partita_iva).",
+      "inputSchema": {
+        "properties": {},
+        "title": "itarefArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "bandi",
+      "description": "Bandi pubblici italiani e UE: BDNCP di ANAC (bandi di gara nazionali), TED (bandi UE), Consip, Regioni e Comuni. Strutturati in JSON: titolo, ente, procedura, importo, scadenza, provincia, CPV.",
+      "inputSchema": {
+        "properties": {},
+        "title": "bandiArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "bandi_dettaglio",
+      "description": "Il dossier di UN bando pubblico: record completo, giorni alla scadenza e storico degli aggiornamenti. L'id e' il CIG, il numero TED o la chiave restituita da band_search. Esempio: id='BDF89D3023'.",
+      "inputSchema": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "bandi_dettaglioArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "comuni",
+      "description": "Elenco dei comuni italiani dal dataset ISTAT: codice a 6 cifre, nome, provincia, regione e coordinate. Filtri: comune (nome o codice), provincia (sigla o nome), regione, n (quanti, max 500). Esempio: comune='Roma'.",
+      "inputSchema": {
+        "properties": {
+          "comune": {
+            "default": "",
+            "title": "Comune",
+            "type": "string"
+          },
+          "provincia": {
+            "default": "",
+            "title": "Provincia",
+            "type": "string"
+          },
+          "regione": {
+            "default": "",
+            "title": "Regione",
+            "type": "string"
+          },
+          "n": {
+            "default": 50,
+            "title": "N",
+            "type": "integer"
+          }
+        },
+        "title": "comuniArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "comuni_codice",
+      "description": "Un comune per codice ISTAT (6 cifre, es. '058091' per Roma, '015146' per Milano): nome, provincia, regione, coordinate, capoluogo. Se il codice non c'e' si prova anche per nome.",
+      "inputSchema": {
+        "properties": {
+          "codice": {
+            "title": "Codice",
+            "type": "string"
+          }
+        },
+        "required": [
+          "codice"
+        ],
+        "title": "comuni_codiceArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "ateco",
+      "description": "Classificazione ATECO 2025 di ISTAT (in vigore dal 2025-04-01): codici su 6 livelli con titolo italiano e inglese. Filtri: livello (1-6), padre (codice del genitore), q (titolo o codice), n (quanti).",
+      "inputSchema": {
+        "properties": {
+          "livello": {
+            "default": 0,
+            "title": "Livello",
+            "type": "integer"
+          },
+          "padre": {
+            "default": "",
+            "title": "Padre",
+            "type": "string"
+          },
+          "q": {
+            "default": "",
+            "title": "Q",
+            "type": "string"
+          },
+          "n": {
+            "default": 50,
+            "title": "N",
+            "type": "integer"
+          }
+        },
+        "title": "atecoArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "ateco_codice",
+      "description": "Un codice ATECO 2025 per codice, con titolo italiano e inglese e il codice del padre.",
+      "inputSchema": {
+        "properties": {
+          "codice": {
+            "title": "Codice",
+            "type": "string"
+          }
+        },
+        "required": [
+          "codice"
+        ],
+        "title": "ateco_codiceArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "riferimenti",
+      "description": "Le liste di dati di riferimento italiani (festivita', tassi moratori, tassi legali, ATECO e altre): ogni valore porta fonte e data di verifica. Con 'lista' si prende una lista specifica, senza l'elenco di tutte.",
+      "inputSchema": {
+        "properties": {
+          "lista": {
+            "default": "",
+            "title": "Lista",
+            "type": "string"
+          }
+        },
+        "title": "riferimentiArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "bandi_storico",
+      "description": "Storico append-only dei bandi: ogni evento (bando nuovo o aggiornato) con fonte, URL e payload. Parametri: n (quanti, max 1000), da (YYYY-MM-DD), q, fonte.",
+      "inputSchema": {
+        "properties": {
+          "n": {
+            "default": 50,
+            "title": "N",
+            "type": "integer"
+          },
+          "da": {
+            "default": "",
+            "title": "Da",
+            "type": "string"
+          },
+          "q": {
+            "default": "",
+            "title": "Q",
+            "type": "string"
+          },
+          "fonte": {
+            "default": "",
+            "title": "Fonte",
+            "type": "string"
+          }
+        },
+        "title": "bandi_storicoArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "concorsi",
+      "description": "Concorsi pubblici italiani e UE (selezioni, assunzioni, esami): inPA (Portale del Reclutamento), Gazzetta Ufficiale 4a serie, EPSO. Strutturati in JSON: titolo, ente, posti, sedi, scadenza, link al bando. Filtri: q (testo), attivi=1 (scadenza aperta), n (quanti, max 500). I piu' recenti prima.",
+      "inputSchema": {
+        "properties": {
+          "q": {
+            "default": "",
+            "title": "Q",
+            "type": "string"
+          },
+          "attivi": {
+            "default": 0,
+            "title": "Attivi",
+            "type": "integer"
+          },
+          "n": {
+            "default": 50,
+            "title": "N",
+            "type": "integer"
+          }
+        },
+        "title": "concorsiArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "concorsi_storico",
+      "description": "Storico append-only dei concorsi: ogni evento (concorso nuovo o aggiornato) con fonte, URL e payload. Parametri: n (quanti, max 1000), da (YYYY-MM-DD), q.",
+      "inputSchema": {
+        "properties": {
+          "n": {
+            "default": 50,
+            "title": "N",
+            "type": "integer"
+          },
+          "da": {
+            "default": "",
+            "title": "Da",
+            "type": "string"
+          },
+          "q": {
+            "default": "",
+            "title": "Q",
+            "type": "string"
+          }
+        },
+        "title": "concorsi_storicoArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "partita_iva",
+      "description": "Verifica se una partita IVA e' attiva e a chi appartiene, con VIES (l'API ufficiale della Commissione europea): valida, denominazione, indirizzo, data della verifica e la fonte. Accetta il numero con o senza prefisso IT.",
+      "inputSchema": {
+        "properties": {
+          "codice": {
+            "title": "Codice",
+            "type": "string"
+          }
+        },
+        "required": [
+          "codice"
+        ],
+        "title": "partita_ivaArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "scrape",
+      "description": "Download a public web page and return the cleaned text (title, body, character count). No inference: costs $0.002 per call.",
+      "inputSchema": {
+        "properties": {
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "title": "scrapeArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "scrape_dati",
+      "description": "Download a public web page and extract the data you ask for, as JSON, with evidence (the text passage each value comes from). Uses inference: costs $0.005 per call.",
+      "inputSchema": {
+        "properties": {
+          "url": {
+            "title": "Url",
+            "type": "string"
+          },
+          "domanda": {
+            "title": "Domanda",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "domanda"
+        ],
+        "title": "scrape_datiArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "immagine",
+      "description": "Generate an image from a text prompt. Returns the image as base64. The provider allows 300 generations per day: when the cap is reached the service asks to retry tomorrow.",
+      "inputSchema": {
+        "properties": {
+          "prompt": {
+            "title": "Prompt",
+            "type": "string"
+          },
+          "dimensione": {
+            "default": "1024x1024",
+            "title": "Dimensione",
+            "type": "string"
+          }
+        },
+        "required": [
+          "prompt"
+        ],
+        "title": "immagineArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "traduzione",
+      "description": "Translate a text (or a list of texts) into another language. Returns the translation. Example: testo='I dati sono verificati', a='en'.",
+      "inputSchema": {
+        "properties": {
+          "testo": {
+            "default": "",
+            "title": "Testo",
+            "type": "string"
+          },
+          "testi": {
+            "default": null,
+            "items": {},
+            "title": "Testi",
+            "type": "array"
+          },
+          "a": {
+            "default": "it",
+            "title": "A",
+            "type": "string"
+          }
+        },
+        "title": "traduzioneArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "screenshot",
+      "description": "Render a public web page (headless Chromium) and return the screenshot as base64 PNG. Example: url='https://example.com/'.",
+      "inputSchema": {
+        "properties": {
+          "url": {
+            "title": "Url",
+            "type": "string"
+          },
+          "preset": {
+            "default": "desktop",
+            "title": "Preset",
+            "type": "string"
+          },
+          "dimensione": {
+            "default": "",
+            "title": "Dimensione",
+            "type": "string"
+          },
+          "modalita": {
+            "default": "chiaro",
+            "title": "Modalita",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "title": "screenshotArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "dati",
+      "description": "Transform a CSV: into JSON with guessed types, into SQL (Postgres, SQLite, MySQL) or into a weighted KPI score. operazione='json'|'sql'|'kpi'.",
+      "inputSchema": {
+        "properties": {
+          "csv": {
+            "title": "Csv",
+            "type": "string"
+          },
+          "operazione": {
+            "default": "json",
+            "title": "Operazione",
+            "type": "string"
+          },
+          "tabella": {
+            "default": "tabella",
+            "title": "Tabella",
+            "type": "string"
+          },
+          "dialetto": {
+            "default": "postgres",
+            "title": "Dialetto",
+            "type": "string"
+          },
+          "pesi": {
+            "additionalProperties": true,
+            "default": null,
+            "title": "Pesi",
+            "type": "object"
+          }
+        },
+        "required": [
+          "csv"
+        ],
+        "title": "datiArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "chat",
+      "description": "One inference call on a pool of models with known quota (MiniMax-M2.7, agnes-3.0-flash), with automatic fallback between providers.",
+      "inputSchema": {
+        "properties": {
+          "prompt": {
+            "title": "Prompt",
+            "type": "string"
+          }
+        },
+        "required": [
+          "prompt"
+        ],
+        "title": "chatArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "nlp",
+      "description": "NLP tasks on a text: classification, sentiment, keyword extraction, outline. task='classifica|sentimento|keyword|outline'. Replies in structured JSON.",
+      "inputSchema": {
+        "properties": {
+          "task": {
+            "title": "Task",
+            "type": "string"
+          },
+          "testo": {
+            "title": "Testo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task",
+          "testo"
+        ],
+        "title": "nlpArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "token_verdict",
+      "description": "Read the on-chain data of an ERC-20 token on Base (name, symbol, supply, whether it is a contract) and generate an AI verdict: what kind of token it is, risk signals, what to check before interacting.",
+      "inputSchema": {
+        "properties": {
+          "address": {
+            "title": "Address",
+            "type": "string"
+          }
+        },
+        "required": [
+          "address"
+        ],
+        "title": "token_verdictArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "dns_whois",
+      "description": "DNS lookup (A, MX, TXT, NS) and WHOIS for a domain. Returns the DNS records and (if include_whois=true) the key WHOIS fields (registrar, dates, status).",
+      "inputSchema": {
+        "properties": {
+          "dominio": {
+            "title": "Dominio",
+            "type": "string"
+          },
+          "include_whois": {
+            "default": false,
+            "title": "Include Whois",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "dominio"
+        ],
+        "title": "dns_whoisArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "email_check",
+      "description": "Validate an email address: format + MX record check of the domain. Returns whether the address is deliverable and which MX servers serve the domain.",
+      "inputSchema": {
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "title": "email_checkArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "security_headers",
+      "description": "Make a HEAD request to a URL and check the security headers: HSTS, CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy. Returns a score and advice.",
+      "inputSchema": {
+        "properties": {
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "title": "security_headersArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "barcode",
+      "description": "Identify a food product by EAN/UPC barcode. Returns name, brand, category, full nutrition (vitamins, omega, minerals), additives, allergens, country, NutriScore, NOVA, EcoScore. Local DB: ~4.6M products (all countries worldwide). Example: codice='5449000000996'.",
+      "inputSchema": {
+        "properties": {
+          "codice": {
+            "title": "Codice",
+            "type": "string"
+          }
+        },
+        "required": [
+          "codice"
+        ],
+        "title": "barcodeArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "product_search",
+      "description": "Search products by name, category or country in the Open Food Facts database (~4.6M products: food, beauty, petfood — all countries worldwide). Useful for apps that don't host the DB themselves. Example: q='pasta', paese='Italy'.",
+      "inputSchema": {
+        "properties": {
+          "q": {
+            "default": "",
+            "title": "Q",
+            "type": "string"
+          },
+          "categoria": {
+            "default": "",
+            "title": "Categoria",
+            "type": "string"
+          },
+          "paese": {
+            "default": "",
+            "title": "Paese",
+            "type": "string"
+          },
+          "n": {
+            "default": 20,
+            "title": "N",
+            "type": "integer"
+          }
+        },
+        "title": "product_searchArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "product_compare",
+      "description": "Side-by-side comparison of 2-5 products by nutrition: 22 fields (macro, micro, fats, NutriScore/NOVA/EcoScore ratings) with per-category winners. Example: codici=['8001234567890','4056489441298'].",
+      "inputSchema": {
+        "properties": {
+          "codici": {
+            "items": {},
+            "title": "Codici",
+            "type": "array"
+          },
+          "campi_extra": {
+            "default": null,
+            "items": {},
+            "title": "Campi Extra",
+            "type": "array"
+          }
+        },
+        "required": [
+          "codici"
+        ],
+        "title": "product_compareArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "product_allergeni_diete",
+      "description": "Products SAFE for an allergy/diet profile within a category: filter the products (4.6M Open Food Facts) with none of the given allergens, matching the requested diet (vegan/vegetarian/no-sugar/no-salt) and, if you want, ecoscore A only. Example: categoria='pasta', profilo={\"allergeni\":[\"glutine\"],\"dieta\":\"vegan\"}.",
+      "inputSchema": {
+        "properties": {
+          "categoria": {
+            "default": "",
+            "title": "Categoria",
+            "type": "string"
+          },
+          "profilo": {
+            "additionalProperties": true,
+            "default": null,
+            "title": "Profilo",
+            "type": "object"
+          },
+          "solo_eco_a": {
+            "default": false,
+            "title": "Solo Eco A",
+            "type": "boolean"
+          },
+          "max_results": {
+            "default": 20,
+            "title": "Max Results",
+            "type": "integer"
+          }
+        },
+        "title": "product_allergeni_dieteArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "product_eco_ranking",
+      "description": "Top N products by ecoscore (from A downwards, threshold B) in a category or brand: 4.6M Open Food Facts with ecoscore already populated. Example: categoria='latte', n=10.",
+      "inputSchema": {
+        "properties": {
+          "categoria": {
+            "default": "",
+            "title": "Categoria",
+            "type": "string"
+          },
+          "brand": {
+            "default": "",
+            "title": "Brand",
+            "type": "string"
+          },
+          "n": {
+            "default": 10,
+            "title": "N",
+            "type": "integer"
+          },
+          "eco_min": {
+            "default": "B",
+            "title": "Eco Min",
+            "type": "string"
+          }
+        },
+        "title": "product_eco_rankingArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "product_export",
+      "description": "Export a slice of the products database (Open Food Facts, 4.6M) as CSV or JSON: by category or barcode, with nutrition fields. Example: categoria='latte', format='csv', limite=500.",
+      "inputSchema": {
+        "properties": {
+          "categoria": {
+            "default": "",
+            "title": "Categoria",
+            "type": "string"
+          },
+          "codice": {
+            "default": "",
+            "title": "Codice",
+            "type": "string"
+          },
+          "format": {
+            "default": "csv",
+            "title": "Format",
+            "type": "string"
+          },
+          "limite": {
+            "default": 1000,
+            "title": "Limite",
+            "type": "integer"
+          }
+        },
+        "title": "product_exportArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "allergeni",
+      "description": "Allergens of a product by barcode: normalized to the 14 EU allergens (gluten, crustaceans, eggs, fish, peanuts, soy, milk, nuts, celery, sulphites, mustard, lupin, sesame, molluscs), with a true/false contains flag for a given allergen. Example: codice='8001234567890', allergene='glutine'.",
+      "inputSchema": {
+        "properties": {
+          "codice": {
+            "title": "Codice",
+            "type": "string"
+          },
+          "allergene": {
+            "default": "",
+            "title": "Allergene",
+            "type": "string"
+          }
+        },
+        "required": [
+          "codice"
+        ],
+        "title": "allergeniArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "product_filter_count",
+      "description": "FREE: how many products a FILTER matches and what extracting them would cost. 4.6M Open Food Facts: filter by country, category, brand, type, allergen (14 EU), diet, ecoscore. Returns n_record and the tier: max 1000 records = $1.00 (per-record $0.001). Example: filtro={'paese':'italy','allergene':'glutine'} -> 1,591 records, $1.00 tier.",
+      "inputSchema": {
+        "properties": {
+          "filtro": {
+            "additionalProperties": true,
+            "default": null,
+            "title": "Filtro",
+            "type": "object"
+          }
+        },
+        "title": "product_filter_countArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "product_filter_extract",
+      "description": "PAID extraction: CSV of the products matching the filter (4.6M Open Food Facts; $0.001/record, max tier 1000 = $1.00). Same filter as product_filter_count (country, category, brand, type, allergen, diet, ecoscore). The extraction runs AFTER the payment is received. Example: filtro={'paese':'italy','allergene':'glutine'}, limite=1000 -> $1.00.",
+      "inputSchema": {
+        "properties": {
+          "filtro": {
+            "additionalProperties": true,
+            "default": null,
+            "title": "Filtro",
+            "type": "object"
+          },
+          "limite": {
+            "default": 1000,
+            "title": "Limite",
+            "type": "integer"
+          }
+        },
+        "title": "product_filter_extractArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "aziende_filter_count",
+      "description": "FREE: how many COMPANIES a filter matches and what extracting them would cost. Table 'imprese' (41M multi-country companies: FR 30.3M SIRENE, DE 5.3M Handelsregister, US-NY 4.3M DOS, NO 1.2M Brreg — filters: name, legal form, status, activity code, COUNTRY) or 'lei' (3.5M GLEIF worldwide: jurisdiction, legal form, status). Returns n_record and the extraction tier: max 1000 records = $1.00 (per-record $0.001). Example: filtro={'tabella':'imprese','paese':'FR'} -> ~30M records, $1.00 tier.",
+      "inputSchema": {
+        "properties": {
+          "filtro": {
+            "additionalProperties": true,
+            "default": null,
+            "title": "Filtro",
+            "type": "object"
+          }
+        },
+        "title": "aziende_filter_countArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "aziende_filter_extract",
+      "description": "PAID extraction (per-record): CSV of the companies matching the filter (multi-country companies FR/DE/NO/US-NY, 41M, or LEI 3.5M). $0.001/record, max tier 1000 = $1.00. The extraction runs AFTER the payment is received. Example: filtro={'tabella':'imprese','paese':'FR'}, limite=1000 -> $1.00.",
+      "inputSchema": {
+        "properties": {
+          "filtro": {
+            "additionalProperties": true,
+            "default": null,
+            "title": "Filtro",
+            "type": "object"
+          },
+          "limite": {
+            "default": 1000,
+            "title": "Limite",
+            "type": "integer"
+          }
+        },
+        "title": "aziende_filter_extractArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "comuni_filter_count",
+      "description": "FREE: how many MUNICIPALITIES (LAU, 99k, 31 EU/EFTA countries) a filter matches and what extracting them would cost. Filters: name, eu_lau_code, country, nuts3, degurba, coastal, popolazione_min. Returns n_record and the tier: max 1000 records = $1.00 (per-record $0.001). Example: filtro={'paese':'IT'} -> ~7,900 municipalities, $1.00 tier.",
+      "inputSchema": {
+        "properties": {
+          "filtro": {
+            "additionalProperties": true,
+            "default": null,
+            "title": "Filtro",
+            "type": "object"
+          }
+        },
+        "title": "comuni_filter_countArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "comuni_filter_extract",
+      "description": "PAID extraction (per-record): CSV of the municipalities (LAU, 99k, 31 EU/EFTA countries) matching the filter. $0.001/record, max tier 1000 = $1.00. The extraction runs AFTER the payment is received. Example: filtro={'paese':'IT'}, limite=1000 -> $1.00.",
+      "inputSchema": {
+        "properties": {
+          "filtro": {
+            "additionalProperties": true,
+            "default": null,
+            "title": "Filtro",
+            "type": "object"
+          },
+          "limite": {
+            "default": 1000,
+            "title": "Limite",
+            "type": "integer"
+          }
+        },
+        "title": "comuni_filter_extractArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "product_ai",
+      "description": "Natural-language questions on the products database (~4.6M, Open Food Facts). The model generates the SQL, runs it and returns the results. Example: domanda='Italian products with high protein content'.",
+      "inputSchema": {
+        "properties": {
+          "domanda": {
+            "title": "Domanda",
+            "type": "string"
+          },
+          "n": {
+            "default": 10,
+            "title": "N",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "domanda"
+        ],
+        "title": "product_aiArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "barcode_image",
+      "description": "Identify a product by barcode and download its image (base64). Example: codice='5449000000996'.",
+      "inputSchema": {
+        "properties": {
+          "codice": {
+            "title": "Codice",
+            "type": "string"
+          }
+        },
+        "required": [
+          "codice"
+        ],
+        "title": "barcode_imageArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "domini",
+      "description": "Domain search and availability: check up to 50 domains (registration, renewal, premium), prices per TLD, keyword suggestions. Read-only: it does not buy anything. Example: domini=['example.com','example.it']. Free, capped at 20 requests/day per IP.",
+      "inputSchema": {
+        "properties": {
+          "domini": {
+            "default": null,
+            "items": {},
+            "title": "Domini",
+            "type": "array"
+          },
+          "q": {
+            "default": "",
+            "title": "Q",
+            "type": "string"
+          },
+          "tlds": {
+            "default": "com",
+            "title": "Tlds",
+            "type": "string"
+          },
+          "n": {
+            "default": 40,
+            "title": "N",
+            "type": "integer"
+          }
+        },
+        "title": "dominiArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "iban",
+      "description": "Valida un IBAN (formato + mod-97) e, per gli IBAN italiani, estrae CIN, ABI e CAB e restituisce la banca e lo sportello (tabella locale ABI/CAB). Esempio: iban='IT60X0542811101000000123456'.",
+      "inputSchema": {
+        "properties": {
+          "iban": {
+            "title": "Iban",
+            "type": "string"
+          }
+        },
+        "required": [
+          "iban"
+        ],
+        "title": "ibanArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "pa",
+      "description": "Enti pubblici italiani (IPA): ricerca per codice IPA, denominazione, codice fiscale o codice univoco. Restituisce PEC, codice fiscale, sede, uffici periferici. Tabella locale PostgreSQL. Esempio: denominazione='Ministero della Salute'.",
+      "inputSchema": {
+        "properties": {
+          "codice": {
+            "default": "",
+            "title": "Codice",
+            "type": "string"
+          },
+          "denominazione": {
+            "default": "",
+            "title": "Denominazione",
+            "type": "string"
+          },
+          "cf": {
+            "default": "",
+            "title": "Cf",
+            "type": "string"
+          },
+          "codice_univoco": {
+            "default": "",
+            "title": "Codice Univoco",
+            "type": "string"
+          },
+          "limiti": {
+            "default": 10,
+            "title": "Limiti",
+            "type": "integer"
+          }
+        },
+        "title": "paArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "lei",
+      "description": "Legal Entity Identifier (LEI): search worldwide LEI records (local PostgreSQL table, ~3.5M). By LEI code, name or country. Returns name, jurisdiction, status, issue date. Example: lei='5493001KJTIPLC9KG567'.",
+      "inputSchema": {
+        "properties": {
+          "lei": {
+            "default": "",
+            "title": "Lei",
+            "type": "string"
+          },
+          "nome": {
+            "default": "",
+            "title": "Nome",
+            "type": "string"
+          },
+          "paese": {
+            "default": "",
+            "title": "Paese",
+            "type": "string"
+          },
+          "limite": {
+            "default": 20,
+            "title": "Limite",
+            "type": "integer"
+          }
+        },
+        "title": "leiArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "sanctions_check",
+      "description": "Sanctions screening: check whether a name (person or entity) appears in the public lists OFAC SDN (US), UN, EU (FSD) and UK (OFSI/FCDO) — ~128,000 names, local mirror refreshed every 12 hours. Fuzzy match with score; returns a verdict (pulito / possibili_match / match_forte), list, country and program for each candidate. Filters: tipo ('persona'/'entita'), paese, data_nascita. Example: nome='Vladimir Putin', data_nascita='1952-10-07'.",
+      "inputSchema": {
+        "properties": {
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "tipo": {
+            "default": "",
+            "title": "Tipo",
+            "type": "string"
+          },
+          "paese": {
+            "default": "",
+            "title": "Paese",
+            "type": "string"
+          },
+          "data_nascita": {
+            "default": "",
+            "title": "Data Nascita",
+            "type": "string"
+          },
+          "limite": {
+            "default": 10,
+            "title": "Limite",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "nome"
+        ],
+        "title": "sanctions_checkArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "sec_bilancio",
+      "description": "SEC financial data (10-K, 10-Q): company profile (ticker, CIK, sector) and consolidated balance sheet (total assets, revenue, earnings per share). Example: ticker='AAPL'.",
+      "inputSchema": {
+        "properties": {
+          "ticker": {
+            "default": "",
+            "title": "Ticker",
+            "type": "string"
+          },
+          "cik": {
+            "default": 0,
+            "title": "Cik",
+            "type": "integer"
+          }
+        },
+        "title": "sec_bilancioArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "esef",
+      "description": "European financial statements (ESEF/XBRL): financial data of listed European companies, aggregated from filings.xbrl.org. By LEI or by ticker. Example: lei='5493001KJTIPLC9KG567'.",
+      "inputSchema": {
+        "properties": {
+          "lei": {
+            "default": "",
+            "title": "Lei",
+            "type": "string"
+          },
+          "ticker": {
+            "default": "",
+            "title": "Ticker",
+            "type": "string"
+          }
+        },
+        "title": "esefArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "comuni_ue",
+      "description": "Municipalities of the 31 EU/EFTA countries (~99,000 Eurostat Local Administrative Units): search by name, country, NUTS3 or minimum population. Local PostgreSQL table. Example: nome='Torino', paese='IT'.",
+      "inputSchema": {
+        "properties": {
+          "nome": {
+            "default": "",
+            "title": "Nome",
+            "type": "string"
+          },
+          "paese": {
+            "default": "",
+            "title": "Paese",
+            "type": "string"
+          },
+          "nuts3": {
+            "default": "",
+            "title": "Nuts3",
+            "type": "string"
+          },
+          "pop_min": {
+            "default": 0,
+            "title": "Pop Min",
+            "type": "integer"
+          },
+          "limite": {
+            "default": 50,
+            "title": "Limite",
+            "type": "integer"
+          }
+        },
+        "title": "comuni_ueArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "video",
+      "description": "Generate a video from a text prompt (Agnes AI): returns the video (provider URL). The prompt describes the motion, the scene and the style. The provider allows 50 videos per day: when the cap is reached the service asks to retry tomorrow. Example: prompt='a cat jumping on a red carpet, slow motion'.",
+      "inputSchema": {
+        "properties": {
+          "prompt": {
+            "title": "Prompt",
+            "type": "string"
+          },
+          "dimensione": {
+            "default": "1280x720",
+            "title": "Dimensione",
+            "type": "string"
+          },
+          "durata": {
+            "default": 5,
+            "title": "Durata",
+            "type": "integer"
+          },
+          "n": {
+            "default": 1,
+            "title": "N",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "prompt"
+        ],
+        "title": "videoArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "ocr",
+      "description": "OCR with a vision model (agnes-3.0-flash): transcribes the text of an image (png, jpg, webp, gif) or of one PDF page. Returns the text, the character count and the model that read it. The cost is per image: in MCP each call covers one image or one PDF page (for an N-page PDF call N times, passing 'pagina'). Example: url='https://.../invoice.pdf', pagina=1.",
+      "inputSchema": {
+        "properties": {
+          "url": {
+            "default": "",
+            "title": "Url",
+            "type": "string"
+          },
+          "base64": {
+            "default": "",
+            "title": "Base64",
+            "type": "string"
+          },
+          "pagina": {
+            "default": 1,
+            "title": "Pagina",
+            "type": "integer"
+          },
+          "lingua": {
+            "default": "",
+            "title": "Lingua",
+            "type": "string"
+          },
+          "istruzioni": {
+            "default": "",
+            "title": "Istruzioni",
+            "type": "string"
+          }
+        },
+        "title": "ocrArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "dataset_ue",
+      "description": "Catalog of the European open data portal datasets (data.europa.eu, 1.6 million datasets): title, description, publisher, themes, countries, license, formats and download links. Search by text, theme (e.g. 'ECON'), country (e.g. 'IT'), publisher or format (e.g. 'CSV'). Use it to find which European dataset contains a given piece of data. Example: testo='air quality', tema='ENVI'. With eventi=true it searches the EU institutions' events instead (portal monthly file).",
+      "inputSchema": {
+        "properties": {
+          "testo": {
+            "default": "",
+            "title": "Testo",
+            "type": "string"
+          },
+          "tema": {
+            "default": "",
+            "title": "Tema",
+            "type": "string"
+          },
+          "paese": {
+            "default": "",
+            "title": "Paese",
+            "type": "string"
+          },
+          "editore": {
+            "default": "",
+            "title": "Editore",
+            "type": "string"
+          },
+          "formato": {
+            "default": "",
+            "title": "Formato",
+            "type": "string"
+          },
+          "statistiche": {
+            "default": false,
+            "title": "Statistiche",
+            "type": "boolean"
+          },
+          "eventi": {
+            "default": false,
+            "title": "Eventi",
+            "type": "boolean"
+          },
+          "limite": {
+            "default": 20,
+            "title": "Limite",
+            "type": "integer"
+          }
+        },
+        "title": "dataset_ueArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "imprese",
+      "description": "Registered companies (~41M) from the national registries hosted locally: FRANCE 30.3M (SIRENE/INSEE), GERMANY 5.3M (Offeneregister/Handelsregister, 2018-2019 snapshot), USA-NEW YORK 4.3M (DOS, active corporations), NORWAY 1.2M (Brreg). NO Italian companies. Search by name (partial, case-insensitive), national ID (SIREN, registry number), country (FR/DE/US-NY/NO), status or activity code (NAF for France). Example: nome='Siemens', paese='DE'.",
+      "inputSchema": {
+        "properties": {
+          "nome": {
+            "default": "",
+            "title": "Nome",
+            "type": "string"
+          },
+          "id_nazionale": {
+            "default": "",
+            "title": "Id Nazionale",
+            "type": "string"
+          },
+          "paese": {
+            "default": "",
+            "title": "Paese",
+            "type": "string"
+          },
+          "attivita": {
+            "default": "",
+            "title": "Attivita",
+            "type": "string"
+          },
+          "stato": {
+            "default": "",
+            "title": "Stato",
+            "type": "string"
+          },
+          "limite": {
+            "default": 20,
+            "title": "Limite",
+            "type": "integer"
+          }
+        },
+        "title": "impreseArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "webcam_lista",
+      "description": "Search ~213,000 live public webcams worldwide (OpenEye + national open data hubs), each with a direct image address. Filters: q (free text), citta (city name, any language — resolved and searched by radius from its center, e.g. citta='Paris', raggio_km=30), paese (ISO country code), categoria, tipo (still|video), or lat/lon + raggio_km. With localita=true lists the covered cities. Example: citta='Zurich', raggio_km=50.",
+      "inputSchema": {
+        "properties": {
+          "q": {
+            "default": "",
+            "title": "Q",
+            "type": "string"
+          },
+          "citta": {
+            "default": "",
+            "title": "Citta",
+            "type": "string"
+          },
+          "paese": {
+            "default": "",
+            "title": "Paese",
+            "type": "string"
+          },
+          "categoria": {
+            "default": "",
+            "title": "Categoria",
+            "type": "string"
+          },
+          "tipo": {
+            "default": "",
+            "title": "Tipo",
+            "type": "string"
+          },
+          "lat": {
+            "default": 0,
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "default": 0,
+            "title": "Lon",
+            "type": "number"
+          },
+          "raggio_km": {
+            "default": 100,
+            "title": "Raggio Km",
+            "type": "integer"
+          },
+          "localita": {
+            "default": false,
+            "title": "Localita",
+            "type": "boolean"
+          },
+          "n": {
+            "default": 20,
+            "title": "N",
+            "type": "integer"
+          }
+        },
+        "title": "webcam_listaArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "webcam_immagine",
+      "description": "Current frame of one public webcam (base64 image) with attribution. id=webcam ID from the catalog (webcam_lista). Example: id=1234.",
+      "inputSchema": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "webcam_immagineArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "webcam_meteo",
+      "description": "Frame of one public webcam + weather reading (clear, rain, snow, dark, fog) by a vision model. id=webcam ID from the catalog (webcam_lista). Example: id=1234.",
+      "inputSchema": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "webcam_meteoArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "pdf",
+      "description": "Extract the text of a PDF (URL). Example: url='https://example.com/doc.pdf'.",
+      "inputSchema": {
+        "properties": {
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "title": "pdfArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "rpc_proxy",
+      "description": "Forward an RPC call to a public endpoint (Base, Ethereum, Polygon, Arbitrum). metodo='eth_blockNumber', params=[...]. Example: rete='Base', metodo='eth_blockNumber'.",
+      "inputSchema": {
+        "properties": {
+          "metodo": {
+            "title": "Metodo",
+            "type": "string"
+          },
+          "params": {
+            "default": null,
+            "items": {},
+            "title": "Params",
+            "type": "array"
+          },
+          "rete": {
+            "default": "Base",
+            "title": "Rete",
+            "type": "string"
+          },
+          "block": {
+            "default": "latest",
+            "title": "Block",
+            "type": "string"
+          }
+        },
+        "required": [
+          "metodo"
+        ],
+        "title": "rpc_proxyArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "fx",
+      "description": "Exchange rates (ECB) and currency conversion. valuta='USD', importo=100. Example: valuta='USD', importo=100.",
+      "inputSchema": {
+        "properties": {
+          "valuta": {
+            "default": "USD",
+            "title": "Valuta",
+            "type": "string"
+          },
+          "importo": {
+            "default": 1,
+            "title": "Importo",
+            "type": "number"
+          }
+        },
+        "title": "fxArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "utils",
+      "description": "Utilities for agents: JSON validation, hash, base64, slugify. operazione='hash'|'base64'|'slug'|'json', input='...'. Example: operazione='hash', input='example'.",
+      "inputSchema": {
+        "properties": {
+          "operazione": {
+            "title": "Operazione",
+            "type": "string"
+          },
+          "input": {
+            "default": "",
+            "title": "Input",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operazione"
+        ],
+        "title": "utilsArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "uptime",
+      "description": "Check a URL: HTTP status, response time, headers. Example: url='https://example.com'.",
+      "inputSchema": {
+        "properties": {
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "title": "uptimeArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "band_search",
+      "description": "Ricerca bandi pubblici con filtri: testo, ente, fonte, provincia, CPV, importo minimo, scadenza. Esempio: q='software', provincia='ROMA'.",
+      "inputSchema": {
+        "properties": {
+          "q": {
+            "default": "",
+            "title": "Q",
+            "type": "string"
+          },
+          "ente": {
+            "default": "",
+            "title": "Ente",
+            "type": "string"
+          },
+          "fonte": {
+            "default": "",
+            "title": "Fonte",
+            "type": "string"
+          },
+          "provincia": {
+            "default": "",
+            "title": "Provincia",
+            "type": "string"
+          },
+          "cpv": {
+            "default": "",
+            "title": "Cpv",
+            "type": "string"
+          },
+          "importo_min": {
+            "default": 0,
+            "title": "Importo Min",
+            "type": "number"
+          },
+          "scadenza_da": {
+            "default": "",
+            "title": "Scadenza Da",
+            "type": "string"
+          },
+          "scadenza_a": {
+            "default": "",
+            "title": "Scadenza A",
+            "type": "string"
+          },
+          "ordine": {
+            "default": "scadenza",
+            "title": "Ordine",
+            "type": "string"
+          },
+          "n": {
+            "default": 50,
+            "title": "N",
+            "type": "integer"
+          }
+        },
+        "title": "band_searchArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "codice_fiscale",
+      "description": "Calcolo e verifica del codice fiscale italiano: da nome, cognome, sesso, data e luogo di nascita al CF, e verifica di un CF esistente. Esempio: cognome='Rossi', nome='Mario', sesso='M', anno='1990', mese='01', giorno='01', comune='RM'.",
+      "inputSchema": {
+        "properties": {
+          "cognome": {
+            "default": "",
+            "title": "Cognome",
+            "type": "string"
+          },
+          "nome": {
+            "default": "",
+            "title": "Nome",
+            "type": "string"
+          },
+          "sesso": {
+            "default": "",
+            "title": "Sesso",
+            "type": "string"
+          },
+          "anno": {
+            "default": "",
+            "title": "Anno",
+            "type": "string"
+          },
+          "mese": {
+            "default": "",
+            "title": "Mese",
+            "type": "string"
+          },
+          "giorno": {
+            "default": "",
+            "title": "Giorno",
+            "type": "string"
+          },
+          "comune": {
+            "default": "",
+            "title": "Comune",
+            "type": "string"
+          },
+          "codice": {
+            "default": "",
+            "title": "Codice",
+            "type": "string"
+          }
+        },
+        "title": "codice_fiscaleArguments",
+        "type": "object"
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "io.github.supermarco74/mcp-mcpgarden",
+    "version": "0.2.0",
+    "remoteUrl": "https://mcp.mcpgarden.com/mcp",
+    "publishedAt": "2026-12-02T22:30:45.158761Z",
+    "fetchedAt": "2026-12-03T00:12:04.473Z",
+    "toolsSha256": "832cf545f4c9385de42e8fb0cfaf0fede55be470691ddd2bfd0061673afc0d1d"
+  }
+}

@@ -3,7 +3,7 @@
   "name": "de.wattklarheit/finanz-seo-x402",
   "title": "Finanz & SEO Tools API",
   "category": "Finance, Crypto & Web3",
-  "description": "Paid x402 API: finance, euro rates, crypto, German/EU tax, SEO, weather and web tools.",
+  "description": "Paid x402 API: crypto CARF/DAC8 reporting, Travel Rule, MiCA/OFAC checks, FX, euro rates, tax, SEO.",
   "tools": [
     {
       "name": "de_crypto_tax_holding_period",
@@ -191,7 +191,7 @@
     },
     {
       "name": "web_read",
-      "description": "Read any public web page and get clean main content as Markdown (or text/html) plus title, author, publish date, language, Open Graph metadata and link stats. Boilerplate (nav, ads, footers) removed. HTML and plain text, max 3 MB source. Price: $0.002 USDC per call via x402.",
+      "description": "Fetch and read any public web page (URL) and get the clean main content as Markdown, plain text or HTML, ready for LLMs and RAG: title, author, publish date, language, Open Graph metadata and link stats; boilerplate (navigation, ads, footers) removed with reader-mode extraction. Works for articles, blogs, docs and product pages; HTML and plain text up to 3 MB source. Price: $0.002 USDC per call via x402.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -306,7 +306,7 @@
     },
     {
       "name": "fx_ecb",
-      "description": "Official ECB euro reference exchange rates (about 30 currencies), latest or for any date since 1999, any base currency via EUR cross rates, with amount conversion. Weekends/holidays fall back to the previous fixing. Price: $0.002 USDC per call via x402.",
+      "description": "Currency exchange rates and currency conversion from the European Central Bank (ECB): official euro reference rates for about 30 currencies (USD, GBP, JPY, CHF, CNY, PLN, SEK ...), latest or historical for any date since 1999, any base currency via EUR cross rates (e.g. USD to GBP) and optional amount conversion (e.g. 100 USD to EUR). Weekends/holidays fall back to the previous fixing. Use for invoicing, pricing, accounting and travel. Reference rates, not transaction rates. Price: $0.002 USDC per call via x402.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -327,8 +327,37 @@
       }
     },
     {
+      "name": "fx_convert",
+      "description": "Convert currency: any amount between about 30 fiat currencies (USD, EUR, GBP, JPY, CHF, CNY, CAD, AUD, PLN ...) and crypto (BTC, ETH, USDC, USDT, EURC) in one call, live or for a past date. Euro exchange rates from the ECB reference fixing; BTC/ETH prices computed on-chain from Uniswap v3 (licence-clean), stablecoins at nominal peg (flagged). Up to 10 targets per call, rate + inverse rate. Cheap FX rates for invoicing, pricing, payments and crypto-to-fiat valuation. Price: $0.001 USDC per call via x402.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "source code: fiat (USD, EUR, GBP, JPY, CHF ... ~30 ECB currencies), ETH, BTC (WETH/WBTC/cbBTC), USDC/USDT/DAI/PYUSD/USDS or EURC/EURe"
+          },
+          "to": {
+            "type": "string",
+            "description": "target code, or up to 10 comma-separated"
+          },
+          "amount": {
+            "type": "number",
+            "description": "amount of 'from' (default 1)"
+          },
+          "date": {
+            "type": "string",
+            "description": "optional YYYY-MM-DD for a historical conversion (fiat since 1999, ETH/BTC from our own on-chain history); default live"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ]
+      }
+    },
+    {
       "name": "de_holidays",
-      "description": "German public holidays for any year 1995-2100, nationwide or per federal state (BW, BY, BE, BB, HB, HH, HE, MV, NI, NW, RP, SL, SN, ST, SH, TH), with weekday and which states observe each day. Price: $0.002 USDC per call via x402.",
+      "description": "Public holidays in Germany for any year 1995-2100, nationwide or per federal state (all 16 states, e.g. Bavaria BY, Hesse HE, Berlin BE, North Rhine-Westphalia NW), with date, weekday, name and which states observe each holiday. Use for scheduling, delivery dates, payroll and business-day planning (working days: /v1/de/business-days). Price: $0.002 USDC per call via x402.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -476,7 +505,7 @@
     },
     {
       "name": "eu_vat_check",
-      "description": "Live EU VAT ID (USt-IdNr.) validation against the official European Commission VIES service: valid/invalid, registered name and address (where the member state publishes them), request date, optional consultation number (pass requesterVat) and approximate trader-name/address matching. Per-country format pre-check. If VIES or the member-state database is down the call returns HTTP 503 with status vies_unavailable and the payment is NOT settled. Price: $0.005 USDC per call via x402.",
+      "description": "EU VAT number validation (VAT ID check) live against the official European Commission VIES service: valid/invalid, registered company name and address where the member state publishes them, request date, optional consultation number (requesterVat) and approximate name/address matching. Per-country format pre-check. Use for B2B invoicing, reverse charge and KYB. If VIES or the member-state database is down: HTTP 503 vies_unavailable and the payment is NOT settled. Price: $0.005 USDC per call via x402.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -520,7 +549,7 @@
     },
     {
       "name": "eu_iban_check",
-      "description": "IBAN validation (ISO 13616 MOD-97 checksum, country length and format for 80+ countries), print format, bank code, SEPA country flag. For German IBANs: bank name, BIC, city and check-digit method from the official Deutsche Bundesbank Bankleitzahlendatei (flags unknown or deleted BLZ). Optional bic parameter is cross-checked against the bank directory. Offline and fast. Price: $0.003 USDC per call via x402.",
+      "description": "IBAN validator and BIC/bank lookup: ISO 13616 MOD-97 checksum, country length and format for 80+ countries, print format, bank code and SEPA country flag. For German IBANs: bank name, BIC, city and check-digit method from the official Deutsche Bundesbank bank directory (flags unknown or deleted bank codes). Optional bic parameter is cross-checked. Use before SEPA payouts, invoicing or KYC onboarding. Offline and fast. Price: $0.003 USDC per call via x402.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1192,7 +1221,7 @@
     },
     {
       "name": "de_energy_day_ahead",
-      "description": "German/Luxembourg (DE-LU) day-ahead electricity spot price (Börsenstrompreis) for today, tomorrow (after the ~12:00 CET auction) or any date since 2018: hourly or 15-minute prices in EUR/MWh and ct/kWh, daily avg/min/max, negative-price hours, and the cheapest and most expensive N-hour window for EV charging, heat pumps or batteries, plus an optional all-in dynamic-tariff estimate. Source: Bundesnetzagentur | SMARD.de, CC BY 4.0. 404 and no charge if not yet published. Price: $0.002 USDC per call via x402.",
+      "description": "Electricity spot price Germany (DE-LU day-ahead power price, Börsenstrompreis) for today, tomorrow (after the ~12:00 CET auction) or any date since 2018: hourly or 15-minute prices in EUR/MWh and ct/kWh, daily avg/min/max, negative-price hours and the cheapest/most expensive N-hour window for EV charging, heat pumps or batteries, plus an optional dynamic-tariff estimate. Source: Bundesnetzagentur | SMARD.de, CC BY 4.0. 404 and no charge if not yet published. Price: $0.002 USDC per call via x402.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1221,7 +1250,7 @@
     },
     {
       "name": "eu_rates",
-      "description": "Euro interest-rate snapshot in one call: €STR (euro short-term rate) with day change and spread to the deposit facility, ECB key policy rates (deposit facility, main refinancing, marginal lending) with the date and size of the last change, and the euro-area government bond spot yield curve (AAA-rated or all issuers; 3M to 30Y) with 1-day and 1-week changes in bp, 2s10s / 3m10y / 5s30s spreads and curve shape (normal/flat/inverted). Latest or any date since 2019-10-01. Source: European Central Bank Data Portal, reused with attribution. Informational, not investment advice. 503 and no charge if the ECB is down. Price: $0.002 USDC per call via x402.",
+      "description": "Euro interest rates in one call: €STR (euro short-term rate), ECB key policy rates (deposit facility, main refinancing, marginal lending) with date and size of the last change, and the euro-area government bond yield curve (AAA or all issuers, 3M-30Y) with 1-day/1-week changes in bp, 2s10s/3m10y/5s30s spreads and curve shape (normal/flat/inverted). Latest or any date since 2019-10-01. Source: ECB Data Portal. Informational, not investment advice. 503 and no charge if the ECB is down. Price: $0.002 USDC per call via x402.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1232,6 +1261,23 @@
           "date": {
             "type": "string",
             "description": "optional YYYY-MM-DD (>= 2019-10-01); values as of that date or the latest earlier publication"
+          }
+        }
+      }
+    },
+    {
+      "name": "eu_inflation",
+      "description": "Inflation rate (HICP consumer prices) for the euro area, the EU or any of the 27 member states (Germany, France, Italy, Spain ...): latest annual inflation, monthly rate, 12-month average, gap to the ECB 2% target, core inflation and energy, food, services, housing and transport rates, plus up to 60 months of history. Source: Eurostat prc_hicp_minr, with attribution. Informational, not investment advice. 503 and no charge if Eurostat is down. Price: $0.002 USDC per call via x402.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "geo": {
+            "type": "string",
+            "description": "EA20 (euro area, default), EU, or a member-state code such as DE, FR, IT, ES, AT, NL, PL (Greece: EL or GR)"
+          },
+          "months": {
+            "type": "integer",
+            "description": "months of headline history, 1-60, default 12"
           }
         }
       }
@@ -1259,7 +1305,7 @@
     },
     {
       "name": "weather",
-      "description": "Current weather and short hourly (up to 48h) + daily (up to 7d) forecast worldwide by city name or lat/lon: temperature (°C), humidity, wind speed/direction, pressure, cloud cover, precipitation and condition code. Source: MET Norway Locationforecast 2.0 (CC BY 4.0) + OpenStreetMap/Photon geocoding (ODbL). 404/503 and no charge if location not found or upstream is down. Price: $0.002 USDC per call via x402.",
+      "description": "Weather forecast and current weather for any city or lat/lon worldwide: temperature (°C), humidity, wind speed and direction, pressure, cloud cover, precipitation and condition code, hourly forecast up to 48 h and daily forecast up to 7 days. City names geocoded via OpenStreetMap/Photon. Use for travel, events, logistics, agriculture or energy planning. Source: MET Norway Locationforecast 2.0 (CC BY 4.0). 404/503 and no charge if the location is not found or upstream is down. Price: $0.002 USDC per call via x402.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1292,7 +1338,7 @@
     },
     {
       "name": "web_url_safety",
-      "description": "Pre-fetch URL phishing, scam and risk check without visiting the target: returns verdict (safe, suspicious, malicious), riskScore (0-100) and detailed reasons across MetaMask eth-phishing-detect + Phishing.Database blocklists, punycode/homoglyph mixed-script detection, IP hosts, userinfo traps, suspicious TLDs, brand impersonation and RDAP domain age. Price: $0.002 USDC per call via x402.",
+      "description": "Phishing and scam URL checker without visiting the link: verdict (safe, suspicious, malicious), riskScore 0-100 and reasons from MetaMask eth-phishing-detect and Phishing.Database blocklists, punycode/homoglyph detection, IP hosts, userinfo traps, suspicious TLDs, brand impersonation and RDAP domain age. Use before an agent opens, clicks or shares a link or connects a wallet. Price: $0.002 USDC per call via x402.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1304,6 +1350,260 @@
         "required": [
           "url"
         ]
+      }
+    },
+    {
+      "name": "crypto_mica_check",
+      "description": "EU MiCA licence check for crypto counterparties in one call: search the official ESMA interim MiCA register by company name, brand, LEI, website/domain or stablecoin symbol and get a verdict (authorised_casp, emt_issuer, art_issuer, whitepaper_notified, non_compliant_warning or not_found) with home member state, national competent authority, Art. 63 authorisation vs Art. 60 notification, authorisation date, licensed crypto-asset services, passported countries, EMT white paper/DTI and national warnings against unauthorised providers. Use before routing user funds to an exchange, broker or stablecoin (e.g. q=Bitpanda, q=coinbase.com, q=EURC, q=USDT). All five ESMA registers (CASPs, EMT issuers, ART issuers, other white papers, non-compliant entities), refreshed every 6 h. Source: ESMA, reproduction authorised with source acknowledgement. Informational, not legal advice. 503 and no charge if ESMA is unreachable. Price: $0.003 USDC per call via x402.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "company or brand name, 20-char LEI, website/domain (e.g. kraken.com) or EMT/stablecoin symbol (e.g. EURC, USDC, USDT)"
+          },
+          "country": {
+            "type": "string",
+            "description": "optional 2-letter EU/EEA code; keeps only CASPs/white papers that are home-based in or passported to that country (EMT/ART issuers and warnings are EU-wide)"
+          }
+        },
+        "required": [
+          "q"
+        ]
+      }
+    },
+    {
+      "name": "eu_crypto_tax",
+      "description": "Crypto tax rules for private individuals in 17 European countries (DE, AT, FR, IT, ES, NL, BE, PT, PL, CZ, IE, LU, DK, SE, FI, CH, UK), tax year 2026, in one call: regime, rate, holding-period exemption, allowance or proceeds threshold, whether crypto-to-crypto swaps are taxable, staking, losses, reporting form and official sources. Optional estimate: pass gain (and proceeds, holdingDays or acquired/sold, marginalRatePct) to get taxable yes/no, tax estimate and effective rate per country; several countries (comma list or all) return a lowest-tax ranking. Includes 2026 changes: France PFU 31.4%, Italy 33% (26% euro EMTs), Belgium 10% capital gains tax above EUR 10,000, Ireland 31% from 2026-10-07, Netherlands box 3 6.00%. Compiled from tax authorities and statutes (researched 2026-12-01). Informational, not tax advice. Price: $0.003 USDC per call via x402.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string",
+            "description": "one or more of DE,AT,FR,IT,ES,NL,BE,PT,PL,CZ,IE,LU,DK,SE,FI,CH,UK (comma-separated) or all"
+          },
+          "gain": {
+            "type": "number",
+            "description": "optional realised gain in the country's currency (EUR; PLN, CZK, DKK, SEK, CHF, GBP where applicable) for an estimate"
+          },
+          "proceeds": {
+            "type": "number",
+            "description": "optional total annual disposal proceeds (FR 305 EUR, FI 1,000 EUR, CZ 100,000 CZK thresholds)"
+          },
+          "holdingDays": {
+            "type": "integer",
+            "description": "optional holding period in days (DE >365, PT >=365, LU >183, CZ >1095 exempt)"
+          },
+          "acquired": {
+            "type": "string",
+            "description": "optional YYYY-MM-DD acquisition date (AT: before 2021-03-01 = tax-free old holdings)"
+          },
+          "sold": {
+            "type": "string",
+            "description": "optional YYYY-MM-DD sale date (IE rate 33% before 2026-10-07, 31% after)"
+          },
+          "marginalRatePct": {
+            "type": "number",
+            "description": "optional personal marginal income-tax rate for progressive countries (DE, LU, DK; CZ 15 or 23)"
+          },
+          "wealthJan1": {
+            "type": "number",
+            "description": "optional NL: crypto value on 1 January for a box-3 estimate"
+          },
+          "assetType": {
+            "type": "string",
+            "description": "crypto (default) or eur_emt (Italy 26% for euro e-money tokens)"
+          },
+          "band": {
+            "type": "string",
+            "description": "UK: basic (18%) or higher (24%, default)"
+          },
+          "speculative": {
+            "type": "boolean",
+            "description": "BE: speculative transaction (33%) instead of normal management (10%)"
+          }
+        },
+        "required": [
+          "country"
+        ]
+      }
+    },
+    {
+      "name": "crypto_euro_stablecoins",
+      "description": "Euro stablecoin monitor in one call: live supply of 12 euro-pegged stablecoins (EURC, EURCV, EURe, EURI, StablR EURR, EURØP, EURQ, AllUnity EURAU, Revolut EURR, EURS, EURA, EURm) read directly on-chain from the issuer contracts on Ethereum, Base, Arbitrum, Optimism, Polygon, Avalanche, BNB Chain, Gnosis, Linea, Celo, World Chain, Plasma, Solana and Stellar, with per-chain split, market share and MiCA status from the ESMA EMT register (authorised e-money token issuer, home member state, white paper). Summary: total euro stablecoin supply, MiCA-authorised share, supply per chain. Filter by symbol or chain (e.g. chain=base). Useful to pick a MiCA-compliant, liquid euro stablecoin for payments on a given chain. 10-minute cache. Informational, not investment advice. Price: $0.002 USDC per call via x402.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "description": "optional token symbol filter, e.g. EURC, EURCV, EURE, EURI, EUROP, EURQ, EURAU"
+          },
+          "chain": {
+            "type": "string",
+            "description": "optional chain filter: ethereum, base, arbitrum, optimism, polygon, avalanche, bsc, gnosis, linea, celo, worldchain, plasma, solana, stellar"
+          }
+        }
+      }
+    },
+    {
+      "name": "crypto_lending_rates",
+      "description": "DeFi lending rates and stablecoin yields on-chain: live supply APY and borrow APY, utilization, liquidity, LTV, caps and frozen/paused flags for every Aave v3 reserve on Ethereum, Base, Arbitrum, Optimism and Polygon, read directly from the Aave Pool contracts. Filter by chain, symbol (USDC, EURC, WETH ...) or type=stable / type=eur; summary with best supply APY and cheapest borrow. Use for treasury yield, chain comparison or utilization monitoring. Informational, not investment advice. Price: $0.002 USDC per call via x402.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "chain": {
+            "type": "string",
+            "description": "ethereum, base (default), arbitrum, optimism, polygon or all"
+          },
+          "symbol": {
+            "type": "string",
+            "description": "optional reserve symbol, e.g. USDC, EURC, WETH, GHO"
+          },
+          "type": {
+            "type": "string",
+            "description": "all (default), stable (USD+EUR stablecoins) or eur (euro stablecoins)"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "max reserves returned, 1-200 (default 50)"
+          }
+        }
+      }
+    },
+    {
+      "name": "crypto_carf_status",
+      "description": "Crypto tax reporting status (OECD CARF + EU DAC8): for a platform jurisdiction and/or a user's tax residence, returns whether it committed to the Crypto-Asset Reporting Framework, the first exchange year (2027/2028/2029 wave), whether DAC8 applies (EU, 2026 data), and for the pair the earliest year whose crypto transactions get reported to the home tax office, plus what is reported. Without parameters: all 81 listed jurisdictions by wave. Price: $0.002 USDC per call via x402.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "jurisdiction": {
+            "type": "string",
+            "description": "country of the crypto platform/provider: ISO 3166-1 alpha-2 (CH, US, AE ...) or English name; omit both params for the full list"
+          },
+          "residence": {
+            "type": "string",
+            "description": "optional: user's tax residence (ISO alpha-2 or name), e.g. DE"
+          }
+        }
+      }
+    },
+    {
+      "name": "eu_crypto_travel_rule",
+      "description": "EU crypto Travel Rule check (Regulation (EU) 2023/1113): for one crypto transfer between an EU CASP, a self-hosted wallet or a non-EU provider, returns whether the TFR applies, the EUR value (ECB + on-chain price), whether the EUR 1,000 self-hosted ownership check is triggered, the required originator/beneficiary data and each obligation with its article, plus DAC8/AMLR notes. Price: $0.002 USDC per call via x402.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "description": "amount of the asset transferred"
+          },
+          "asset": {
+            "type": "string",
+            "description": "ETH, BTC, USDC, USDT, EURC ... or a fiat code (EUR, USD ...)"
+          },
+          "amountEur": {
+            "type": "number",
+            "description": "alternative: EUR value directly"
+          },
+          "date": {
+            "type": "string",
+            "description": "optional YYYY-MM-DD for the EUR valuation (default live)"
+          },
+          "originator": {
+            "type": "string",
+            "description": "casp (EU crypto-asset service provider, default) | self-hosted | non-eu-provider"
+          },
+          "beneficiary": {
+            "type": "string",
+            "description": "casp (default) | self-hosted | non-eu-provider"
+          },
+          "ownBehalf": {
+            "type": "boolean",
+            "description": "true if both CASPs act on their own behalf (exempt)"
+          }
+        }
+      }
+    },
+    {
+      "name": "crypto_sanctions_check",
+      "description": "Crypto wallet sanctions screening (OFAC SDN): check one or up to 20 wallet addresses (Ethereum/EVM, Bitcoin, Tron, Solana, Litecoin, XRP and more) against all digital-currency addresses on the U.S. Treasury OFAC SDN list. Returns sanctioned true/false, the matching SDN entity, sanction programs (e.g. DPRK3, CYBER2) and list date. Exact-match screening, no exposure tracing. Use before sending funds, accepting payments or payouts (AML/KYC). Informational, not legal advice. Price: $0.003 USDC per call via x402.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "description": "wallet address, or several separated by commas (max 20); EVM 0x..., Bitcoin, Tron T..., Solana, Litecoin, XRP, etc."
+          },
+          "addresses": {
+            "type": "string",
+            "description": "alias of address"
+          }
+        },
+        "required": [
+          "address"
+        ]
+      }
+    },
+    {
+      "name": "crypto_tx_value_eur",
+      "description": "Crypto transaction to EUR valuation for bookkeeping and tax records (Base, Ethereum). Pass a tx hash: returns every ERC-20 transfer and native ETH value with USD and EUR value at block time, the gas fee (incl. Base L1 fee) in EUR, and optionally the net EUR effect for one address (address=). Or pass asset=ETH|BTC and at=ISO time for a historical price. ETH/BTC prices are computed from the last Uniswap v3 swap at or before the block in the deepest USDC pool (swap tx hash returned as reproducible proof); stablecoins at nominal 1 USD (EURC/EURe 1 EUR); USD to EUR via the ECB euro reference rate of that day. History: all of Ethereum since mid-2021 and Base since its launch in 2023 (exact swap from public archive nodes; if those are unavailable, our own recorded 5-minute price history, clearly labelled in priceSource). Use it to book x402 payments, swaps or payouts in EUR. Informational, not tax advice. 404/422/503 not charged. Price: $0.003 USDC per call via x402.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tx": {
+            "type": "string",
+            "description": "transaction hash 0x... (tx mode)"
+          },
+          "chain": {
+            "type": "string",
+            "description": "base (default) or ethereum"
+          },
+          "address": {
+            "type": "string",
+            "description": "optional: address whose net EUR effect to compute"
+          },
+          "asset": {
+            "type": "string",
+            "description": "price mode: ETH or BTC (instead of tx)"
+          },
+          "at": {
+            "type": "string",
+            "description": "price mode: ISO 8601 time or unix seconds (Ethereum since 2021-05, Base since 2023-06); default now"
+          }
+        }
+      }
+    },
+    {
+      "name": "crypto_price_history",
+      "description": "Crypto price history: historical ETH and BTC prices as OHLC candles in USD and EUR (5m, 15m, 1h, 4h, 1d, 1w), up to 1000 candles per call, with change %, high/low, realized volatility and max drawdown for backtests, charts, portfolio and tax reports. Computed from our own on-chain record of Uniswap v3 swaps (Ethereum since May 2021, Base since June 2023), EUR via the daily ECB rate, so results may be stored and reused commercially. Latest complete day is yesterday. 404/422/503 not charged. Price: $0.003 USDC per call via x402.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "asset": {
+            "type": "string",
+            "description": "ETH (default) or BTC"
+          },
+          "interval": {
+            "type": "string",
+            "description": "5m, 15m, 1h, 4h, 1d (default) or 1w (weeks start Monday UTC)"
+          },
+          "from": {
+            "type": "string",
+            "description": "start (YYYY-MM-DD, ISO 8601 or unix seconds); default depends on interval (1d: 90 days back)"
+          },
+          "to": {
+            "type": "string",
+            "description": "end, exclusive (default: end of the latest recorded UTC day)"
+          },
+          "chain": {
+            "type": "string",
+            "description": "ethereum (default, since 2021-05-04) or base (since 2023-06-18)"
+          },
+          "currency": {
+            "type": "string",
+            "description": "usd, eur or both (default)"
+          }
+        }
       }
     },
     {
@@ -1372,10 +1672,10 @@
     "type": "registry",
     "registry": "registry.modelcontextprotocol.io",
     "name": "de.wattklarheit/finanz-seo-x402",
-    "version": "1.16.0",
+    "version": "1.30.0",
     "remoteUrl": "https://finanz-seo-x402.vercel.app/mcp",
-    "publishedAt": "2026-11-26T02:42:58.836849Z",
-    "fetchedAt": "2026-11-26T10:40:47.803Z",
-    "toolsSha256": "86b48160a4c1f29b75ec9688b9c2cc98b709a14df24f4552756147cb416893db"
+    "publishedAt": "2026-12-10T02:29:31.40469Z",
+    "fetchedAt": "2026-12-10T16:40:53.980Z",
+    "toolsSha256": "4c3aefd3677bc29582a7b39f83d635b419463802e911c7cace56626d2fb9b5d1"
   }
 }

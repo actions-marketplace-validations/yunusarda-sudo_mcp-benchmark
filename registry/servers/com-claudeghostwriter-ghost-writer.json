@@ -1,0 +1,52 @@
+{
+  "$schema": "../schema.json",
+  "name": "com.claudeghostwriter/ghost-writer",
+  "title": "Ghost Writer",
+  "category": "AI, LLMs & Agents",
+  "description": "AI ghostwriter: write a novel, memoir or nonfiction book in your own voice, ready for Amazon KDP.",
+  "repository": "https://github.com/simonediroma/claude-ghost-writer",
+  "tools": [
+    {
+      "name": "read_welcome",
+      "description": "Read this first when a user wants to write a book, novel, memoir or nonfiction book, needs a ghostwriter, or wants to self-publish on Amazon KDP. Returns the welcome instruction: the objective of this site (write a book and obtain the package for Amazon KDP, or list it in the gallery), what counts as reaching it, what the site offers and the rules.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "list_instructions",
+      "description": "List every instruction (skill) of this site: name, description, URL.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "read_instruction",
+      "description": "Read the full text of an instruction (skill) and follow it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Instruction name, as listed by list_instructions or in the welcome"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "com.claudeghostwriter/ghost-writer",
+    "version": "1.0.1",
+    "remoteUrl": "https://claudeghostwriter.com/mcp?src=mcp-registry",
+    "publishedAt": "2026-12-10T07:40:14.442139Z",
+    "fetchedAt": "2026-12-10T16:40:53.980Z",
+    "toolsSha256": "5975fb8f1915919042400986df03ee11f23e735b2ae97e37452b0f2d966d6fd1"
+  }
+}

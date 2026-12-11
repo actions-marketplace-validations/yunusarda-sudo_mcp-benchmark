@@ -1,0 +1,172 @@
+{
+  "$schema": "../schema.json",
+  "name": "fyi.finko/finko",
+  "title": "finKO",
+  "category": "Other",
+  "description": "Live status and licensing metadata for financial and public data sources in Peru and Latin America.",
+  "repository": "https://github.com/AntonioCuba123/finko",
+  "tools": [
+    {
+      "name": "estado_fuentes",
+      "description": "Estado actual (cada hora) de las fuentes financieras y públicas que sigue finKO: si responden, qué tipo de recurso se prueba, si piden clave y los últimos cambios confirmados.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ambito": {
+            "type": "string",
+            "enum": [
+              "peru",
+              "pagos",
+              "internacional",
+              "banca_abierta"
+            ],
+            "description": "Filtra por ámbito."
+          },
+          "sector": {
+            "type": "string",
+            "description": "Filtra por sector, por ejemplo finanzas, energia, agro o economia_publica."
+          },
+          "solo_problemas": {
+            "type": "boolean",
+            "description": "Solo fuentes monitoreadas que no están operativas."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "fuente",
+      "description": "Ficha de una fuente: documentación, formatos, límites, si pide clave, licencia completa, último chequeo y sus cambios recientes. Acepta el id (bcrp, sbs, mef…) o parte del nombre.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Id o parte del nombre de la fuente, por ejemplo \"bcrp\" o \"Banco Mundial\"."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "puedo_usar",
+      "description": "Dice si la licencia de una fuente permite un uso (interno, consultoría, producto comercial o redistribuir) y cómo citarla. Resumen operativo, no asesoría legal.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "fuente": {
+            "type": "string",
+            "description": "Id o parte del nombre de la fuente."
+          },
+          "uso": {
+            "type": "string",
+            "enum": [
+              "interno",
+              "consultoria",
+              "producto",
+              "redistribuir"
+            ],
+            "description": "interno: Uso interno o análisis exploratorio; consultoria: Entregable de consultoría para un cliente; producto: Producto o servicio comercial; redistribuir: Publicar o redistribuir los datos"
+          }
+        },
+        "required": [
+          "fuente",
+          "uso"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "buscar_series",
+      "description": "Busca en las series de datos abiertos de finKO (tipo de cambio, inflación, PBI, materias primas…). Sin texto, lista todas. Devuelve id, fuente, licencia, cobertura, cita y edad_ultimo_dato_dias (días desde que cerró el período del último dato).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "texto": {
+            "type": "string",
+            "description": "Palabras a buscar, por ejemplo \"inflación Lima\" o \"cacao\"."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "serie",
+      "description": "Valores de una serie de datos abiertos (id de buscar_series), con su unidad, fuente y cita. Fechas opcionales en AAAA, AAAA-MM o AAAA-MM-DD; como máximo 1000 observaciones. Con calculo devuelve variaciones o promedios ya calculados.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Id de la serie, por ejemplo \"pe_tc_sbs_venta\"."
+          },
+          "desde": {
+            "type": "string",
+            "description": "Fecha inicial (inclusive)."
+          },
+          "hasta": {
+            "type": "string",
+            "description": "Fecha final (inclusive)."
+          },
+          "max": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "description": "Máximo de observaciones (las más recientes)."
+          },
+          "calculo": {
+            "type": "string",
+            "enum": [
+              "var_12m",
+              "var_mensual",
+              "promedio_anual"
+            ],
+            "description": "Opcional. var_12m: Cambio frente al mismo período de hace 12 meses; var_mensual: Cambio frente al período de hace 1 mes; promedio_anual: Promedio de cada año calendario. Las tasas y porcentajes cambian en puntos porcentuales (pp); los saldos que pueden ser negativos (balanza comercial), en su propia unidad; los demás niveles, en %."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "panorama_economico",
+      "description": "Último dato publicado de los indicadores clave de Perú (inflación, tasa del BCRP, crédito, PBI, balanza comercial, tipo de cambio y materias primas: metales, petróleo, productos agrícolas y pesqueros, fertilizantes), con su variación frente al dato anterior y frente a hace 12 meses, la fuente y la cita. Úsalo para preguntas como \"¿cómo está la economía peruana?\". Solo datos: no interpreta ni recomienda.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "grupos": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "precios",
+                "politica_monetaria",
+                "credito",
+                "actividad",
+                "sector_externo",
+                "materias_primas"
+              ]
+            },
+            "description": "Grupos a incluir; sin este parámetro, todos."
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "fyi.finko/finko",
+    "version": "1.1.1",
+    "remoteUrl": "https://finko.fyi/mcp",
+    "publishedAt": "2026-12-08T23:30:18.781479Z",
+    "fetchedAt": "2026-12-09T14:35:04.273Z",
+    "toolsSha256": "1a03a4b619e8d8dd7a9f08b44b85333b522950c1f2861fdf6ec12da39d20a51f"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "$schema": "../schema.json",
+  "name": "co.rightnowai/rightnow",
+  "title": "RightNow AI: optimizations and open models",
+  "category": "AI, LLMs & Agents",
+  "description": "Optimize your Hugging Face model for your GPU type, plus RightNow open models and data retention.",
+  "tools": [
+    {
+      "name": "list_models",
+      "description": "List the models RightNow serves, each with its page link, its prices and its output speed.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_model",
+      "description": "Answer one model by its id, with its prices and the facts its page states.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 200,
+            "pattern": "^[A-Za-z0-9._:/-]+$"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "optimizations",
+      "description": "Answer what an optimization of a model is, what the customer gets, the four steps and how payment works.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "retention",
+      "description": "Answer what RightNow keeps of the requests sent to its open models API.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "co.rightnowai/rightnow",
+    "version": "1.1.0",
+    "remoteUrl": "https://www.rightnowai.co/api/mcp",
+    "publishedAt": "2026-12-05T19:24:13.944635Z",
+    "fetchedAt": "2026-12-06T10:08:21.375Z",
+    "toolsSha256": "514228f3b5652f6d43c88da046a2a817745f69fbe59bc479fb4aa9bf077d3a13"
+  }
+}

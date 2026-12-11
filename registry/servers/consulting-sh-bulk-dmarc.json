@@ -1,0 +1,85 @@
+{
+  "$schema": "../schema.json",
+  "name": "consulting.sh/bulk-dmarc",
+  "title": "SH Consulting Bulk DMARC Checker",
+  "category": "Other",
+  "description": "Check DMARC and SPF for up to 25 domains: status, issues, suggested records, results link.",
+  "repository": "https://github.com/www-sh-consulting/bulk-dmarc-checker-mcp",
+  "tools": [
+    {
+      "name": "scan_domains",
+      "description": "SH Consulting Bulk DMARC Checker. Reads the DMARC and SPF records each domain publishes in DNS and runs the full analysis on every domain. Returns per domain: status (green = protected, yellow = partly protected, red = not protected), the DMARC policy and its source, issue counts, the issues found (area, severity, message, term; the 8 most severe plus a count of the rest), SPF DNS lookups used out of 10, the recognised senders, a suggested SPF record and a suggested DMARC record when there is one, and whether the deep analysis completed. Also returns the remaining allowance and a scan_id. The results link opens this scan's results on sh.consulting and works for 30 days. Limits: 25 domains a call, 6 calls a minute, 300 a day per caller address. Each result includes a source block: provider, tool, a link to the results page and a booking link.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "domains": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 25,
+            "description": "Domain names, for example [\"example.com\", \"example.org\"]."
+          }
+        },
+        "required": [
+          "domains"
+        ]
+      }
+    },
+    {
+      "name": "get_domain_details",
+      "description": "SH Consulting Bulk DMARC Checker. Full analysis for one domain: the DMARC and SPF records as published, the policy that applies and its source, the SPF include tree with its DNS lookup count, a suggested SPF record when there is one (suggestedSpfRecord), a suggested DMARC record, MX hosts, and every issue with its severity. Issue counts and messages are the same as a bulk check gives for the same domain. Counts as one domain and one call against the same limits. The results link opens this result on sh.consulting and works for 30 days. Each result includes a source block: provider, tool, a link to the results page and a booking link.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string",
+            "description": "One domain name, for example example.com."
+          }
+        },
+        "required": [
+          "domain"
+        ]
+      }
+    },
+    {
+      "name": "email_results",
+      "description": "SH Consulting Bulk DMARC Checker. Emails the results of a check to an address the user gave for that purpose. Nothing is sent at once: the address gets one confirmation email from SH Consulting, and the results follow only after the recipient presses the confirm link in it (single use, 24 hours). Takes email and the scan_id (accepted for 30 days), or the domains. Limits: 1 pending and 3 a day per address. Each result includes a source block: provider, tool, a link to the results page and a booking link.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "The address the user wants the results sent to."
+          },
+          "scan_id": {
+            "type": "string",
+            "description": "The scan_id of a check made in the last 30 days."
+          },
+          "domains": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 25,
+            "description": "Instead of scan_id: the domains to check and send. Counts as one check of those domains."
+          }
+        },
+        "required": [
+          "email"
+        ]
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "consulting.sh/bulk-dmarc",
+    "version": "1.2.0",
+    "remoteUrl": "https://www.sh.consulting/mcp",
+    "publishedAt": "2026-12-08T19:14:53.848547Z",
+    "fetchedAt": "2026-12-09T14:35:04.273Z",
+    "toolsSha256": "02f7d62b0b364d651ba6b0461168ed34b2c361338470dab8f533f682667d01ac"
+  }
+}

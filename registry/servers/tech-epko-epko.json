@@ -1,0 +1,654 @@
+{
+  "$schema": "../schema.json",
+  "name": "tech.epko/epko",
+  "title": "EPKO TECH",
+  "category": "Web Scraping & Automation",
+  "description": "Custom software, automation and AI from Poland: services, case studies, pricing, blog, free audit.",
+  "repository": "https://github.com/EPKO-Tech/epko-mcp",
+  "tools": [
+    {
+      "name": "get_company_info",
+      "description": "Zwraca wizytówkę EPKO TECH (EPKO Sp. z o.o.): czym firma się zajmuje, kto za nią stoi, dane rejestrowe (NIP, KRS, REGON), lokalizacja, języki obsługi, zasady współpracy, e-mail, link do bezpłatnej 30-minutowej rozmowy i profile w sieci. Kiedy: pierwsze narzędzie przy pytaniach „kim jest EPKO”, „jak się skontaktować”, „gdzie umówić rozmowę”. Ofertę daje list_services, ceny get_pricing. Zwraca: Markdown oraz structuredContent { company, contact { email, contactPage, bookingUrl }, commitments[], profiles[] }. Dane są stałe, bez wywołań zewnętrznych; nie zwraca błędów poza złym locale.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "locale": {
+            "type": "string",
+            "enum": [
+              "pl",
+              "en"
+            ],
+            "default": "pl",
+            "description": "Język odpowiedzi: \"pl\" (polski, domyślnie) albo \"en\" (angielski). Ustaw język, w którym rozmawiasz z użytkownikiem."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_services",
+      "description": "Lista usług EPKO (wdrożenie AI, strony internetowe, software na zamówienie, asystenci AI, automatyzacje, konsultacje techniczne) i stron branżowych (kliniki, kancelarie, fundacje), każda z jednozdaniowym opisem i adresem. Kiedy: użytkownik pyta, co EPKO robi albo czy zrobi dla niego X. Nie do cen (get_pricing), nie do własnych produktów (list_products); pełny opis jednej usługi daje get_service ze slugiem. Zwraca: Markdown oraz structuredContent { services[], industries[] }, każdy element { name, description, url, slug }. Gdy źródło danych nie odpowiada, wynik ma isError i prośbę o ponowienie za chwilę.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "locale": {
+            "type": "string",
+            "enum": [
+              "pl",
+              "en"
+            ],
+            "default": "pl",
+            "description": "Język odpowiedzi: \"pl\" (polski, domyślnie) albo \"en\" (angielski). Ustaw język, w którym rozmawiasz z użytkownikiem."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_products",
+      "description": "Lista własnych produktów EPKO, tych samych co na https://epko.tech/produkty (np. Medova: rezerwacje i recepcja AI dla klinik; Puls: analityka sprzedaży z AI, przed premierą). Kiedy: pytanie o gotowe narzędzie, które da się wdrożyć bez budowania od zera. Usługi na zamówienie są w list_services, realizacje dla klientów w list_case_studies, pełny opis jednego produktu w get_product. Zwraca: Markdown oraz structuredContent { products[] }, każdy { name, slug, status, description, audience, url, website }; status: available (start od razu na stronie produktu), on-request (po kontakcie), pre-launch (przed premierą, bez klientów). Gdy źródło danych nie odpowiada, wynik ma isError i prośbę o ponowienie za chwilę.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "locale": {
+            "type": "string",
+            "enum": [
+              "pl",
+              "en"
+            ],
+            "default": "pl",
+            "description": "Język odpowiedzi: \"pl\" (polski, domyślnie) albo \"en\" (angielski). Ustaw język, w którym rozmawiasz z użytkownikiem."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_case_studies",
+      "description": "Lista realizacji EPKO (case studies, projekty dla klientów, własne produkty) z klientem, branżą, technologiami, statusem i adresem, opcjonalnie zawężona frazą. Kiedy: użytkownik pyta o doświadczenie EPKO, podobne projekty albo technologię (np. „czy robiliście sklep?”). Pełną treść jednej realizacji daje get_case_study ze slugiem; szukanie po wszystkich treściach naraz: search_content. Zwraca: Markdown oraz structuredContent { items[] }, każdy { type, title, slug, client, industry, summary, technologies[], status, url }. Brak dopasowań to zwykły wynik z pustą listą items i linkiem do pełnej listy, nie błąd. Gdy źródło danych nie odpowiada, wynik ma isError i prośbę o ponowienie za chwilę.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Opcjonalnie: słowa do zawężenia listy; pozycja musi zawierać każde z nich w tytule, kliencie, branży, opisie albo technologiach (bez rozróżniania wielkości liter). Pomiń, żeby dostać wszystkie.",
+            "examples": [
+              "sklep",
+              "klinika",
+              "Next.js"
+            ]
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "pl",
+              "en"
+            ],
+            "default": "pl",
+            "description": "Język odpowiedzi: \"pl\" (polski, domyślnie) albo \"en\" (angielski). Ustaw język, w którym rozmawiasz z użytkownikiem."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 20,
+            "description": "Maksymalna liczba pozycji (1–50), domyślnie 20."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_service",
+      "description": "Zwraca pełną stronę jednej usługi EPKO (np. automatyzacje, wdrożenie AI) albo strony branżowej (kliniki, kancelarie, fundacje) jako Markdown: zakres, sposób pracy, FAQ. Kiedy: po list_services albo search_content, gdy użytkownik chce szczegółów jednej usługi. Cen nie podaje: po kwoty sięgnij get_pricing. Produkty są w get_product, realizacje w get_case_study. Zwraca: Markdown oraz structuredContent { slug, kind (service|industry), name, description, url }. Gdy strona chwilowo nie odpowiada, wynik ma sam opis z listy i link. Błędy (isError): nieznany slug (komunikat wymienia dostępne slugi). Gdy źródło danych nie odpowiada, wynik ma isError i prośbę o ponowienie za chwilę.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "description": "Slug usługi albo strony branżowej: pole slug z wyniku list_* albo search_content (ostatni fragment adresu na epko.tech). Przyjmuje też pełny adres strony; adres /en/... wybiera wersję angielską i ma pierwszeństwo przed locale.",
+            "examples": [
+              "automatyzacje",
+              "dla-medycyny",
+              "https://epko.tech/en/ai-assistants"
+            ]
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "pl",
+              "en"
+            ],
+            "default": "pl",
+            "description": "Język odpowiedzi: \"pl\" (polski, domyślnie) albo \"en\" (angielski). Ustaw język, w którym rozmawiasz z użytkownikiem."
+          }
+        },
+        "required": [
+          "slug"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_product",
+      "description": "Zwraca pełną stronę jednego własnego produktu EPKO z epko.tech jako Markdown: co robi, dla kogo, jak zacząć, link do strony produktu. Kiedy: po list_products albo search_content, gdy użytkownik pyta o konkretny produkt. Usługi na zamówienie są w get_service; status przed premierą oznacza produkt bez klientów, nie obiecuj jego dostępności. Zwraca: Markdown oraz structuredContent { slug, name, status, description, audience, url, website }. Gdy strona chwilowo nie odpowiada, wynik ma sam opis z listy i link. Błędy (isError): nieznany slug (komunikat wymienia dostępne). Gdy źródło danych nie odpowiada, wynik ma isError i prośbę o ponowienie za chwilę.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "description": "Slug produktu (albo jego nazwa): pole slug z wyniku list_* albo search_content (ostatni fragment adresu na epko.tech). Przyjmuje też pełny adres strony; adres /en/... wybiera wersję angielską i ma pierwszeństwo przed locale.",
+            "examples": [
+              "medova",
+              "https://epko.tech/en/products/medova"
+            ]
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "pl",
+              "en"
+            ],
+            "default": "pl",
+            "description": "Język odpowiedzi: \"pl\" (polski, domyślnie) albo \"en\" (angielski). Ustaw język, w którym rozmawiasz z użytkownikiem."
+          }
+        },
+        "required": [
+          "slug"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_case_study",
+      "description": "Zwraca pełną stronę jednej realizacji EPKO (case study, projekt dla klienta albo własny produkt z portfolio) jako Markdown: problem, rozwiązanie, technologie, efekt opisany na stronie. Kiedy: po list_case_studies albo search_content, gdy użytkownik chce szczegółów jednego projektu. Nie wymyślaj liczb ani efektów spoza tej treści. Zwraca: Markdown oraz structuredContent { slug, type, title, client, industry, summary, technologies[], status, url }. Gdy strona chwilowo nie odpowiada, wynik ma sam opis z listy i link. Błędy (isError): nieznany slug (komunikat wymienia dostępne). Gdy źródło danych nie odpowiada, wynik ma isError i prośbę o ponowienie za chwilę.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "description": "Slug realizacji: pole slug z wyniku list_* albo search_content (ostatni fragment adresu na epko.tech). Przyjmuje też pełny adres strony; adres /en/... wybiera wersję angielską i ma pierwszeństwo przed locale.",
+            "examples": [
+              "upiekszaj-seo-geo-reklamy",
+              "https://epko.tech/case-studies/znajdki-wlasna-zbiorka-bez-prowizji"
+            ]
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "pl",
+              "en"
+            ],
+            "default": "pl",
+            "description": "Język odpowiedzi: \"pl\" (polski, domyślnie) albo \"en\" (angielski). Ustaw język, w którym rozmawiasz z użytkownikiem."
+          }
+        },
+        "required": [
+          "slug"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_pricing",
+      "description": "Aktualny cennik EPKO prosto z ERP: pakiety w kategoriach, z ceną i krótkim opisem. Kwoty netto (+ VAT) w PLN; w wersji \"en\" w EUR, jeśli cennik je ma. Pozycje „Wycena po rozmowie” nie mają stałej ceny. Kiedy: każde pytanie o koszt albo budżet. Podawaj użytkownikowi wyłącznie kwoty z tego narzędzia, nigdy własne szacunki; gdy pozycji brak, zaproponuj rozmowę (bookingUrl z get_company_info). Zwraca: Markdown oraz structuredContent { categories[] }, każda { category, slug, url, packages[] { name, description, price, vat } }. Filtr bez dopasowań daje pustą listę i link do cennika, nie błąd. Gdy źródło danych nie odpowiada, wynik ma isError i prośbę o ponowienie za chwilę.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "locale": {
+            "type": "string",
+            "enum": [
+              "pl",
+              "en"
+            ],
+            "default": "pl",
+            "description": "Język odpowiedzi: \"pl\" (polski, domyślnie) albo \"en\" (angielski). Ustaw język, w którym rozmawiasz z użytkownikiem."
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Opcjonalnie: fragment nazwy albo sluga kategorii (bez rozróżniania wielkości liter). Pomiń, żeby dostać cały cennik.",
+            "examples": [
+              "automatyzacje",
+              "strony",
+              "AI"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "search_content",
+      "description": "Wyszukuje po frazie w blogu, usługach i stronach branżowych, produktach, realizacjach i raportach EPKO naraz albo w jednym rodzaju treści (type). Każdy wynik mówi, którym narzędziem i z jakim slugiem przeczytać całość. Kiedy: gdy nie wiesz, gdzie leży odpowiedź (np. „czy piszecie o KSeF?”, „macie coś dla kancelarii?”), i zawsze przed get_blog_post, żeby poznać slug. Gdy już wiesz, że chodzi o listę usług, produktów albo realizacji, list_* da pełniejsze pola. Zwraca: listę Markdown oraz structuredContent { results[] }, każdy { type, title, slug, url, excerpt, published, tool }; najpierw usługi, produkty, realizacje i raporty, potem wpisy bloga od najtrafniejszych. Bez frazy: type \"blog\" daje najnowsze wpisy, inne typy całą listę. Brak wyników to pusta lista z podpowiedzią, nie błąd. Błędy (isError): fraza krótsza niż 2 znaki; brak query przy type \"all\".",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Szukane słowa, co najmniej 2 znaki, w języku z locale; wynik musi zawierać każde słowo. Wymagane przy type \"all\".",
+            "examples": [
+              "KSeF",
+              "voicebot",
+              "sklep internetowy"
+            ]
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "all",
+              "blog",
+              "services",
+              "products",
+              "case_studies",
+              "reports"
+            ],
+            "default": "all",
+            "description": "Rodzaj treści: \"all\" (domyślnie, wszystko), \"blog\", \"services\" (usługi i strony branżowe), \"products\", \"case_studies\" albo \"reports\"."
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "pl",
+              "en"
+            ],
+            "default": "pl",
+            "description": "Język odpowiedzi: \"pl\" (polski, domyślnie) albo \"en\" (angielski). Ustaw język, w którym rozmawiasz z użytkownikiem."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30,
+            "default": 10,
+            "description": "Maksymalna liczba wyników (1–30), domyślnie 10."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_blog_post",
+      "description": "Zwraca pełną treść jednego artykułu z bloga EPKO jako Markdown: tytuł, data publikacji, lead, treść z nagłówkami, FAQ i źródła. Kiedy: masz slug albo adres wpisu (z search_content, get_sitemap albo od użytkownika) i potrzebujesz treści do streszczenia lub cytatu. Nie zgaduj slugów: gdy go nie znasz, najpierw wywołaj search_content z type \"blog\". Jedyne narzędzie do wpisów bloga (get_page ich nie czyta). Zwraca: jeden blok tekstu Markdown, bez structuredContent. Błędy (isError): „nie ma takiego wpisu”, gdy slug nie istnieje w danym języku (wpis może być tylko po polsku albo tylko po angielsku: spróbuj drugiego locale albo search_content); „to nie jest slug”, gdy wartość nie jest slugiem ani adresem bloga epko.tech.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "description": "Slug wpisu: pole slug z wyniku search_content, czyli ostatni fragment adresu https://epko.tech/blog/<slug> (małe litery, cyfry, myślniki). Przyjmuje też pełny adres wpisu; adres /en/blog/... wybiera wersję angielską i ma pierwszeństwo przed locale.",
+            "examples": [
+              "ile-kosztuje-recepcja-ai-zwrot",
+              "https://epko.tech/en/blog/ai-receptionist-cost-and-payback"
+            ]
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "pl",
+              "en"
+            ],
+            "default": "pl",
+            "description": "Język wpisu przy gołym slugu: \"pl\" (domyślnie) albo \"en\". Ignorowany, gdy slug jest pełnym adresem."
+          }
+        },
+        "required": [
+          "slug"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_reports",
+      "description": "Lista raportów EPKO na danych publicznych: „AI w polskich firmach 2026” (GUS i Eurostat: ile firm używa AI, Polska na tle UE, małe firmy, branże, bariery, ERP i CRM) i „MCP w polskich firmach 2026” (oficjalny rejestr MCP: ile polskich firm ma serwer MCP, jakie to firmy, Polska na tle UE). Kiedy: pytanie o statystyki AI, MCP lub cyfryzacji polskich firm albo prośba o źródło do cytowania; daje id raportu, sekcji i zbiorów danych potrzebne w get_report. Treści i liczb nie zwraca: po nie sięgnij get_report. Zwraca: Markdown oraz structuredContent { reports[] }, każdy { id, title, description, published, url, license (CC BY 4.0), sections[] { id, title }, datasets[] { id, title, csv } }. Dane są w kodzie, bez wywołań zewnętrznych.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "locale": {
+            "type": "string",
+            "enum": [
+              "pl",
+              "en"
+            ],
+            "default": "pl",
+            "description": "Język odpowiedzi: \"pl\" (polski, domyślnie) albo \"en\" (angielski). Ustaw język, w którym rozmawiasz z użytkownikiem."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_report",
+      "description": "Zwraca treść raportu EPKO w Markdown: najważniejsze wnioski, sekcje z liczbami, tabele, metodologię, źródła (GUS, Eurostat) i sposób cytowania; opcjonalnie tylko jedną sekcję albo jeden zbiór danych. Kiedy: po list_reports, gdy potrzebujesz liczb do odpowiedzi. Podawaj liczby dokładnie jak w raporcie, ze źródłem i linkiem. Użyj section, gdy pytanie dotyczy jednego wątku; dataset, gdy potrzebujesz surowych wierszy do obliczeń; nigdy obu naraz. Zwraca: Markdown; z dataset dodatkowo structuredContent { report, dataset, title, source, unit, columns[] { key, label }, rows[], citation, license }. Błędy (isError): nieznany raport, sekcja albo zbiór (komunikat wymienia dostępne id) oraz podanie section i dataset jednocześnie.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "report": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "Id, slug albo pełny adres raportu z list_reports.",
+            "examples": [
+              "ai-in-polish-companies-2026",
+              "https://epko.tech/raporty/ai-w-polskich-firmach-2026"
+            ]
+          },
+          "section": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Opcjonalnie: id sekcji z list_reports (pole sections[].id), żeby dostać tylko ją. Pomiń, żeby dostać cały raport. Nie łącz z dataset.",
+            "examples": [
+              "male-firmy",
+              "bariery"
+            ]
+          },
+          "dataset": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Opcjonalnie: id zbioru danych z list_reports (pole datasets[].id). Zwraca jego wiersze w structuredContent (wartości przed zaokrągleniem) razem z sekcją, która go pokazuje. Nie łącz z section.",
+            "examples": [
+              "eu-ranking-2025"
+            ]
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "pl",
+              "en"
+            ],
+            "default": "pl",
+            "description": "Język odpowiedzi: \"pl\" (polski, domyślnie) albo \"en\" (angielski). Ustaw język, w którym rozmawiasz z użytkownikiem."
+          }
+        },
+        "required": [
+          "report"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_page",
+      "description": "Zwraca jako Markdown (bez menu, stopki i skryptów) te strony epko.tech, które nie mają własnego narzędzia: strona główna, O nas, FAQ, cennik, zespół, darmowe narzędzia, strony technologii, listy i huby działów. Kiedy: adres z get_sitemap albo od użytkownika nie jest wpisem bloga, usługą, produktem, realizacją ani raportem. Wpisy bloga: get_blog_post; usługi i strony branżowe: get_service; produkty: get_product; realizacje: get_case_study; raporty: get_report; same ceny: get_pricing. Pobiera tylko epko.tech, nie obce domeny. Zwraca: jeden blok tekstu Markdown, bez structuredContent. Język wynika ze ścieżki (/en/... to angielski). Błędy (isError): adres strony z własnym narzędziem (komunikat podaje narzędzie i slug do wywołania); adres spoza epko.tech albo strona techniczna (/api, /erp, /studio, /demo itp.); „nie ma strony”, gdy ścieżka nie istnieje (sprawdź get_sitemap); chwilowy błąd pobrania (ponów).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "description": "Ścieżka albo pełny adres publicznej strony epko.tech (np. pole url z get_sitemap). Strona główna to \"/\", wersje angielskie zaczynają się od /en/.",
+            "examples": [
+              "/o-nas",
+              "/en/about",
+              "https://epko.tech/cennik"
+            ]
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_sitemap",
+      "description": "Zwraca publiczne, indeksowane adresy epko.tech z sitemap.xml, przypisane do działów (usługi, branże, produkty, realizacje, blog, technologie, darmowe narzędzia, sklep i inne) i języka, z datą ostatniej zmiany. Kiedy: potrzebujesz pełnej listy adresów albo adresów z jednego działu. Do szukania treści po temacie lepszy jest search_content; adres czytaj narzędziem właściwym dla działu (blog: get_blog_post, usługi: get_service, produkty: get_product, realizacje: get_case_study, reszta: get_page). Zwraca: Markdown pogrupowany po działach oraz structuredContent { sitemapXml, total (liczba pasujących przed limitem), urls[] { url, section, locale, lastModified } }. Brak dopasowań to pusta lista, nie błąd. Gdy źródło danych nie odpowiada, wynik ma isError i prośbę o ponowienie za chwilę.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "locale": {
+            "type": "string",
+            "enum": [
+              "pl",
+              "en",
+              "all"
+            ],
+            "default": "all",
+            "description": "Język adresów: \"pl\" (polskie), \"en\" (angielskie, /en/...) albo \"all\" (domyślnie, oba)."
+          },
+          "section": {
+            "type": "string",
+            "enum": [
+              "company",
+              "services",
+              "industries",
+              "products",
+              "pricing",
+              "portfolio",
+              "blog",
+              "blog-tags",
+              "technologies",
+              "free-tools",
+              "reports",
+              "shop",
+              "team",
+              "contact"
+            ],
+            "description": "Opcjonalnie: tylko jeden dział. Pomiń, żeby dostać wszystkie działy.",
+            "examples": [
+              "blog",
+              "portfolio",
+              "services"
+            ]
+          },
+          "query": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Opcjonalnie: fragment adresu URL (nie treści strony).",
+            "examples": [
+              "automatyz",
+              "nextjs"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 300,
+            "description": "Maksymalna liczba adresów (1–1000), domyślnie 300; pole total mówi, ile pasuje łącznie."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "send_inquiry",
+      "description": "Wysyła zapytanie ofertowe do zespołu EPKO tą samą drogą co formularz https://epko.tech/kontakt (zapis w CRM, powiadomienie zespołu). To operacja zapisu: wysyła wiadomość w imieniu użytkownika i nie da się jej cofnąć. Kiedy: wyłącznie na wyraźną prośbę użytkownika, z jego prawdziwymi danymi. Nie wysyłaj danych wymyślonych ani dwa razy tego samego. Gdy użytkownik woli od razu rozmowę, daj mu bookingUrl z get_company_info zamiast tego narzędzia. Dwa kroki (jak formularz ze zgodą RODO): 1) wywołanie bez confirmation_token niczego nie wysyła, tylko zwraca podgląd danych, informację o przetwarzaniu danych (administrator EPKO sp. z o.o., cel, podstawa: zgoda, art. 6 ust. 1 lit. a RODO, okresy przechowywania wg §6 polityki prywatności, prawa, wycofanie zgody) i confirmation_token; 2) pokaż to użytkownikowi i dopiero po jego wyraźnym potwierdzeniu wywołaj narzędzie ponownie z identycznymi danymi i tym tokenem (ważny 30 minut). Po wysyłce użytkownik dostaje e-mail z potwierdzeniem. Zwraca: krok 1: structuredContent { sent: false, needsConfirmation: true, confirmationToken, privacyNotice, consentText, consentVersion }; krok 2: { sent: true, confirmationEmail: true, consentVersion }. Błędy (isError): brak consent: true albo zły format pól; filtr antyspamowy (więcej niż 2 linki w treści, link w imieniu lub nazwie firmy, HTML, jednorazowa skrzynka); to samo zgłoszenie drugi raz w ciągu doby; zły albo wygasły token; limit 3 zgłoszeń na godzinę z jednego adresu IP i dzienny limit wszystkich zgłoszeń przez MCP (komunikat podaje, za ile sekund ponowić); awaria wysyłki (komunikat daje adres formularza).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100,
+            "description": "Imię i nazwisko użytkownika, tak jak je podał.",
+            "examples": [
+              "Jan Kowalski"
+            ]
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 255,
+            "description": "Adres e-mail użytkownika, na który EPKO odpowie.",
+            "examples": [
+              "jan.kowalski@firma.pl"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 5000,
+            "description": "Treść zapytania (10–5000 znaków) słowami użytkownika: co ma działać, dla kogo, termin i budżet, jeśli je podał. Nie dopisuj od siebie.",
+            "examples": [
+              "Potrzebujemy asystenta AI, który odbiera telefony w gabinecie i zapisuje pacjentów. Start w lutym."
+            ]
+          },
+          "topic": {
+            "type": "string",
+            "enum": [
+              "strona",
+              "software",
+              "automatyzacja",
+              "produkt",
+              "inne"
+            ],
+            "description": "Opcjonalnie: temat. \"strona\" (strona albo sklep), \"software\" (aplikacja, narzędzie), \"automatyzacja\" (automatyzacja albo asystent AI), \"produkt\" (własny produkt EPKO z list_products), \"inne\"."
+          },
+          "company": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Opcjonalnie: nazwa firmy użytkownika.",
+            "examples": [
+              "Firma Sp. z o.o."
+            ]
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 30,
+            "description": "Opcjonalnie: numer telefonu do kontaktu, najlepiej z kierunkowym.",
+            "examples": [
+              "+48 600 000 000"
+            ]
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "pl",
+              "en"
+            ],
+            "default": "pl",
+            "description": "Język, w którym EPKO odpowie: \"pl\" (domyślnie) albo \"en\"."
+          },
+          "consent": {
+            "type": "boolean",
+            "const": true,
+            "description": "Musi być true i tylko wtedy, gdy użytkownik wprost zgodził się na przetwarzanie danych z zapytania w celu odpowiedzi. Nie ustawiaj go za użytkownika."
+          },
+          "confirmation_token": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "Token z pierwszego wywołania (podglądu). Podaj go dopiero wtedy, gdy użytkownik zobaczył podgląd i informację o przetwarzaniu danych i potwierdził wysyłkę. Bez tokenu narzędzie nic nie wysyła."
+          }
+        },
+        "required": [
+          "name",
+          "email",
+          "message",
+          "consent"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "request_free_audit",
+      "description": "Zamawia bezpłatny audyt strony internetowej przygotowany przez zespół EPKO: dostępność (WCAG 2.1 AA), baner cookies i polityka prywatności, podstawy bezpieczeństwa (HTTPS, nagłówki). Raport PDF przychodzi e-mailem w 48 godzin w dni robocze. To operacja zapisu (zgłoszenie w CRM), nie do cofnięcia. Kiedy: użytkownik prosi o audyt swojej strony i zgodził się na przetwarzanie e-maila (i telefonu). Do natychmiastowego, automatycznego podglądu bez danych osobowych służy check_website. Dwa kroki jak w send_inquiry: wywołanie bez confirmation_token zwraca podgląd, informację o przetwarzaniu danych (art. 13 RODO, podstawa: zgoda, okresy przechowywania wg §6 polityki prywatności) i token; wysyłka dopiero po potwierdzeniu użytkownika, z tymi samymi danymi i tokenem. Po wysyłce przychodzi e-mail z potwierdzeniem. Zwraca: krok 1: structuredContent { sent: false, needsConfirmation: true, confirmationToken, privacyNotice }; krok 2: { sent: true, url, confirmationEmail: true, consentVersion }. Błędy (isError): e-mail nie w domenie sprawdzanej strony (np. dla firma.pl tylko jan@firma.pl; gmail.com, wp.pl itp. są odrzucane); niepubliczny adres strony; brak consent: true; zły albo wygasły token; to samo zgłoszenie drugi raz w ciągu doby; wspólny z send_inquiry limit 3 zgłoszeń na godzinę z IP i dzienny limit wszystkich zgłoszeń przez MCP.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 300,
+            "description": "Publiczny adres strony do audytu, ze schematem albo bez (wtedy https).",
+            "examples": [
+              "https://firma.pl",
+              "firma.pl"
+            ]
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 255,
+            "description": "Adres e-mail w domenie sprawdzanej strony (lub jej subdomenie), na który przyjdzie raport. Darmowe skrzynki są odrzucane.",
+            "examples": [
+              "jan@firma.pl"
+            ]
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 30,
+            "description": "Opcjonalnie: numer telefonu do kontaktu w sprawie raportu.",
+            "examples": [
+              "+48 600 000 000"
+            ]
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "pl",
+              "en"
+            ],
+            "default": "pl",
+            "description": "Język raportu i odpowiedzi: \"pl\" (domyślnie) albo \"en\"."
+          },
+          "consent": {
+            "type": "boolean",
+            "const": true,
+            "description": "Musi być true i tylko wtedy, gdy użytkownik wprost zgodził się na przetwarzanie e-maila (i telefonu) w celu przygotowania i wysłania raportu."
+          },
+          "confirmation_token": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "Token z pierwszego wywołania (podglądu). Podaj go dopiero po potwierdzeniu użytkownika. Bez tokenu narzędzie nic nie wysyła."
+          }
+        },
+        "required": [
+          "url",
+          "email",
+          "consent"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "check_website",
+      "description": "Automatycznie sprawdza stronę główną podanej witryny: dostępność (lang, tytuł, powiększanie, opisy obrazów, nagłówki), cookies i prywatność (narzędzia śledzące bez banera zgód, ciasteczka przed zgodą, link do polityki prywatności) i podstawy bezpieczeństwa (HTTPS, nagłówki). Pobiera tę stronę z internetu, niczego na niej nie zmienia i nie zbiera danych osobowych. Kiedy: użytkownik chce szybko ocenić swoją lub cudzą stronę. Gdy chce pełnego raportu PDF od zespołu, użyj request_free_audit. Zwraca: PODGLĄD, czyli Markdown oraz structuredContent { host, overall (0–100), sections[] { section, label, score, problems }, problems, topIssues[] (dwa najważniejsze), unlockUrl }. Pełny wynik z poprawkami odbiera osoba z e-mailem w sprawdzanej domenie, po potwierdzeniu kodem na unlockUrl. Błędy (isError): adres niepubliczny (IP, localhost); strona nie odpowiada; limit 10 sprawdzeń na godzinę z IP.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 300,
+            "description": "Publiczny adres strony; sprawdzana jest jej strona główna. Schemat opcjonalny (domyślnie https).",
+            "examples": [
+              "firma.pl",
+              "https://www.firma.pl"
+            ]
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "pl",
+              "en"
+            ],
+            "default": "pl",
+            "description": "Język wyniku: \"pl\" (domyślnie) albo \"en\"."
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "tech.epko/epko",
+    "version": "1.4.0",
+    "remoteUrl": "https://epko.tech/mcp",
+    "publishedAt": "2026-12-05T16:33:12.258979Z",
+    "fetchedAt": "2026-12-06T10:08:21.375Z",
+    "toolsSha256": "120c1402b4e05b37a1bb3f4c786958fc60cf46c46d5ce9bf66bac9f2bfdc3be7"
+  }
+}

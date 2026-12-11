@@ -8,13 +8,34 @@
   "tools": [
     {
       "name": "get_card",
-      "description": "Returns a person's Termcard business card: name, role, description, location, email, phone, website and profile links.",
+      "description": "Returns the Termcard business card of a person or an organization: name, role, description, address, hours, location, email, phone, website and links; for organizations also its call to action (cta), contacts by department, clients and open roles (jobs). Cards hosted on termcard.dev can include verifiedByTermcard: the email, domain, GitHub or npm account Termcard checked belong to the card's owner. Say these are verified; everything else is what the owner wrote.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "name": {
             "type": "string",
-            "description": "npm package name of the card, as in `npx <name>` (e.g. \"aepasahan\")."
+            "description": "The card: its npm package name, as in `npx <name>` (e.g. \"aepasahan\"), or a card hosted on termcard.dev (\"termcard.dev/<name>\" or \"npx termcard <name>\")."
+          },
+          "language": {
+            "type": "string",
+            "description": "Optional language code such as \"en\" or \"tr\"."
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_open_roles",
+      "description": "Returns the open roles (jobs) an organization lists on its Termcard: title, location, remote, type, salary, description, date posted and how to apply (url or email). An empty list means the card lists no open roles.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The card: its npm package name, as in `npx <name>` (e.g. \"aepasahan\"), or a card hosted on termcard.dev (\"termcard.dev/<name>\" or \"npx termcard <name>\")."
           },
           "language": {
             "type": "string",
@@ -35,7 +56,7 @@
         "properties": {
           "name": {
             "type": "string",
-            "description": "npm package name of the card, as in `npx <name>` (e.g. \"aepasahan\")."
+            "description": "The card: its npm package name, as in `npx <name>` (e.g. \"aepasahan\"), or a card hosted on termcard.dev (\"termcard.dev/<name>\" or \"npx termcard <name>\")."
           },
           "language": {
             "type": "string",
@@ -56,7 +77,7 @@
         "properties": {
           "name": {
             "type": "string",
-            "description": "npm package name of the card, as in `npx <name>` (e.g. \"aepasahan\")."
+            "description": "The card: its npm package name, as in `npx <name>` (e.g. \"aepasahan\"), or a card hosted on termcard.dev (\"termcard.dev/<name>\" or \"npx termcard <name>\")."
           },
           "subject": {
             "type": "string",
@@ -148,10 +169,10 @@
     "type": "registry",
     "registry": "registry.modelcontextprotocol.io",
     "name": "io.github.aepasahan/termcard",
-    "version": "1.1.0",
+    "version": "1.14.2",
     "remoteUrl": "https://mcp.termcard.dev/mcp",
-    "publishedAt": "2026-11-26T09:23:24.745036Z",
-    "fetchedAt": "2026-11-26T10:40:47.803Z",
-    "toolsSha256": "ab47ee3ec0c41616f03ea67b001ee0a983fb9baec423038e4aefbebec9342e40"
+    "publishedAt": "2026-12-09T20:16:05.444316Z",
+    "fetchedAt": "2026-12-10T16:40:53.980Z",
+    "toolsSha256": "b88e7a713ca5906f3a73bf78051fda96b5cd58a3369648b31b3e66d6675313ea"
   }
 }

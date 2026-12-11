@@ -4,13 +4,13 @@
 
 [![npm version](https://img.shields.io/npm/v/mcp-benchmark.svg)](https://www.npmjs.com/package/mcp-benchmark)
 [![CI](https://github.com/yunusarda-sudo/mcp-benchmark/actions/workflows/ci.yml/badge.svg)](https://github.com/yunusarda-sudo/mcp-benchmark/actions/workflows/ci.yml)
-[![MCP Registry Servers](https://img.shields.io/badge/MCP_Registry-2781_Servers-blueviolet)](LEADERBOARD.md)
-[![Web Playground](https://img.shields.io/badge/Web_Playground-Live-10b981)](https://yunusarda-sudo.github.io/mcp-benchmark/)
+[![MCP Registry Servers](https://img.shields.io/badge/MCP_Registry-10235_Servers-blueviolet)](LEADERBOARD.md)
+[![Web Playground](https://img.shields.io/badge/Web_Playground-Live-10b981)](https://mcp-benchmark.yunusardaguney.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 **A deterministic linter, security inspector, and quantitative quality benchmark for Model Context Protocol (MCP) tool definitions.**
 
-[Web Playground](https://yunusarda-sudo.github.io/mcp-benchmark/) · [Leaderboard (2,124)](LEADERBOARD.md) · [Rules Catalog](https://yunusarda-sudo.github.io/mcp-benchmark/) · [npm Package](https://www.npmjs.com/package/mcp-benchmark)
+[Web Playground](https://mcp-benchmark.yunusardaguney.com/) · [Leaderboard (2,124)](LEADERBOARD.md) · [Rules Catalog](https://mcp-benchmark.yunusardaguney.com/) · [npm Package](https://www.npmjs.com/package/mcp-benchmark)
 
 </div>
 
@@ -24,7 +24,7 @@ Runs **100% offline**, calls **zero LLMs**, and produces identical results every
 npx mcp-benchmark -f tools.json
 ```
 
-Try the **[Browser Playground & Searchable Leaderboard](https://yunusarda-sudo.github.io/mcp-benchmark/)** (zero install, paste tools, get instant TQI and model token costs).
+Try the **[Browser Playground & Searchable Leaderboard](https://mcp-benchmark.yunusardaguney.com/)** (zero install, paste tools, get instant TQI and model token costs).
 
 ---
 
@@ -190,23 +190,23 @@ All 2,124 synced servers are categorized into 16 domain sectors:
 * **Travel, Maps & Navigation** · **Security & Identity** · **Observability & Analytics** · **Social, Media & Knowledge**
 
 Explore the full interactive leaderboard with sorting, search, and tool inspection at:  
-👉 **[https://yunusarda-sudo.github.io/mcp-benchmark/](https://yunusarda-sudo.github.io/mcp-benchmark/)**
+👉 **[https://mcp-benchmark.yunusardaguney.com/](https://mcp-benchmark.yunusardaguney.com/)**
 
 ### Newly Released Servers
 
 <!-- NEW_RELEASES_START -->
 | Published | Server | Grade | TQI | Tools | Data |
 |:---|:---|:---:|---:|---:|:---:|
-| 2026-11-26 | [**ntimer**](https://github.com/Lmxai/ntimer-mcp) · `io.github.Lmxai/ntimer` | `A` | 92 | 22 | [json](registry/servers/io-github-lmxai-ntimer.json) |
-| 2026-11-26 | **Araras** · `cloud.araras/araras` | `A` | 91 | 23 | [json](registry/servers/cloud-araras-araras.json) |
-| 2026-11-26 | [**cuttingfloor**](https://github.com/Mvp2o-ai/cuttingfloor) · `io.github.Mvp2o-ai/cuttingfloor` | `A` | 89 | 77 | [json](registry/servers/io-github-mvp2o-ai-cuttingfloor.json) |
-| 2026-11-26 | [**AnonPolls**](https://github.com/mdashrraf/AnonPollsPro) · `com.anonpolls/anonpolls` | `B` | 80 | 2 | [json](registry/servers/com-anonpolls-anonpolls.json) |
-| 2026-11-26 | **Where Tomorrow** · `com.where-tomorrow/where-tomorrow` | `A` | 94 | 4 | [json](registry/servers/com-where-tomorrow-where-tomorrow.json) |
-| 2026-11-26 | [**Bonusly MCP by usefulapi**](https://github.com/m190/usefulapi-mcp) · `io.usefulapi/bonusly` | `A` | 93 | 17 | [json](registry/servers/io-usefulapi-bonusly.json) |
-| 2026-11-26 | [**Qovery MCP by usefulapi**](https://github.com/m190/usefulapi-mcp) · `io.usefulapi/qovery` | `A+` | 95 | 20 | [json](registry/servers/io-usefulapi-qovery.json) |
-| 2026-11-26 | [**Discourse MCP by usefulapi**](https://github.com/m190/usefulapi-mcp) · `io.usefulapi/discourse` | `A+` | 95 | 14 | [json](registry/servers/io-usefulapi-discourse.json) |
-| 2026-11-26 | **TruCommerce Catalogue Pilot** · `io.github.viren040/trucommerce-catalogue` | `B` | 87 | 4 | [json](registry/servers/io-github-viren040-trucommerce-catalogue.json) |
-| 2026-11-26 | [**SwarmMemo**](https://github.com/Hugo0/swarmmemo) · `com.swarmmemo/bulletin` | `A` | 88 | 22 | [json](registry/servers/com-swarmmemo-bulletin.json) |
+| 2026-12-10 | [**io.github.Goofproof/ronin**](https://github.com/Goofproof/ronin-plugins) | `A` | 90 | 23 | [json](registry/servers/io-github-goofproof-ronin.json) |
+| 2026-12-10 | **WhatsApp &amp; Telegram Chat Reciprocity Recap Analyzer — WrappedPulse** · `org.nodexi/whatsapp-chat-recap-obsidian-notes` | `A` | 93 | 3 | [json](registry/servers/org-nodexi-whatsapp-chat-recap-obsidian-notes.json) |
+| 2026-12-10 | **TikTok Shop &amp; Amazon Section-3 POA Compliance Scanner — ListingShield** · `org.nodexi/tiktok-shop-amazon-poa-compliance` | `A` | 93 | 3 | [json](registry/servers/org-nodexi-tiktok-shop-amazon-poa-compliance.json) |
+| 2026-12-10 | **Bank Statement &amp; Stripe Bookkeeping to QuickBooks QBO — ReconcileZero** · `org.nodexi/bank-statement-bookkeeping-qbo` | `A` | 93 | 3 | [json](registry/servers/org-nodexi-bank-statement-bookkeeping-qbo.json) |
+| 2026-12-10 | **Guardian Tools** · `com.huntersandwatchmen/guardian-tools` | `B` | 87 | 12 | [json](registry/servers/com-huntersandwatchmen-guardian-tools.json) |
+| 2026-12-10 | **The Charter Desk** · `com.thecharterdesk/yacht-charter` | `A` | 88 | 6 | [json](registry/servers/com-thecharterdesk-yacht-charter.json) |
+| 2026-12-10 | **CKG Agent Services** · `com.ckellysearchgroup/agent-services` | `B` | 87 | 57 | [json](registry/servers/com-ckellysearchgroup-agent-services.json) |
+| 2026-12-10 | **AIA.BUZZ Agora** · `io.github.hendryk102-star/aia-agora` | `B` | 87 | 3 | [json](registry/servers/io-github-hendryk102-star-aia-agora.json) |
+| 2026-12-10 | **SANC INC. Synthetic Employee Onboarding** · `com.sancinc/onboarding` | `A` | 93 | 10 | [json](registry/servers/com-sancinc-onboarding.json) |
+| 2026-12-10 | **Moozyk: Free AI Song Generator** · `io.moozyk/moozyk` | `A+` | 96 | 3 | [json](registry/servers/io-moozyk-moozyk.json) |
 <!-- NEW_RELEASES_END -->
 
 ### Top Synced Servers
@@ -214,26 +214,26 @@ Explore the full interactive leaderboard with sorting, search, and tool inspecti
 <!-- LEADERBOARD_TOP_START -->
 | # | Server | Grade | TQI | Tools | Tokens/tool | Data |
 |---:|:---|:---:|---:|---:|---:|:---:|
-| 1 | **ae.brainy/brainy-48** | `A+` | 100 | 4 | 185 | [json](registry/servers/ae-brainy-brainy-48.json) |
-| 2 | **Sidetrip GitHub** · `ai.sidetrip.connect/github` | `A+` | 100 | 6 | 163 | [json](registry/servers/ai-sidetrip-connect-github.json) |
-| 3 | **Sidetrip Hacker News** · `ai.sidetrip.connect/hackernews` | `A+` | 100 | 5 | 142 | [json](registry/servers/ai-sidetrip-connect-hackernews.json) |
-| 4 | **Sidetrip demo: Less Annoying CRM** · `ai.sidetrip.connect/lacrm` | `A+` | 100 | 2 | 189 | [json](registry/servers/ai-sidetrip-connect-lacrm.json) |
-| 5 | **Game Chronica** · `com.gamechronica/gamechronica` | `A+` | 100 | 3 | 146 | [json](registry/servers/com-gamechronica-gamechronica.json) |
-| 6 | [**Wigoo**](https://github.com/youssbim/wigoo-mcp) · `com.getwigoo/wigoo` | `A+` | 100 | 4 | 222 | [json](registry/servers/com-getwigoo-wigoo.json) |
-| 7 | **QIXUA China-EU Trade, Supplier Risk &amp; China Proxy MCP** · `com.hainanqingxuan/china-eu-trade-mcp` | `A+` | 100 | 5 | 371 | [json](registry/servers/com-hainanqingxuan-china-eu-trade-mcp.json) |
-| 8 | **Injection Check** · `com.injectioncheck/injectioncheck` | `A+` | 100 | 1 | 197 | [json](registry/servers/com-injectioncheck-injectioncheck.json) |
-| 9 | **It's My Life Dog video info** · `com.itsmylifedog/video` | `A+` | 100 | 4 | 107 | [json](registry/servers/com-itsmylifedog-video.json) |
-| 10 | **GiftBack** · `com.joingiftback/giftback` | `A+` | 100 | 3 | 250 | [json](registry/servers/com-joingiftback-giftback.json) |
-| 11 | **Klarum** · `com.klarum/klarum` | `A+` | 100 | 3 | 110 | [json](registry/servers/com-klarum-klarum.json) |
-| 12 | **トゥーンエル** · `com.tooneru/manga` | `A+` | 100 | 6 | 128 | [json](registry/servers/com-tooneru-manga.json) |
-| 13 | **GStars** · `dev.gstars/gstars` | `A+` | 100 | 4 | 219 | [json](registry/servers/dev-gstars-gstars.json) |
-| 14 | [**Startups Españolas press desk**](https://github.com/martinschenk/startups-espanolas-mcp) · `es.startups-espanolas/notas-de-prensa` | `A+` | 100 | 5 | 181 | [json](registry/servers/es-startups-espanolas-notas-de-prensa.json) |
-| 15 | **AI Verified** · `io.aiverified/verify-business` | `A+` | 100 | 1 | 162 | [json](registry/servers/io-aiverified-verify-business.json) |
+| 1 | **EdgeVault** · `ai.edgevault/edgevault` | `A+` | 100 | 3 | 490 | [json](registry/servers/ai-edgevault-edgevault.json) |
+| 2 | [**Process Scout**](https://github.com/gamilab-ai/process-scout) · `ai.gamilab/process-scout` | `A+` | 100 | 5 | 264 | [json](registry/servers/ai-gamilab-process-scout.json) |
+| 3 | **Sidetrip GitHub** · `ai.sidetrip.connect/github` | `A+` | 100 | 6 | 163 | [json](registry/servers/ai-sidetrip-connect-github.json) |
+| 4 | **Sidetrip Hacker News** · `ai.sidetrip.connect/hackernews` | `A+` | 100 | 5 | 142 | [json](registry/servers/ai-sidetrip-connect-hackernews.json) |
+| 5 | **Sidetrip demo: Less Annoying CRM** · `ai.sidetrip.connect/lacrm` | `A+` | 100 | 2 | 189 | [json](registry/servers/ai-sidetrip-connect-lacrm.json) |
+| 6 | [**APICK 전자세금계산서 발급사실 확인**](https://github.com/lead788/apick-mcp-servers) · `app.apick/tax-invoice-third-party-check` | `A+` | 100 | 1 | 221 | [json](registry/servers/app-apick-tax-invoice-third-party-check.json) |
+| 7 | [**APICK 차량 적용부품 조회**](https://github.com/lead788/apick-mcp-servers) · `app.apick/vehicle-parts` | `A+` | 100 | 1 | 273 | [json](registry/servers/app-apick-vehicle-parts.json) |
+| 8 | **Lortu community apps** · `app.lortu/comunidad` | `A+` | 100 | 3 | 147 | [json](registry/servers/app-lortu-comunidad.json) |
+| 9 | **Crazy Golf Deals** · `au.com.crazygolfdeals/deals` | `A+` | 100 | 3 | 304 | [json](registry/servers/au-com-crazygolfdeals-deals.json) |
+| 10 | **Golfer** · `au.com.golfer/golf` | `A+` | 100 | 4 | 323 | [json](registry/servers/au-com-golfer-golf.json) |
+| 11 | **GoLive Software** · `co.golivesoftware/golivesoftware` | `A+` | 100 | 5 | 131 | [json](registry/servers/co-golivesoftware-golivesoftware.json) |
+| 12 | **DropFlow** · `co.stylecloud.dropflow/mcp` | `A+` | 100 | 5 | 124 | [json](registry/servers/co-stylecloud-dropflow-mcp.json) |
+| 13 | [**3GPP Scout \(pay per call, x402\)**](https://github.com/carrotlabsai/3gpp-scout-mcp) · `com.3gppscout/scout-x402` | `A+` | 100 | 4 | 170 | [json](registry/servers/com-3gppscout-scout-x402.json) |
+| 14 | **AI ReFounder Shopping** · `com.airefounder/shopping` | `A+` | 100 | 1 | 286 | [json](registry/servers/com-airefounder-shopping.json) |
+| 15 | **com.bedtimecoach/baby-sleep-schedule** | `A+` | 100 | 1 | 126 | [json](registry/servers/com-bedtimecoach-baby-sleep-schedule.json) |
 <!-- LEADERBOARD_TOP_END -->
 
 <!-- SYNC_INFO_START -->
-**2781 servers · 40773 tools · last sync 2026-11-26.**
-Last run: 74854 registry entries scanned, 44747 auth-free remote candidates, 913 returned tools, 565 required authentication, 22 failed (probe cap reached).
+**10235 servers · 133483 tools · last sync 2026-12-10.**
+Last run: 88060 registry entries scanned, 54681 auth-free remote candidates, 883 returned tools, 595 required authentication, 22 failed (probe cap reached).
 Probed newest first by registry publish date, at most 1500 per run and at most 3 listed servers per operator (registrable domain of the remote host).
 <!-- SYNC_INFO_END -->
 

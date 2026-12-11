@@ -1,0 +1,239 @@
+{
+  "$schema": "../schema.json",
+  "name": "com.pineapple-softworks/hojokin",
+  "title": "Japan Subsidies (補助金・助成金ナビ)",
+  "category": "Other",
+  "description": "Japanese municipal/prefectural subsidies, daily + solar/battery subsidy estimator. x402 paid.",
+  "tools": [
+    {
+      "name": "search_programs",
+      "description": "Free preview search of Japanese subsidies/grants (max 5 results).",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "q": {
+            "description": "Keywords (Japanese), space-separated AND. e.g. \"リフォーム\" \"移住 支援金\"",
+            "type": "string"
+          },
+          "pref": {
+            "description": "Prefecture 2-digit JIS code (01 Hokkaido, 13 Tokyo, 27 Osaka ...). Includes nationwide programs.",
+            "type": "string"
+          },
+          "category": {
+            "description": "jutaku=housing/renovation, shoene=energy saving, iju=relocation, akiya=vacant houses, kosodate=childcare, jigyo=business, nourin=agriculture, fukushi=welfare/health, bousai=disaster/snow, kankyo=environment",
+            "type": "string",
+            "enum": [
+              "jutaku",
+              "shoene",
+              "iju",
+              "akiya",
+              "kosodate",
+              "jigyo",
+              "nourin",
+              "fukushi",
+              "bousai",
+              "kankyo"
+            ]
+          },
+          "audience": {
+            "description": "Individuals/households or businesses",
+            "type": "string",
+            "enum": [
+              "resident",
+              "business"
+            ]
+          },
+          "muni": {
+            "description": "Municipality 6-digit LG code (e.g. 131016 = Chiyoda, Tokyo) or name (e.g. 横浜市)",
+            "type": "string"
+          },
+          "since": {
+            "description": "First detected on or after (YYYY-MM-DD)",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Max results (paid: <=200, free: <=5)",
+            "type": "number"
+          }
+        }
+      }
+    },
+    {
+      "name": "search_programs_full",
+      "description": "Full search (up to 200 results). Paid: 0.01 USDC on Base via x402.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "q": {
+            "description": "Keywords (Japanese), space-separated AND. e.g. \"リフォーム\" \"移住 支援金\"",
+            "type": "string"
+          },
+          "pref": {
+            "description": "Prefecture 2-digit JIS code (01 Hokkaido, 13 Tokyo, 27 Osaka ...). Includes nationwide programs.",
+            "type": "string"
+          },
+          "category": {
+            "description": "jutaku=housing/renovation, shoene=energy saving, iju=relocation, akiya=vacant houses, kosodate=childcare, jigyo=business, nourin=agriculture, fukushi=welfare/health, bousai=disaster/snow, kankyo=environment",
+            "type": "string",
+            "enum": [
+              "jutaku",
+              "shoene",
+              "iju",
+              "akiya",
+              "kosodate",
+              "jigyo",
+              "nourin",
+              "fukushi",
+              "bousai",
+              "kankyo"
+            ]
+          },
+          "audience": {
+            "description": "Individuals/households or businesses",
+            "type": "string",
+            "enum": [
+              "resident",
+              "business"
+            ]
+          },
+          "muni": {
+            "description": "Municipality 6-digit LG code (e.g. 131016 = Chiyoda, Tokyo) or name (e.g. 横浜市)",
+            "type": "string"
+          },
+          "since": {
+            "description": "First detected on or after (YYYY-MM-DD)",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Max results (paid: <=200, free: <=5)",
+            "type": "number"
+          }
+        }
+      }
+    },
+    {
+      "name": "estimate_solar_battery_subsidy",
+      "description": "Free estimate of residential solar PV / battery subsidies for a Japanese municipality: total and amount per program with official URL.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "muni": {
+            "type": "string",
+            "description": "6-digit local government code (e.g. 131083 for Koto-ku, Tokyo) or municipality name in Japanese (e.g. 江東区). Covered: see coverage in the response."
+          },
+          "solarKw": {
+            "description": "Solar PV capacity in kW (0 if not installing)",
+            "type": "number"
+          },
+          "batteryKwh": {
+            "description": "Stationary battery capacity in kWh (0 if not installing)",
+            "type": "number"
+          },
+          "solarCost": {
+            "description": "Solar installation cost in JPY (optional; needed for cost-ratio subsidies)",
+            "type": "number"
+          },
+          "batteryCost": {
+            "description": "Battery installation cost in JPY (optional)",
+            "type": "number"
+          },
+          "local": {
+            "description": "Contractor is located in the same municipality (some subsidies require or reward this)",
+            "type": "boolean"
+          },
+          "housing": {
+            "description": "existing house (default) or new build",
+            "type": "string",
+            "enum": [
+              "existing",
+              "new"
+            ]
+          },
+          "nonFit": {
+            "description": "Self-consumption without FIT/FIP feed-in tariff (many larger decarbonization subsidies require this). Default false = normal surplus selling under FIT.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "muni"
+        ]
+      }
+    },
+    {
+      "name": "estimate_solar_battery_subsidy_full",
+      "description": "Full estimate with per-program breakdown, apply-before-work flag, deadlines and eligibility conditions. Paid: 0.01 USDC on Base via x402.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "muni": {
+            "type": "string",
+            "description": "6-digit local government code (e.g. 131083 for Koto-ku, Tokyo) or municipality name in Japanese (e.g. 江東区). Covered: see coverage in the response."
+          },
+          "solarKw": {
+            "description": "Solar PV capacity in kW (0 if not installing)",
+            "type": "number"
+          },
+          "batteryKwh": {
+            "description": "Stationary battery capacity in kWh (0 if not installing)",
+            "type": "number"
+          },
+          "solarCost": {
+            "description": "Solar installation cost in JPY (optional; needed for cost-ratio subsidies)",
+            "type": "number"
+          },
+          "batteryCost": {
+            "description": "Battery installation cost in JPY (optional)",
+            "type": "number"
+          },
+          "local": {
+            "description": "Contractor is located in the same municipality (some subsidies require or reward this)",
+            "type": "boolean"
+          },
+          "housing": {
+            "description": "existing house (default) or new build",
+            "type": "string",
+            "enum": [
+              "existing",
+              "new"
+            ]
+          },
+          "nonFit": {
+            "description": "Self-consumption without FIT/FIP feed-in tariff (many larger decarbonization subsidies require this). Default false = normal surplus selling under FIT.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "muni"
+        ]
+      }
+    },
+    {
+      "name": "list_municipalities",
+      "description": "List covered prefectures/municipalities (2-digit pref codes, 6-digit LG codes, per-municipality JSON URLs). Optional pref filter.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "pref": {
+            "description": "Prefecture 2-digit code",
+            "type": "string"
+          }
+        }
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "com.pineapple-softworks/hojokin",
+    "version": "2.1.0",
+    "remoteUrl": "https://hojokin.pineapple-softworks.com/mcp",
+    "publishedAt": "2026-12-09T07:51:22.674573Z",
+    "fetchedAt": "2026-12-09T14:35:04.273Z",
+    "toolsSha256": "f84b27372dc9fb433c4211c37a180ed71a049ced7facf7025987346a78722c6a"
+  }
+}

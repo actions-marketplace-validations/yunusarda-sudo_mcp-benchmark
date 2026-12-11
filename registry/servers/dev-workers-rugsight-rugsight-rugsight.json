@@ -226,16 +226,280 @@
           }
         }
       }
+    },
+    {
+      "name": "lookup_solana_sbpf",
+      "description": "Look up a named sBPF opcode constant, ISA version flags, or disassemble pasted Solana program instruction bytes. Free, no payment, no RPC. Pass topic=opcode|version|disassemble|catalog. For an opcode pass slug, name, or opc. For disassemble pass bytes (hex or base64) and optional version (v0–v4). This is a disassembler, not a virtual machine, and it does not execute the program.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "string",
+            "enum": [
+              "opcode",
+              "opcodes",
+              "version",
+              "versions",
+              "flag",
+              "guide",
+              "disassemble",
+              "catalog"
+            ],
+            "description": "What to look up. Defaults to catalog, or disassemble when bytes are set."
+          },
+          "slug": {
+            "type": "string",
+            "description": "Opcode, version or guide slug, for example add64-imm or v2."
+          },
+          "name": {
+            "type": "string",
+            "description": "Opcode constant or mnemonic, for example ADD64_IMM or add64."
+          },
+          "opc": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "description": "Opcode byte, decimal or 0x-prefixed hex."
+          },
+          "version": {
+            "type": "string",
+            "description": "ISA version v0, v1, v2, v3 or v4. Defaults to v0 for disassembly."
+          },
+          "bytes": {
+            "type": "string",
+            "description": "Instruction bytes as hex or base64, for topic=disassemble."
+          }
+        }
+      }
+    },
+    {
+      "name": "derive_solana_pda",
+      "description": "Derive a Solana program-derived address (find_program_address, bump 255 down to 1) with no RPC and no payment. Pass program + recipe + inputs for a known recipe (e.g. program=associated-token-account, recipe=associated-token-address, inputs={wallet, mint}; program=metaplex-token-metadata, recipe=metadata, inputs={mint}; program=pump-fun, recipe=bonding-curve, inputs={mint}), or program_id + seeds as kind:value lines (str:, pk:, u8…u128 / i8…i128 little-endian, u64be, hex:, b64:, sha256:) with optional bump. topic=catalog lists programs; topic=program lists one program's recipes; topic=with_seed runs create_with_seed(base, seed, owner); topic=on_curve checks an address. Same data as GET /api/pda. The result is an address only; it does not check whether an account exists.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "string",
+            "enum": [
+              "catalog",
+              "program",
+              "recipe",
+              "derive",
+              "with_seed",
+              "on_curve"
+            ],
+            "description": "Defaults from the other fields: derive when recipe or seeds is set, with_seed when base is set, on_curve when address is set, else catalog."
+          },
+          "program": {
+            "type": "string",
+            "description": "Program slug (see topic=catalog) or program ID, e.g. associated-token-account, pump-fun, orca-whirlpools."
+          },
+          "recipe": {
+            "type": "string",
+            "description": "Recipe slug within the program, e.g. associated-token-address, metadata, bonding-curve, whirlpool."
+          },
+          "inputs": {
+            "type": "object",
+            "description": "Recipe inputs by seed name, e.g. {\"wallet\": \"<base58>\", \"mint\": \"<base58>\"}. Recipes that run under any program also need program_id.",
+            "additionalProperties": true
+          },
+          "program_id": {
+            "type": "string",
+            "description": "Program ID for raw seeds, or for recipes such as anchor/event-authority that run under any program."
+          },
+          "seeds": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ],
+            "description": "Raw seeds as kind:value, newline- or |-separated (or an array), e.g. [\"str:metadata\", \"pk:<program>\", \"pk:<mint>\"]."
+          },
+          "bump": {
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Optional fixed bump (0-255) for create_program_address instead of searching."
+          },
+          "base": {
+            "type": "string",
+            "description": "Base address for topic=with_seed."
+          },
+          "seed": {
+            "type": "string",
+            "description": "Seed text (<= 32 bytes) for topic=with_seed."
+          },
+          "owner": {
+            "type": "string",
+            "description": "Owner program ID for topic=with_seed."
+          },
+          "address": {
+            "type": "string",
+            "description": "Address for topic=on_curve."
+          }
+        }
+      }
+    },
+    {
+      "name": "lookup_solana_program",
+      "description": "Look up a Solana address or program name in Rugsight's directory of mainnet program IDs (System, Token, Token-2022, ATA, Jupiter, Raydium, Pump.fun, PumpSwap, Orca, Meteora, Metaplex, Pyth, Wormhole, Squads and more). Pass address (base58) or name. Returns the program's name, category, loader, upgrade authority (null = immutable) and ProgramData address as read on mainnet at a snapshot slot, plus sources and Rugsight page URLs. Unknown addresses are classified as on or off the ed25519 curve. topic=catalog lists all programs; topic=category with category=native|spl|dex|defi|nft|oracle|infra lists one category. Same data as GET /api/programs. No RPC, no payment; the snapshot does not prove the current on-chain state.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "description": "Base58 address to identify, e.g. JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4."
+          },
+          "name": {
+            "type": "string",
+            "description": "Program name to search, e.g. raydium clmm, token 2022, pump."
+          },
+          "topic": {
+            "type": "string",
+            "enum": [
+              "lookup",
+              "catalog",
+              "category"
+            ],
+            "description": "Defaults to lookup when address or name is set, category when category is set, else catalog."
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "native",
+              "spl",
+              "dex",
+              "defi",
+              "nft",
+              "oracle",
+              "infra"
+            ],
+            "description": "Category for topic=category."
+          }
+        }
+      }
+    },
+    {
+      "name": "lookup_solana_cli",
+      "description": "Parse a Solana CLI, spl-token, Anchor, solana-keygen or solana-test-validator command string (cmd) into its subcommand, positional arguments, flags, cluster target and safety notes, or search by keyword (q), tool, or category. Rejects private keys and seed phrases. Same data as GET /api/cli. No RPC, no payment.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "cmd": {
+            "type": "string",
+            "description": "CLI command string to parse, e.g. solana program deploy ./app.so --final."
+          },
+          "q": {
+            "type": "string",
+            "description": "Keyword search across CLI commands and flags, e.g. upgrade authority or transfer fee."
+          },
+          "tool": {
+            "type": "string",
+            "enum": [
+              "solana",
+              "spl-token",
+              "anchor",
+              "solana-keygen",
+              "solana-test-validator"
+            ],
+            "description": "List commands for one CLI tool."
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "account",
+              "program",
+              "token",
+              "stake-vote",
+              "network",
+              "anchor",
+              "validator",
+              "keys"
+            ],
+            "description": "List commands in one category."
+          }
+        }
+      }
+    },
+    {
+      "name": "lookup_solana_feature",
+      "description": "Look up any of the 302 Solana / Agave feature gates by pubkey, Rust symbol, SIMD number (e.g. SIMD-0437), keyword, cluster status (mainnet-pending, devnet-only, testnet-only), category, or epoch/slot. Returns Mainnet-Beta, Devnet, and Testnet activation states and slots from the dated snapshot. Same data as GET /api/features. No RPC, no payment.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "Feature pubkey, Rust symbol, SIMD number (e.g. SIMD-0437), or keyword."
+          },
+          "pubkey": {
+            "type": "string",
+            "description": "Exact base58 feature gate address."
+          },
+          "simd": {
+            "type": "string",
+            "description": "SIMD number, e.g. 0437 or 296."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "mainnet-active",
+              "mainnet-pending",
+              "devnet-only",
+              "testnet-only",
+              "unactivated"
+            ],
+            "description": "Filter by cluster activation status."
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "consensus",
+              "runtime",
+              "sbpf",
+              "loader",
+              "crypto",
+              "transactions",
+              "stake-inflation"
+            ],
+            "description": "List feature gates in one category."
+          },
+          "epoch": {
+            "type": "string",
+            "description": "Inspect epoch bounds and gates activated in this epoch."
+          },
+          "slot": {
+            "type": "string",
+            "description": "Convert slot to epoch and inspect gates activated in that epoch."
+          },
+          "cluster": {
+            "type": "string",
+            "enum": [
+              "mainnet",
+              "devnet",
+              "testnet"
+            ],
+            "description": "Cluster for epoch/slot lookup (default mainnet)."
+          }
+        }
+      }
     }
   ],
   "source": {
     "type": "registry",
     "registry": "registry.modelcontextprotocol.io",
     "name": "dev.workers.rugsight.rugsight/rugsight",
-    "version": "1.16.0",
+    "version": "1.21.0",
     "remoteUrl": "https://rugsight.rugsight.workers.dev/mcp",
-    "publishedAt": "2026-11-25T15:27:14.447805Z",
-    "fetchedAt": "2026-11-26T10:40:47.803Z",
-    "toolsSha256": "7c3a31d2dae7df19f115fcb613b2d250745691ca13137150368b52978a6a3a97"
+    "publishedAt": "2026-12-04T15:04:59.816706Z",
+    "fetchedAt": "2026-12-05T10:27:05.626Z",
+    "toolsSha256": "7ca5cad22a42a877fc9249c1c1d33020c7861a3cf33c274ab2fdd1e260e5674b"
   }
 }

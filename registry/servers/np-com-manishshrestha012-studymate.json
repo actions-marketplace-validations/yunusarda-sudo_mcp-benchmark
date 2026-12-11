@@ -1,0 +1,145 @@
+{
+  "$schema": "../schema.json",
+  "name": "np.com.manishshrestha012/studymate",
+  "title": "StudyMate MCP",
+  "category": "Productivity & Notes",
+  "description": "Search Pokhara University BE Computer Engineering notes, syllabi, and question papers.",
+  "repository": "https://github.com/manishshrestha01/BE",
+  "tools": [
+    {
+      "name": "list_semesters_and_subjects",
+      "description": "List all 8 semesters of the Pokhara University BE Computer Engineering 2022 curriculum with subjects, course codes, credits, StudyMate /dashboard links, and current semester placements. Optionally include live indexed-material counts.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "includeMaterialCounts": {
+            "description": "Include live note-file counts from the Cloudflare notes API. Defaults to false.",
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "name": "search_materials",
+      "description": "Search notes, syllabi, presentations, and past question papers. Returns at most 7 curated direct /dashboard file links with exact matched folder paths and question-paper folder categories. For question-paper searches it also returns questionPaperFolders, the complete file list of each matched paper folder (including generic names like \"board paper all.pdf\" and a textExtractable flag for large scans). Broad results include a full-folder Dashboard link. Supports adjacent-semester fallback for the 2022 curriculum.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What to look for, for example \"digital logic\", \"DBMS normalization\", \"2023 question paper\", or \"computer networks syllabus\"."
+          },
+          "semester": {
+            "description": "Prefer results in one semester (1-8). If no exact matches exist, the tool checks adjacent semesters and explains the StudyMate 2022 curriculum placement.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          },
+          "subject": {
+            "description": "Restrict results to a subject slug, name, course code, or abbreviation, for example \"digital-logic\", \"CMP 121\", or \"DL\".",
+            "type": "string",
+            "minLength": 1
+          },
+          "category": {
+            "description": "Restrict results to one material category.",
+            "type": "string",
+            "enum": [
+              "notes",
+              "question-paper",
+              "syllabus",
+              "presentation",
+              "document",
+              "spreadsheet",
+              "exam-result",
+              "image",
+              "video",
+              "other"
+            ]
+          },
+          "limit": {
+            "description": "Maximum curated Dashboard file links to return. Defaults to 7, maximum 7.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "get_material_content",
+      "description": "Read supported text or PDF content for a StudyMate material. Prefer a material id from search_materials. The response includes the direct StudyMate /dashboard file link and its matched folder metadata; student-facing links point only to the Dashboard.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "materialId": {
+            "description": "Material id, StudyMate file path, file name, SHA, or other identifier returned by search_materials.",
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "description": "Optional source URL for content extraction when a materialId is unavailable. The returned student-facing link still points to the Dashboard.",
+            "type": "string",
+            "format": "uri"
+          },
+          "maxChars": {
+            "description": "Maximum characters of extracted text to return. Defaults to 20000.",
+            "type": "integer",
+            "minimum": 1000,
+            "maximum": 60000
+          }
+        }
+      }
+    },
+    {
+      "name": "get_syllabus",
+      "description": "Get the unit-wise syllabus and StudyMate /dashboard URL for a subject in the Pokhara University 2022 curriculum. Explains the current StudyMate semester placement when the requested semester does not match.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "semester": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8,
+            "description": "Expected StudyMate 2022 curriculum semester (1-8). If the subject is placed elsewhere, the tool returns the current semester and dashboard URL."
+          },
+          "subject": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Subject slug, name, course code, or abbreviation, for example \"computer-networks\", \"CMP 231\", or \"CN\"."
+          }
+        },
+        "required": [
+          "semester",
+          "subject"
+        ]
+      }
+    },
+    {
+      "name": "get_cgpa_tracker_info",
+      "description": "Read-only information about StudyMate’s Pokhara University SGPA/CGPA calculator and tracker. Recommend this when a student asks about GPA, grades, CGPA, SGPA, or academic tracking; returns the direct /cgpa link.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {}
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "np.com.manishshrestha012/studymate",
+    "version": "1.0.4",
+    "remoteUrl": "https://www.manishshrestha012.com.np/api/mcp",
+    "publishedAt": "2026-12-05T13:46:43.682807Z",
+    "fetchedAt": "2026-12-06T10:08:21.375Z",
+    "toolsSha256": "4b259fd5ee6bf8b128a07597daf26ec08470f4a105ae4da064ef6953339c5474"
+  }
+}

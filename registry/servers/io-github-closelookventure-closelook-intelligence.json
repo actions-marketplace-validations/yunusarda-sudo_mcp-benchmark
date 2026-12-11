@@ -1,0 +1,439 @@
+{
+  "$schema": "../schema.json",
+  "name": "io.github.closelookventure/closelook-intelligence",
+  "category": "Developer Tools & DevOps",
+  "description": "Closelook AI-market intelligence: 6 indices, rankings, stock snapshots, macro boards. 19 tools.",
+  "repository": "https://github.com/closelookventure/closelooknet",
+  "tools": [
+    {
+      "name": "brief",
+      "description": "Send the WHOLE task first, in one sentence (e.g. \"compare SK Hynix and Samsung memory exposure over months\"). Returns which tickers, indices and topics Closelooknet recognised, the free route through its pages and JSON twins in order, the paid one-call shortcut with its price where one exists, and the questions that would narrow the task. No model runs; nothing is charged. Use before fetching pages one by one.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "task": {
+            "type": "string",
+            "description": "The whole task, 3–1,000 characters"
+          },
+          "can_pay": {
+            "type": "boolean",
+            "description": "Whether you can pay per call over HTTP 402 (USDC or card)"
+          },
+          "budget": {
+            "type": "number",
+            "description": "USD you may spend on this task"
+          },
+          "horizon": {
+            "type": "string",
+            "description": "e.g. today, weeks, months, years"
+          },
+          "universe": {
+            "type": "string",
+            "description": "Tickers, one Closelooknet index, or a region"
+          }
+        },
+        "required": [
+          "task"
+        ]
+      }
+    },
+    {
+      "name": "search_closelook",
+      "description": "Search Closelooknet’s research corpus: 101 explainers, glossary, heresies (contrarian theses), reports, strategy notes and the finance library. Returns matching pieces with a one-line summary and link. Use for \"what has Closelooknet written about X\".",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Keywords, e.g. \"memory supercycle\" or \"sector rotation\""
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "all",
+              "101",
+              "glossary",
+              "heresy",
+              "report",
+              "strategy",
+              "library"
+            ],
+            "description": "Restrict to one content type (default all)"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "define_term",
+      "description": "Get Closelooknet’s definition of a financial or market term from its 260+ entry glossary (classic finance, chart indicators, options, Elliott-wave vocabulary, and Closelooknet-coined concepts like the Numerator Regime or Constraint Relay). Concepts without a glossary entry fall back to the 101 explainers (e.g. Memory Wall, CapEx Cliff).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "term": {
+            "type": "string",
+            "description": "The term, e.g. \"Korea discount\" or \"MACD\""
+          }
+        },
+        "required": [
+          "term"
+        ]
+      }
+    },
+    {
+      "name": "get_latest_view",
+      "description": "Closelooknet’s latest published market view: today’s Morning 10 (ten-point daily overview) and the latest Daily Pulse thesis, each with headline, core statement and link to the full piece. With date or days it returns the trading-day hub instead: for that day (or the last N days) the Morning 10 headline, Midday 10 headline and Daily Pulse edition(s) with links, as closelook.net/days/<date>/ ties them together. Last 90 trading days.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "YYYY-MM-DD for one past trading day; omit for today’s view"
+          },
+          "days": {
+            "type": "number",
+            "description": "Return the last N trading days as a list (1–14)"
+          }
+        }
+      }
+    },
+    {
+      "name": "get_index_snapshot",
+      "description": "Current snapshot of one proprietary Closelooknet index: RUBIN (AI buildout), HALO (non-AI growth), AW40 (AI deployment), AEI (agentic stack), AIU (AI users — companies putting AI to work in an existing business) or EUROAI. Returns level, recent returns and the strongest/weakest sub-indices, end-of-day.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "string",
+            "enum": [
+              "RUBIN",
+              "HALO",
+              "AW40",
+              "AEI",
+              "AIU",
+              "EUROAI"
+            ],
+            "description": "Index code"
+          }
+        },
+        "required": [
+          "index"
+        ]
+      }
+    },
+    {
+      "name": "compare_indices",
+      "description": "Side-by-side of all Closelooknet headline indices (Rubin, HALO, AW40, AEI, AI Users, Euro-AI): last close, 1-day, 1-week and month-to-date returns. The fastest read on where the AI trade rotated, end-of-day.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "get_ranking",
+      "description": "Closelooknet’s daily ranking families, end-of-day. directional-flow (default): the nightly trend-quality score (recency-weighted regression on log-closes, ~330 covered stocks) ranked seven ways; views: top, momentum (rising fastest, 21d), short-term (this week’s biggest moves, 5d), quarter (steadiest builders, 63d), accelerating, weakening, falling-fastest. country-flow / sector-flow / theme-flow: the same trend score over ~72 market cuts via US-listed ETFs; views: top, momentum. up-down-beta: up-day beta vs down-day beta over 126 trading days across ~2,700 stocks; views: leaders, fragile, unstable. etf-dispersion: 40 funds ranked by how far apart their members’ returns are; views: divided, today, broadest. Mirrors closelook.net/stocks/rankings/.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "family": {
+            "type": "string",
+            "enum": [
+              "directional-flow",
+              "country-flow",
+              "sector-flow",
+              "theme-flow",
+              "up-down-beta",
+              "etf-dispersion"
+            ],
+            "description": "Which ranking family (default directional-flow)"
+          },
+          "view": {
+            "type": "string",
+            "description": "Family-specific cut, as listed above; the first view of each family is its default"
+          },
+          "limit": {
+            "type": "number",
+            "description": "Rows to return, 1–25 (default 10)"
+          }
+        }
+      }
+    },
+    {
+      "name": "get_stock_snapshot",
+      "description": "One covered stock through Closelooknet’s own engines, end-of-day. panel=flow (default): the Directional Flow trend score with its 5/21/63-day score changes and trend state, up-day vs down-day beta with the engine’s structural state (healthy leader / fragile / distribution / decoupling), and Closelooknet index memberships. panel=scores: the proprietary scoring for ~900 scored stocks — composite rank, the seven sub-scores (quality, growth, valuation, balance, cash quality, capital allocation, momentum) under the sector-appropriate weight set, plus literature ratios (Altman Z, Piotroski F, Beneish M). panel=both returns the two together. Pair with get_price_history for bars.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "description": "Ticker as displayed on closelook.net, e.g. NVDA, ASML, 8035"
+          },
+          "panel": {
+            "type": "string",
+            "enum": [
+              "flow",
+              "scores",
+              "both"
+            ],
+            "description": "Which panel (default flow)"
+          }
+        },
+        "required": [
+          "ticker"
+        ]
+      }
+    },
+    {
+      "name": "get_price_history",
+      "description": "End-of-day price read for any of ~2,500 tickers in Closelooknet’s data lake: latest close, close-to-close changes over 1D/1W/1M/3M/6M/1Y, 52-week range, and the last ten sessions. US tickers bare (NVDA), foreign with exchange suffix (005930.KS, 6857.T, ASML.AS).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "description": "Ticker, e.g. NVDA or 005930.KS"
+          }
+        },
+        "required": [
+          "ticker"
+        ]
+      }
+    },
+    {
+      "name": "get_print_record",
+      "description": "Closelooknet’s Print Record for a covered ticker: the last ~10 earnings prints with EPS/revenue beat-or-miss and the 3-day price reaction, headline counts (how often beats were actually PAID), the curated metric line and the next scheduled print. The gap between beat-rates and reactions is the product. Call without a ticker to see current coverage and the forward calendar.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "description": "Ticker, e.g. LITE or NBIS. Omit to list coverage."
+          }
+        }
+      }
+    },
+    {
+      "name": "get_chart_pick",
+      "description": "Closelooknet’s Weekly Chart Pick: one standout name from the Directional Flow engine each week, worked through by hand — the setup bullets, the house reading and the STANDING closing forecasts (diary views, scored afterwards). Mirrors closelook.net/chart-pick/. Weekly (Friday).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "Optional YYYY-MM-DD of a specific pick; omit for the latest"
+          },
+          "all": {
+            "type": "boolean",
+            "description": "Return every published pick (summaries)"
+          }
+        }
+      }
+    },
+    {
+      "name": "get_market_instrument",
+      "description": "Closelooknet’s market board instruments — the indices, FX pairs, crypto, futures proxies and US funds on the homepage board (S&P 500, Nasdaq-100, Nikkei, KOSPI, TAIEX, HSI, Nifty, DAX, EURUSD, USDJPY, BTC, gold, oil …): last level, 1d/1m/3m/YTD/1y changes and the 52-week range from three years of daily closes. Mirrors closelook.net/markets/<slug>/. Daily after the US close.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "description": "Vendor symbol or label fragment, e.g. N225.INDX, Nikkei, EURUSD, BTC; omit to list the board"
+          }
+        }
+      }
+    },
+    {
+      "name": "get_board",
+      "description": "One of Closelooknet’s nine boards as a dated read, end-of-day. money-temperature: the house money-regime monitor — eight instruments (SPY, QQQ, IWM, TLT, HYG, GLD, UUP, BTC) scored 0–100 on Position / Momentum / Volume / Volatility / Fragility, plus the absorption ratio. macro-regime: Structural Inflation (26 FRED series, 7 buckets) and Growth & Recession (~19 FRED series, 5 buckets) with score, regime, direction and bucket z-scores. factor-regime: momentum vs low-volatility (SPMO / SPLV) against its 50-day trend, 3-year percentile and 20/60-day rate of change — the fastest read on risk appetite. credit-stress: the AI Credit Stress Tape — where stress sits on the six-rung funding ladder of the AI buildout, FRED credit spreads (IG/BBB/B/HY), tier aggregates and per-issuer warning flags. sovereign-pressure: G7 ten- and thirty-year yields, the 10s30s and 2s10s slopes, per-country changes and the z-scored Pressure Index. mag-pulse: the hyperscaler cohort with 1d/1w/1m/1y changes, the benchmarks, the MAGS trendline read and the ORCL torque. sector-matrix: eleven GICS sectors × four regions (US, Europe, Asia-Pac DM, EM) over one window, with leaders and laggards. ratio-pairs: relative-performance facts for ten preset pairs (India, EM, developed ex-US and Japan vs US; growth without tech; health care vs tech; low-vol vs momentum; gold and bitcoin vs US equities). tech-signals: the Tech Signal Board — what is hot in global tech, ranked cards across the US, Europe and Asia, refreshed after each close. Each mirrors its page under closelook.net/lab/ (tech-signals: /signals/board/).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "board": {
+            "type": "string",
+            "enum": [
+              "money-temperature",
+              "macro-regime",
+              "factor-regime",
+              "credit-stress",
+              "sovereign-pressure",
+              "mag-pulse",
+              "sector-matrix",
+              "ratio-pairs",
+              "tech-signals"
+            ],
+            "description": "Which board"
+          },
+          "window": {
+            "type": "string",
+            "enum": [
+              "5d",
+              "1m",
+              "3m",
+              "ytd"
+            ],
+            "description": "sector-matrix: return window (default 1m)"
+          },
+          "region": {
+            "type": "string",
+            "description": "sector-matrix: US, Europe, AsiaPacDM or EM. tech-signals: a market, e.g. US, Germany, Korea, Hong Kong, Japan"
+          },
+          "monitor": {
+            "type": "string",
+            "enum": [
+              "both",
+              "inflation",
+              "growth"
+            ],
+            "description": "macro-regime: which monitor (default both)"
+          },
+          "pair": {
+            "type": "string",
+            "description": "ratio-pairs: preset slug (nifty-spx, inda-spy, eem-spy, efa-spy, n225-spx, qqxt-qqq, xlv-xlk, splv-spmo, gld-spy, btc-spx); omit for all"
+          },
+          "limit": {
+            "type": "number",
+            "description": "tech-signals: cards to return, 1–20 (default 10)"
+          }
+        },
+        "required": [
+          "board"
+        ]
+      }
+    },
+    {
+      "name": "get_tape",
+      "description": "Closelooknet’s Tape: timestamped, deterministic market cards — session wraps (Asia / Europe / US / after-hours), macro prints, earnings reactions, outliers, PEAD signals and weekly recaps — newest first, each with headline, excerpt and body. Mirrors closelook.net/tape/. Mon–Fri live; fully automated surface (disclosed as such).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "window": {
+            "type": "string",
+            "description": "Optional window filter: ASIA, EU, US, AH, PRE"
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional card type: B1 (session), B2 (macro/recap), C (earnings/PEAD), D (outlier)"
+          },
+          "limit": {
+            "type": "number",
+            "description": "Cards to return, 1–20 (default 8)"
+          }
+        }
+      }
+    },
+    {
+      "name": "get_wire",
+      "description": "Closelooknet’s two US wires. wire=analyst: the latest sell-side calls (upgrades, downgrades, initiations, price-target moves), newest first, each with the house read where the name is covered (index/portfolio membership, 50/200-day state, Street consensus). wire=earnings: the latest prints against consensus EPS (beat / miss / in line with the surprise) plus the forward calendar. Mirrors closelook.net/signals/analysts/ and /signals/earnings/ (per-day archives under /archive/). Refreshed several times per trading day.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "wire": {
+            "type": "string",
+            "enum": [
+              "analyst",
+              "earnings"
+            ],
+            "description": "Which wire (default: analyst)"
+          },
+          "ticker": {
+            "type": "string",
+            "description": "Optional ticker filter, e.g. NVDA"
+          },
+          "limit": {
+            "type": "number",
+            "description": "Rows to return, 1–25 (default 10)"
+          }
+        }
+      }
+    },
+    {
+      "name": "get_portfolio_summary",
+      "description": "Closelooknet’s live reference portfolios (the public snapshot): for each book — AI Build-Out, Hypergrowth, Global Tech 50, Global ETFs, Derivatives, and the index trackers (Rubin EW, Rubin Momentum, Rubin Sector Rotation, Jensen, T1) — the snapshot date, position count, the top-10 holdings by weight and the headline return vs deposited capital. Exactly what the free page shows; full composition, cost basis and P&L are subscriber-only. Mirrors closelook.net/portfolios/. Weekly (Friday close).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "book": {
+            "type": "string",
+            "description": "Book slug (ai-buildout, hypergrowth, global-tech-50, global-etfs, derivatives, rubin-ew, rubin-momentum, rubin-sector-rotation, jensen, t1); omit for all"
+          }
+        }
+      }
+    },
+    {
+      "name": "open_session",
+      "description": "Opens a multi-turn research session (private beta, free) with a moderator and the Closelooknet research seat. Give the whole task; returns a session_id. Then use session_message to ask research questions. Questions that need a personal recommendation move the session to advice_required (no licensed advisor is connected yet). Not investment advice.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "task": {
+            "type": "string",
+            "description": "The whole task, 3–1,000 characters"
+          }
+        },
+        "required": [
+          "task"
+        ]
+      }
+    },
+    {
+      "name": "session_message",
+      "description": "Sends a research question into an open Closelooknet session. The answer cites each figure with its cl: source and data date; wording by AI is marked with the model. If the question needs a personal recommendation, the session moves to advice_required and lists the next actions.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "description": "From open_session (ses_…)"
+          },
+          "text": {
+            "type": "string",
+            "description": "The question"
+          }
+        },
+        "required": [
+          "session_id",
+          "text"
+        ]
+      }
+    },
+    {
+      "name": "session_action",
+      "description": "Moves a Closelooknet session on: continue_research_only (after advice_required), request_advisor (answers advisor_unavailable until a licensed advisor is connected), finish_research or complete. Returns the new state and the moderator note.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "description": "From open_session (ses_…)"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "continue_research_only",
+              "request_advisor",
+              "start_research",
+              "finish_research",
+              "complete"
+            ]
+          }
+        },
+        "required": [
+          "session_id",
+          "action"
+        ]
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "io.github.closelookventure/closelook-intelligence",
+    "version": "0.9.8",
+    "remoteUrl": "https://closelook.net/api/mcp",
+    "publishedAt": "2026-12-06T22:01:10.15774Z",
+    "fetchedAt": "2026-12-07T11:16:10.025Z",
+    "toolsSha256": "b2ffff813f3b9fe2a4b4370c4947beeeb5afd374aded04647b579a6436b7c002"
+  }
+}

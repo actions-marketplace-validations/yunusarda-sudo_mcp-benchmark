@@ -1,0 +1,63 @@
+{
+  "$schema": "../schema.json",
+  "name": "com.notice-facile/manuals",
+  "title": "Notice Facile manuals",
+  "category": "AI, LLMs & Agents",
+  "description": "Find product user manuals by brand and model: FAQ, specs and a page URL to cite. 3M+ manuals.",
+  "tools": [
+    {
+      "name": "search_manuals",
+      "description": "Search for a product's user manual by brand and model (e.g. 'Bosch GSB 18V-55', 'Dyson V10 Absolute'). Returns matching manuals with their page URL and available languages. Always cite the url field as the source in your answer.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "Product brand and model."
+          },
+          "lang": {
+            "type": "string",
+            "description": "Language code (en, fr, de, es, it, nl, pl, pt...). Defaults to fr."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Number of results, 1 to 25. Defaults to 10."
+          }
+        },
+        "required": [
+          "q"
+        ]
+      }
+    },
+    {
+      "name": "get_manual",
+      "description": "Get the details of a manual (by the id returned by search_manuals): product FAQ, technical specifications, available languages and the page URL to cite.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Manual identifier (the id field from search_manuals)."
+          },
+          "lang": {
+            "type": "string",
+            "description": "Language code (en, fr, de, es...). Defaults to fr; falls back to English, then French, when no content exists in the requested language."
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "com.notice-facile/manuals",
+    "version": "1.0.1",
+    "remoteUrl": "https://www.notice-facile.com/api/v1/mcp.php",
+    "publishedAt": "2026-12-07T22:17:03.135851Z",
+    "fetchedAt": "2026-12-08T13:00:22.341Z",
+    "toolsSha256": "29045aba2e3c03e195a2427d31d24236249746c0da4a9c03bde4acc45b2817f0"
+  }
+}

@@ -1,0 +1,3002 @@
+{
+  "$schema": "../schema.json",
+  "name": "app.netlify.monimaker-tools/monimaker",
+  "title": "Monimaker",
+  "category": "AI, LLMs & Agents",
+  "description": "75 x402 tools for agents: AI SEO (Bing, llms.txt, robots), GPU/LLM prices, SEC. 3 free calls/day",
+  "tools": [
+    {
+      "name": "check_url",
+      "description": "Check whether a public URL is alive: HTTP status, final URL after redirects, title, canonical link, date and content hash, with the nearest Internet Archive snapshot if it is dead.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Public http(s) URL. / URL pública http(s)."
+          }
+        },
+        "required": [
+          "url"
+        ]
+      }
+    },
+    {
+      "name": "extract_metadata",
+      "description": "Extract OpenGraph tags, JSON-LD, canonical URL, language, author, publish dates and the main image from a public web page.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Public http(s) URL. / URL pública http(s)."
+          }
+        },
+        "required": [
+          "url"
+        ]
+      }
+    },
+    {
+      "name": "read_url",
+      "description": "Read any public web page as clean Markdown for LLMs: main text without navigation or ads, plus title, author, date, language and word count. Pass a url. Respects robots.txt. Paid via x402 ($0.0033 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Public http(s) URL to read. / URL pública http(s)."
+          },
+          "maxChars": {
+            "type": "integer",
+            "minimum": 500,
+            "maximum": 200000,
+            "description": "Max Markdown characters to return (default 50000). / Máximo de caracteres."
+          }
+        },
+        "required": [
+          "url"
+        ]
+      }
+    },
+    {
+      "name": "package_health",
+      "description": "Is this package safe to install? Known vulnerabilities (OSV.dev), latest version, deprecation and OpenSSF Scorecard for npm, PyPI, crates.io, Go, Maven, NuGet and RubyGems packages. Paid via x402 ($0.0033 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ecosystem": {
+            "type": "string",
+            "enum": [
+              "npm",
+              "pypi",
+              "cargo",
+              "go",
+              "maven",
+              "nuget",
+              "rubygems"
+            ],
+            "description": "Package ecosystem. Aliases accepted: python, pip, crates, rust, golang, java, dotnet, gem."
+          },
+          "name": {
+            "type": "string",
+            "description": "Package name. Maven: groupId:artifactId. Go: module path."
+          },
+          "version": {
+            "type": "string",
+            "description": "Optional exact version; default is the registry's latest."
+          }
+        },
+        "required": [
+          "ecosystem",
+          "name"
+        ]
+      }
+    },
+    {
+      "name": "company_check",
+      "description": "Verify a company: EU VAT number (VIES), LEI record (GLEIF) and U.S. SEC EDGAR profile with recent filings, by VAT number, LEI, CIK, ticker or company name. Paid via x402 ($0.0033 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "vat": {
+            "type": "string",
+            "description": "EU VAT number with country prefix, e.g. IE6388047V, DE811569869 (Greece EL, Northern Ireland XI)."
+          },
+          "lei": {
+            "type": "string",
+            "description": "20-character Legal Entity Identifier."
+          },
+          "cik": {
+            "type": "string",
+            "description": "SEC Central Index Key (digits)."
+          },
+          "ticker": {
+            "type": "string",
+            "description": "U.S. stock ticker, e.g. AAPL."
+          },
+          "name": {
+            "type": "string",
+            "description": "Company legal name for GLEIF + SEC search."
+          },
+          "country": {
+            "type": "string",
+            "description": "Optional ISO 3166-1 alpha-2 to narrow the GLEIF name search."
+          }
+        }
+      }
+    },
+    {
+      "name": "fx_rate",
+      "description": "Currency exchange rates and conversion from the European Central Bank: about 30 currencies, latest or any date since 1999, several target currencies in one call. Paid via x402 ($0.0033 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "Base ISO 4217 code (default EUR), e.g. USD."
+          },
+          "to": {
+            "type": "string",
+            "description": "Target code(s), comma-separated (e.g. MXN or USD,MXN,JPY); \"*\" for all."
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Amount of `from` to convert (default 1)."
+          },
+          "date": {
+            "type": "string",
+            "description": "YYYY-MM-DD (since 1999-01-04); omit for the latest fixing."
+          }
+        },
+        "required": [
+          "to"
+        ]
+      }
+    },
+    {
+      "name": "business_calendar",
+      "description": "Public holidays and business-day math for about 200 countries: is a date a business day, add N business days, count working days between two dates. Paid via x402 ($0.0033 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "op": {
+            "type": "string",
+            "enum": [
+              "holidays",
+              "is_business_day",
+              "add_business_days",
+              "business_days_between",
+              "next_business_day"
+            ],
+            "description": "Operation (default inferred from the fields given)."
+          },
+          "country": {
+            "type": "string",
+            "description": "ISO 3166-1 alpha-2, e.g. MX, US, DE, BR."
+          },
+          "region": {
+            "type": "string",
+            "description": "Optional state/province code, e.g. CA for US-CA, JAL for MX-JAL."
+          },
+          "year": {
+            "type": "integer",
+            "description": "For op=holidays (default current year)."
+          },
+          "date": {
+            "type": "string",
+            "description": "YYYY-MM-DD for is_business_day, add_business_days, next_business_day."
+          },
+          "days": {
+            "type": "integer",
+            "description": "Business days to add (negative subtracts) for add_business_days."
+          },
+          "start": {
+            "type": "string",
+            "description": "YYYY-MM-DD start (excluded) for business_days_between."
+          },
+          "end": {
+            "type": "string",
+            "description": "YYYY-MM-DD end (included) for business_days_between."
+          },
+          "includeBank": {
+            "type": "boolean",
+            "description": "Also treat bank holidays as non-business days (default false)."
+          },
+          "weekend": {
+            "type": "string",
+            "description": "Override weekend days, e.g. \"friday,saturday\"."
+          },
+          "lang": {
+            "type": "string",
+            "description": "Holiday name language (default en; e.g. es, de, fr)."
+          }
+        },
+        "required": [
+          "country"
+        ]
+      }
+    },
+    {
+      "name": "sanctions_screen",
+      "description": "Screen a person, company, vessel or aircraft against the U.S. sanctions lists (OFAC SDN, BIS Entity List and the Consolidated Screening List) with match scores. Paid via x402 ($0.0033 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name to screen (any word order)."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "individual",
+              "entity",
+              "vessel",
+              "aircraft"
+            ],
+            "description": "Optional record type filter."
+          },
+          "country": {
+            "type": "string",
+            "description": "Optional ISO alpha-2; matches in that country are ranked first and flagged."
+          },
+          "minScore": {
+            "type": "number",
+            "minimum": 60,
+            "maximum": 100,
+            "description": "Minimum match score (default 85)."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Max matches returned (default 10)."
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    },
+    {
+      "name": "email_check",
+      "description": "Check whether an email address is deliverable: syntax, MX records, disposable domain, role account, typo suggestions, SPF and DMARC, with one verdict. Paid via x402 ($0.0033 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email address to check."
+          }
+        },
+        "required": [
+          "email"
+        ]
+      }
+    },
+    {
+      "name": "domain_check",
+      "description": "Domain lookup in one call: RDAP/WHOIS registrar and domain age, DNS records with SPF and DMARC, and TLS certificate expiry and trust. Paid via x402 ($0.0033 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string",
+            "description": "Domain or URL, e.g. example.com or https://www.example.com/page."
+          },
+          "checks": {
+            "type": "string",
+            "description": "Subset of rdap,dns,tls (default all three)."
+          }
+        },
+        "required": [
+          "domain"
+        ]
+      }
+    },
+    {
+      "name": "pet_travel_rules",
+      "description": "Official pet travel checklist for dogs and cats entering the U.S., or moving between the U.S., Mexico and the EU: microchip, rabies, health certificate, lead times and sources. Paid via x402 ($0.0033 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "origin": {
+            "type": "string",
+            "description": "Starting country: ISO 3166-1 alpha-2, or US, MX, EU (or an EU country name/code). / País de origen."
+          },
+          "destination": {
+            "type": "string",
+            "description": "Destination country: ISO 3166-1 alpha-2, or US, MX, EU. / País de destino."
+          },
+          "species": {
+            "type": "string",
+            "description": "dog, cat or ferret (Spanish: perro, gato, hurón). Ferrets are included where official rules name them."
+          }
+        },
+        "required": [
+          "origin",
+          "destination",
+          "species"
+        ]
+      }
+    },
+    {
+      "name": "pet_food_safety",
+      "description": "Can my dog or cat eat this? Cited verdict (danger, caution or unknown) for a food, plant or household item, based on the FDA's pet-hazard list. Paid via x402 ($0.0033 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "item": {
+            "type": "string",
+            "description": "Food, plant or household product name, in English or Spanish (e.g. grapes, uvas, chocolate, xylitol, sago palm)."
+          },
+          "species": {
+            "type": "string",
+            "description": "dog or cat (Spanish: perro, gato)."
+          }
+        },
+        "required": [
+          "item",
+          "species"
+        ]
+      }
+    },
+    {
+      "name": "phone_parse",
+      "description": "Parse and validate a phone number: E.164 and national format, country, calling code and line type (mobile, fixed line, toll-free). Pass a number and optional default country. Paid via x402 ($0.0033 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "string",
+            "description": "Phone number in international (+…) or national format."
+          },
+          "defaultCountry": {
+            "type": "string",
+            "description": "ISO 3166-1 alpha-2 used when the number has no country code (e.g. US, MX, ES)."
+          }
+        },
+        "required": [
+          "number"
+        ]
+      }
+    },
+    {
+      "name": "timezone_convert",
+      "description": "Convert a date and time between IANA time zones: UTC offsets, DST, abbreviations and weekday for each zone, now or at a given instant. Paid via x402 ($0.0033 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "Source IANA time zone, e.g. America/Los_Angeles, Europe/Madrid, UTC (default UTC)."
+          },
+          "to": {
+            "type": "string",
+            "description": "Destination IANA time zone. Defaults to `from` (just show the time there)."
+          },
+          "time": {
+            "type": "string",
+            "description": "'now', an ISO instant with Z or offset, or a naive local datetime interpreted in `from` (e.g. 2026-11-29T16:00:00)."
+          }
+        }
+      }
+    },
+    {
+      "name": "us_zip_lookup",
+      "description": "Look up a US ZIP code: city, state, county and coordinates, including Puerto Rico and U.S. territories (GeoNames). Paid via x402 ($0.0033 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "zip": {
+            "type": "string",
+            "description": "US ZIP or ZIP+4, e.g. 90210 or 10001-0001."
+          }
+        },
+        "required": [
+          "zip"
+        ]
+      }
+    },
+    {
+      "name": "special_date",
+      "description": "What is special about a date: weekday, ISO week, day of year, leap year, age, next birthday and public holidays for a country. Paid via x402 ($0.0033 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "Calendar day YYYY-MM-DD to describe. Defaults to today when only `born` is sent."
+          },
+          "born": {
+            "type": "string",
+            "description": "Optional birth date YYYY-MM-DD; returns age on `date` (or today) and the next birthday."
+          },
+          "today": {
+            "type": "string",
+            "description": "Optional as-of date YYYY-MM-DD for age and next-anniversary math (default today)."
+          },
+          "country": {
+            "type": "string",
+            "description": "Optional ISO 3166-1 alpha-2 (or country name) to list official holidays on `date`."
+          }
+        }
+      }
+    },
+    {
+      "name": "zodiac_lookup",
+      "description": "Western zodiac sign and Chinese zodiac animal and element for a birth date (entertainment only). Paid via x402 ($0.0033 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "Birth or calendar date YYYY-MM-DD (supported range 1900–2100)."
+          }
+        },
+        "required": [
+          "date"
+        ]
+      }
+    },
+    {
+      "name": "name_stats",
+      "description": "How common is a first or last name in the U.S.? 2020 Census rank, count and rate per 100,000 people. Paid via x402 ($0.0033 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "First name, last name, or either (accents optional)."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "first",
+              "last",
+              "any"
+            ],
+            "description": "Look up as a first name, last name, or either (default any)."
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    },
+    {
+      "name": "food_nutrition",
+      "description": "Nutrition facts for a food: calories, protein, fat, carbs, fiber, sodium and vitamins from USDA FoodData Central, scaled to the grams you pass. Paid via x402 ($0.0033 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "food": {
+            "type": "string",
+            "description": "Ingredient or food name in English or Spanish, e.g. banana, huevo, chicken breast."
+          },
+          "grams": {
+            "type": "number",
+            "description": "Edible grams to scale the nutrients to (default 100)."
+          }
+        },
+        "required": [
+          "food"
+        ]
+      }
+    },
+    {
+      "name": "plant_hardiness",
+      "description": "USDA plant hardiness zone for a US ZIP code, with the average minimum winter temperature range. Paid via x402 ($0.0033 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "zip": {
+            "type": "string",
+            "description": "US ZIP or ZIP+4, e.g. 90210."
+          }
+        },
+        "required": [
+          "zip"
+        ]
+      }
+    },
+    {
+      "name": "prompt_guard",
+      "description": "Detect prompt injection and jailbreak attempts in untrusted text (web pages, emails, tool output) before an agent reads it. Returns verdict, score and the rules that matched. Paid via x402 ($0.003 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "Text to check (up to 100,000 characters). Use POST with a JSON body for long text. / Texto a revisar."
+          },
+          "redact": {
+            "type": "boolean",
+            "description": "Include redacted_text (default true)."
+          },
+          "types": {
+            "type": "string",
+            "description": "Optional comma list: all (default), pii, secrets, or specific types (email, phone, us_ssn, credit_card, iban, ipv4, openai_api_key, aws_access_key_id, github_token, jwt, private_key, password_assignment, …)."
+          },
+          "style": {
+            "type": "string",
+            "enum": [
+              "label",
+              "mask",
+              "type"
+            ],
+            "description": "Replacement style: label ([EMAIL_1], default), mask (****) or type ([EMAIL])."
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    },
+    {
+      "name": "pii_redact",
+      "description": "Redact PII and secrets from text before it reaches an LLM or a log: emails, phones, SSNs, credit cards, IBANs, IP addresses and API keys, with a list of what was removed. Paid via x402 ($0.002 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "Text to check (up to 100,000 characters). Use POST with a JSON body for long text. / Texto a revisar."
+          },
+          "types": {
+            "type": "string",
+            "description": "Optional comma list: all (default), pii, secrets, or specific types (email, phone, us_ssn, credit_card, iban, ipv4, openai_api_key, aws_access_key_id, github_token, jwt, private_key, password_assignment, …)."
+          },
+          "style": {
+            "type": "string",
+            "enum": [
+              "label",
+              "mask",
+              "type"
+            ],
+            "description": "Replacement style: label ([EMAIL_1], default), mask (****) or type ([EMAIL])."
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    },
+    {
+      "name": "clinical_trials",
+      "description": "Search clinical trials on ClinicalTrials.gov by condition, drug, sponsor, location, status or phase, or fetch one NCT ID. Clean JSON. Paid via x402 ($0.004 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "condition": {
+            "type": "string",
+            "description": "Disease or condition, e.g. glioblastoma, type 2 diabetes."
+          },
+          "intervention": {
+            "type": "string",
+            "description": "Drug, device or procedure, e.g. semaglutide."
+          },
+          "term": {
+            "type": "string",
+            "description": "Free-text keywords (ClinicalTrials.gov search syntax)."
+          },
+          "sponsor": {
+            "type": "string",
+            "description": "Lead sponsor or collaborator name."
+          },
+          "location": {
+            "type": "string",
+            "description": "Country, state or city of a study site."
+          },
+          "status": {
+            "type": "string",
+            "description": "open (recruiting + not yet recruiting), recruiting, active_not_recruiting, completed, terminated, … or all. Comma-separated."
+          },
+          "phase": {
+            "type": "string",
+            "description": "1, 2, 3, 4, early1 or na (comma-separated)."
+          },
+          "nct": {
+            "type": "string",
+            "description": "Fetch one study by NCT ID, e.g. NCT06850766."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "description": "Studies to return (default 10)."
+          }
+        }
+      }
+    },
+    {
+      "name": "drug_safety",
+      "description": "FDA drug safety by drug name: label warnings and dosage, adverse-event counts (FAERS) or recalls from openFDA. Paid via x402 ($0.004 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "drug": {
+            "type": "string",
+            "description": "Brand or generic name (or product/ingredient for recalls), e.g. ibuprofen, Ozempic."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "label",
+              "adverse_events",
+              "recalls"
+            ],
+            "description": "label (default), adverse_events (FAERS) or recalls (enforcement reports)."
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "drug",
+              "food",
+              "device"
+            ],
+            "description": "Recalls only: drug (default), food or device."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Labels/recalls (max 20, default 5) or top reactions (max 50, default 15)."
+          }
+        },
+        "required": [
+          "drug"
+        ]
+      }
+    },
+    {
+      "name": "pubmed_search",
+      "description": "Search PubMed for scientific papers and get clean citations: PMID, title, authors, journal, date, DOI and optional abstracts. Filter by year. Paid via x402 ($0.004 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "PubMed search terms (PubMed syntax works), e.g. semaglutide alzheimer."
+          },
+          "pmid": {
+            "type": "string",
+            "description": "Instead of query: comma-separated PMIDs (max 20)."
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "relevance",
+              "date"
+            ],
+            "description": "relevance (default) or date."
+          },
+          "year_from": {
+            "type": "integer",
+            "description": "Earliest publication year."
+          },
+          "year_to": {
+            "type": "integer",
+            "description": "Latest publication year."
+          },
+          "abstracts": {
+            "type": "boolean",
+            "description": "Include abstracts (max 10 results)."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "description": "Articles to return (default 10)."
+          }
+        }
+      }
+    },
+    {
+      "name": "insider_trades",
+      "description": "SEC insider trades (Forms 3, 4 and 5) for a U.S. company by ticker, CIK or name: who bought or sold, shares, price, value, role and date. Paid via x402 ($0.005 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "description": "Issuer ticker, e.g. AAPL."
+          },
+          "cik": {
+            "type": "string",
+            "description": "Issuer SEC CIK."
+          },
+          "name": {
+            "type": "string",
+            "description": "Issuer company name (resolved via SEC EDGAR)."
+          },
+          "codes": {
+            "type": "string",
+            "description": "buy, sell, all (default), or SEC codes like P,S,A,M."
+          },
+          "derivative": {
+            "type": "boolean",
+            "description": "Include derivative (option/RSU) rows (default true)."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "description": "Most recent Form 3/4/5 filings to scan (default 10)."
+          }
+        }
+      }
+    },
+    {
+      "name": "fund_holdings",
+      "description": "13F fund holdings: a manager's long U.S. equity positions (for example Berkshire Hathaway) for the latest or a chosen quarter, from SEC EDGAR. Paid via x402 ($0.005 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "cik": {
+            "type": "string",
+            "description": "13F filer CIK, e.g. 1067983 (Berkshire Hathaway)."
+          },
+          "name": {
+            "type": "string",
+            "description": "Manager name, e.g. Bridgewater Associates (resolved via SEC EDGAR)."
+          },
+          "ticker": {
+            "type": "string",
+            "description": "Ticker, if the manager is itself listed (e.g. BRK-B)."
+          },
+          "quarter": {
+            "type": "string",
+            "description": "Quarter, e.g. 2026Q3 or 2026-09-30 (default latest)."
+          },
+          "compare": {
+            "type": "boolean",
+            "description": "Add changes vs the prior quarter."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "description": "Top holdings by value to return (default 25)."
+          }
+        }
+      }
+    },
+    {
+      "name": "extract_tables",
+      "description": "Extract tables from a web page into JSON, CSV or XLSX: headers and rows for each table, with numbers typed. Pass a url or raw HTML. Paid via x402 ($0.003 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Public http(s) page to read. Send url or html."
+          },
+          "html": {
+            "type": "string",
+            "description": "Raw HTML (up to 1.5 MB) instead of url."
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "json",
+              "csv",
+              "xlsx"
+            ],
+            "description": "json (default), csv (one CSV string per table) or xlsx (one workbook, one sheet per table, base64)."
+          },
+          "orient": {
+            "type": "string",
+            "enum": [
+              "rows",
+              "records"
+            ],
+            "description": "json only: rows = arrays (default) or records = one object per row keyed by header."
+          },
+          "header": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "first",
+              "none"
+            ],
+            "description": "auto (default: <th>/<thead> for HTML, first non-numeric row for PDF), first = treat the first row as header, none."
+          },
+          "numbers": {
+            "type": "boolean",
+            "description": "json only: convert plain numbers such as 1,200 or 3.5 to numbers (default false). XLSX always stores them as numbers."
+          },
+          "table": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Return only this table (1-based index from a previous call)."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Maximum tables to return (default 20)."
+          },
+          "min_rows": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "description": "Skip tables with fewer rows, header included (default 2)."
+          }
+        }
+      }
+    },
+    {
+      "name": "extract_tables_pdf",
+      "description": "Extract tables from a PDF (url or base64) into JSON, CSV or XLSX using the text layer, with page numbers. Paid via x402 ($0.01 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Public PDF link (max 3 MB). Send url or pdf_base64."
+          },
+          "pdf_base64": {
+            "type": "string",
+            "description": "The PDF file, base64-encoded (max 3 MB)."
+          },
+          "pages": {
+            "type": "string",
+            "description": "Pages to scan, e.g. 1-5 or 1,3,7-9 (default first 15; max 30)."
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "json",
+              "csv",
+              "xlsx"
+            ],
+            "description": "json (default), csv (one CSV string per table) or xlsx (one workbook, one sheet per table, base64)."
+          },
+          "orient": {
+            "type": "string",
+            "enum": [
+              "rows",
+              "records"
+            ],
+            "description": "json only: rows = arrays (default) or records = one object per row keyed by header."
+          },
+          "header": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "first",
+              "none"
+            ],
+            "description": "auto (default: <th>/<thead> for HTML, first non-numeric row for PDF), first = treat the first row as header, none."
+          },
+          "numbers": {
+            "type": "boolean",
+            "description": "json only: convert plain numbers such as 1,200 or 3.5 to numbers (default false). XLSX always stores them as numbers."
+          },
+          "table": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Return only this table (1-based index from a previous call)."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Maximum tables to return (default 20)."
+          },
+          "min_rows": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "description": "Skip tables with fewer rows, header included (default 2)."
+          }
+        }
+      }
+    },
+    {
+      "name": "federal_register",
+      "description": "Search the U.S. Federal Register: final rules, proposed rules, notices and presidential documents by keyword, agency and date. Paid via x402 ($0.003 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Keywords or phrase, e.g. artificial intelligence."
+          },
+          "agency": {
+            "type": "string",
+            "description": "Agency slug, name or acronym (EPA, SEC, FDA), comma-separated up to 5."
+          },
+          "type": {
+            "type": "string",
+            "description": "rule, proposed_rule, notice or presidential (comma-separated)."
+          },
+          "from": {
+            "type": "string",
+            "description": "Published on or after (YYYY-MM-DD)."
+          },
+          "to": {
+            "type": "string",
+            "description": "Published on or before (YYYY-MM-DD)."
+          },
+          "significant": {
+            "type": "boolean",
+            "description": "Only documents deemed significant under EO 12866."
+          },
+          "open_for_comment": {
+            "type": "boolean",
+            "description": "Only documents whose comment period has not closed."
+          },
+          "docket": {
+            "type": "string",
+            "description": "Docket id, e.g. EPA-HQ-OAR-2026-0001."
+          },
+          "document_number": {
+            "type": "string",
+            "description": "Fetch one document by number, e.g. 2026-24227."
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "relevance",
+              "newest",
+              "oldest"
+            ],
+            "description": "relevance (default with query) or by date."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "description": "Documents to return (default 10)."
+          }
+        }
+      }
+    },
+    {
+      "name": "regulatory_changes",
+      "description": "What changed in U.S. federal regulation since a date: Federal Register digest with counts, top agencies, significant rules, final rules and comment deadlines. Paid via x402 ($0.01 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "since": {
+            "type": "string",
+            "description": "Changes published on or after this date (YYYY-MM-DD)."
+          },
+          "until": {
+            "type": "string",
+            "description": "Up to this date (default today)."
+          },
+          "query": {
+            "type": "string",
+            "description": "Optional keywords to narrow the digest."
+          },
+          "agency": {
+            "type": "string",
+            "description": "Optional agency slug, name or acronym, comma-separated up to 5."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "description": "Items per section (default 5)."
+          },
+          "include": {
+            "type": "string",
+            "description": "Optional extra sources, comma-separated: congress (bills with actions since the date) and/or regulations (Regulations.gov documents posted since the date). Default: Federal Register only."
+          }
+        },
+        "required": [
+          "since"
+        ]
+      }
+    },
+    {
+      "name": "hn_search",
+      "description": "Search Hacker News stories and comments by keyword, tag and date, with authors, points and links. Paid via x402 ($0.005 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Keywords to search, e.g. sqlite."
+          },
+          "tags": {
+            "type": "string",
+            "description": "story, comment, ask_hn, show_hn or poll (comma-separated; combined with OR)."
+          },
+          "from": {
+            "type": "string",
+            "description": "Created on or after (YYYY-MM-DD)."
+          },
+          "to": {
+            "type": "string",
+            "description": "Created on or before (YYYY-MM-DD)."
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "relevance",
+              "date"
+            ],
+            "description": "relevance (default) or date (newest first)."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "description": "Hits to return (default 10)."
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20,
+            "description": "0-based page (default 0)."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "hn_thread",
+      "description": "Read a Hacker News story and its full comment tree, with depth, author and URL on every comment. Paid via x402 ($0.003 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Hacker News item id, e.g. 8863."
+          },
+          "depth": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8,
+            "description": "Max comment depth (default 5)."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 150,
+            "description": "Max comments to return (default 80)."
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "name": "hn_front_page",
+      "description": "Hacker News front page right now: ranked stories with title, points, comment counts and links. Paid via x402 ($0.002 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Stories to return (default 30)."
+          }
+        }
+      }
+    },
+    {
+      "name": "congress_bills",
+      "description": "List U.S. Congress bills from Congress.gov by congress, bill type, date window or citation such as H.R. 1. Paid via x402 ($0.003 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "congress": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "description": "Congress number (default: current, 119 in 2026)."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "hr",
+              "s",
+              "hjres",
+              "sjres",
+              "hconres",
+              "sconres",
+              "hres",
+              "sres"
+            ],
+            "description": "Bill type."
+          },
+          "citation": {
+            "type": "string",
+            "description": "A bill citation such as H.R. 1 or 118 S. 2 (resolves to that bill)."
+          },
+          "query": {
+            "type": "string",
+            "description": "Words to match in titles and latest actions of the fetched page (no official full-text search)."
+          },
+          "from": {
+            "type": "string",
+            "description": "Bills updated on or after (YYYY-MM-DD)."
+          },
+          "to": {
+            "type": "string",
+            "description": "Bills updated on or before (YYYY-MM-DD)."
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "newest",
+              "oldest"
+            ],
+            "description": "By update date (default newest)."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "description": "Bills to return (default 10)."
+          }
+        }
+      }
+    },
+    {
+      "name": "congress_bill",
+      "description": "One U.S. bill from Congress.gov: title, sponsors, committees, status, resulting laws and action history. Paid via x402 ($0.003 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "congress": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "description": "Congress number (default: current)."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "hr",
+              "s",
+              "hjres",
+              "sjres",
+              "hconres",
+              "sconres",
+              "hres",
+              "sres"
+            ],
+            "description": "Bill type."
+          },
+          "number": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Bill number."
+          },
+          "citation": {
+            "type": "string",
+            "description": "Alternative to type + number, e.g. H.R. 2882."
+          },
+          "action_limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 40,
+            "description": "Actions to return, newest first (default 20)."
+          }
+        }
+      }
+    },
+    {
+      "name": "regulations_search",
+      "description": "Search Regulations.gov documents and dockets by keyword, agency and date, with comment deadlines. Paid via x402 ($0.003 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "documents",
+              "dockets"
+            ],
+            "description": "documents (default) or dockets."
+          },
+          "query": {
+            "type": "string",
+            "description": "Keywords, e.g. water quality."
+          },
+          "agency": {
+            "type": "string",
+            "description": "Agency acronym, e.g. EPA, FDA, FAA."
+          },
+          "docket": {
+            "type": "string",
+            "description": "Docket id, e.g. EPA-HQ-OW-2026-0001 (documents only)."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "rule",
+              "proposed_rule",
+              "notice",
+              "supporting",
+              "other"
+            ],
+            "description": "Document type (documents only)."
+          },
+          "from": {
+            "type": "string",
+            "description": "Posted on or after (YYYY-MM-DD)."
+          },
+          "to": {
+            "type": "string",
+            "description": "Posted on or before (YYYY-MM-DD)."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "description": "Rows to return (default 10)."
+          }
+        }
+      }
+    },
+    {
+      "name": "comment_periods",
+      "description": "U.S. federal comment periods open now or closing soon (Regulations.gov), soonest deadline first with days left. Paid via x402 ($0.003 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 180,
+            "description": "Comment deadline within this many days (default 30)."
+          },
+          "query": {
+            "type": "string",
+            "description": "Optional keywords."
+          },
+          "agency": {
+            "type": "string",
+            "description": "Optional agency acronym, e.g. EPA."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "description": "Documents to return (default 10)."
+          }
+        }
+      }
+    },
+    {
+      "name": "crypto_price",
+      "description": "Crypto spot prices in USD for up to 20 symbols (BTC, ETH, SOL and more) from Chainlink on-chain feeds and Hyperliquid, with source and timestamp. Paid via x402 ($0.001 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "symbols": {
+            "type": "string",
+            "description": "Comma-separated symbols, up to 20 (default BTC,ETH). Examples: BTC, ETH, SOL, LINK, HYPE, PEPE. BTC-USD and BTCUSDT are accepted."
+          }
+        }
+      }
+    },
+    {
+      "name": "funding_rates",
+      "description": "Perpetual futures funding rates on Hyperliquid: hourly and 8-hour rate, annualized APR, premium, mark price, open interest and volume for the top markets. Paid via x402 ($0.002 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "symbols": {
+            "type": "string",
+            "description": "Optional comma-separated Hyperliquid perp symbols (default: top markets by open interest)."
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "oi",
+              "volume",
+              "funding_desc",
+              "funding_asc",
+              "funding_abs"
+            ],
+            "description": "Sort order (default oi)."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "Markets to return (default 20)."
+          },
+          "history_hours": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 336,
+            "description": "With exactly one symbol: also return this many hours of funding history."
+          }
+        }
+      }
+    },
+    {
+      "name": "perp_basis_oi",
+      "description": "Perp basis and open interest on Hyperliquid: mark vs oracle basis in bps, premium, open interest, volume and funding for the top markets. Paid via x402 ($0.002 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "symbols": {
+            "type": "string",
+            "description": "Optional comma-separated Hyperliquid perp symbols (default: top markets by open interest)."
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "oi",
+              "volume",
+              "funding_desc",
+              "funding_asc",
+              "funding_abs"
+            ],
+            "description": "Sort order (default oi)."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "Markets to return (default 20)."
+          }
+        }
+      }
+    },
+    {
+      "name": "treasury_yields",
+      "description": "U.S. Treasury yield curve: every tenor from 1 month to 30 years for the latest day or any date since 1990, with the 2s10s spread. Paid via x402 ($0.001 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "Optional date YYYY-MM-DD (since 1990-01-02). Default: latest business day."
+          }
+        }
+      }
+    },
+    {
+      "name": "stablecoin_peg",
+      "description": "Stablecoin peg check: price vs $1 and deviation in bps for USDC, USDT, DAI, USDe, PYUSD and more (Chainlink and Hyperliquid), with an alert threshold. Paid via x402 ($0.002 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "symbols": {
+            "type": "string",
+            "description": "Comma-separated stablecoins (default USDC,USDT,DAI,USDS,USDe,PYUSD,FDUSD,USD1,TUSD,GHO)."
+          },
+          "alert_bps": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 5000,
+            "description": "Deviation in bps that raises status alert (default 50); watch starts at 40% of it."
+          }
+        }
+      }
+    },
+    {
+      "name": "weather_forecast",
+      "description": "Weather forecast by city name, lat/lon or US ZIP: current conditions plus a 1 to 7 day forecast with highs, lows, rain chance and wind. NOAA in the U.S., MET Norway elsewhere. Paid via x402 ($0.002 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string",
+            "description": "City name, optionally with state or country, e.g. \"Austin, TX\", \"Lyon, France\" or \"Tokyo\" (34,000 cities). Use instead of lat/lon."
+          },
+          "country": {
+            "type": "string",
+            "description": "Optional country (ISO code or name) to disambiguate city, e.g. FR."
+          },
+          "state": {
+            "type": "string",
+            "description": "Optional state or region to disambiguate city, e.g. TX."
+          },
+          "lat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90,
+            "description": "Latitude in decimal degrees (with lon)."
+          },
+          "lon": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180,
+            "description": "Longitude in decimal degrees (with lat)."
+          },
+          "zip": {
+            "type": "string",
+            "description": "US ZIP code instead of lat/lon."
+          },
+          "days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7,
+            "description": "Forecast days (default 3)."
+          },
+          "hours": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 72,
+            "description": "Also return this many hourly steps (default 0)."
+          },
+          "timezone": {
+            "type": "string",
+            "description": "IANA timezone for day boundaries outside the U.S. (default UTC)."
+          }
+        }
+      }
+    },
+    {
+      "name": "weather_history",
+      "description": "Historical daily weather from the nearest NOAA station to a city, lat/lon or ZIP: temperature, precipitation, snow and wind for up to 62 days. Paid via x402 ($0.003 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string",
+            "description": "City name, optionally with state or country, e.g. \"Austin, TX\", \"Lyon, France\" or \"Tokyo\" (34,000 cities). Use instead of lat/lon."
+          },
+          "country": {
+            "type": "string",
+            "description": "Optional country (ISO code or name) to disambiguate city, e.g. FR."
+          },
+          "state": {
+            "type": "string",
+            "description": "Optional state or region to disambiguate city, e.g. TX."
+          },
+          "lat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90,
+            "description": "Latitude in decimal degrees (with lon)."
+          },
+          "lon": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180,
+            "description": "Longitude in decimal degrees (with lat)."
+          },
+          "zip": {
+            "type": "string",
+            "description": "US ZIP code instead of lat/lon."
+          },
+          "station": {
+            "type": "string",
+            "description": "GHCN-Daily station id, e.g. USW00094728, instead of a location."
+          },
+          "start": {
+            "type": "string",
+            "description": "First day YYYY-MM-DD (default: 13 days before end)."
+          },
+          "end": {
+            "type": "string",
+            "description": "Last day YYYY-MM-DD (default today)."
+          }
+        }
+      }
+    },
+    {
+      "name": "buildings_bbox",
+      "description": "Building footprints with heights for an area (bbox, or lat/lon plus radius) as GeoJSON from OpenStreetMap, with a documented height estimate. For 3D, digital twins and solar. Paid via x402 ($0.005 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "bbox": {
+            "type": "string",
+            "description": "Area as west,south,east,north in decimal degrees (GeoJSON order), e.g. -118.559,34.2012,-118.5546,34.2048."
+          },
+          "lat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90,
+            "description": "Centre latitude (instead of bbox, with lon and radius)."
+          },
+          "lon": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180,
+            "description": "Centre longitude (instead of bbox)."
+          },
+          "radius": {
+            "type": "number",
+            "minimum": 10,
+            "maximum": 500,
+            "description": "Radius in metres around lat/lon (default 150, max 500)."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3000,
+            "description": "Max buildings returned, largest first (default 3000)."
+          },
+          "geometry": {
+            "type": "boolean",
+            "description": "Return footprint polygons (default true); false returns centroid points only (smaller)."
+          }
+        }
+      }
+    },
+    {
+      "name": "buildings_gltf",
+      "description": "3D model (glTF 2.0) of the buildings in a small area from OpenStreetMap, ready for three.js, Blender, Unity or Cesium. Paid via x402 ($0.015 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "bbox": {
+            "type": "string",
+            "description": "Area as west,south,east,north in decimal degrees (GeoJSON order), e.g. -118.559,34.2012,-118.5546,34.2048. Max 0.25 km², 1 km side."
+          },
+          "lat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90,
+            "description": "Centre latitude (instead of bbox, with lon and radius)."
+          },
+          "lon": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180,
+            "description": "Centre longitude (instead of bbox)."
+          },
+          "radius": {
+            "type": "number",
+            "minimum": 10,
+            "maximum": 250,
+            "description": "Radius in metres around lat/lon (default 150, max 250)."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1500,
+            "description": "Max buildings meshed, largest first (default 1500)."
+          }
+        }
+      }
+    },
+    {
+      "name": "elevation_point",
+      "description": "Ground elevation in metres for 1 to 25 lat/lon points (USGS 3DEP in the U.S., global terrain tiles elsewhere). Paid via x402 ($0.002 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "lat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90,
+            "description": "Latitude in decimal degrees."
+          },
+          "lon": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180,
+            "description": "Longitude in decimal degrees."
+          },
+          "points": {
+            "type": "string",
+            "description": "Up to 25 points as \"lat,lon;lat,lon\" (instead of lat/lon)."
+          }
+        }
+      }
+    },
+    {
+      "name": "elevation_grid",
+      "description": "Terrain grid for an area: elevation min, max, mean and relief on a grid up to 10x10 (USGS 3DEP, worldwide fallback). Paid via x402 ($0.004 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "bbox": {
+            "type": "string",
+            "description": "Area as west,south,east,north in decimal degrees (GeoJSON order), e.g. -118.559,34.2012,-118.5546,34.2048. Max 20 km side."
+          },
+          "lat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90,
+            "description": "Centre latitude (instead of bbox)."
+          },
+          "lon": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180,
+            "description": "Centre longitude (instead of bbox)."
+          },
+          "radius": {
+            "type": "number",
+            "minimum": 10,
+            "maximum": 10000,
+            "description": "Half-width in metres around lat/lon (default 250)."
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 10,
+            "description": "Grid points per side (default 5, so 25 samples)."
+          }
+        }
+      }
+    },
+    {
+      "name": "flood_zone",
+      "description": "FEMA flood zone for a U.S. lat/lon: zone, Special Flood Hazard Area yes/no, risk level and base flood elevation. Screening only, not an official determination. Paid via x402 ($0.004 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "lat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90,
+            "description": "Latitude in decimal degrees."
+          },
+          "lon": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180,
+            "description": "Longitude in decimal degrees."
+          }
+        },
+        "required": [
+          "lat",
+          "lon"
+        ]
+      }
+    },
+    {
+      "name": "solar_pvwatts",
+      "description": "Solar PV production estimate for a lat/lon from NREL PVWatts: annual and monthly kWh for the system size you give. Paid via x402 ($0.005 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "lat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90,
+            "description": "Latitude in decimal degrees."
+          },
+          "lon": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180,
+            "description": "Longitude in decimal degrees."
+          },
+          "system_capacity_kw": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 100000,
+            "description": "DC system size in kW (default 4)."
+          },
+          "tilt": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 90,
+            "description": "Panel tilt in degrees (default 20)."
+          },
+          "azimuth": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 359.99,
+            "description": "Panel azimuth in degrees, 180 = south (default 180 north of the equator)."
+          },
+          "array_type": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4,
+            "description": "0 fixed open rack, 1 fixed roof mount (default), 2 one-axis, 3 one-axis backtracking, 4 two-axis."
+          },
+          "module_type": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2,
+            "description": "0 standard (default), 1 premium, 2 thin film."
+          },
+          "losses": {
+            "type": "number",
+            "minimum": -5,
+            "maximum": 99,
+            "description": "System losses in percent (default 14)."
+          }
+        },
+        "required": [
+          "lat",
+          "lon"
+        ]
+      }
+    },
+    {
+      "name": "site_context",
+      "description": "One-call site screening for a U.S. point: nearby buildings and heights, elevation, flood zone and solar potential within 20 to 200 m. Paid via x402 ($0.02 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "lat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90,
+            "description": "Latitude in decimal degrees."
+          },
+          "lon": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180,
+            "description": "Longitude in decimal degrees."
+          },
+          "radius": {
+            "type": "number",
+            "minimum": 20,
+            "maximum": 200,
+            "description": "Radius in metres for buildings and relief (default 100)."
+          },
+          "include_buildings": {
+            "type": "boolean",
+            "description": "Also return up to 300 building footprints as GeoJSON (default false)."
+          },
+          "system_capacity_kw": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 1000,
+            "description": "PV size for the solar estimate (default: sized from the roof under the point, else 4 kW)."
+          }
+        },
+        "required": [
+          "lat",
+          "lon"
+        ]
+      }
+    },
+    {
+      "name": "geocode_city",
+      "description": "Geocode a city name to lat/lon, timezone, country, state and population. Handles ambiguity (\"Paris, TX\") and aliases (NYC, Munich), offline from GeoNames for 34,000 cities. Paid via x402 ($0.001 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string",
+            "description": "City name, optionally with state or country: \"Paris\", \"Paris, TX\", \"Lyon, France\", \"NYC\", \"Munich\"."
+          },
+          "country": {
+            "type": "string",
+            "description": "Optional ISO 3166-1 alpha-2 code or country name to disambiguate, e.g. FR."
+          },
+          "state": {
+            "type": "string",
+            "description": "Optional state or region to disambiguate, e.g. TX or Texas."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "Matches to return including the best one (default 5)."
+          }
+        },
+        "required": [
+          "city"
+        ]
+      }
+    },
+    {
+      "name": "evm_balances",
+      "description": "EVM wallet balances in one call: native ETH/POL plus USDC, USDT, DAI, WETH and WBTC on Ethereum, Base, Arbitrum, Optimism and Polygon, for a 0x address or ENS name, with USD totals. Paid via x402 ($0.003 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "description": "0x wallet address (40 hex characters) or an ASCII ENS name such as vitalik.eth."
+          },
+          "chains": {
+            "type": "string",
+            "description": "Comma-separated chains: ethereum, base, arbitrum, optimism, polygon (default all five)."
+          },
+          "include_zero": {
+            "type": "boolean",
+            "description": "Also list zero balances (default false: only non-zero holdings)."
+          }
+        },
+        "required": [
+          "address"
+        ]
+      }
+    },
+    {
+      "name": "token_price",
+      "description": "Token price in USD for ETH, USDC, LINK, AERO or any 0x contract on Ethereum, Base, Arbitrum, Optimism or Polygon: 24h change, DEX liquidity and volume, FDV and the deepest pool, with thin-liquidity warnings. Paid via x402 ($0.002 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Token symbol (ETH, WETH, USDC, USDT, DAI, WBTC, cbBTC, LINK, UNI, AAVE, ARB, OP, POL, AERO, wstETH and more) or a 0x ERC-20 contract address. Unknown symbols fall back to the deepest DexScreener pool with that exact symbol, flagged."
+          },
+          "chain": {
+            "type": "string",
+            "description": "ethereum, base, arbitrum, optimism or polygon (default: the first chain that lists the token). Use all for a cross-chain price table of a known symbol or address (DefiLlama only)."
+          }
+        },
+        "required": [
+          "token"
+        ]
+      }
+    },
+    {
+      "name": "dex_quote",
+      "description": "DEX swap quote on Ethereum, Base, Arbitrum, Optimism or Polygon: amount out for ETH to USDC or any token pair, price impact, minimum output at your slippage, gas estimate and the route across Uniswap, Aerodrome and more. Paid via x402 ($0.003 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sell_token": {
+            "type": "string",
+            "description": "Token to sell: symbol (ETH, USDC, WBTC...) or 0x contract address. ETH or POL means the chain's native coin."
+          },
+          "buy_token": {
+            "type": "string",
+            "description": "Token to buy: symbol or 0x contract address."
+          },
+          "amount": {
+            "type": "string",
+            "description": "Amount of sell_token in human units, as a plain decimal such as 1.5 (not wei)."
+          },
+          "chain": {
+            "type": "string",
+            "description": "ethereum (default), base, arbitrum, optimism or polygon."
+          },
+          "slippage_bps": {
+            "type": "integer",
+            "description": "Slippage tolerance in basis points for minAmountOut (default 50 = 0.5%, max 5000)."
+          }
+        },
+        "required": [
+          "sell_token",
+          "buy_token",
+          "amount"
+        ]
+      }
+    },
+    {
+      "name": "gpu_prices",
+      "description": "Cheapest GPU cloud price per hour: H100, H200, A100, B200, L40S, RTX 4090 price on-demand and spot across 25 clouds (AWS, GCP, Azure, Lambda, RunPod, Vast.ai, Nebius), cheapest first, with source and timestamp. GPU rental price comparison. Paid via x402 ($0.003 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "gpu": {
+            "type": "string",
+            "description": "GPU model: H100, H200, B200, A100 (add 40GB or 80GB), L40S, L4, A10G, T4, V100, MI300X, RTX 4090, RTX 5090, RTX 3090, RTX PRO 6000, RTX A6000 and more. Add SXM, PCIe or NVL to narrow (\"H100 SXM\"). Leave out for a market overview of 20+ models."
+          },
+          "market": {
+            "type": "string",
+            "enum": [
+              "any",
+              "ondemand",
+              "spot"
+            ],
+            "description": "any (default), ondemand or spot. Spot is preemptible capacity."
+          },
+          "provider": {
+            "type": "string",
+            "description": "Only one provider, e.g. aws, gcp, azure, lambda, runpod, vast, nebius, verda, hyperstack, oci, cudo."
+          },
+          "gpus": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 64,
+            "description": "Only instances with exactly this many GPUs (1, 2, 4, 8...). Default: all sizes."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Rows to return (default 12)."
+          }
+        }
+      }
+    },
+    {
+      "name": "uma_mx",
+      "description": "Mexico UMA value by year or date (daily, monthly, annual, INEGI), convert UMAs to pesos or back, plus salario mínimo general and frontera norte. / Valor de la UMA y salario mínimo en México. Paid via x402 ($0.001 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "string",
+            "description": "UMA year, 2016 to the latest published (2026), or all for the full table. Default: the UMA in force today. / Año de la UMA, o all para toda la tabla."
+          },
+          "date": {
+            "type": "string",
+            "description": "YYYY-MM-DD: the UMA and salario mínimo in force on that day (UMA changes on February 1, salario mínimo on January 1). Use instead of year."
+          },
+          "umas": {
+            "type": "number",
+            "description": "Convert this many UMAs to Mexican pesos. / Convierte este número de UMAs a pesos."
+          },
+          "mxn": {
+            "type": "number",
+            "description": "Convert this amount in pesos to UMAs (send umas or mxn, not both). / Convierte pesos a UMAs."
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "daily",
+              "monthly",
+              "annual"
+            ],
+            "description": "Which UMA value to convert with: daily (default), monthly or annual."
+          }
+        }
+      }
+    },
+    {
+      "name": "llm_prices",
+      "description": "LLM token cost and API pricing: compare model pricing per 1M input and output tokens for GPT, Claude, Gemini, Llama, DeepSeek and 80+ providers, find the cheapest LLM, context window, and estimate the cost of your tokens. Paid via x402 ($0.002 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "description": "Model name or part of it: gpt-4o, claude sonnet, llama 70b, gemini 2.5 flash, deepseek. Leave out to rank the whole market (one row per model, cheapest provider)."
+          },
+          "provider": {
+            "type": "string",
+            "description": "Only one provider: openai, anthropic, google (Gemini API and Vertex AI), aws (Bedrock), azure, mistral, deepseek, xai, groq, together, fireworks, cohere, perplexity, openrouter and 70+ more."
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "blended",
+              "input",
+              "output",
+              "cost",
+              "context",
+              "name"
+            ],
+            "description": "blended (default: 3 input : 1 output mix), input, output, cost (needs input_tokens/output_tokens; default when you send them), context (largest window first) or name."
+          },
+          "supports": {
+            "type": "string",
+            "description": "Only models that support all of: vision, tools, reasoning, caching, pdf, json_schema, web_search (comma separated)."
+          },
+          "min_context": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Only models with at least this context window in tokens (default 32000 when no model or provider is given)."
+          },
+          "input_tokens": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Prompt tokens per request: adds a cost estimate in USD to every row and ranks by it."
+          },
+          "output_tokens": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Completion tokens per request (include reasoning tokens)."
+          },
+          "cached_input_tokens": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Part of input_tokens served from the prompt cache, priced at the cached-input rate where listed."
+          },
+          "requests": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Number of requests to multiply the estimate by, e.g. 100000 for a monthly budget (default 1)."
+          },
+          "include_deprecated": {
+            "type": "boolean",
+            "description": "Also list models whose retirement date has passed (default false)."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Rows to return (default 10)."
+          }
+        }
+      }
+    },
+    {
+      "name": "compute_prices",
+      "description": "AI compute prices in one call: LLM API cost per 1M tokens (GPT, Claude, Gemini, Llama) plus cheapest GPU cloud price per hour (H100, A100, RTX 4090), on-demand and spot. Compare model pricing and API-versus-GPU cost. Paid via x402 ($0.004 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "llm_model": {
+            "type": "string",
+            "description": "LLM to price: gpt-4o, claude sonnet, llama 70b, gemini 2.5 flash, deepseek. Leave out to rank the whole LLM market. (\"model\" also works.)"
+          },
+          "gpu": {
+            "type": "string",
+            "description": "GPU to price: H100, H200, B200, A100 80GB, L40S, L4, RTX 4090, MI300X and more (add SXM, PCIe or NVL to narrow). Leave out for the 20+ model GPU overview."
+          },
+          "input_tokens": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Prompt tokens per request: adds a USD cost estimate to every LLM row and ranks by it."
+          },
+          "output_tokens": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Completion tokens per request."
+          },
+          "cached_input_tokens": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Part of input_tokens served from the prompt cache."
+          },
+          "requests": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Requests to multiply the LLM estimate by (for example a monthly volume)."
+          },
+          "llm_provider": {
+            "type": "string",
+            "description": "Only one LLM API provider: openai, anthropic, google, aws, azure, mistral, deepseek, xai, groq, together, fireworks and 70+ more."
+          },
+          "llm_sort": {
+            "type": "string",
+            "enum": [
+              "blended",
+              "input",
+              "output",
+              "cost",
+              "context",
+              "name"
+            ],
+            "description": "LLM ordering (default blended, or cost when you send token counts)."
+          },
+          "supports": {
+            "type": "string",
+            "description": "Only LLMs that support all of: vision, tools, reasoning, caching, pdf, json_schema, web_search (comma separated)."
+          },
+          "min_context": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Only LLMs with at least this context window in tokens."
+          },
+          "gpu_market": {
+            "type": "string",
+            "enum": [
+              "any",
+              "ondemand",
+              "spot"
+            ],
+            "description": "GPU market: any (default), ondemand or spot."
+          },
+          "gpu_provider": {
+            "type": "string",
+            "description": "Only one GPU cloud: aws, gcp, azure, lambda, runpod, vast, nebius, verda, hyperstack, oci, cudo."
+          },
+          "gpus": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 64,
+            "description": "Only GPU instances with exactly this many GPUs."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 25,
+            "description": "Rows per section (default 5)."
+          }
+        }
+      }
+    },
+    {
+      "name": "spend_guard",
+      "description": "AI agent budget check and loop breaker: estimate a planned run (model, tokens, steps) against a budget cap, spot loops and runaway token growth in step history, and get allow, warn or block with reasons. Paid via x402 ($0.002 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "budget_usd": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Spending cap for this run in USD, for example 0.50. Required."
+          },
+          "model": {
+            "type": "string",
+            "description": "Model the run uses: gpt-4o, claude sonnet, llama 70b, gemini 2.5 flash. Needed to price a plan from token counts (priced from the llm_prices table)."
+          },
+          "provider": {
+            "type": "string",
+            "description": "Pin one provider for the price (openai, anthropic, google, aws, azure...). Default: cheapest match."
+          },
+          "steps": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000,
+            "description": "Number of LLM calls (agent steps) planned. Default 1."
+          },
+          "input_tokens": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Prompt tokens on the first planned step (include the system prompt and tool results)."
+          },
+          "output_tokens": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Completion tokens per step (include reasoning tokens)."
+          },
+          "cached_input_tokens": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Part of input_tokens served from the prompt cache."
+          },
+          "context_growth_tokens": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Extra input tokens added each step as the conversation grows (typical agent loops grow 500 to 5,000 per step)."
+          },
+          "tool_cost_usd_per_step": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Cost of tools or paid APIs called each step, in USD (for example 0.003 for an x402 call)."
+          },
+          "cost_per_step_usd": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Use instead of model and tokens when you already know the flat cost per step."
+          },
+          "spent_usd": {
+            "type": "number",
+            "minimum": 0,
+            "description": "What this run has already cost. If omitted, the cost found in history counts as spent."
+          },
+          "steps_done": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Steps already taken (used with max_steps)."
+          },
+          "max_steps": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Hard step limit: block when steps_done reaches it."
+          },
+          "warn_at": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 0.99,
+            "description": "Warn when the projection reaches this share of the budget (default 0.8)."
+          },
+          "history": {
+            "type": "array",
+            "maxItems": 500,
+            "description": "Past steps, oldest first, to check for loops: objects like {tool, args, input_tokens, output_tokens, cost_usd, error} (name/arguments/prompt_tokens/completion_tokens work too) or plain strings. The check finds identical calls in a row, repeating cycles, retry storms, runaway token growth and accelerating cost.",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "budget_usd"
+        ]
+      }
+    },
+    {
+      "name": "net_salary",
+      "description": "Net salary after tax and social security 2026: gross to take-home pay for South Korea, Spain, Colombia and Argentina from official rules, every deduction itemized with sources. / Sueldo neto 2026, 실수령액. Paid via x402 ($0.003 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string",
+            "enum": [
+              "KR",
+              "ES",
+              "CO",
+              "AR"
+            ],
+            "description": "KR South Korea (KRW), ES Spain (EUR), CO Colombia (COP), AR Argentina (ARS). Names work too (Korea, España, Colombia, Argentina). Mexico has its own tool: nomina_mx."
+          },
+          "gross": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Gross pay in the local currency: per month by default, per year with period=annual. Spain: per payment (monthly) unless period=annual. Argentina: monthly (salario bruto) unless period=annual."
+          },
+          "period": {
+            "type": "string",
+            "enum": [
+              "monthly",
+              "annual"
+            ],
+            "description": "monthly (default) or annual."
+          },
+          "family": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30,
+            "description": "KR: dependents including yourself and spouse (default 1)."
+          },
+          "children_8_20": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20,
+            "description": "KR: children aged 8 to 20 (child tax credit), at most family minus 1."
+          },
+          "nontaxable_monthly": {
+            "type": "number",
+            "minimum": 0,
+            "description": "KR: monthly non-taxable pay such as meals up to 200,000 KRW."
+          },
+          "withholding_pct": {
+            "type": "integer",
+            "enum": [
+              80,
+              100,
+              120
+            ],
+            "description": "KR: withholding rate the employee chose (default 100)."
+          },
+          "month": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12,
+            "description": "KR: month 1 to 12, which selects the pension income limits in force (January to June or July to December). Default: the current month."
+          },
+          "payments": {
+            "type": "integer",
+            "minimum": 12,
+            "maximum": 15,
+            "description": "ES: payments per year, 12 (default), 14 or 15."
+          },
+          "group": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7,
+            "description": "ES: Seguridad Social contribution group (1 to 7, default 5)."
+          },
+          "situation": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3,
+            "description": "ES: 1 single parent with children, 2 married with non-earning spouse, 3 other (default)."
+          },
+          "children": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20,
+            "description": "ES: children under 25 living with you. AR: children for the family deduction."
+          },
+          "children_under_3": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 12,
+            "description": "ES: of those children, how many are under 3."
+          },
+          "age": {
+            "type": "integer",
+            "minimum": 16,
+            "maximum": 100,
+            "description": "ES: your age (65+ gets an extra allowance). Default 35."
+          },
+          "contract": {
+            "type": "string",
+            "enum": [
+              "indefinite",
+              "temporary",
+              "temporary_under_year"
+            ],
+            "description": "ES: contract type (changes the unemployment contribution and the minimum withholding)."
+          },
+          "dependents": {
+            "type": "boolean",
+            "description": "CO: you have dependents (deducts 10% of income up to 32 UVT a month)."
+          },
+          "prepaid_health_monthly": {
+            "type": "number",
+            "minimum": 0,
+            "description": "CO: monthly prepaid health or insurance premium (deductible up to 16 UVT)."
+          },
+          "mortgage_interest_monthly": {
+            "type": "number",
+            "minimum": 0,
+            "description": "CO: monthly housing-loan interest (deductible up to 100 UVT)."
+          },
+          "sac": {
+            "type": "boolean",
+            "description": "AR: include the aguinaldo (SAC, 13th payment). Default true."
+          },
+          "spouse": {
+            "type": "boolean",
+            "description": "AR: spouse dependant deduction."
+          },
+          "union_pct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10,
+            "description": "AR: union dues percent of gross."
+          },
+          "other_deductions_annual": {
+            "type": "number",
+            "minimum": 0,
+            "description": "AR: other yearly deductions (mortgage interest, rent, domestic staff) in ARS."
+          },
+          "contribution_cap": {
+            "type": "number",
+            "minimum": 1,
+            "description": "AR: override the monthly cap on the social-security base (default: ANSES cap in force in December 2026)."
+          }
+        },
+        "required": [
+          "country",
+          "gross"
+        ]
+      }
+    },
+    {
+      "name": "bing_webmaster",
+      "description": "Bing Webmaster API for AI agents, bring your own key: top queries, pages, daily clicks, crawl stats and issues, index status and submission quota from your Bing Webmaster Tools as clean JSON. Hosted Bing Webmaster MCP, no OAuth, no account, key never stored. Paid via x402 ($0.002 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "api_key": {
+            "type": "string",
+            "description": "Your own Bing Webmaster API key (Bing Webmaster Tools > Settings > API Access). Used for this one request only: never stored, logged or returned. Send it in the POST body or the X-Bing-Webmaster-Key header; a key in the URL is rejected."
+          },
+          "report": {
+            "type": "string",
+            "enum": [
+              "sites",
+              "rank_traffic",
+              "query_stats",
+              "page_stats",
+              "query_page_stats",
+              "page_query_stats",
+              "query_page_detail",
+              "crawl_stats",
+              "crawl_issues",
+              "url_info",
+              "url_traffic",
+              "link_counts",
+              "sitemaps",
+              "submission_quota"
+            ],
+            "description": "Which Bing report: sites (your verified sites), rank_traffic (daily clicks and impressions), query_stats (top queries), page_stats (top pages), query_page_stats (pages for one query), page_query_stats (queries for one page), query_page_detail (daily stats for a query + page), crawl_stats (daily crawl and index counts), crawl_issues, url_info (index status of a URL), url_traffic, link_counts (pages with inbound links), sitemaps, submission_quota (URL submission quota left)."
+          },
+          "site_url": {
+            "type": "string",
+            "description": "Your site exactly as registered in Bing Webmaster Tools, for example https://example.com/ (run report=sites to list yours)."
+          },
+          "query": {
+            "type": "string",
+            "description": "Search query, for query_page_stats and query_page_detail."
+          },
+          "page": {
+            "type": "string",
+            "description": "Full page URL, for page_query_stats and query_page_detail."
+          },
+          "url": {
+            "type": "string",
+            "description": "Full URL (or domain:example.com), for url_info and url_traffic."
+          },
+          "days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3650,
+            "description": "Only rows from the last N days of the data Bing returned (count back from its latest date)."
+          },
+          "aggregate": {
+            "type": "boolean",
+            "description": "query_stats, page_stats and the per-query/page reports: true (default) sums the daily rows into one row per query or page (CTR computed, position weighted by impressions); false returns Bing's dated rows."
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "clicks",
+              "impressions",
+              "position",
+              "ctr",
+              "date"
+            ],
+            "description": "Row order (default clicks)."
+          },
+          "min_impressions": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Drop rows below this many impressions."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "description": "Rows to return (default 100, max 1000); totals still cover every row."
+          },
+          "page_number": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "link_counts only: Bing's 0-based page of results."
+          }
+        },
+        "required": [
+          "api_key",
+          "report"
+        ]
+      }
+    },
+    {
+      "name": "bing_submit_urls",
+      "description": "Submit URLs to Bing for indexing with your own Bing Webmaster API key: validates, de-duplicates, checks your daily quota first, then submits up to 500 URLs. Key never stored. Bing Webmaster URL submission API. Paid via x402 ($0.003 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "api_key": {
+            "type": "string",
+            "description": "Your own Bing Webmaster API key (Bing Webmaster Tools > Settings > API Access). Used for this one request only: never stored, logged or returned. Send it in the POST body or the X-Bing-Webmaster-Key header; a key in the URL is rejected."
+          },
+          "site_url": {
+            "type": "string",
+            "description": "Your site exactly as registered in Bing Webmaster Tools, for example https://example.com/ (run report=sites to list yours)."
+          },
+          "urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 500,
+            "description": "Absolute URLs on your site to submit to Bing for crawling (1 to 500). A newline or comma separated string also works."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "Validate the URLs and check the quota without submitting anything."
+          }
+        },
+        "required": [
+          "api_key",
+          "site_url",
+          "urls"
+        ]
+      }
+    },
+    {
+      "name": "bing_gsc_gap",
+      "description": "Google Search Console plus Bing Webmaster in one table: tags every query or page as both, gsc_only or bing_only, with position gap, striking-distance flag and a 0-100 priority score. Send both exports or a Bing key. Paid via x402 ($0.005 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "gsc_rows": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "description": "Google Search Console rows: objects such as {query, clicks, impressions, ctr, position} (also the GSC API shape {keys:[query], clicks, ...} and CSV export headers like \"Top queries\" and \"Position\"), or a CSV string. Up to 5000 rows."
+          },
+          "bing_rows": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "description": "Bing rows in the same shape (also Bing's raw {Query, Clicks, Impressions, AvgImpressionPosition}). Leave out and send api_key + site_url to have Bing's rows fetched with your key."
+          },
+          "api_key": {
+            "type": "string",
+            "description": "Optional: your Bing Webmaster API key, only when bing_rows is not sent. Never stored, logged or returned (POST body or X-Bing-Webmaster-Key header)."
+          },
+          "site_url": {
+            "type": "string",
+            "description": "Your site exactly as registered in Bing Webmaster Tools, for example https://example.com/ (run report=sites to list yours)."
+          },
+          "dimension": {
+            "type": "string",
+            "enum": [
+              "query",
+              "page"
+            ],
+            "description": "Compare by query (default) or by page URL."
+          },
+          "presence": {
+            "type": "string",
+            "enum": [
+              "both",
+              "gsc_only",
+              "bing_only"
+            ],
+            "description": "Return only one group."
+          },
+          "min_impressions": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Drop rows below this many impressions in both sources."
+          },
+          "days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3650,
+            "description": "When Bing rows are fetched: only the last N days of Bing's data."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "description": "Rows to return, best priority first (default 50); counts and totals cover all rows."
+          }
+        },
+        "required": [
+          "gsc_rows"
+        ]
+      }
+    },
+    {
+      "name": "ai_crawler_check",
+      "description": "AI crawler robots.txt checker: is GPTBot, ClaudeBot, PerplexityBot, Google-Extended or 22 other AI bots allowed on a site or path? Matching rule per bot (RFC 9309), sitemaps and llms.txt presence. Paid via x402 ($0.002 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Site or page URL, e.g. https://example.com/ or example.com/blog/post. Its robots.txt is read."
+          },
+          "path": {
+            "type": "string",
+            "description": "Path to test (default: the URL's path, or /). Example: /blog/."
+          },
+          "agents": {
+            "type": "string",
+            "description": "Extra user-agent tokens to test, comma separated (up to 20), on top of the 26 built-in AI crawlers."
+          },
+          "check_llms_txt": {
+            "type": "boolean",
+            "description": "Also report whether /llms.txt exists (default true)."
+          }
+        },
+        "required": [
+          "url"
+        ]
+      }
+    },
+    {
+      "name": "llms_txt_check",
+      "description": "llms.txt validator: fetch a site's /llms.txt or send the text, check it against the llmstxt.org format (H1, summary, H2 link lists), find broken links, and get a 0-100 score with issues and warnings. Paid via x402 ($0.002 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Site (its /llms.txt is read) or the full URL of an llms.txt file."
+          },
+          "text": {
+            "type": "string",
+            "description": "Or the llms.txt content itself, to validate before publishing (url then only resolves relative links)."
+          },
+          "check_links": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 30,
+            "description": "How many of the file's links to fetch and check (default 10, 0 = none)."
+          }
+        }
+      }
+    },
+    {
+      "name": "llms_txt_generate",
+      "description": "llms.txt generator: draft an llms.txt for any site from its sitemap or a page list, with titles and descriptions grouped into sections in the llmstxt.org format, ready to edit and publish. Paid via x402 ($0.005 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Site to draft an llms.txt for. Pages come from its sitemap (robots.txt Sitemap line or /sitemap.xml), shortest paths first."
+          },
+          "pages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 40,
+            "description": "Or the exact page URLs (or paths) to include, on the same host."
+          },
+          "max_pages": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 40,
+            "description": "Pages to read (default 25, max 40)."
+          },
+          "name": {
+            "type": "string",
+            "description": "Override the H1 title (default: the home page title)."
+          },
+          "summary": {
+            "type": "string",
+            "description": "Override the blockquote summary (default: the home page meta description)."
+          }
+        },
+        "required": [
+          "url"
+        ]
+      }
+    },
+    {
+      "name": "sitemap_check",
+      "description": "XML sitemap checker: find sitemaps via robots.txt, follow indexes and gzip, count URLs, flag duplicates, wrong hosts, bad lastmod and the 50k limit, and sample-check URL status and redirects. Paid via x402 ($0.004 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Site (sitemaps are found via robots.txt, then /sitemap.xml and /sitemap_index.xml) or a sitemap URL (.xml or .xml.gz)."
+          },
+          "sample": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50,
+            "description": "URLs to sample evenly and check for HTTP status and redirects (default 20, 0 = none)."
+          },
+          "max_sitemaps": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 25,
+            "description": "Child sitemaps of a sitemap index to read (default 10)."
+          }
+        },
+        "required": [
+          "url"
+        ]
+      }
+    },
+    {
+      "name": "indexnow_submit",
+      "description": "IndexNow submit for Bing, Yandex, Naver, Seznam and Yep: verifies your key file first, de-duplicates up to 10,000 URLs on one host, submits and explains the response. Dry run available. Paid via x402 ($0.003 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Includes asOf and source. Invalid input is rejected without payment. Free trial: 3 unpaid calls/day per IP on this tool (HTTP: header X-Free-Trial: 1; MCP: automatic when no payment is sent).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Your IndexNow key (8 to 128 characters a-z, A-Z, 0-9, -). It must be hosted as a text file containing only the key, at https://your-host/{key}.txt or at key_location. (An IndexNow key is public by design.)"
+          },
+          "urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10000,
+            "description": "Absolute URLs on one host that changed (1 to 10,000). A newline or comma separated string also works."
+          },
+          "key_location": {
+            "type": "string",
+            "description": "URL of the key file if it is not at the host root (same host)."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "Verify the key file and the URLs without submitting."
+          }
+        },
+        "required": [
+          "key",
+          "urls"
+        ]
+      }
+    },
+    {
+      "name": "cfe_calculate",
+      "description": "Mexico CFE electricity bill and DAC checker: will your consumption trigger the DAC high-consumption tariff? Estimates the bimonthly bill. / Calcula el recibo CFE y si caes en tarifa DAC. Paid via x402 ($0.01 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Official source and as-of date are in the JSON. Invalid input is rejected without payment.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tarifa": {
+            "type": "string",
+            "enum": [
+              "1",
+              "1A",
+              "1B",
+              "1C",
+              "1D",
+              "1E",
+              "1F"
+            ],
+            "description": "Domestic CFE tariff printed on the bill: 1, 1A, 1B, 1C, 1D, 1E or 1F. / Tarifa doméstica impresa en el recibo."
+          },
+          "bimestres": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 1,
+            "maxItems": 6,
+            "description": "kWh of 1 to 6 bimonthly bills, oldest to newest. Also accepts a comma-separated string or b1…b6. / kWh de 1 a 6 recibos bimestrales, del más antiguo al más reciente."
+          },
+          "region": {
+            "type": "string",
+            "enum": [
+              "baja-california",
+              "baja-california-sur",
+              "central",
+              "noroeste",
+              "norte-noreste",
+              "sur-peninsular"
+            ],
+            "description": "DAC tariff region. Optional; if omitted the comparison uses Central and also returns the range. / Región tarifaria DAC (opcional)."
+          },
+          "iva": {
+            "type": "number",
+            "description": "0.16 general VAT or 0.08 northern border strip. / IVA 0.16 general o 0.08 franja fronteriza norte."
+          },
+          "franjaFronteriza": {
+            "type": "boolean",
+            "description": "If true, apply 8% IVA. / Si es true, aplica IVA del 8 %."
+          },
+          "veranoInicio": {
+            "type": "integer",
+            "description": "Month when summer starts locally (2–5). / Mes en que empieza el verano (febrero a mayo)."
+          },
+          "ultimoMes": {
+            "type": "integer",
+            "description": "Month of the latest bill (1–12). Defaults to the current published rates month. / Mes del último recibo."
+          },
+          "estado": {
+            "type": "string",
+            "description": "Mexican state name (optional, passed through)."
+          },
+          "municipio": {
+            "type": "string",
+            "description": "Municipality (optional, passed through)."
+          }
+        },
+        "required": [
+          "tarifa",
+          "bimestres"
+        ]
+      }
+    },
+    {
+      "name": "india_customs",
+      "description": "India customs duty estimator for courier, India Post and passenger baggage: BCD, SWS, IGST, total duty and landed cost in INR from item value and category. / Estima el arancel aduanero de India. Paid via x402 ($0.01 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Official source and as-of date are in the JSON. Invalid input is rejected without payment.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number",
+            "description": "Declared item value in `currency` (0 or more). Required. / Valor declarado del artículo."
+          },
+          "currency": {
+            "type": "string",
+            "description": "ISO currency code. Defaults to USD. Converted with the cited CBIC import rate. / Código ISO de moneda."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "courier",
+              "post",
+              "baggage"
+            ],
+            "description": "Import channel: courier, post (India Post), or passenger baggage. Defaults to courier."
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "personal_paid",
+              "gift",
+              "books",
+              "medicines"
+            ],
+            "description": "personal_paid (default), gift, books, or medicines."
+          },
+          "valueBasis": {
+            "type": "string",
+            "description": "cif or fob. If freight/insurance are omitted, notional amounts may be added."
+          },
+          "shipping": {
+            "type": "number",
+            "description": "Freight in the same currency (optional)."
+          },
+          "insurance": {
+            "type": "number",
+            "description": "Insurance in the same currency (optional)."
+          },
+          "transport": {
+            "type": "string",
+            "description": "air or sea, used when freight is notional."
+          },
+          "passengerType": {
+            "type": "string",
+            "description": "For baggage: resident, tourist, or child, etc."
+          },
+          "includeLaptopAllowance": {
+            "type": "boolean"
+          },
+          "laptopValue": {
+            "type": "number"
+          },
+          "fxOverride": {
+            "type": "number",
+            "description": "Optional INR per 1 unit of currency, overriding the cited CBIC rate."
+          }
+        },
+        "required": [
+          "value"
+        ]
+      }
+    },
+    {
+      "name": "eu261_check",
+      "description": "EU261 / UK261 flight compensation checker: delay, cancellation or denied boarding, with eligibility, the EUR or GBP amount and passenger care rights. Not legal advice. / Compensación por vuelo retrasado o cancelado. Paid via x402 ($0.01 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Official source and as-of date are in the JSON. Invalid input is rejected without payment.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "dep": {
+            "type": "string",
+            "description": "Departure IATA airport code, e.g. AMS. Aliases: from, origin. / Código IATA de salida."
+          },
+          "arr": {
+            "type": "string",
+            "description": "Arrival IATA airport code, e.g. CDG. Aliases: to, arrival. / Código IATA de llegada."
+          },
+          "airline": {
+            "type": "string",
+            "description": "Operating carrier IATA code, e.g. KL. / Código IATA de la aerolínea operadora."
+          },
+          "event": {
+            "type": "string",
+            "enum": [
+              "delay",
+              "cancellation",
+              "denied_boarding",
+              "voluntary_denied"
+            ],
+            "description": "delay (default), cancellation, denied_boarding, or voluntary_denied."
+          },
+          "delayHours": {
+            "type": "number",
+            "description": "Arrival delay in hours at the final destination. Required for event=delay."
+          },
+          "noticeDays": {
+            "type": "number",
+            "description": "Days of advance notice of a cancellation. Required for event=cancellation. Or use noticeBand: 14plus, 7to13, less7, at_airport."
+          },
+          "cause": {
+            "type": "string",
+            "description": "Delay/cancellation cause, e.g. technical, weather, airline_strike, atc_strike."
+          },
+          "distanceKm": {
+            "type": "number",
+            "description": "Optional great-circle override in km."
+          },
+          "lang": {
+            "type": "string",
+            "description": "Letter language: en, es, pt, de, fr."
+          },
+          "dest": {
+            "type": "string",
+            "description": "Final destination if different from arr (connections)."
+          },
+          "rerouteArrivalDelayHours": {
+            "type": "number"
+          },
+          "euCarrier": {
+            "type": "boolean"
+          },
+          "ukCarrier": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "dep",
+          "arr"
+        ]
+      }
+    },
+    {
+      "name": "nomina_mx",
+      "description": "Mexico 2026 payroll calculator: ISR, IMSS, aguinaldo, vacations and finiquito from gross salary. / Calcula nómina, ISR, IMSS y finiquito 2026 en México. Paid via x402 ($0.01 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Official source and as-of date are in the JSON. Invalid input is rejected without payment.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "salario": {
+            "type": "number",
+            "description": "Gross salary for the period in MXN. / Salario bruto del periodo en MXN."
+          },
+          "periodo": {
+            "type": "string",
+            "enum": [
+              "diario",
+              "semanal",
+              "decenal",
+              "quincenal",
+              "mensual"
+            ],
+            "description": "Pay period (default mensual). / Periodo de pago."
+          },
+          "fecha": {
+            "type": "string",
+            "description": "Calculation date AAAA-MM-DD in 2026 (selects UMA/subsidio). Defaults to fechaBaja or 2026-12-31. / Fecha de cálculo."
+          },
+          "fechaIngreso": {
+            "type": "string",
+            "description": "Hire date AAAA-MM-DD; sets seniority and vacation days. / Fecha de ingreso."
+          },
+          "fechaBaja": {
+            "type": "string",
+            "description": "Termination date AAAA-MM-DD in 2026; adds finiquito (needs fechaIngreso). / Fecha de baja."
+          },
+          "motivo": {
+            "type": "string",
+            "enum": [
+              "renuncia",
+              "despido_injustificado"
+            ],
+            "description": "Reason for termination (default renuncia); despido adds indemnización. / Motivo de la baja."
+          },
+          "zona": {
+            "type": "string",
+            "enum": [
+              "general",
+              "frontera"
+            ],
+            "description": "Minimum-wage zone (default general). / Zona de salario mínimo."
+          },
+          "diasAguinaldo": {
+            "type": "number",
+            "description": "Aguinaldo days per year, minimum 15 (default 15). / Días de aguinaldo."
+          },
+          "primaVacacionalPct": {
+            "type": "number",
+            "description": "Prima vacacional percent, minimum 25 (default 25). / Prima vacacional."
+          },
+          "diasVacacionesTomadas": {
+            "type": "number",
+            "description": "Vacation days already taken in the current service year. / Días ya tomados."
+          },
+          "diasVacacionesPendientes": {
+            "type": "number",
+            "description": "Unpaid vacation days from previous years. / Días pendientes de años anteriores."
+          },
+          "diasSalarioPendiente": {
+            "type": "number",
+            "description": "Unpaid salary days at termination. / Días de salario pendientes."
+          },
+          "sbcDiario": {
+            "type": "number",
+            "description": "Override daily SBC for IMSS. / SBC diario para IMSS."
+          },
+          "primaRiesgo": {
+            "type": "number",
+            "description": "Employer occupational-risk premium percent (default 0.54355). / Prima de riesgo de trabajo."
+          },
+          "otrasPercepcionesGravadas": {
+            "type": "number",
+            "description": "Other taxable income in the period. / Otras percepciones gravadas."
+          }
+        },
+        "required": [
+          "salario"
+        ]
+      }
+    },
+    {
+      "name": "cfdi_parse",
+      "description": "Parse a Mexican CFDI 4.0 invoice XML into JSON: UUID, issuer and receiver RFC, totals, taxes, line items and payment method. / Convierte un CFDI 4.0 de México a JSON. Paid via x402 ($0.01 USDC on Base mainnet (also Polygon, Arbitrum and Solana)) on this tools/call request. Official source and as-of date are in the JSON. Invalid input is rejected without payment.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "xml": {
+            "type": "string",
+            "description": "Full CFDI 4.0 XML text (max 512 KiB). / Contenido completo del XML del CFDI."
+          }
+        },
+        "required": [
+          "xml"
+        ]
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "app.netlify.monimaker-tools/monimaker",
+    "version": "0.19.0",
+    "remoteUrl": "https://monimaker-tools.netlify.app/api/agent/mcp",
+    "publishedAt": "2026-12-06T19:26:19.100098Z",
+    "fetchedAt": "2026-12-07T11:16:10.025Z",
+    "toolsSha256": "c4173ad7299b007e136c41a549c6b816a5fe5a2b681d9f5af7bf21cc51a2fa47"
+  }
+}

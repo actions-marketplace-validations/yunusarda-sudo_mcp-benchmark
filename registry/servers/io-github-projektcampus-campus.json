@@ -1,0 +1,594 @@
+{
+  "$schema": "../schema.json",
+  "name": "io.github.Projektcampus/campus",
+  "title": "PROJEKTCAMPUS Heimsheim",
+  "category": "Developer Tools & DevOps",
+  "description": "Prices, availability, links, email-confirmed booking requests: offices, motel, parking (Stuttgart)",
+  "tools": [
+    {
+      "name": "campus_info",
+      "description": "Fakten zum PROJEKTCAMPUS Heimsheim: Angebote, Adressen, Kontakt, Check-in/Check-out-Zeiten des Business-Motels.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "preise",
+      "description": "Aktuelle Richtpreise: Business-Motel, Boardinghouse, Büros, Besprechungsräume, Fahrzeughallen, XL-Parken, E-Laden.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "buero_angebot",
+      "description": "Richtpreis für ein möbliertes Büro nach Personenzahl (monatlich, netto) und Anfrage-Link. Büros werden nicht online gebucht, sondern angefragt.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "personen": {
+            "type": "integer",
+            "description": "Anzahl Personen, 1–200"
+          }
+        },
+        "required": [
+          "personen"
+        ]
+      }
+    },
+    {
+      "name": "motel_verfuegbarkeit",
+      "description": "Grobe Einschätzung der Zimmerlage im Business-Motel (54 Zimmer) für eine Nacht oder einen Zeitraum (datum = Anreise, bis = Abreise). Verbindlich ist die Buchungsseite.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "datum": {
+            "type": "string",
+            "description": "Datum JJJJ-MM-TT"
+          },
+          "bis": {
+            "type": "string",
+            "description": "Abreise JJJJ-MM-TT (optional)"
+          }
+        },
+        "required": [
+          "datum"
+        ]
+      }
+    },
+    {
+      "name": "motel_auf_rechnung",
+      "description": "Anfrage-Link „Zimmer auf Rechnung“ (Kostenübernahme durch die Firma) im Business-Motel für Firmen (nach Verfügbarkeit, das Team bestätigt per E-Mail). Füllt Anreise, Nächte, Personen und Zimmer vor; Firmendaten trägt der Gast ein und schickt selbst ab.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "anreise": {
+            "type": "string",
+            "description": "Datum JJJJ-MM-TT"
+          },
+          "naechte": {
+            "type": "integer",
+            "description": "1–30"
+          },
+          "personen": {
+            "type": "integer",
+            "description": "1–10"
+          },
+          "zimmer": {
+            "type": "integer",
+            "description": "1–8"
+          }
+        },
+        "required": [
+          "anreise",
+          "naechte"
+        ]
+      }
+    },
+    {
+      "name": "motel_buchungslink",
+      "description": "Vorausgefüllter Link zur Direktbuchung im Business-Motel. Der Gast sieht dort freie Zimmer und Preise und bucht selbst.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "anreise": {
+            "type": "string",
+            "description": "Datum JJJJ-MM-TT"
+          },
+          "abreise": {
+            "type": "string",
+            "description": "Datum JJJJ-MM-TT"
+          },
+          "erwachsene": {
+            "type": "integer",
+            "description": "Erwachsene je Zimmer, 1–4"
+          },
+          "sprache": {
+            "type": "string",
+            "description": "Sprache der Buchungsseite (de, en, fr, it, es, nl, pl), Standard de"
+          }
+        },
+        "required": [
+          "anreise",
+          "abreise"
+        ]
+      }
+    },
+    {
+      "name": "raum_verfuegbarkeit",
+      "description": "Freie Besprechungs-/Seminarräume (2–20 Personen) an Datum und Zeitfenster.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "datum": {
+            "type": "string",
+            "description": "Datum JJJJ-MM-TT"
+          },
+          "von": {
+            "type": "string",
+            "description": "Uhrzeit HH:MM"
+          },
+          "bis": {
+            "type": "string",
+            "description": "Uhrzeit HH:MM"
+          },
+          "tage": {
+            "type": "integer",
+            "description": "aufeinanderfolgende Tage, 1–5"
+          }
+        },
+        "required": [
+          "datum",
+          "von",
+          "bis"
+        ]
+      }
+    },
+    {
+      "name": "raum_buchungslink",
+      "description": "Prüft freie Räume und liefert einen vorausgefüllten Link zum Raum-Buchungsformular – für Besprechungen oder Co-Working (Arbeitsplätze in einer der 6 Etagenhälften, auch allein ab 55 € netto pro Tag). Der Gast bucht selbst.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "datum": {
+            "type": "string",
+            "description": "Datum JJJJ-MM-TT"
+          },
+          "von": {
+            "type": "string",
+            "description": "Uhrzeit HH:MM"
+          },
+          "bis": {
+            "type": "string",
+            "description": "Uhrzeit HH:MM"
+          },
+          "tage": {
+            "type": "integer",
+            "description": "1–5"
+          },
+          "personen": {
+            "type": "integer",
+            "description": "1–20"
+          },
+          "zweck": {
+            "type": "string",
+            "description": "besprechung (Standard) oder team (Co-Working/Zusammenarbeiten)"
+          }
+        },
+        "required": [
+          "datum",
+          "von",
+          "bis",
+          "personen"
+        ]
+      }
+    },
+    {
+      "name": "ladepunkte_verfuegbarkeit",
+      "description": "Freie E-Ladepunkte (4 am Campus, 2 am Business-Motel, je 11–22 kW) für Datum und Zeitfenster; ohne Angaben: jetzt bis in 2 Stunden. Mit Preis und Reservierungslink.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "datum": {
+            "type": "string",
+            "description": "Datum JJJJ-MM-TT"
+          },
+          "von": {
+            "type": "string",
+            "description": "Uhrzeit HH:MM"
+          },
+          "bis": {
+            "type": "string",
+            "description": "Uhrzeit HH:MM"
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "veranstaltungen",
+      "description": "Veranstaltungen, Messen und Konzerte in der Region (mit Entfernung zum Campus) für einen Zeitraum; ohne Angaben: die nächsten 14 Tage.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "von": {
+            "type": "string",
+            "description": "Datum JJJJ-MM-TT"
+          },
+          "bis": {
+            "type": "string",
+            "description": "Datum JJJJ-MM-TT"
+          },
+          "art": {
+            "type": "string",
+            "description": "optional, z. B. Messe, Konzert"
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "anfahrt",
+      "description": "Fahrzeit mit dem Auto von einem Ort der Region zum Campus (ohne Angabe: Liste aller Orte) plus Adresse und Hinweise.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ort": {
+            "type": "string",
+            "description": "Startort, z. B. Stuttgart, Pforzheim, Flughafen Stuttgart"
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "lkw_stopp",
+      "description": "LKW-/Transporter-Stopp für Fahrer und Disponenten an der A8 Heimsheim (zwischen Stuttgart und Karlsruhe) – auch für Transporter 2,5–3,5 t, die seit 1. 7. 2026 im grenzüberschreitenden Verkehr die Wochenruhe nicht im Fahrzeug verbringen dürfen: freie XL-Stellplätze je Nacht, Preis, Regeln (bis 18 m, keine Kühl-/Gefahrgut-LKW), Reservierung über TRAVIS oder auf Rechnung und auf Wunsch ein Zimmer für die Ruhezeit (Direktbuchung oder auf Rechnung für Firmen).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ankunft": {
+            "type": "string",
+            "description": "Datum JJJJ-MM-TT"
+          },
+          "naechte": {
+            "type": "integer",
+            "description": "1–14, Standard 1"
+          },
+          "fahrzeuge": {
+            "type": "integer",
+            "description": "1–5, Standard 1"
+          },
+          "laenge_m": {
+            "type": "number",
+            "description": "Fahrzeuglänge in Metern (optional)"
+          },
+          "zimmer": {
+            "type": "boolean",
+            "description": "auch ein Zimmer für den Fahrer anbieten"
+          },
+          "sprache": {
+            "type": "string",
+            "description": "Sprache der Buchungsseite (de, en, fr, it, es, nl, pl)"
+          }
+        },
+        "required": [
+          "ankunft"
+        ]
+      }
+    },
+    {
+      "name": "freunde_werben",
+      "description": "Regeln von „Freunde werben“ im Business-Motel (Kollege 39 € pro Nacht, Gutschrift für den Werber) und – wenn der Nutzer seinen Empfehlungscode nennt – der Einladungslink. Bucht nichts.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "optional: persönlicher Empfehlungscode des Gastes"
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "stammkunde",
+      "description": "Wie man Stammkunde im Business-Motel wird (Nächte in 12 Monaten), Festpreis 49 € pro Nacht und Gastkonto. Liefert Regeln und Links, keinen persönlichen Stand.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "xl_parken_verfuegbarkeit",
+      "description": "Freie XL-Stellplätze (LKW, Bus, Transporter, Gespann) für eine Nacht, 25 € pro Nacht.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "datum": {
+            "type": "string",
+            "description": "Datum JJJJ-MM-TT"
+          }
+        },
+        "required": [
+          "datum"
+        ]
+      }
+    },
+    {
+      "name": "anfrage_motel_auf_rechnung",
+      "description": "Schickt eine Anfrage „Zimmer auf Rechnung“ (nur Firmen) im Business-Motel. NUR mit ausdrücklichem Auftrag des Nutzers und mit SEINER eigenen E-Mail-Adresse. Wir mailen ihm einen Bestätigungslink; erst wenn er dort AGB/Hausordnung/Datenschutz/WLAN akzeptiert und bestätigt, geht die Anfrage ans Team. Ohne Bestätigung verfällt sie nach 4 Stunden. Verbindlich erst nach Bestätigung durch unser Team (nach Verfügbarkeit). Check-in macht jede Person selbst vor Ort online. 59 € je Einzelzimmer und Nacht, XL-Stellplatz 25 € je Nacht.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "E-Mail-Adresse des Nutzers – an sie geht der Bestätigungslink"
+          },
+          "name": {
+            "type": "string",
+            "description": "Vor- und Nachname"
+          },
+          "strasse": {
+            "type": "string",
+            "description": "Straße und Hausnummer der Rechnungsadresse"
+          },
+          "telefon": {
+            "type": "string",
+            "description": "Telefon"
+          },
+          "ust_id": {
+            "type": "string",
+            "description": "optional: USt-IdNr."
+          },
+          "hinweis": {
+            "type": "string",
+            "description": "optional: Hinweis ans Team"
+          },
+          "sprache": {
+            "type": "string",
+            "description": "Sprache des Nutzers (de, en …), Standard de"
+          },
+          "anreise": {
+            "type": "string",
+            "description": "Datum JJJJ-MM-TT"
+          },
+          "naechte": {
+            "type": "integer",
+            "description": "1–31"
+          },
+          "zimmer": {
+            "type": "integer",
+            "description": "1–8"
+          },
+          "personen": {
+            "type": "integer",
+            "description": "1–16"
+          },
+          "firma": {
+            "type": "string",
+            "description": "Firma (Rechnungsempfänger)"
+          },
+          "plz": {
+            "type": "string",
+            "description": "PLZ"
+          },
+          "ort": {
+            "type": "string",
+            "description": "Ort"
+          },
+          "land": {
+            "type": "string",
+            "description": "Land, Standard Deutschland"
+          },
+          "ankunft": {
+            "type": "string",
+            "description": "Uhrzeit HH:MM"
+          },
+          "xl_stellplaetze": {
+            "type": "integer",
+            "description": "optional: LKW-/XL-Stellplätze 0–5"
+          },
+          "kennzeichen": {
+            "type": "string",
+            "description": "optional: Kennzeichen"
+          },
+          "fahrer": {
+            "type": "string",
+            "description": "optional: Fahrer je Zimmer, getrennt mit ; – „Name / Kennzeichen“"
+          }
+        },
+        "required": [
+          "anreise",
+          "naechte",
+          "firma",
+          "name",
+          "strasse",
+          "plz",
+          "ort",
+          "email",
+          "telefon"
+        ]
+      }
+    },
+    {
+      "name": "anfrage_raum",
+      "description": "Schickt eine Anfrage für einen Besprechungs-/Seminarraum oder Co-Working-Tag (1–20 Personen, 15 € je Person und Tag, mind. 55 € je Tag, netto zzgl. MwSt., Vorkasse). NUR mit ausdrücklichem Auftrag des Nutzers und mit SEINER E-Mail-Adresse. Erst nach Bestätigung über den Link in unserer Mail (AGB-Häkchen) geht sie ans Team; ohne Bestätigung verfällt sie nach 4 Stunden. Vorher raum_verfuegbarkeit prüfen.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "E-Mail-Adresse des Nutzers – an sie geht der Bestätigungslink"
+          },
+          "name": {
+            "type": "string",
+            "description": "Vor- und Nachname"
+          },
+          "strasse": {
+            "type": "string",
+            "description": "Straße und Hausnummer der Rechnungsadresse"
+          },
+          "telefon": {
+            "type": "string",
+            "description": "Telefon"
+          },
+          "ust_id": {
+            "type": "string",
+            "description": "optional: USt-IdNr."
+          },
+          "hinweis": {
+            "type": "string",
+            "description": "optional: Hinweis ans Team"
+          },
+          "sprache": {
+            "type": "string",
+            "description": "Sprache des Nutzers (de, en …), Standard de"
+          },
+          "datum": {
+            "type": "string",
+            "description": "Datum JJJJ-MM-TT"
+          },
+          "tage": {
+            "type": "integer",
+            "description": "1–5"
+          },
+          "von": {
+            "type": "string",
+            "description": "Uhrzeit HH:MM"
+          },
+          "bis": {
+            "type": "string",
+            "description": "Uhrzeit HH:MM"
+          },
+          "personen": {
+            "type": "integer",
+            "description": "1–20"
+          },
+          "zweck": {
+            "type": "string",
+            "description": "besprechung (Standard) oder team (Co-Working)"
+          },
+          "firma": {
+            "type": "string",
+            "description": "optional: Firma"
+          },
+          "plz_ort": {
+            "type": "string",
+            "description": "PLZ und Ort der Rechnungsadresse"
+          }
+        },
+        "required": [
+          "datum",
+          "von",
+          "bis",
+          "personen",
+          "name",
+          "strasse",
+          "plz_ort",
+          "email"
+        ]
+      }
+    },
+    {
+      "name": "anfrage_xl_stellplatz",
+      "description": "Schickt eine Anfrage für LKW-/XL-Stellplätze auf Rechnung am Business-Motel (25 € je Fahrzeug und Nacht, bis 18 m, keine Kühl-/Gefahrgut-LKW, Parken auf eigene Gefahr). NUR mit ausdrücklichem Auftrag des Nutzers und mit SEINER E-Mail-Adresse. Erst nach Bestätigung über den Link in unserer Mail (AGB-Häkchen) geht sie ans Team; ohne Bestätigung verfällt sie nach 4 Stunden. Vorher xl_parken_verfuegbarkeit prüfen.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "E-Mail-Adresse des Nutzers – an sie geht der Bestätigungslink"
+          },
+          "name": {
+            "type": "string",
+            "description": "Vor- und Nachname"
+          },
+          "strasse": {
+            "type": "string",
+            "description": "Straße und Hausnummer der Rechnungsadresse"
+          },
+          "telefon": {
+            "type": "string",
+            "description": "Telefon"
+          },
+          "ust_id": {
+            "type": "string",
+            "description": "optional: USt-IdNr."
+          },
+          "hinweis": {
+            "type": "string",
+            "description": "optional: Hinweis ans Team"
+          },
+          "sprache": {
+            "type": "string",
+            "description": "Sprache des Nutzers (de, en …), Standard de"
+          },
+          "anreise": {
+            "type": "string",
+            "description": "Datum JJJJ-MM-TT"
+          },
+          "abreise": {
+            "type": "string",
+            "description": "Datum JJJJ-MM-TT"
+          },
+          "fahrzeuge": {
+            "type": "integer",
+            "description": "1–5"
+          },
+          "typ": {
+            "type": "string",
+            "description": "lkw, sattelzug, transporter, gespann, bus, wohnmobil oder sonstiges"
+          },
+          "kennzeichen": {
+            "type": "string",
+            "description": "Kennzeichen"
+          },
+          "laenge_m": {
+            "type": "string",
+            "description": "optional: Länge in Metern"
+          },
+          "ankunft": {
+            "type": "string",
+            "description": "Uhrzeit HH:MM"
+          },
+          "firma": {
+            "type": "string",
+            "description": "optional: Firma"
+          },
+          "plz_ort": {
+            "type": "string",
+            "description": "PLZ und Ort der Rechnungsadresse"
+          },
+          "land": {
+            "type": "string",
+            "description": "optional: Land"
+          }
+        },
+        "required": [
+          "anreise",
+          "abreise",
+          "kennzeichen",
+          "name",
+          "strasse",
+          "plz_ort",
+          "email"
+        ]
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "io.github.Projektcampus/campus",
+    "version": "1.4.0",
+    "remoteUrl": "https://www.projektcampus.de/mcp.php",
+    "publishedAt": "2026-12-06T12:28:03.684704Z",
+    "fetchedAt": "2026-12-07T11:16:10.025Z",
+    "toolsSha256": "df64fd47ecdc1c253838b2d7dfae2ec729384b31ff1ca86057adbfb42662ce8c"
+  }
+}

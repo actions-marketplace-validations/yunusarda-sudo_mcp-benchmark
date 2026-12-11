@@ -15,12 +15,14 @@
           "action": {
             "type": "string",
             "enum": [
+              "verify-changed",
+              "verify-staged",
               "check",
               "observe",
               "init",
               "verify-workflow"
             ],
-            "description": "Validation action. Defaults to check."
+            "description": "Validation action. verify-changed (default) verifies every uncommitted change with the affected tests; verify-staged verifies HEAD plus only the staged files, for a checkout other sessions share; check compares full and selected runs."
           },
           "repo": {
             "type": "string",
@@ -78,10 +80,10 @@
     "type": "registry",
     "registry": "registry.modelcontextprotocol.io",
     "name": "io.github.DiffCI/diffci",
-    "version": "0.3.67",
+    "version": "0.3.86",
     "remoteUrl": "https://diffci.com/mcp/v1",
-    "publishedAt": "2026-11-26T06:07:24.486851Z",
-    "fetchedAt": "2026-11-26T10:40:47.803Z",
-    "toolsSha256": "d3d58f0d9883af56486b74df6904e797f4ff51356df8ba7156ce69c4ee7a00b9"
+    "publishedAt": "2026-12-10T13:42:49.209314Z",
+    "fetchedAt": "2026-12-10T16:40:53.980Z",
+    "toolsSha256": "ebf4f7cfb8b65d3b8594bb4b666a7054808ae362ecf437983c94630c60388c8d"
   }
 }

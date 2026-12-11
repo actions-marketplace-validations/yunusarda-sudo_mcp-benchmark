@@ -1,0 +1,262 @@
+{
+  "$schema": "../schema.json",
+  "name": "com.girlmathit/girlmath",
+  "title": "girlmath",
+  "category": "E-Commerce & Retail",
+  "description": "Best way to pay at 8,000+ US stores: cashback sites, card offers and card rewards, stacked.",
+  "tools": [
+    {
+      "name": "find_store",
+      "description": "Find stores on girlmath by name (typos and spacing forgiven). Returns each store's id, the best cashback rate right now and how many cashback sites girlmath compares there.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Store name, e.g. \"sephora\" or \"macys\"",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Most stores to return",
+            "minimum": 1,
+            "maximum": 10,
+            "default": 5
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "store_savings",
+      "description": "Every way to save at one US online store today: the cashback sites (Rakuten, TopCashback, BeFrugal, RebatesMe, Mr. Rebates, ExtraBux, Price.com and airline shopping portals) ranked by rate with the date, card offers spotted (Amex Offers, Chase Offers), card perks at the store, and how to stack them. Quote rates with their date.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "store": {
+            "type": "string",
+            "description": "A store id from find_store, or the store's name",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "store"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "find_card",
+      "description": "Find credit cards girlmath knows by name or shorthand (\"amex gold\", \"csp\", \"freedom flex\"). Returns card ids and how each earns.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Card name or shorthand, e.g. \"amex gold\" or \"csp\"",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Most cards to return",
+            "minimum": 1,
+            "maximum": 10,
+            "default": 5
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "best_way_to_pay",
+      "description": "For a purchase at a store: the cashback site to click through and the card to pay with, from the shopper's own cards, and what each is worth in dollars. Same calculator and the same choices as the store page on girlmathit.com. Things only the shopper knows (paying with Apple Pay, a teacher, military or student discount, a card perk they're enrolled in, a card offer they added) count only when you pass them; until then the answer lists each under \"Ask the shopper\" with what it would add. Nothing sent here is stored.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "store": {
+            "type": "string",
+            "description": "A store id from find_store, or the store's name",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "amount": {
+            "type": "number",
+            "description": "Order total in US dollars before any sale",
+            "exclusiveMinimum": 0,
+            "maximum": 100000
+          },
+          "cards": {
+            "type": "array",
+            "description": "The shopper's cards: ids from find_card or names (\"Amex Gold\"). Empty for cashback sites only.",
+            "items": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "maxItems": 12,
+            "default": []
+          },
+          "sale_percent": {
+            "type": "number",
+            "description": "The store's own sale or code, percent off",
+            "minimum": 0,
+            "maximum": 90,
+            "default": 0
+          },
+          "payment_methods": {
+            "type": "array",
+            "description": "How the shopper will pay at this store. \"apple_pay\" counts Apple Pay rates (Apple Card earns more with Apple Pay).",
+            "items": {
+              "type": "string",
+              "enum": [
+                "apple_pay"
+              ]
+            },
+            "maxItems": 5,
+            "uniqueItems": true,
+            "default": []
+          },
+          "qualifies_for": {
+            "type": "array",
+            "description": "Groups the shopper belongs to and can verify (ID.me, SheerID). A store's discount for one of them counts shopping direct: a code the cashback site doesn't list can cancel its cashback, so the answer uses the discount or the cashback, whichever is worth more.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "military",
+                "first_responder",
+                "medical",
+                "teacher",
+                "student"
+              ]
+            },
+            "maxItems": 5,
+            "uniqueItems": true,
+            "default": []
+          },
+          "perks": {
+            "type": "array",
+            "description": "Card perks (store credits) the shopper is enrolled in at this store, by card, with what's left this period. Not counted unless listed.",
+            "maxItems": 12,
+            "default": [],
+            "items": {
+              "type": "object",
+              "properties": {
+                "card": {
+                  "type": "string",
+                  "description": "One of the cards in cards",
+                  "maxLength": 80
+                },
+                "left": {
+                  "type": "number",
+                  "description": "Dollars left on the perk; omit for all of it",
+                  "minimum": 0,
+                  "maximum": 100000
+                }
+              },
+              "required": [
+                "card"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "offers": {
+            "type": "array",
+            "description": "Card offers (Amex Offers, Chase Offers) the shopper added to a card for this store. Just the card: the offer girlmath spotted from that card's bank here. Or describe their own: back_dollars with min_spend, or back_percent with max_back.",
+            "maxItems": 12,
+            "default": [],
+            "items": {
+              "type": "object",
+              "properties": {
+                "card": {
+                  "type": "string",
+                  "description": "One of the cards in cards",
+                  "maxLength": 80
+                },
+                "back_dollars": {
+                  "type": "number",
+                  "description": "Dollars back",
+                  "exclusiveMinimum": 0,
+                  "maximum": 100000
+                },
+                "min_spend": {
+                  "type": "number",
+                  "description": "Least spend for the offer, in dollars",
+                  "minimum": 0,
+                  "maximum": 100000
+                },
+                "back_percent": {
+                  "type": "number",
+                  "description": "Percent back",
+                  "exclusiveMinimum": 0,
+                  "maximum": 100
+                },
+                "max_back": {
+                  "type": "number",
+                  "description": "Most dollars back",
+                  "minimum": 0,
+                  "maximum": 100000
+                }
+              },
+              "required": [
+                "card"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "cash_only": {
+            "type": "boolean",
+            "description": "Count only cash: no points or miles, from cards or airline shopping portals",
+            "default": false
+          },
+          "cashback_sites": {
+            "type": "array",
+            "description": "Only the cashback sites the shopper uses (names, like \"Rakuten\"). Omit for all of them. One name uses that site.",
+            "items": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "maxItems": 20
+          },
+          "skip_cashback_sites": {
+            "type": "boolean",
+            "description": "Buy direct, with no cashback site",
+            "default": false
+          },
+          "point_values": {
+            "type": "string",
+            "description": "Whose estimates to value points and miles with: \"frequent_miler\" (default) or \"tpg\" (The Points Guy)",
+            "maxLength": 40
+          },
+          "pay_with": {
+            "type": "string",
+            "description": "Pay with this one of the cards in cards, instead of the one worth most",
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "store",
+          "amount"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "com.girlmathit/girlmath",
+    "version": "1.1.0",
+    "remoteUrl": "https://girlmathit.com/mcp",
+    "publishedAt": "2026-12-08T21:43:15.154518Z",
+    "fetchedAt": "2026-12-09T14:35:04.273Z",
+    "toolsSha256": "b77e25b1d26ee7652f3b35a3d45456e4232829469e4a0c74709e5520ab5da38e"
+  }
+}

@@ -1,9 +1,9 @@
 {
   "$schema": "../schema.json",
   "name": "com.saltcrate/oracle",
-  "title": "SaltCrate Oracle — web search, page monitor, link checker, CVE & dependency scanner",
-  "category": "Security & Identity",
-  "description": "Search, extract, verify claims, monitor pages, check links & npm/PyPI/CVE deps over MCP. No key.",
+  "title": "SaltCrate Oracle — web search, extraction, monitor, CVE scan",
+  "category": "Observability & Analytics",
+  "description": "8 web tools over MCP. 100 free calls incl. monitor; extract then $0.05/call USDC.",
   "repository": "https://github.com/saltcrate/saltcrate-oracle",
   "tools": [
     {
@@ -157,10 +157,10 @@
     "type": "registry",
     "registry": "registry.modelcontextprotocol.io",
     "name": "com.saltcrate/oracle",
-    "version": "1.2.0",
+    "version": "1.2.2",
     "remoteUrl": "https://oracle.saltcrate.com/mcp",
-    "publishedAt": "2026-11-25T21:01:14.542929Z",
-    "fetchedAt": "2026-11-26T10:40:47.803Z",
+    "publishedAt": "2026-12-10T12:05:44.015082Z",
+    "fetchedAt": "2026-12-10T16:40:53.980Z",
     "toolsSha256": "a83b0d2798afa40cc5eda86cf0fb1c0deb2b15510566b220e983d171b30d4580"
   }
 }

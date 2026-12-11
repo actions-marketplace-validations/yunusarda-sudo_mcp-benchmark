@@ -16,13 +16,19 @@
     },
     {
       "name": "r3_docs_read",
-      "description": "Return one R3 document in full, or one API symbol. Paths come from r3_docs_list:\n  r3_docs_read(\"CODE_PATTERNS.md\")          how a Code component is written (reading order 1)\n  r3_docs_read(\"PHYSICS_USAGE.md\")          colliders, rigid bodies, joints\n  r3_docs_read(\"HOWTO_PHYSICS.md\")          one task step by step (how-tos: r3_docs_list)\n  r3_docs_read(\"api\")                       index of every component, system and event\n  r3_docs_read(\"api/component/Mesh\")        one component\n  r3_docs_read(\"api/system/PhysicsRapier\")  one system\n  r3_docs_read(\"api/event/KEY_DOWN\")        one event, and the data it delivers\nThe API reference is only ever read one symbol at a time — the whole file is too large to serve.\nThe call: {\"path\": \"CODE_PATTERNS.md\"} — one document per call, `path` one string (not `name` or `doc`, not an array: read several with several calls).",
+      "description": "Return one R3 document, or one API symbol. Paths come from r3_docs_list:\n  r3_docs_read(\"CODE_PATTERNS.md\")          how a Code component is written (reading order 1)\n  r3_docs_read(\"PHYSICS_USAGE.md\")          colliders, rigid bodies, joints\n  r3_docs_read(\"HOWTO_PHYSICS.md\")          one task step by step (how-tos: r3_docs_list)\n  r3_docs_read(\"api\")                       index of every component, system and event\n  r3_docs_read(\"api/component/Mesh\")        one component\n  r3_docs_read(\"api/system/PhysicsRapier\")  one system\n  r3_docs_read(\"api/event/KEY_DOWN\")        one event, and the data it delivers\nThe API reference is only ever read one symbol at a time — the whole file is too large to serve.\nA long document comes in parts: the first answer lists them; read on with {\"path\": \"PHYSICS_USAGE.md\", \"part\": 2}.\nThe call: {\"path\": \"CODE_PATTERNS.md\"} — one document per call, `path` one string (not `name` or `doc`, not an array: read several with several calls).",
       "inputSchema": {
         "type": "object",
         "properties": {
           "path": {
             "type": "string",
             "description": "Which document, as one string, e.g. \"CODE_PATTERNS.md\", \"api\", \"api/component/Mesh\". From r3_docs_list."
+          },
+          "part": {
+            "description": "For a long document served in parts: which part (1 = the first, the default). The first answer lists the parts.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
           }
         },
         "required": [
@@ -33,7 +39,7 @@
     },
     {
       "name": "r3_whoami",
-      "description": "Report the R3 account you act for, how you are connected (an agent key, or an app connection made with Sign in with R3), what you are allowed to do, the account's plan (its name and how many live projects it allows and uses: a free account has 3), and whether the R3 platform is reachable. It verifies the credential end to end and names the capabilities it carries, so it is the call that confirms the account before any other tool. For an account with no project yet it gives the first step: starters to build, and projects it can remix. Tool schemas version: 9d1ebc6506e9 (the tool list you were given; r3_whoami returns the one served now).",
+      "description": "Report the R3 account you act for, how you are connected (an agent key, or an app connection made with Sign in with R3), what you are allowed to do, the account's plan (its name and how many live projects it allows and uses: a free account has 3), and whether the R3 platform is reachable. It verifies the credential end to end and names the capabilities it carries, so it is the call that confirms the account before any other tool. For an account with no project yet it gives the first step: starters to build, and projects it can remix. Tool schemas version: 43bfdf67f249 (the tool list you were given; r3_whoami returns the one served now).",
       "inputSchema": {
         "type": "object",
         "properties": {},
@@ -159,7 +165,7 @@
     },
     {
       "name": "r3_preview_create",
-      "description": "Create a shareable preview link for a saved R3 project, so a person can open it in a browser and see it running. The link is valid for 7 days and does NOT make the project public; making a new one is free. It is how the user sees what you built. Takes the projectId returned by r3_project_create. Where the client shows MCP Apps (Claude on the web, desktop and mobile), the preview also shows as a playable card right in the chat, under this answer: use it when the user asks to see or play the project here or in the chat. When an R3 tab has the project open, the project's picture (its card and the link's image) is refreshed from that tab; when none has, the picture refreshes the next time the project is opened in R3.",
+      "description": "Create a shareable preview link for a saved R3 project, so a person can open it in a browser and see it running. The link is valid for 7 days and does NOT make the project public; making a new one is free. It is how the user sees what you built. Takes the projectId returned by r3_project_create. Where the client shows MCP Apps (Claude on the web, desktop and mobile), the preview also shows as a playable card right in the chat, under this answer: use it when the user asks to see or play the project here or in the chat. When an R3 tab has the project open, the project's picture (its card and the link's image) is refreshed from that tab; when none has, R3 draws it from the project's own scene on its server (a picture the user chose is never replaced), else it refreshes the next time the project is opened in R3.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -176,7 +182,7 @@
     },
     {
       "name": "r3_preview_remove",
-      "description": "Remove the preview link of an R3 project: every preview link to it stops working at once (teammates' too). Only when the user asked for it, or when the preview link is what blocks an r3_project_delete the user asked for: a preview link is temporary, so it may then be removed without a separate request, and the user is told it was removed. A live project stays live; a project that was only previewed is no longer published. Deletes nothing: r3_preview_create makes a new link. A project with no open preview link is refused and left as it is. Needs the publish:preview right.",
+      "description": "Remove the preview link of an R3 project: every preview link to it stops working at once (teammates' too). Only when the user asked for it, or when the preview link is what blocks an r3_project_delete the user asked for: a preview link is temporary, so it may then be removed without a separate request, and the user is told it was removed. A live project stays live; a project that was only previewed is no longer published. Deletes nothing: r3_preview_create makes a new link. A project with no open preview link is left as it is, and the answer says there was none (previewRemoved: false). Needs the publish:preview right.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -193,7 +199,7 @@
     },
     {
       "name": "r3_publish_live",
-      "description": "Publish an R3 project live: makes a RELEASE (a frozen copy) of the project as it is now and makes it the one its public live URL shows, for anyone. Only when the user asked for it. Changing the project does NOT change the live site; r3_publish_live does: on a project that is already live this is a publish update (a new release replaces the live one), and the answer names the release number and what changed since the previous live release. `note` (optional, up to 500 characters) is stored with the release. `slug` (optional, the first time a project goes live) is the project part of its public address (e.g. \"my-game\" for …/<handle>/my-game: letters, numbers and dashes); without it R3 uses a free address (the project's name when free) and the answer says which. Once a project has been live its address never changes. Going live the FIRST time uses one of the live-project slots of the project owner's account (an update uses none): a free account has 3 (its live pages show a small \"Made with R3\" badge); plans have more. When there is no room, nothing is published and the answer says how many live projects the account allows, how many are used and where the user picks a plan. It publishes every change kept so far (yours and the user's: there is nothing to save first). r3_release_list shows the releases, r3_release_rollback makes an older one live again. Needs the publish:live right.",
+      "description": "Publish an R3 project live: makes a RELEASE (a frozen copy) of the project as it is now and makes it the one its public live URL shows, for anyone. Only when the user asked for it. Changing the project does NOT change the live site; r3_publish_live does: on a project that is already live this is a publish update (a new release replaces the live one), and the answer names the release number and what changed since the previous live release. `note` (optional, up to 500 characters) is stored with the release. `slug` (optional, the first time a project goes live) is the project part of its public address (e.g. \"my-game\" for …/<handle>/my-game: letters, numbers and dashes); without it R3 uses a free address (the project's name when free) and the answer says which. Once a project has been live its address never changes. A project with no picture at all gets one first from the user's open R3 tab (the project's camera, as r3_editor_set_preview_image takes it); with no tab open R3 draws one from the project's own scene on its server (the answer says when it could not, and how to add one). Going live the FIRST time uses one of the live-project slots of the project owner's account (an update uses none): a free account has 3 (its live pages show a small \"Made with R3\" badge); plans have more. When there is no room, nothing is published and the answer says how many live projects the account allows, how many are used and where the user picks a plan. It publishes every change kept so far (yours and the user's: there is nothing to save first). r3_release_list shows the releases, r3_release_rollback makes an older one live again. Needs the publish:live right.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -276,7 +282,7 @@
     },
     {
       "name": "r3_publish_settings_read",
-      "description": "Read the publish settings of one of the user's own R3 projects in this environment — what the app's Deploy → Settings shows: Works on (keyboard / touch / both / not tested), the SEO title and description that search engines and link previews show, how the live page starts (Start button, first click, on load), its controls and badge, its own loading logo (paid plans), and whether its music keeps playing while the phone is locked (Locked phone). Also answers a SUGGESTION for Works on, from a scan of the project's code for keyboard / touch / pointer handlers — only a suggestion. r3_publish_settings_set changes them. Needs the project:read right.",
+      "description": "Read the publish settings of one of the user's own R3 projects in this environment — what the app's Deploy → Settings shows: Works on (keyboard / touch / both / not tested), the SEO title and description that search engines and link previews show, how the live page starts (Start button, first click, on load), its controls and badge, its own loading logo (paid plans), and whether its music keeps playing while the phone is locked (Locked phone), its loading screen (the R3 one or the project's share picture), and what it is Built for (the client API contract version it pins, as Deploy → Settings shows; r3_contract_list lists contracts). Also answers a SUGGESTION for Works on, from a scan of the project's code for keyboard / touch / pointer handlers — only a suggestion. r3_publish_settings_set changes them. Needs the project:read right.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -293,7 +299,7 @@
     },
     {
       "name": "r3_publish_settings_set",
-      "description": "Change publish settings of one of the user's own R3 projects in this environment — the app's Deploy → Settings. Only the settings named change (the rest stay as they are). Only when the user asked for it, or approved the text: these settings shape the PUBLIC live page — its title and description in search results and link previews (seoTitle, seoDescription), Works on (keyboard puts a \"made for a keyboard\" note on phones and a \"desktop\" badge; touch a \"mobile\" badge; both, both; untested none — set it only after the user confirmed it or it was tested, never from the code scan alone), how it starts (with a Start button: what runs before the Start button, startButton.before {code, physics}, and whether the project's share picture shows until Start, startButton.poster shareImage), its controls, listen (Locked phone: auto keeps the music playing with the phone locked, off stops it), and loadingLogo (paid plans only: one of the user's images, r3_image_list, shown instead of the R3 logo while the page loads; null removes it). Invalid values are refused with every problem named, and nothing is saved. The answer names what changed; open live and preview pages are told (a preview reloads, a live page offers a reload). Takes effect without a new release. `address` changes the public address of a project that is or was live (only when the user asked for it): e.g. \"my-game\" for r3js.org/<handle>/my-game; the old address then redirects to the new one, so links already shared keep working. Refused by name when taken, invalid or not live yet (a first go-live chooses it: r3_publish_live `slug`). Needs the publish:live right. R3 admins only: `gallery` features, hides or sets the example prompt of a project in the landing gallery (any member's project; send it without `settings` for a project that is not yours).",
+      "description": "Change publish settings of one of the user's own R3 projects in this environment — the app's Deploy → Settings. Only the settings named change. Only when the user asked for it, or approved the text: these settings shape the PUBLIC live page — its title and description in search results and link previews (seoTitle, seoDescription), Works on (keyboard: a \"made for a keyboard\" note on phones and a \"desktop\" badge; touch: a \"mobile\" badge; set it only after the user confirmed it or it was tested, never from the code scan alone), how it starts (what runs before the Start button, startButton.before; the share picture until Start, startButton.poster), its controls, listen (music with the phone locked), transparentBackground, loadingLogo (paid plans only: one of the user's images instead of the R3 logo while the page loads; null removes it), loadingScreen (r3, or picture: the project's share picture while it loads, fading into the scene) and homeScreen (on by default: the live page can be added to a phone's Home Screen and opens full screen like an app). Each field's own text gives its values; HOWTO_DEPLOY_SETTINGS.md has the detail. Invalid values are refused with every problem named, and nothing is saved. The answer names what changed; open live and preview pages are told. Takes effect without a new release. `address` changes the public address of a project that is or was live (only when the user asked for it); the old address redirects, so shared links keep working; refused by name when taken, invalid or not live yet (a first go-live chooses it: r3_publish_live `slug`). `builtFor` pins the client API contract version the project is Built for (the account's own contracts or ones shared with it; null removes every pin; needs project:write too). Needs the publish:live right. R3 admins only: `gallery` features, hides or sets the example prompt of a project in the landing gallery (any member's project; without `settings` for a project that is not yours).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -411,7 +417,7 @@
                 "additionalProperties": false
               },
               "controls": {
-                "description": "The always-visible pause / resume buttons on the live page.",
+                "description": "The always-visible pause / resume buttons on the live page; `grouped` puts them behind one Settings button.",
                 "type": "object",
                 "properties": {
                   "physics": {
@@ -513,6 +519,27 @@
                       }
                     },
                     "additionalProperties": false
+                  },
+                  "grouped": {
+                    "description": "enabled true: the live page puts its shown controls (Sound and Music with their volume, Physics, Code, Help) behind one Settings button at `position` that opens a small panel. Fullscreen stays its own button and the Start button is unchanged; when only one control would be in the panel it shows directly instead. Default false (each control its own button).",
+                    "type": "object",
+                    "properties": {
+                      "enabled": {
+                        "type": "boolean"
+                      },
+                      "position": {
+                        "type": "string",
+                        "enum": [
+                          "bottom-right",
+                          "bottom-center",
+                          "bottom-left",
+                          "top-right",
+                          "top-center",
+                          "top-left"
+                        ]
+                      }
+                    },
+                    "additionalProperties": false
                   }
                 },
                 "additionalProperties": false
@@ -554,6 +581,59 @@
                 },
                 "additionalProperties": false
               },
+              "multiplayer": {
+                "description": "A multiplayer game: how many play ({\"min\": 2, \"max\": 4, \"shape\": \"turn\"}; 1 to 8 players; shape turn, realtime or server), or null for not a multiplayer game. Kept on the project: the NEXT publish (r3_publish_live) puts it on the live page (\"2–4 players\" on the page and the cards) and in its search data. See HOWTO_MULTIPLAYER.md.",
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "min": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 8
+                      },
+                      "max": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 8
+                      },
+                      "shape": {
+                        "type": "string",
+                        "enum": [
+                          "turn",
+                          "realtime",
+                          "server"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "min",
+                      "max",
+                      "shape"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "transparentBackground": {
+                "description": "true: the live page has no backdrop of its own: only the scene paints (its clear colour and scene background are left out on the live page), so a site that frames the page (an <iframe>, or the member domain) shows through it. Default false: the page keeps its own backdrop.",
+                "type": "boolean"
+              },
+              "homeScreen": {
+                "description": "true (the default): visitors can add the live page to a phone's Home Screen (Safari: Share → Add to Home Screen; Chrome: Add to Home screen) and it then opens full screen like an app, named after the project with its share picture as the icon. false: the live page stays an ordinary web page. Preview links are never installable.",
+                "type": "boolean"
+              },
+              "loadingScreen": {
+                "description": "What the live page (and its preview links, a member domain, an export) shows while the project loads: r3 (the default: the R3 loading screen) or picture (the project's share picture fills the page with the loading card over it, then fades into the scene; with a Start button it stays until Start, like startButton.poster shareImage; with no share picture, the R3 loading screen).",
+                "type": "string",
+                "enum": [
+                  "r3",
+                  "picture"
+                ]
+              },
               "listen": {
                 "description": "Locked phone: auto (the default: when the project has music, a Song, Pattern, Beat or DrumGrid, the music started on the live page keeps playing with the phone locked, the project's name and share picture on the lock screen) or off (the music stops with the page, as on any web page). No button of its own: the page's Music control does it.",
                 "type": "string",
@@ -589,6 +669,35 @@
             "description": "The new project part of the live address, e.g. \"my-game\" (letters, numbers and dashes). Only for a project that is or was live; the old address redirects to the new one.",
             "type": "string",
             "maxLength": 120
+          },
+          "builtFor": {
+            "description": "What the project is Built for (Deploy → Settings → Built for): the client API contract version it pins, e.g. {\"name\": \"quiz-host\"} (yours, the latest version), {\"contractId\": \"…\", \"version\": \"1.2\"} (one shared with you; r3_contract_list), or null for none (every pin taken off). Needs project:write too. Pinning another version of a pinned contract replaces that pin.",
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "description": "Your contract's name.",
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]{1,63}$"
+                  },
+                  "contractId": {
+                    "description": "Instead of name: a contract id (one shared with you, r3_contract_list).",
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{8,64}$"
+                  },
+                  "version": {
+                    "description": "The version (default: the latest).",
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,5})\\.(0|[1-9][0-9]{0,5})$"
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -622,7 +731,7 @@
     },
     {
       "name": "r3_project_remix",
-      "description": "Remix a project: copy the published release of a project into a NEW private project in this account. The source needs its Remixable switch on (any member may switch it on for their project, in the R3 app); someone else's must also be in the Community or live, while the owner or a team editor may remix it even when private. The files it uses are copied into the account's own lists, the new project carries a credit line naming the original and its author, and its code starts held until Run is pressed in the R3 editor. The original is not changed.\n\nLimits: 20 remixes per account in 24 hours and 5 per agent key in an hour; one remix copies at most 50.0MB of files; a project with videos cannot be remixed yet.\n\nReturns the new project id, which every other project tool takes, the credit, and notes on anything that could not be copied. r3_editor_open opens it in the user's R3 tab and r3_preview_create makes a private link to show it.",
+      "description": "Remix a project: copy the published release of a project into a NEW private project in this account. The source needs its Remixable switch on (any member may switch it on for their project, in the R3 app or with r3_project_remixable_set); someone else's must also be in the Community or live, while the owner or a team editor may remix it even when private. The files it uses are copied into the account's own lists, the new project carries a credit line naming the original and its author, and its code starts held until Run is pressed in the R3 editor. The original is not changed.\n\nLimits: 20 remixes per account in 24 hours and 5 per agent key in an hour; one remix copies at most 50.0MB of files; a project with videos cannot be remixed yet.\n\nReturns the new project id, which every other project tool takes, the credit, and notes on anything that could not be copied. r3_editor_open opens it in the user's R3 tab and r3_preview_create makes a private link to show it.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -638,6 +747,28 @@
         },
         "required": [
           "projectId"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "r3_project_remixable_set",
+      "description": "Switch a project's Remixable on or off: the same switch as Remixable on the project's card in the R3 app. remixable: true lets other R3 members make their own copy of the project (r3_project_remix) once they can see it (it is in the Community or live); remixable: false stops new remixes (existing remixes keep their copies). Only the project's owner or a team editor can switch it. The answer says whether others can remix it now and, if not, what is still in the way. Use it only when the user asked to make a project remixable or to stop remixes. Needs publish:live.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "description": "The project's id (r3_project_list)."
+          },
+          "remixable": {
+            "type": "boolean",
+            "description": "true lets others remix it; false stops new remixes."
+          }
+        },
+        "required": [
+          "projectId",
+          "remixable"
         ],
         "$schema": "http://json-schema.org/draft-07/schema#"
       }
@@ -800,7 +931,7 @@
     },
     {
       "name": "r3_code_read",
-      "description": "Read back what a Code component actually contains — its full JavaScript source and the event it runs on. r3_code_write reports what it wrote; this reports what is there.\n\nUse it before replacing a script, so an edit builds on the real source instead of overwriting it blind, and after a write whose reply you did not see, to confirm what landed. Call it with NO entityRefs to get every Code component in the project — that is how you find a script again when you never received the entityRef for it.\n\nEach script comes back with its codeVersion: pass it as r3_code_write's baseVersion. The event comes back as a NAME (RENDER_BEFORE, KEY_DOWN, …), which is the same form r3_code_write takes, so you can hand it straight back. r3_component_read reports the same field as a raw number and omits any source over 2000 characters; this is the tool for reading code.\n\nName ONE entityRef to read it in pages (offset / length): every script comes back with totalChars, the sha256 of its WHOLE source, and truncated / nextOffset. When truncated is true you have only part of it: read on from nextOffset, join the pages and check the sha256 before writing it back. Reading several, a body longer than one page is left out WHOLE and named with its size — never cut silently, because a partial script written back would delete the rest of it. An entityRef that does not exist is named and the others are still read.\n\nName the project's Help (its entityRef) to read its markdown the same way — whole or in pages, with the codeVersion r3_help_write takes as baseVersion.",
+      "description": "Read back what a Code component actually contains — its full JavaScript source and the event it runs on. r3_code_write reports what it wrote; this reports what is there.\n\nUse it before replacing a script, so an edit builds on the real source instead of overwriting it blind, and after a write whose reply you did not see, to confirm what landed. Call it with NO entityRefs to get every Code component in the project, and the project's Help (its markdown and codeVersion) — that is how you find a script again when you never received the entityRef for it.\n\nEach script comes back with its codeVersion: pass it as r3_code_write's baseVersion. The event comes back as a NAME (RENDER_BEFORE, KEY_DOWN, …), which is the same form r3_code_write takes, so you can hand it straight back. r3_component_read reports the same field as a raw number and omits any source over 2000 characters; this is the tool for reading code.\n\nName ONE entityRef to read it in pages (offset / length): every script comes back with totalChars, the sha256 of its WHOLE source, and truncated / nextOffset. When truncated is true you have only part of it: read on from nextOffset, join the pages and check the sha256 before writing it back. Reading several, a body longer than one page is left out WHOLE and named with its size — never cut silently, because a partial script written back would delete the rest of it. An entityRef that does not exist is named and the others are still read.\n\nName the project's Help (its entityRef) to read its markdown the same way — whole or in pages, with the codeVersion r3_help_write takes as baseVersion.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -875,7 +1006,7 @@
     },
     {
       "name": "r3_component_set",
-      "description": "Set one or more properties on a component that already exists in a project — a material's roughness, a mesh's position, which material a mesh uses. Kept at once in the project's live copy: every R3 tab with the project open shows it, nothing to save (r3_editor_set is the same tool); the answer gives its seq.\n\nCall: {\"projectId\": \"…\", \"entityRef\": \"mesh_cube_1\", \"properties\": {\"roughness\": 0.25}}: `properties` is ONE object (not `values`, not {property, value} pairs).\n\nComponents are addressed by entityRef (r3_project_load lists them); one several components share is refused with them: pass componentId (or the id as a reference). {\"entity\": \"<an Entity's entityRef>\"} puts it in that Entity; null takes it out.\n\nProperties come in four shapes and the value you pass differs:\n  • plain value  — {\"roughness\": 0.25}, {\"visible\": false}\n  • value component (position / rotation / scale / color / size …) — pass an OBJECT of just the keys to change: {\"position\": {\"y\": 2}} leaves x and z alone. Vector3 has x/y/z, Color has r/g/b/a (0..1), Scalar has value. An EMPTY slot (a rigid body's centerOfMass is empty until set) is made from the fields given: {\"centerOfMass\": {\"z\": -0.3, \"mass\": 8}}; the fields not named keep their defaults. Rotations are in RADIANS, not degrees: a quarter turn is Math.PI/2 ≈ 1.5708 (the R3 Inspector shows rotations in degrees: 90°).\n  • reference to another component — pass that component's entityRef as a string: {\"material\": \"material_cube_1\"}, or null to clear it.\n  • list of references (a mesh's materials) — pass an ARRAY of entityRefs: {\"materials\": [\"mat_a\", \"mat_b\"]}. The array REPLACES the whole list, in the order given — it does NOT append, so name every component you want in it; [] empties the list. The answer shows the list before and after.\n\nSeveral properties in one call apply all-or-nothing. An unknown property is refused with the valid names. Rename (name / entityRef) with r3_component_rename.\n\nGiving a VehicleWheel its mesh or vehicle measures the wheel from that mesh, as the R3 editor does (Configure from Mesh: radius, connectionPoint, axle); a value named in the same call is kept. Giving a ColliderCuboid / Sphere / Cylinder / Capsule its mesh fits it to that mesh (Fit to Mesh: size, and position on the mesh's centre); giving it only a rigidBody fits the values still at their defaults. The answer says what was measured or fitted and what was kept (PHYSICS_USAGE.md → Vehicles).\n\nMoving or scaling a Mesh keeps what the editor derives from it: a SCALE change re-fits every Cuboid / Sphere / Cylinder / Capsule collider fitted to that mesh (size and offset); moving or scaling a wheel's mesh re-measures the wheel; scaling a vehicle's chassis mesh also carries the wheels' suspensionRestLength and maxSuspensionTravel by the new / old scale on the up axis. The answer lists each.\n\nA Mesh's rotation and quaternion are one orientation held twice: set ONE of them and the other follows (both in one call must agree, or the call is refused).\n\nChanging the parent of a Mesh / Empty / Points / Line ({\"parent\": \"root_empty\"}, or null for the scene) keeps it where it is in the world, as the R3 editor's re-parent does: its position, rotation (and quaternion) and scale are rewritten to the values local to the new parent, and the answer lists them. A position, rotation / quaternion or scale given in the SAME call is the new LOCAL value under the new parent, taken as given; the fields not given keep the world place. Under a NON-UNIFORMLY scaled parent a rotated part cannot keep its shape (it would shear): that re-parent is refused unless you give rotation and scale yourself.",
+      "description": "Set one or more properties on a component that already exists in a project — a material's roughness, a mesh's position, which material a mesh uses. Kept at once in the project's live copy: every R3 tab with the project open shows it, nothing to save (r3_editor_set is the same tool); the answer gives its seq.\n\nCall: {\"projectId\": \"…\", \"entityRef\": \"mesh_cube_1\", \"properties\": {\"roughness\": 0.25}}: `properties` is ONE object (not `values`, not {property, value} pairs).\n\nComponents are addressed by entityRef (r3_project_load lists them); one several components share is refused with them: pass componentId (or the id as a reference). {\"entity\": \"<an Entity's entityRef>\"} puts it in that Entity; null takes it out.\n\nProperties come in four shapes and the value you pass differs:\n  • plain value  — {\"roughness\": 0.25}, {\"visible\": false}\n  • value component (position / rotation / scale / color / size …) — pass an OBJECT of just the keys to change: {\"position\": {\"y\": 2}} leaves x and z alone. Vector3 has x/y/z (or [x, y, z]), Color has r/g/b/a (0..1, or \"#rrggbb\"), Scalar has value (or a number). An EMPTY slot (a rigid body's centerOfMass is empty until set) is made from the fields given: {\"centerOfMass\": {\"z\": -0.3, \"mass\": 8}}; the fields not named keep their defaults. Rotations are in RADIANS, not degrees: a quarter turn is Math.PI/2 ≈ 1.5708 (the R3 Inspector shows rotations in degrees: 90°).\n  • reference to another component — pass that component's entityRef as a string: {\"material\": \"material_cube_1\"}, or null to clear it.\n  • list of references (a mesh's materials) — pass an ARRAY of entityRefs: {\"materials\": [\"mat_a\", \"mat_b\"]}. The array REPLACES the whole list, in the order given — it does NOT append, so name every component you want in it; [] empties the list. The answer shows the list before and after.\n\nSeveral properties in one call apply all-or-nothing. An unknown property is refused with the valid names. Rename (name / entityRef) with r3_component_rename.\n\nGiving a VehicleWheel its mesh or vehicle measures the wheel from that mesh, as the R3 editor does (Configure from Mesh: radius, connectionPoint, axle); a value named in the same call is kept. Giving a ColliderCuboid / Sphere / Cylinder / Capsule its mesh fits it to that mesh (Fit to Mesh: size, and position on the mesh's centre); giving it only a rigidBody fits the values still at their defaults. The answer says what was measured or fitted and what was kept (PHYSICS_USAGE.md → Vehicles).\n\nMoving or scaling a Mesh keeps what the editor derives from it: a SCALE change re-fits every Cuboid / Sphere / Cylinder / Capsule collider fitted to that mesh (size and offset); moving or scaling a wheel's mesh re-measures the wheel; scaling a vehicle's chassis mesh also carries the wheels' suspensionRestLength and maxSuspensionTravel by the new / old scale on the up axis. The answer lists each.\n\nA Mesh's rotation and quaternion are one orientation held twice: set ONE of them and the other follows (both in one call must agree, or the call is refused).\n\nChanging the parent of a Mesh / Empty / Points / Line ({\"parent\": \"root_empty\"}, or null for the scene) keeps it where it is in the world, as the R3 editor's re-parent does: its position, rotation (and quaternion) and scale are rewritten to the values local to the new parent, and the answer lists them. A position, rotation / quaternion or scale given in the SAME call is the new LOCAL value under the new parent, taken as given; the fields not given keep the world place. Under a NON-UNIFORMLY scaled parent a rotated part cannot keep its shape (it would shear): that re-parent is refused unless you give rotation and scale yourself.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1002,7 +1133,7 @@
     },
     {
       "name": "r3_component_add",
-      "description": "Add one component of ANY registered type — a collider, a rigid body, a joint, a light, a material, a geometry … — to a saved R3 project, with its values and references set before it is created. Kept at once in the project's live copy: every R3 tab with the project open shows it now, no editor needed and nothing to save (r3_editor_add_component is the same tool). Use r3_factory_run for a ready-made object (a cube, a physics sphere …).\n\n`type` is the short type name, e.g. \"ColliderCuboid\" (an unknown type is refused with the list). `values` take r3_component_set's shapes: a plain value {\"friction\": 0.2}; a value component as the keys to set {\"halfExtents\": {\"x\": 2, \"y\": 0.5, \"z\": 1}}; a reference as the target's entityRef or id {\"rigidBody\": \"rigidbody_dynamic_1\"} — a component of THIS project, of a type the slot accepts; \"name\" names it (a name already used is kept as its label, and its entityRef gets a suffix, e.g. hull_2: the answer says so); \"entity\" puts it in an Entity (its value components join too). A type that cannot exist without an option (an Audio / AudioPositional / Texture's \"url\") takes it in values too, and is refused without it. A Code component's code is r3_code_write's. A VehicleWheel added with a mesh is measured from it (Configure from Mesh: radius, connectionPoint, axle), and a ColliderCuboid / Sphere / Cylinder / Capsule with a mesh (its own or its rigid body's) is fitted to it (Fit to Mesh: size, and position on the mesh's centre), only the values you did not pass; the answer says what (PHYSICS_USAGE.md → Vehicles).",
+      "description": "Add one component of ANY registered type — a collider, a rigid body, a joint, a light, a material, a geometry … — to a saved R3 project, with its values and references set before it is created. Kept at once in the project's live copy: every R3 tab with the project open shows it now, no editor needed and nothing to save (r3_editor_add_component is the same tool). Use r3_factory_run for a ready-made object (a cube, a physics sphere …).\n\n`type` is the short type name, e.g. \"ColliderCuboid\" (an unknown type is refused with the list). `values` take r3_component_set's shapes: a plain value {\"friction\": 0.2}; a value component as the keys to set {\"halfExtents\": {\"x\": 2, \"y\": 0.5, \"z\": 1}} (a vector also as [x, y, z], a colour as \"#rrggbb\"); a reference as the target's entityRef or id {\"rigidBody\": \"rigidbody_dynamic_1\"} — a component of THIS project, of a type the slot accepts; \"name\" names it (a name already used is kept as its label, and its entityRef gets a suffix, e.g. hull_2: the answer says so); \"entity\" puts it in an Entity (its value components join too). A type that cannot exist without an option (an Audio / AudioPositional / Texture's \"url\") takes it in values too, and is refused without it. A Code component's code is r3_code_write's. A VehicleWheel added with a mesh is measured from it (Configure from Mesh: radius, connectionPoint, axle), and a ColliderCuboid / Sphere / Cylinder / Capsule with a mesh (its own or its rigid body's) is fitted to it (Fit to Mesh: size, and position on the mesh's centre), only the values you did not pass; the answer says what (PHYSICS_USAGE.md → Vehicles).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1049,7 +1180,7 @@
     },
     {
       "name": "r3_editor_inspect",
-      "description": "Read what components hold RIGHT NOW in an R3 tab that has the project open: runtime values included — a moving body's position while the project runs. Use it to debug live behaviour. It needs a tab with the project open (r3_editor_open opens one). r3_component_read reads the kept values without a tab.\n\nSelect with any of: `ids` (component ids from r3_project_load), `type` (\"Mesh\", \"RigidBodyDynamic\", …) and `entityRef`; they combine. `fields` keeps only the properties you name (e.g. [\"position\", \"rotation\"]). At most 50 components per call; a larger answer is refused with how to narrow it.\n\nValues are in r3_component_read's shape (value components inline, references as entityRefs), so they can be handed to r3_component_set. The project must be open in the editor (r3_editor_open opens it). Read-only: nothing is changed.\n\nScript problems: `scriptDiagnostics` lists the recent errors and warnings of the Code components read (compile / start / runtime errors, warnings such as AmbiguousEntityRefError), each with its name, message, count and last time, since the last Run. Inspect type \"Code\" after r3_editor_run to see whether your scripts run cleanly; null means the tab does not report them.\n\nA script's state: `api: true` (or `{\"path\": \"state.ships\", \"depth\": 2}`) with the script's `entityRef` (or one id) reads what that Code component's code returned besides start / update / dispose (its `api`: the values and functions it exposes), as the running script holds it now, as plain JSON (functions as {\"$function\": name}; deeper than depth 4 (at most 8), past 100 items or very long text is cut and marked). Reading never runs the script. Use it after r3_editor_step or r3_editor_run to check game state (a score, a wave, a list of enemies) instead of writing it to a ScreenText; return what you want to read from the script.",
+      "description": "Read what components hold RIGHT NOW in an R3 tab that has the project open: runtime values included — a moving body's position while the project runs. Use it to debug live behaviour. It needs a tab with the project open (r3_editor_open opens one). r3_component_read reads the kept values without a tab.\n\nSelect with any of: `ids` (component ids from r3_project_load), `type` (\"Mesh\", \"RigidBodyDynamic\", …) and `entityRef`; they combine. `fields` keeps only the properties you name (e.g. [\"position\", \"rotation\"]). At most 50 components per call; a larger answer is refused with how to narrow it.\n\nValues are in r3_component_read's shape (value components inline, references as entityRefs), so they can be handed to r3_component_set. The project must be open in the editor (r3_editor_open opens it). Read-only: nothing is changed.\n\nScript problems: `scriptDiagnostics` lists the recent errors and warnings of the Code components read (compile / start / runtime errors, warnings such as AmbiguousEntityRefError), each with its name, message, count and last time, since the last Run. Inspect type \"Code\" after r3_editor_run to see whether your scripts run cleanly; null means the tab does not report them.\n\nA script's state: `api: true` (or `{\"path\": \"state.ships\", \"depth\": 2}`) with the script's `entityRef` (or one id) reads what that Code component's code returned besides start / update / dispose (its `api`: the values and functions it exposes), as the running script holds it now, as plain JSON (functions as {\"$function\": name}; deeper than depth 4 (at most 8), past 100 items or very long text is cut and marked). Reading never runs the script. Use it after r3_editor_step or r3_editor_run to check game state (a score, a wave, a list of enemies) instead of writing it to a ScreenText; return what you want to read from the script.\n\nMultiplayer: when the running Code is in a game room, `room` gives its code, seats, turn, checksums and any desync (all seats during an editor playtest).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2003,6 +2134,266 @@
       }
     },
     {
+      "name": "r3_contract_list",
+      "description": "List the client API contracts this R3 account can use: its own and the ones other accounts share with it (read-only), each with its latest version. A contract declares the API a host (a game portal, a learning platform, a kiosk) gives a project: the session at launch and the rooms the page joins with this.game. shared: false lists only your own, true only the shared ones (and pages them with cursor). With projectId instead: the contracts that project pins, each with its pinned and its latest version. r3_contract_read shows one; see \"HOWTO_CLIENT_APIS.md\".",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "description": "A project: list the contracts it pins instead.",
+            "type": "string",
+            "minLength": 1
+          },
+          "shared": {
+            "description": "true: only contracts shared with you; false: only your own; omitted: both (first page of each).",
+            "type": "boolean"
+          },
+          "limit": {
+            "description": "How many per list (default 25, max 100).",
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 100
+          },
+          "cursor": {
+            "description": "Continue a list: the nextCursor of the previous page (with shared set).",
+            "type": "string"
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "r3_contract_read",
+      "description": "Read one version of a client API contract: the calls a script makes with it (this.game.join for each room, the messages this.game.send takes with their data schemas, the events this.game.on hears, the errors, the timing, the session fields), then the contract JSON, its hash, its versions and its mock modules. Your own contract by name, a shared one by contractId; version reads an older version (default the latest). mocks: true adds the mock modules' source. The format, in short: {format: \"r3-contract/1\", name, version: \"major.minor\", session: {launch, fields}, rooms: {\"<module>@<v>\": {capacity, messages, events, errors, timing}}}. See \"HOWTO_CLIENT_APIS.md\".",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "Your contract's name, e.g. \"quiz-host\".",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,63}$"
+          },
+          "contractId": {
+            "description": "Instead of name: a contract id (one shared with you).",
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{8,64}$"
+          },
+          "version": {
+            "description": "A version to read, e.g. \"1.2\" (default: the latest).",
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,5})\\.(0|[1-9][0-9]{0,5})$"
+          },
+          "mocks": {
+            "description": "true: include the mock modules' source code.",
+            "type": "boolean"
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "r3_contract_write",
+      "description": "Store a client API contract version from its JSON (format \"r3-contract/1\", r3_contract_read shows one). baseVersion null creates the contract (refused when the name exists); otherwise baseVersion is the latest version you read, and a contract that moved on since is refused with its latest version. The new version is the contract's own \"version\": a minor (1.2 → 1.3) may only add (a room, a message, an event, an optional field, an error); anything else needs the next major (2.0). A version never changes: the same version with another body is refused. Each refusal names the path. mocks: optional mock module sources (one per room at most, R3's room module format, plain test data, no network, no clock): the editor plays the room through them instead of generated answers. Contracts are private; projects that pin an older version keep it until re-pinned (r3_contract_pin). See \"HOWTO_CLIENT_APIS.md\".",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "contract": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {},
+            "description": "The whole contract JSON object, with its \"name\" and new \"version\"."
+          },
+          "baseVersion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,5})\\.(0|[1-9][0-9]{0,5})$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null to create the contract; otherwise the latest version r3_contract_read answered."
+          },
+          "mocks": {
+            "description": "Mock module source texts for this version (each `export default {api: 1, name, version, kind: \"play\", …}`).",
+            "maxItems": 32,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 131072
+            }
+          }
+        },
+        "required": [
+          "contract",
+          "baseVersion"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "r3_contract_pin",
+      "description": "Choose which contract version ONE project is built for (or unpin it). Your own contract by name, a shared one by contractId; version defaults to the latest. Pinning another version of a pinned contract replaces that pin. Once pinned, the editor and previews answer the rooms the contract declares from its mock (open editors of the project follow at once), a release freezes the pin, and an export refuses a target that does not accept it. The contract must be readable by the project's owner. Not taken back by r3_editor_undo: pin again.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The project."
+          },
+          "name": {
+            "description": "Your contract's name.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,63}$"
+          },
+          "contractId": {
+            "description": "Instead of name: a contract id (one shared with you).",
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{8,64}$"
+          },
+          "version": {
+            "description": "The version to pin (default: the latest).",
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,5})\\.(0|[1-9][0-9]{0,5})$"
+          },
+          "unpin": {
+            "description": "true: take the contract's pin off the project.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "projectId"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "r3_release_export",
+      "description": "Make a new release of each named project of this account and send it to an export target: a client's host this account is one of the owners of (R3 sets targets up; an account without one is refused). For each project R3 creates the release, exports it as a signed bundle bound to the target, checks that it loads, and stores it for the target's owner to fetch. Nothing that is live on R3 changes. A project whose API contract pin the target does not accept is refused by name, and so is the whole call (nothing is sent). One run per target at a time. Answers the run id at once; the run takes a minute or two per project: r3_delivery_status {runId} shows each project's steps (release, export, verify, deliver) as they finish. Needs the opt-in right release:export.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,63}$",
+            "description": "The export target, e.g. \"client-host\" (r3_delivery_status {target} shows its runs)."
+          },
+          "projectIds": {
+            "minItems": 1,
+            "maxItems": 16,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{8,128}$"
+            },
+            "description": "1 to 16 of this account's projects."
+          },
+          "note": {
+            "description": "A note for the target's owner (shown with the delivery).",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "target",
+          "projectIds"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "r3_delivery_status",
+      "description": "With runId: one delivery run of this account (r3_release_export answered its id): its state and, per project, each step (release, export, verify, deliver: done, running, failed or waiting), the release number, the bundle's folder name and hash, and why a step failed. With target instead: that export target's last runs of this account and the bundles of this account's projects stored there, each with whether the target's owner fetched and installed it. Read-only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "description": "A run id.",
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "target": {
+            "description": "Instead of runId: an export target this account owns.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,63}$"
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "r3_contract_update",
+      "description": "Store a new version of one of this account's client API contracts (as r3_contract_write) and re-pin this account's projects to it in one step. baseVersion is the latest version you read (r3_contract_read); a contract that moved on is refused with its latest version. repin \"default\" (the default): a minor version (1.1 → 1.2) re-pins every project pinned to an older version of the same major, a major (2.0) re-pins none; or a list of project ids re-pins exactly those. dry: true reports the step, the projects it would re-pin (candidates: every project pinned to an older version) and the export targets whose accepted range does not take the new version, and stores nothing. Answers the step, each project's result and those targets. Needs release:export, code:write and project:write; for accounts that own an export target.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "contract": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {},
+            "description": "The whole contract JSON, with its \"name\" and new \"version\"."
+          },
+          "baseVersion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,5})\\.(0|[1-9][0-9]{0,5})$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The latest version r3_contract_read answered (null creates the contract)."
+          },
+          "repin": {
+            "description": "\"default\" or a list of this account's project ids.",
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "default"
+              },
+              {
+                "minItems": 1,
+                "maxItems": 200,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{8,128}$"
+                }
+              }
+            ]
+          },
+          "mocks": {
+            "description": "Mock module source texts for this version.",
+            "maxItems": 32,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 131072
+            }
+          },
+          "dry": {
+            "description": "true: report what would happen, store nothing.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "contract",
+          "baseVersion"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
       "name": "r3_blender_list",
       "description": "List the Blender models this R3 account has uploaded — one per .blend file name, the current version of each — with what it will produce: how many Blender objects land in the scene, how many meshes and materials, its screenshot, and any PENDING update (a re-upload that changes meshes the user's projects use, waiting for r3_blender_update). An upload with unapplied modifiers is applied in Blender by R3 itself; a model says what was applied, per object. community: true lists everyone's public models instead. Add one (or some of its meshes) to a project with r3_blender_import. A .blend gets here two ways: a person uploads it in the R3 app (Models -> Upload .blend), or you save one you built in Blender with r3_blender_upload (a one-time ticket and an upload endpoint: never a tool argument).",
       "inputSchema": {
@@ -2469,7 +2860,7 @@
     },
     {
       "name": "r3_texture_apply",
-      "description": "Wire a texture set to a material in a project: the colour map to `map`, the normal map to `normalMap`, the ambient-occlusion / roughness / metalness map to `aoMap` + `roughnessMap` + `metalnessMap` (for a set without metal its blue channel is 0, so a metal map left by an earlier set is replaced and the material's own metalness is kept), the SAME repeat on every map, the material colour white, roughness 1 and metalness 1 for a metallic set (THREE multiplies the colour map by the colour and the roughness map by the roughness: a grey #808080 colour would show the texture at half brightness, the default roughness 0.5 would halve every roughness; the colour's alpha, the opacity, is kept). A Color the material shares with another component is left as it is, and the material gets its own new white Color; the answer says which. Creates one Texture per map, or reuses a Texture of the project already on that image. MaterialStandard / Physical get every map; Lambert / Phong / Toon get map, normalMap and aoMap; Basic is refused (unlit). `repeat` is how often the tile repeats across the surface (both axes); or give `worldSize` in metres: a number for a square surface (1000 for a 1 km terrain with 1 m gravel), or {x, y} for its two sides ({\"x\": 2, \"y\": 40} for a 2 m × 40 m path), giving repeatX = x / the set's tile size and repeatY = y / it, so a long strip does not stretch the texture. Give neither and the mesh using the material is measured (its own geometry size times its scale, as r3_component_bounds measures; the two largest sides). Kept at once in the project's live copy: every R3 tab with the project open shows it.",
+      "description": "Wire a texture set to a material in a project: the colour map to `map`, the normal map to `normalMap`, the ambient-occlusion / roughness / metalness map to `aoMap` + `roughnessMap` + `metalnessMap` (for a set without metal its blue channel is 0, so a metal map left by an earlier set is replaced and the material's own metalness is kept), the SAME repeat on every map, the material colour white, roughness 1 and metalness 1 for a metallic set (THREE multiplies the colour map by the colour and the roughness map by the roughness: a grey #808080 colour would show the texture at half brightness, the default roughness 0.5 would halve every roughness; the colour's alpha, the opacity, is kept). A Color the material shares with another component is left as it is, and the material gets its own new white Color; the answer says which. Creates one Texture per map, or reuses a Texture of the project already on that image. Applying another set to the same material removes the Textures an earlier set put on it when nothing else in the project uses them (the answer lists them under `removed`; the set and its images stay in the account). MaterialStandard / Physical get every map; Lambert / Phong / Toon get map, normalMap and aoMap; Basic is refused (unlit). `repeat` is how often the tile repeats across the surface (both axes); or give `worldSize` in metres: a number for a square surface (1000 for a 1 km terrain with 1 m gravel), or {x, y} for its two sides ({\"x\": 2, \"y\": 40} for a 2 m × 40 m path), giving repeatX = x / the set's tile size and repeatY = y / it, so a long strip does not stretch the texture. Give neither and the mesh using the material is measured (its own geometry size times its scale, as r3_component_bounds measures; the two largest sides). Kept at once in the project's live copy: every R3 tab with the project open shows it.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2641,7 +3032,7 @@
     },
     {
       "name": "r3_song_read",
-      "description": "Read a project's Song: its tracks (each plays Patterns, DrumGrids, Beats or Audio files in clips placed in bars), automation lanes (keyframes on a track's or the master's gain, pan or effect settings), sections, master chain and length, with every source as its entityRef, plus a summary and the songVersion r3_song_update takes as baseVersion. Read it before a change (\"move the drop\", \"a slower filter sweep\"). The schema: SONGS.md; the how-to: HOWTO_SONG.md.",
+      "description": "Read a project's Song: its tracks (each plays Patterns, DrumGrids, Beats or Audio files in clips placed in bars), automation lanes (keyframes on a track's or the master's gain, pan or effect settings), sections, master chain and length, with every source as its entityRef, plus a summary and the songVersion r3_song_update takes as baseVersion. It also lists the sources nothing plays (unusedSources: no track or clip names them), each with the removeSource change that takes it off. Read it before a change (\"move the drop\", \"a slower filter sweep\"). The schema: SONGS.md; the how-to: HOWTO_SONG.md.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2662,7 +3053,7 @@
     },
     {
       "name": "r3_song_update",
-      "description": "Change a project's Song with small typed changes, or make a new Song (create). The changes are applied in order and kept as ONE change (one undo step, every open R3 tab shows it):\nops: setSong, setSections, setMaster, addTrack, setTrack, removeTrack, setClips, addClip, moveClip, removeClip, setLane, removeLane, addPoint, setPoint, removePoint, setChain, setEffect, addModulator, removeModulator, insertBars, splitClip, transposeClip, setClipGain.\nTracks are named by their id (\"kick\"), sources by entityRef (a Pattern, DrumGrid, Beat, Audio or AudioPositional), clips and lane points by their index as r3_song_read lists them, positions in bars (bar 0 = the start). Examples: {\"op\": \"moveClip\", \"track\": \"hats\", \"clip\": 0, \"start\": 6}; {\"op\": \"setLane\", \"track\": \"master\", \"target\": \"lp.frequency\", \"points\": [{\"bar\": 0, \"value\": 350, \"curve\": \"exp\"}, {\"bar\": 12, \"value\": 1200}]}; {\"op\": \"insertBars\", \"at\": 64, \"count\": 8} (moves everything from bar 64 on 8 bars later); one eighth of a clip a few semitones higher, its length kept: {\"op\": \"splitClip\", \"track\": \"bass\", \"clip\": 0, \"at\": 65}, {\"op\": \"splitClip\", \"track\": \"bass\", \"clip\": 1, \"at\": 65.125}, {\"op\": \"transposeClip\", \"track\": \"bass\", \"clip\": 1, \"semitones\": 2} (whole semitones -24..24; a Sound Studio sound is rendered again from its public recipe, another file pitch-shifted, a Pattern's synth notes moved; 0 takes it off); that clip quieter (a clip's Volume in dB, -24..12, on top of its track's; 0 takes it off): {\"op\": \"setClipGain\", \"track\": \"bass\", \"clip\": 1, \"gain\": -4}.\nA song is version-checked, never merged: changing one needs baseVersion, the songVersion r3_song_read answered; if someone changed it since, the write is refused with the current version. A new Song (create) needs none. Every result is checked by lib-r3's song schema (SONGS.md) before anything is kept. How-to: HOWTO_SONG.md.",
+      "description": "Change a project's Song with small typed changes, or make a new Song (create). The changes are applied in order and kept as ONE change (one undo step, every open R3 tab shows it):\nops: setSong, setSections, setMaster, addTrack, setTrack, removeTrack, setClips, addClip, moveClip, removeClip, setLane, removeLane, addPoint, setPoint, removePoint, setChain, setEffect, addModulator, removeModulator, insertBars, splitClip, transposeClip, setClipGain, removeSource.\nTracks are named by their id (\"kick\"), sources by entityRef (a Pattern, DrumGrid, Beat, Audio or AudioPositional), clips and lane points by their index as r3_song_read lists them, positions in bars (bar 0 = the start). Examples: {\"op\": \"moveClip\", \"track\": \"hats\", \"clip\": 0, \"start\": 6}; {\"op\": \"setLane\", \"track\": \"master\", \"target\": \"lp.frequency\", \"points\": [{\"bar\": 0, \"value\": 350, \"curve\": \"exp\"}, {\"bar\": 12, \"value\": 1200}]}; {\"op\": \"insertBars\", \"at\": 64, \"count\": 8} (moves everything from bar 64 on 8 bars later); one eighth of a clip a few semitones higher, its length kept: {\"op\": \"splitClip\", \"track\": \"bass\", \"clip\": 0, \"at\": 65}, {\"op\": \"splitClip\", \"track\": \"bass\", \"clip\": 1, \"at\": 65.125}, {\"op\": \"transposeClip\", \"track\": \"bass\", \"clip\": 1, \"semitones\": 2} (whole semitones -24..24; a Sound Studio sound is rendered again from its public recipe, another file pitch-shifted, a Pattern's synth notes moved; 0 takes it off); that clip quieter (a clip's Volume in dB, -24..12, on top of its track's; 0 takes it off): {\"op\": \"setClipGain\", \"track\": \"bass\", \"clip\": 1, \"gain\": -4}. A source nothing plays any more stays in sources until {\"op\": \"removeSource\", \"source\": \"lead_a\"}.\nVersion-checked, never merged: a change needs baseVersion (r3_song_read's songVersion); a stale one is refused with the current one; create needs none. A new Song plays (its Transport switched on too) unless a setSong says \"enabled\": false. Every result is checked against the song schema (SONGS.md) first. How-to: HOWTO_SONG.md.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2681,7 +3072,7 @@
             "maximum": 9007199254740991
           },
           "create": {
-            "description": "Make a NEW Song (wired to the project's Transport), then apply changes to it, e.g. {\"name\": \"Main song\"}.",
+            "description": "Make a NEW Song (wired to the project's Transport, enabled and playing unless the changes set enabled false), then apply changes to it, e.g. {\"name\": \"Main song\"}.",
             "type": "object",
             "properties": {
               "name": {
@@ -2703,6 +3094,127 @@
         },
         "required": [
           "projectId"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "r3_album_list",
+      "description": "The user's albums of their own live songs (the Albums window in the R3 app): each one's id, title, who can listen (Private, or By link: anyone with its address), how many songs it holds and its edit link in R3. r3_album_read gives one album's songs and whether each is ready, needs rendering or cannot play. An album is made with r3_album_create. See \"HOWTO_ALBUMS.md\".",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "r3_album_read",
+      "description": "One of the user's albums: its songs in order, each Ready (with its length), Needs rendering, or why it cannot play (not live, no share picture, …), who can listen, its address and its edit link in R3. Rendering runs only in the user's browser: when a song needs it, the answer says where the user presses Render all. Read it again to follow the rendering. See \"HOWTO_ALBUMS.md\".",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "albumId": {
+            "type": "string",
+            "description": "The album's id (r3_album_list)."
+          }
+        },
+        "required": [
+          "albumId"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "r3_album_create",
+      "description": "Make a new album (private: only the user can listen) with a title, an optional description and, optionally, the user's songs in order (projectIds: their own projects that are live with a Song, at most 30, each at most 10 minutes). The user's plan holds as many albums as it holds live projects. The answer gives the album's id, its edit link and each song's state; a song plays on the album once it is rendered, which runs only in the user's browser (Render all in the Albums window). Sharing it by link is r3_album_update. See \"HOWTO_ALBUMS.md\".",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "The album's title, 1 to 120 characters."
+          },
+          "description": {
+            "description": "A few words about it, at most 1000 characters.",
+            "type": "string",
+            "maxLength": 1000
+          },
+          "projectIds": {
+            "description": "The songs, in play order: ids of the user's own live projects with a Song (r3_project_list).",
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "r3_album_update",
+      "description": "Change one of the user's albums: its title, its description, its songs (projectIds: the WHOLE new list in play order, which adds, removes and reorders; [] empties it; an added song must be the user's own, live, with a Song) and who can listen (visibility \"private\": only the user; \"link\": anyone with the album's address, never listed by search engines, and only once a song is ready). visibility needs publish:live, the go-live right; it is changed when the user asks to share the album or to stop sharing it. The answer reads the album back: each song Ready, Needs rendering (Render all in the user's browser) or why it cannot play. See \"HOWTO_ALBUMS.md\".",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "albumId": {
+            "type": "string",
+            "description": "The album's id (r3_album_list)."
+          },
+          "title": {
+            "description": "A new title, 1 to 120 characters.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "description": {
+            "description": "A new description (\"\" clears it).",
+            "type": "string",
+            "maxLength": 1000
+          },
+          "projectIds": {
+            "description": "The songs, the whole list in play order (at most 30); a song already on the album stays whatever its state.",
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "visibility": {
+            "description": "\"private\" (only the user) or \"link\" (anyone with the address). Needs publish:live.",
+            "type": "string",
+            "enum": [
+              "private",
+              "link"
+            ]
+          }
+        },
+        "required": [
+          "albumId"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "r3_album_delete",
+      "description": "Delete one of the user's albums: the album only. Its songs, their live pages and their rendered recordings stay; a shared album's address stops working. Two calls: without confirm nothing is deleted and the answer says which album would go (its title, songs and address); the same call with confirm: true deletes it. Only when the user asked for it. Needs project:delete:owned.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "albumId": {
+            "type": "string",
+            "description": "The album's id (r3_album_list)."
+          },
+          "confirm": {
+            "description": "true deletes it; without it nothing is deleted and the answer says what would go.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "albumId"
         ],
         "$schema": "http://json-schema.org/draft-07/schema#"
       }
@@ -2804,6 +3316,93 @@
           "projectId",
           "baseVersion",
           "edits"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "r3_voxel_import",
+      "description": "Turn a model into blocks of a voxel grid (GeometryVoxels), kept as ONE change (one undo step). from: {\"meshes\": [\"<entityRef>\", …]} reads the project's Meshes (a Box, a Plane, or a Blender model's parts: import the model with r3_blender_import first, then name its root Empty), each block taking its face's material colour (no textures); or {\"vox\": \"<base64>\"} reads a MagicaVoxel .vox file (one model, at most 8.5 MB; a request body holds about 2.9 MB of it as base64). Blocks are the grid's cellSize. at [i, j, k] is the cell of the model's min corner; for meshes it defaults to where they stand, to the nearest cell (a .vox needs it). fill \"solid\" (default) fills closed meshes, \"surface\" only their shell; an open mesh gives its surface. maxColors (1–255) keeps the most used colours. A material named like one of the grid's uses the grid's entry. Blocks over solid cells or outside the grid are refused unless onOverlap (\"keep\" | \"replace\") / onOutside (\"clip\"). At most 200,000 triangles and 2,097,152 cells. The meshes are left as they are. Version-checked like r3_voxel_edit: baseVersion is the voxelVersion r3_voxel_read answered. How-to: HOWTO_VOXELS.md.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "description": "The project, from r3_project_list."
+          },
+          "voxels": {
+            "description": "The GeometryVoxels' entityRef, or a Mesh that draws it; leave it out when the project has one grid.",
+            "type": "string"
+          },
+          "baseVersion": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "The grid's voxelVersion from r3_voxel_read."
+          },
+          "from": {
+            "description": "{\"meshes\": [\"Mesh Box\"]} (Meshes, or a model's root Empty) or {\"vox\": \"<base64 of a .vox file>\"}.",
+            "type": "object",
+            "properties": {
+              "meshes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "vox": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": {}
+          },
+          "at": {
+            "description": "The cell [i, j, k] of the model's min corner (j is up). Meshes: default where they stand. A .vox: required.",
+            "minItems": 3,
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            }
+          },
+          "fill": {
+            "description": "Meshes: \"solid\" (default) fills closed meshes; \"surface\" keeps only the shell.",
+            "type": "string",
+            "enum": [
+              "solid",
+              "surface"
+            ]
+          },
+          "maxColors": {
+            "description": "Meshes: at most this many colours (default 255); the most used are kept.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 255
+          },
+          "onOverlap": {
+            "description": "A block over a solid cell: \"refuse\" (default), \"keep\" the cell, \"replace\" it.",
+            "type": "string",
+            "enum": [
+              "refuse",
+              "keep",
+              "replace"
+            ]
+          },
+          "onOutside": {
+            "description": "Blocks outside the grid: \"refuse\" (default) or \"clip\" (left out).",
+            "type": "string",
+            "enum": [
+              "refuse",
+              "clip"
+            ]
+          }
+        },
+        "required": [
+          "projectId",
+          "baseVersion",
+          "from"
         ],
         "$schema": "http://json-schema.org/draft-07/schema#"
       }
@@ -3065,16 +3664,83 @@
         ],
         "$schema": "http://json-schema.org/draft-07/schema#"
       }
+    },
+    {
+      "name": "r3_game_rooms",
+      "description": "List the open multiplayer rooms of one of the user's own projects (turn rooms on the play server): each room's id, invite code, build, game module, players and seats (connected or not, a test bot or not). No player names or accounts are shown. Use it to find the room a test bot (r3_game_bot) should join. Only the project's owner may list its rooms. Needs the project:read right.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "description": "The project id (r3_project_list)."
+          }
+        },
+        "required": [
+          "projectId"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "r3_game_bot",
+      "description": "A test bot that plays one of the user's own multiplayer games, so a game can be tested alone: action \"join\" seats a bot in an open room of the project (roomId from r3_game_rooms, or the room's invite code) and answers a botId, the seat, the players and the game state; \"send\" sends a message as the bot (its type and data, exactly what the game's scripts send); \"events\" returns what the bot heard since the last call (room events, refusals, leaving); \"leave\" takes the bot out. The other players see the seat as a bot. Never a quick match, a new room or a money room. At most 3 bots at once; a bot not driven for 10 minutes leaves. Changes nothing saved. Needs the editor:run right.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "join",
+              "send",
+              "events",
+              "leave"
+            ],
+            "description": "join, send, events or leave."
+          },
+          "projectId": {
+            "description": "join: the project id (r3_project_list).",
+            "type": "string"
+          },
+          "roomId": {
+            "description": "join: the room id (r3_game_rooms); or give code.",
+            "type": "string"
+          },
+          "code": {
+            "description": "join: the room's invite code (8 letters and digits); or give roomId.",
+            "type": "string"
+          },
+          "name": {
+            "description": "join: the name the other players see (default \"Bot\").",
+            "type": "string"
+          },
+          "botId": {
+            "description": "send / events / leave: the botId join answered.",
+            "type": "string"
+          },
+          "type": {
+            "description": "send: the message type the game expects (a short identifier).",
+            "type": "string"
+          },
+          "data": {
+            "description": "send: the message data (plain JSON)."
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
     }
   ],
   "source": {
     "type": "registry",
     "registry": "registry.modelcontextprotocol.io",
     "name": "org.r3js/r3",
-    "version": "3.248.0",
+    "version": "3.341.0",
     "remoteUrl": "https://mcp.r3js.org/mcp",
-    "publishedAt": "2026-11-26T06:11:18.197775Z",
-    "fetchedAt": "2026-11-26T10:40:47.803Z",
-    "toolsSha256": "1449fb7cc60c31e5c3a1c6190d86f2a8344d46b5570028099644c32c20fdb549"
+    "publishedAt": "2026-12-10T09:59:47.64356Z",
+    "fetchedAt": "2026-12-10T16:40:53.980Z",
+    "toolsSha256": "08aa837bd34b70424d1354d0026d96ecfbabf309ea7811fc59e78b4e9ec6e780"
   }
 }

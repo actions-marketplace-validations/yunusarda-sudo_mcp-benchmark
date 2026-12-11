@@ -1,0 +1,116 @@
+{
+  "$schema": "../schema.json",
+  "name": "com.aimodelcalendar/mcp",
+  "title": "AI Model Calendar",
+  "category": "AI, LLMs & Agents",
+  "description": "Official AI model shutdown dates and replacements across 9 providers incl. OpenAI, Anthropic, Azure",
+  "tools": [
+    {
+      "name": "check_models",
+      "description": "Check whether AI models are retiring. Pass model IDs exactly as they appear in code or config (e.g. \"gpt-4o-2024-08-06\", \"anthropic.claude-sonnet-4-5-20250929-v1:0\", \"claude-sonnet-4-5@20250929\") or display names. Returns, per platform (OpenAI, Claude API, Gemini API, Amazon Bedrock, Azure Foundry, Vertex AI, Mistral, DeepSeek): status, official shutdown date and its certainty, recommended replacements, and the official source with its last check time. date_kind \"earliest\" means the model will not shut down before that date; it is not a fixed shutdown date. Unknown IDs get suggestions. Max 20 models per call.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "models"
+        ],
+        "properties": {
+          "models": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "minItems": 1,
+            "description": "Model IDs as they appear in code or config, or model display names. Checks the first 20 entries and sets truncated to true if more were supplied."
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "openai",
+              "anthropic",
+              "google",
+              "aws",
+              "azure",
+              "vertex",
+              "mistral",
+              "deepseek",
+              "cohere"
+            ],
+            "description": "Return matches only on this platform. Omit to compare all platforms."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_retirements",
+      "description": "List AI models with an announced shutdown, automatic switch to another model, or official price increase within the next N days, soonest first, plus schedule changes from the last 14 days. date_kind \"earliest\" means not before that date, not a fixed date. Use page_token from the previous response to get more.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": [
+              "openai",
+              "anthropic",
+              "google",
+              "aws",
+              "azure",
+              "vertex",
+              "mistral",
+              "deepseek",
+              "cohere"
+            ],
+            "description": "Return events only on this platform. Omit to include every platform."
+          },
+          "within_days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 730,
+            "default": 90,
+            "description": "Number of days to look ahead. Includes today and the last day of the window."
+          },
+          "include": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "shutdown",
+                "auto_switch",
+                "price_increase"
+              ]
+            },
+            "default": [
+              "shutdown",
+              "auto_switch"
+            ],
+            "description": "Choose one or more event types. By default, includes shutdowns and automatic switches. Add price_increase for official price increases."
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 25,
+            "description": "Maximum number of events per page. Defaults to 25."
+          },
+          "page_token": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Omit for the first page. For the next page, pass next_page_token from the previous response with the same filters and page size. Start over if the token expires."
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "com.aimodelcalendar/mcp",
+    "version": "1.0.1",
+    "remoteUrl": "https://mcp.aimodelcalendar.com/mcp",
+    "publishedAt": "2026-12-09T03:50:05.823145Z",
+    "fetchedAt": "2026-12-09T14:35:04.273Z",
+    "toolsSha256": "e353f62202de9d283bcf507fe5b2068563ec8181653573bab8fd08ecb2aad835"
+  }
+}

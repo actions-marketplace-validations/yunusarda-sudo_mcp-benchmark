@@ -23,10 +23,14 @@
             "enum": [
               "amazon",
               "applemusic",
+              "applepodcasts",
               "bluesky",
+              "cosmos",
               "facebook",
+              "fandom",
               "github",
               "google",
+              "googlemaps",
               "hackernews",
               "instagram",
               "kick",
@@ -50,6 +54,7 @@
               "truthsocial",
               "twitch",
               "x",
+              "yelp",
               "youtube"
             ],
             "type": "string"
@@ -79,7 +84,10 @@
             "enum": [
               "applemusic",
               "bluesky",
+              "cosmos",
               "facebook",
+              "fandom",
+              "googlemaps",
               "hackernews",
               "instagram",
               "kick",
@@ -111,7 +119,11 @@
             "type": "string"
           },
           "lang": {
-            "description": "Only on Apple Music. Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -).",
+            "description": "Only on Apple Music, Fandom or YouTube. Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -).",
+            "type": "string"
+          },
+          "analysis": {
+            "description": "Analyses to add to the item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +2 credits, image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
             "type": "string"
           },
           "detail": {
@@ -141,12 +153,12 @@
         "required": [
           "url"
         ],
-        "additionalProperties": false
+        "additionalProperties": true
       }
     },
     {
       "name": "list_posts",
-      "description": "The posts of a profile, a page per call: public posts (videos, reels, shorts, photos, carousels, tweets and text) with their author, text, media, and views, likes and comments. Pass handle: a profile link, @handle, username or ID. Price per successful page: Bluesky, Facebook, Instagram, Kwai, Reddit, Rumble, Threads, TikTok, Truth Social, X, YouTube: 1 credit. LinkedIn: 1 credit (public page) or 10 credits (data partner). Follow next_cursor while it is set; a short page is not the end.",
+      "description": "The posts of a profile, a page per call: public posts (videos, reels, shorts, photos, carousels, tweets and text) with their author, text, media, and views, likes and comments. Pass handle: a profile link, @handle, username or ID. Price per successful page: Bluesky, Cosmos, Facebook, Instagram, Kwai, Reddit, Rumble, Threads, TikTok, Truth Social, X: 1 credit. LinkedIn: 1 credit (public page) or 10 credits (data partner). YouTube: 1 credit + 1 per started group of 15 videos filled in (with fill=true). Follow next_cursor while it is set; a short page is not the end.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -154,6 +166,7 @@
             "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
             "enum": [
               "bluesky",
+              "cosmos",
               "facebook",
               "instagram",
               "kwai",
@@ -223,11 +236,26 @@
             ],
             "type": "string"
           },
+          "fill": {
+            "description": "Only on YouTube. true reads each video on the page for its exact published_at, views, likes, comments, description, length, category and tags, at a higher price.",
+            "type": "boolean"
+          },
+          "analysis": {
+            "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones a flat extra per page, image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+            "type": "string"
+          },
           "limit": {
             "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
             "maximum": 100,
             "minimum": 1,
             "type": "integer"
+          },
+          "where": {
+            "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "detail": {
             "default": "concise",
@@ -256,12 +284,12 @@
         "required": [
           "handle"
         ],
-        "additionalProperties": false
+        "additionalProperties": true
       }
     },
     {
       "name": "get_profile",
-      "description": "Public accounts (creators, channels, pages, companies, communities) with their bio, links, and follower and post counts. Pass handle: a profile link, @handle, username or ID. Price per successful call: Apple Music, Bluesky, Facebook, GitHub, Google, Hacker News, Instagram, Komi, Kwai, Lnk.Bio, Linkme, Linktree, Pillar, Pinterest, Reddit, Rumble, Snapchat, SoundCloud, Spotify, Telegram, Threads, TikTok, Truth Social, Twitch, X, YouTube: 1 credit. LinkedIn: 1 credit (public page or web search) or 5 credits (data partner).",
+      "description": "Public accounts (creators, channels, pages, companies, communities) with their bio, links, and follower and post counts. Pass handle: a profile link, @handle, username or ID. Price per successful call: Apple Music, Bluesky, Cosmos, Facebook, GitHub, Google, Google Maps, Hacker News, Instagram, Komi, Kwai, Lnk.Bio, Linkme, Linktree, Pillar, Pinterest, Reddit, Rumble, Snapchat, SoundCloud, Spotify, Telegram, Threads, TikTok, Truth Social, Twitch, X, YouTube: 1 credit. LinkedIn: 1 credit (public page or web search) or 5 credits (data partner).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -270,9 +298,11 @@
             "enum": [
               "applemusic",
               "bluesky",
+              "cosmos",
               "facebook",
               "github",
               "google",
+              "googlemaps",
               "hackernews",
               "instagram",
               "komi",
@@ -311,6 +341,10 @@
             "description": "Only on Apple Music. Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -).",
             "type": "string"
           },
+          "analysis": {
+            "description": "Analyses to add to the item, comma-separated, such as topics,account_kind,niches,entities (find_endpoint lists all, and their inputs). Price: text ones +2 credits.",
+            "type": "string"
+          },
           "detail": {
             "default": "concise",
             "description": "concise (default) returns the fields that answer most questions, without avatar_url, banner_url, country_code and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
@@ -338,12 +372,12 @@
         "required": [
           "handle"
         ],
-        "additionalProperties": false
+        "additionalProperties": true
       }
     },
     {
       "name": "list_comments",
-      "description": "The comments of a post, a page per call: public comments and replies with their author, text, place in the thread, and like and reply counts. Pass url: its link or ID. Price per successful page: Bluesky, Facebook, Hacker News, Instagram, Reddit, Rumble, Snapchat, Threads, TikTok, X, YouTube: 1 credit. LinkedIn: 1 credit (public page) or 5 credits (data partner). Follow next_cursor while it is set; a short page is not the end.",
+      "description": "The comments of a post, a page per call: public comments and replies with their author, text, place in the thread, and like and reply counts. Pass url: its link or ID. Price per successful page: Bluesky, Facebook, Fandom, Hacker News, Instagram, Reddit, Rumble, Snapchat, Threads, TikTok, X, YouTube: 1 credit. LinkedIn: 1 credit (public page) or 5 credits (data partner). Follow next_cursor while it is set; a short page is not the end.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -352,6 +386,7 @@
             "enum": [
               "bluesky",
               "facebook",
+              "fandom",
               "hackernews",
               "instagram",
               "linkedin",
@@ -371,7 +406,7 @@
             "type": "string"
           },
           "sort": {
-            "description": "Only on Bluesky, Facebook, Hacker News, Reddit, Rumble or YouTube. Order of the results.",
+            "description": "Only on Bluesky, Facebook, Fandom, Hacker News, Reddit, Rumble or YouTube. Order of the results.",
             "enum": [
               "popular",
               "newest",
@@ -383,11 +418,15 @@
             "type": "string"
           },
           "since": {
-            "description": "Only on Bluesky, Facebook, Hacker News, Instagram, Reddit, Rumble, Snapchat, Threads, TikTok, X or YouTube. Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC).",
+            "description": "Only on Bluesky, Facebook, Fandom, Hacker News, Instagram, Reddit, Rumble, Snapchat, Threads, TikTok, X or YouTube. Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC).",
             "type": "string"
           },
           "until": {
-            "description": "Only on Bluesky, Facebook, Hacker News, Instagram, Reddit, Rumble, Snapchat, Threads, TikTok, X or YouTube. Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
+            "description": "Only on Bluesky, Facebook, Fandom, Hacker News, Instagram, Reddit, Rumble, Snapchat, Threads, TikTok, X or YouTube. Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
+            "type": "string"
+          },
+          "lang": {
+            "description": "Only on Fandom. Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -).",
             "type": "string"
           },
           "replies": {
@@ -403,11 +442,22 @@
             "maxLength": 36,
             "type": "string"
           },
+          "analysis": {
+            "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones a flat extra per page.",
+            "type": "string"
+          },
           "limit": {
             "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
             "maximum": 1000,
             "minimum": 1,
             "type": "integer"
+          },
+          "where": {
+            "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "detail": {
             "default": "concise",
@@ -436,24 +486,26 @@
         "required": [
           "url"
         ],
-        "additionalProperties": false
+        "additionalProperties": true
       }
     },
     {
       "name": "get_transcript",
-      "description": "Timed transcripts of public videos: the platform's caption track, or speech-to-text on the audio when there is none. Pass url: its link or ID. Price per successful call: Facebook, Instagram, LinkedIn, Reddit, Rumble, TikTok, X, YouTube: 1 credit (captions) or 2 credits + 2 per started minute of media (speech-to-text, automatic up to 3 minutes, longer with transcribe_audio=true). Kick, Twitch: 2 credits + 2 per started minute of media (speech-to-text, automatic up to 3 minutes, longer with transcribe_audio=true).",
+      "description": "Timed transcripts of public videos: the platform's caption track, or speech-to-text on the audio when there is none. Pass url: its link or ID. Price per successful call: Apple Podcasts, Kick, Spotify, Twitch: 2 credits + 2 per started minute of media (speech-to-text, automatic up to 3 minutes, longer with transcribe_audio=true). Facebook, Instagram, LinkedIn, Reddit, Rumble, TikTok, X, YouTube: 1 credit (captions) or 2 credits + 2 per started minute of media (speech-to-text, automatic up to 3 minutes, longer with transcribe_audio=true).",
       "inputSchema": {
         "type": "object",
         "properties": {
           "platform": {
             "description": "Optional: a link names its platform. Needed only for a bare ID.",
             "enum": [
+              "applepodcasts",
               "facebook",
               "instagram",
               "kick",
               "linkedin",
               "reddit",
               "rumble",
+              "spotify",
               "tiktok",
               "twitch",
               "x",
@@ -466,12 +518,16 @@
             "maxLength": 2048,
             "type": "string"
           },
+          "lang": {
+            "description": "Only on Apple Podcasts, Kick, Reddit, Rumble, Spotify, TikTok, Twitch, X or YouTube. Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -).",
+            "type": "string"
+          },
           "transcribe_audio": {
             "description": "Speech-to-text for media without captions, at the speech-to-text price.",
             "type": "boolean"
           },
-          "lang": {
-            "description": "Only on Kick, Reddit, Rumble, TikTok, Twitch, X or YouTube. Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -).",
+          "analysis": {
+            "description": "Analyses to add to the item, comma-separated, such as sentiment,brand_safety,brand_mentions,topics (find_endpoint lists all, and their inputs). Price: text ones +6 credits.",
             "type": "string"
           },
           "detail": {
@@ -501,7 +557,7 @@
         "required": [
           "url"
         ],
-        "additionalProperties": false
+        "additionalProperties": true
       }
     },
     {
@@ -569,8 +625,60 @@
       }
     },
     {
+      "name": "get_playlist",
+      "description": "Public playlists and collections of posts curated by an account, with their title, owner, cover and post count. Pass url: its link or ID. Price per successful call: 1 credit.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "platform": {
+            "description": "Optional: a link names its platform. Needed only for a bare ID.",
+            "enum": [
+              "cosmos",
+              "pinterest",
+              "spotify",
+              "x",
+              "youtube"
+            ],
+            "type": "string"
+          },
+          "url": {
+            "description": "A link to the item (as shared: a mobile, short or share link works) or its ID.",
+            "maxLength": 2048,
+            "type": "string"
+          },
+          "detail": {
+            "default": "concise",
+            "description": "concise (default) returns the fields that answer most questions, without thumbnail_url, is_collaborative, created_at and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+            "enum": [
+              "concise",
+              "full"
+            ],
+            "type": "string"
+          },
+          "max_age": {
+            "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "max_credits": {
+            "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "cursor": {
+            "description": "next_cursor from this tool's previous result: the rest of a cut result. Send the same other arguments.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "search",
-      "description": "Search a platform by query for ads, advertisers, albums, channels, comments, communities, events, groups, hashtags, issues, jobs, places, playlists, podcasts, posts, products, profiles, repositories, sounds, suggestions or top. Pass platform, type and query. Types by platform: amazon: products; applemusic: albums, profiles, playlists, posts; bluesky: posts; facebook: ads, advertisers, events, groups, products, places, posts, profiles; github: issues, profiles, repositories; google: ads, profiles, suggestions; hackernews: comments, posts; instagram: hashtags, places, posts, profiles, sounds, suggestions; linkedin: ads, jobs, posts, profiles; pinterest: posts; reddit: comments, posts, profiles, communities; rumble: posts; spotify: albums, profiles, playlists, podcasts, posts; telegram: channels; threads: posts, profiles; tiktok: ads, hashtags, posts, profiles, sounds, suggestions, top; tiktokshop: products; x: communities, hashtags, posts, profiles; youtube: posts, profiles, suggestions. Price per successful page: Amazon, Apple Music, Bluesky, GitHub, Google, Hacker News, Instagram, Pinterest, Reddit, Rumble, Spotify, Threads, TikTok Shop, YouTube: 1 credit. Facebook, LinkedIn, Telegram, TikTok, X: 1 credit + 1 per result filled in (with fill=true). Follow next_cursor while it is set; a short page is not the end. It also takes each platform's own filters (such as kind or author), not listed here: find_endpoint's params name them for each search.",
+      "description": "Search a platform by query for ads, advertisers, albums, businesses, channels, comments, communities, events, groups, hashtags, issues, jobs, places, playlists, podcasts, posts, products, profiles, repositories, sounds, suggestions, top or wiki_pages. Pass platform, type and query. Types by platform: amazon: products; applemusic: albums, profiles, playlists, posts; bluesky: posts; cosmos: playlists, posts; facebook: ads, advertisers, events, groups, products, places, posts, profiles; fandom: wiki_pages; github: issues, profiles, repositories; google: ads, profiles, suggestions; googlemaps: places; hackernews: comments, posts; instagram: hashtags, places, posts, profiles, sounds, suggestions; linkedin: ads, jobs, posts, profiles; pinterest: posts; reddit: comments, posts, profiles, communities; rumble: posts; spotify: albums, profiles, playlists, podcasts, posts; telegram: channels; threads: posts, profiles; tiktok: ads, hashtags, posts, profiles, sounds, suggestions, top; tiktokshop: products; x: communities, hashtags, posts, profiles; yelp: businesses; youtube: playlists, posts, profiles, suggestions. Price per successful page: Amazon, Apple Music, Bluesky, Cosmos, Fandom, GitHub, Google, Google Maps, Hacker News, Instagram, Pinterest, Reddit, Rumble, Spotify, Threads, TikTok Shop, Yelp, YouTube: 1 credit. Facebook, LinkedIn, Telegram, TikTok, X: 1 credit + 1 per result filled in (with fill=true). Follow next_cursor while it is set; a short page is not the end. It also takes each platform's own filters (such as kind or author), not listed here: find_endpoint's params name them for each search.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -580,9 +688,12 @@
               "amazon",
               "applemusic",
               "bluesky",
+              "cosmos",
               "facebook",
+              "fandom",
               "github",
               "google",
+              "googlemaps",
               "hackernews",
               "instagram",
               "linkedin",
@@ -595,6 +706,7 @@
               "tiktok",
               "tiktokshop",
               "x",
+              "yelp",
               "youtube"
             ],
             "type": "string"
@@ -605,6 +717,7 @@
               "ads",
               "advertisers",
               "albums",
+              "businesses",
               "channels",
               "comments",
               "communities",
@@ -622,7 +735,8 @@
               "repositories",
               "sounds",
               "suggestions",
-              "top"
+              "top",
+              "wiki_pages"
             ],
             "type": "string"
           },
@@ -643,8 +757,8 @@
               "price_desc",
               "newest",
               "popular",
-              "nearest",
               "oldest",
+              "nearest",
               "recent_activity",
               "most_comments",
               "spend"
@@ -652,7 +766,7 @@
             "type": "string"
           },
           "lang": {
-            "description": "Only for Apple Music (every type), Bluesky posts, Facebook ads, Spotify (every type), YouTube suggestions. Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -).",
+            "description": "Only on some platforms (find_endpoint lists which). Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -).",
             "type": "string"
           },
           "since": {
@@ -685,11 +799,22 @@
             ],
             "type": "string"
           },
+          "analysis": {
+            "description": "Only on some platforms (find_endpoint lists which). Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones a flat extra per page, image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+            "type": "string"
+          },
           "limit": {
             "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
             "maximum": 100,
             "minimum": 1,
             "type": "integer"
+          },
+          "where": {
+            "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "detail": {
             "default": "concise",
@@ -748,6 +873,58 @@
       }
     },
     {
+      "name": "batch",
+      "description": "For two or more links, handles or queries of one kind (three profiles, ten posts' comments): one call for all of them, instead of one call each. It calls one tool for up to 25 at once: the same arguments for each, with values filling its url, handle or query (or items, each with its own arguments). Results come in the order sent, each with its data or its error. Each item costs what its call costs; failed and invalid items are free.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tool": {
+            "description": "The tool to call: an endpoint tool (get_post, list_comments, …) or call_endpoint.",
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "arguments": {
+            "additionalProperties": true,
+            "description": "The arguments every item shares: platform, detail, a list's limit (with call_endpoint: endpoint and its arguments).",
+            "type": "object"
+          },
+          "values": {
+            "description": "The links, handles or queries: each fills the tool's url, handle or query.",
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 25,
+            "minItems": 1,
+            "type": "array"
+          },
+          "items": {
+            "description": "Instead of values: each item's own arguments, over the shared ones.",
+            "items": {
+              "type": "object"
+            },
+            "maxItems": 25,
+            "minItems": 1,
+            "type": "array"
+          },
+          "max_credits": {
+            "description": "The most the whole batch may be charged, in credits. Items that would pass it are canceled, free.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "cursor": {
+            "description": "next_cursor from this tool's previous result: the rest of its results. Send the same other arguments.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tool"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "search_docs",
       "description": "Search the SocialTap docs (guides, the API reference, error codes, schemas, pricing) for a question or term: returns the best-matching sections with their page, a snippet and the path to read with read_doc. Use it before writing integration code. Free, and it works without an API key.",
       "inputSchema": {
@@ -798,6 +975,360 @@
       }
     },
     {
+      "name": "create_monitor",
+      "description": "Create a monitor. Runs an endpoint on a schedule and records what changed: on a list, the items it hadn't seen (and changes to watched fields of those it had); on a single item, its watched fields. Each run is charged as a direct request of the endpoint, per page it reads; failed runs are free. An account has at most 1000 monitors (10 until it has paid). Use it when your user wants to know when something appears or changes: a profile's new posts, new results for a search, new comments, a follower count passing a number. find_endpoint gives the arguments (a match it can watch has monitor). Read what it finds with list_monitor_changes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "description": "Email the account's owner what it finds, at most once per 1 hour (default false).",
+            "type": "boolean"
+          },
+          "endpoint": {
+            "description": "The endpoint ID (youtube.posts, instagram.profile): a list (each run finds new items) or a single item (each run checks its watched fields). Its reference page says whether it can be monitored. Any endpoint ID find_endpoint gives.",
+            "pattern": "^[a-z0-9_]+\\.[a-z0-9_]+$",
+            "type": "string"
+          },
+          "first_run": {
+            "description": "Lists only. baseline (default): the first run only remembers what is there. report: it reports every item it finds as new. A single item's first run records the values its watch rules compare with.",
+            "enum": [
+              "baseline",
+              "report"
+            ],
+            "type": "string"
+          },
+          "interval_s": {
+            "description": "Seconds between runs: whole minutes, from 5 minutes (1 hour until the account has paid) to 30 days. Each run is charged as one request of the endpoint per page it reads.",
+            "maximum": 2592000,
+            "minimum": 300,
+            "type": "integer"
+          },
+          "max_age": {
+            "description": "Accept a cached answer up to this many seconds old (free), like the endpoints' max_age. Default: always fresh.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "metadata": {
+            "additionalProperties": {
+              "maxLength": 500,
+              "type": "string"
+            },
+            "description": "Up to 16 string pairs of your own, returned with the monitor and in its events.",
+            "type": "object"
+          },
+          "name": {
+            "description": "Your label for it.",
+            "maxLength": 100,
+            "type": "string"
+          },
+          "pages_per_run": {
+            "description": "Lists only: the most pages a run reads, walking on only while every item of a page is new (default 1). Each page is charged.",
+            "maximum": 10,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "params": {
+            "additionalProperties": {},
+            "description": "The endpoint's query params, as you would send them to it (strings, numbers or booleans), without cursor, fields or max_age (a monitor sets those itself).",
+            "type": "object"
+          },
+          "watch": {
+            "description": "Fields to watch: on a list, changes to items already seen are reported too; a single item needs at least one. Up to 16.",
+            "items": {
+              "properties": {
+                "above": {
+                  "description": "Numbers only: report it each time it rises above this (from at or below it).",
+                  "type": "number"
+                },
+                "below": {
+                  "description": "Numbers only: report it each time it falls below this (from at or above it).",
+                  "type": "number"
+                },
+                "field": {
+                  "description": "The field's path in the item, as fields= names it (metrics.follower_count, author.username); its endpoint's reference page lists them.",
+                  "maxLength": 200,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "min_change": {
+                  "description": "Numbers only: report it when it moved at least this much since the value last reported.",
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "min_change_percent": {
+                  "description": "Numbers only: report it when it moved at least this many percent of the value last reported.",
+                  "minimum": 0,
+                  "type": "number"
+                }
+              },
+              "required": [
+                "field"
+              ],
+              "type": "object"
+            },
+            "maxItems": 16,
+            "type": "array"
+          },
+          "webhook_secret": {
+            "description": "The secret that signs its webhook (whsec_ and 24 to 64 random bytes, base64). Default: one SocialTap makes, shown only in this answer.",
+            "maxLength": 100,
+            "type": "string"
+          },
+          "webhook_url": {
+            "description": "An https URL that receives this monitor's events (monitor.changed, monitor.paused), signed per Standard Webhooks: the monitor's own webhook, deleted with it.",
+            "maxLength": 2048,
+            "type": "string"
+          },
+          "idempotency_key": {
+            "description": "Makes a retry safe: the same key with the same arguments returns the first call's result (its current state), never runs it twice. Default: derived from the other arguments, so an identical retry is already safe; pass a new value to run the same arguments again.",
+            "maxLength": 255,
+            "minLength": 1,
+            "type": "string"
+          },
+          "detail": {
+            "default": "concise",
+            "description": "concise (default) returns the fields an agent acts on; full returns every field, the account's settings included.",
+            "enum": [
+              "concise",
+              "full"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "endpoint",
+          "interval_s",
+          "params"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_monitors",
+      "description": "List monitors, newest first. Returns the account's monitors, each with its latest run. Use it to find a monitor's id, or to see which monitors run, are paused and why.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "description": "Only monitors in this status.",
+            "enum": [
+              "active",
+              "paused"
+            ],
+            "type": "string"
+          },
+          "endpoint": {
+            "description": "Only monitors of this endpoint ID.",
+            "maxLength": 100,
+            "type": "string"
+          },
+          "limit": {
+            "description": "Monitors per page. Default: the maximum.",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "cursor": {
+            "description": "page.next_cursor of the previous page; omit to start from the newest.",
+            "maxLength": 200,
+            "type": "string"
+          },
+          "detail": {
+            "default": "concise",
+            "description": "concise (default) returns the fields an agent acts on; full returns every field, the account's settings included.",
+            "enum": [
+              "concise",
+              "full"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_monitor_changes",
+      "description": "List what a monitor found, newest first. Returns a monitor's changes: each new item, and each item whose watched fields changed, with the item as that run read it. Pass since (the newest detected_at you already have) to get only what is new to you. Kept 30 days. Reading changes is free.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Monitor ID (mon_…).",
+            "type": "string"
+          },
+          "since": {
+            "description": "Only changes detected after this time (RFC 3339): what happened since you last looked.",
+            "type": "string"
+          },
+          "kind": {
+            "description": "Only changes of this kind.",
+            "enum": [
+              "new",
+              "changed"
+            ],
+            "type": "string"
+          },
+          "limit": {
+            "description": "Changes per page. Default: the maximum.",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "cursor": {
+            "description": "page.next_cursor of the previous page; omit to start from the newest.",
+            "maxLength": 200,
+            "type": "string"
+          },
+          "detail": {
+            "default": "concise",
+            "description": "concise (default) returns each change's item with its endpoint's concise fields (as the endpoint tools do); full returns every field.",
+            "enum": [
+              "concise",
+              "full"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "update_monitor",
+      "description": "Update, pause or resume a monitor. Changes a monitor's interval, watched fields, webhook, email or metadata, or pauses and resumes it (status); fields left out keep their value. Its endpoint and params never change: create another monitor. Resuming it binds it to the key (or dashboard) that resumed it. Use it when your user wants a monitor to run more or less often, watch other fields, or stop for a while.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Monitor ID (mon_…).",
+            "type": "string"
+          },
+          "email": {
+            "description": "Email the owner what it finds.",
+            "type": "boolean"
+          },
+          "interval_s": {
+            "description": "Seconds between runs (as on create).",
+            "maximum": 2592000,
+            "minimum": 300,
+            "type": "integer"
+          },
+          "max_age": {
+            "description": "Seconds a cached answer may be old; 0 for always fresh.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "metadata": {
+            "additionalProperties": {
+              "maxLength": 500,
+              "type": "string"
+            },
+            "description": "Replaces your metadata; left out, it stays.",
+            "type": "object"
+          },
+          "name": {
+            "description": "Your label; an empty string removes it.",
+            "maxLength": 100,
+            "type": "string"
+          },
+          "pages_per_run": {
+            "description": "Lists only: the most pages a run reads.",
+            "maximum": 10,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "status": {
+            "description": "paused stops its runs; active resumes it, from the key (or the dashboard) that resumes it.",
+            "enum": [
+              "active",
+              "paused"
+            ],
+            "type": "string"
+          },
+          "watch": {
+            "description": "Replaces the watched fields. A newly watched field is compared from its first value.",
+            "items": {
+              "properties": {
+                "above": {
+                  "description": "Numbers only: report it each time it rises above this (from at or below it).",
+                  "type": "number"
+                },
+                "below": {
+                  "description": "Numbers only: report it each time it falls below this (from at or above it).",
+                  "type": "number"
+                },
+                "field": {
+                  "description": "The field's path in the item, as fields= names it (metrics.follower_count, author.username); its endpoint's reference page lists them.",
+                  "maxLength": 200,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "min_change": {
+                  "description": "Numbers only: report it when it moved at least this much since the value last reported.",
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "min_change_percent": {
+                  "description": "Numbers only: report it when it moved at least this many percent of the value last reported.",
+                  "minimum": 0,
+                  "type": "number"
+                }
+              },
+              "required": [
+                "field"
+              ],
+              "type": "object"
+            },
+            "maxItems": 16,
+            "type": "array"
+          },
+          "webhook_secret": {
+            "description": "A new signing secret of yours (whsec_…); the previous one keeps signing for an hour.",
+            "maxLength": 100,
+            "type": "string"
+          },
+          "webhook_url": {
+            "description": "Its own webhook's URL; an empty string removes the webhook.",
+            "maxLength": 2048,
+            "type": "string"
+          },
+          "detail": {
+            "default": "concise",
+            "description": "concise (default) returns the fields an agent acts on; full returns every field, the account's settings included.",
+            "enum": [
+              "concise",
+              "full"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "delete_monitor",
+      "description": "Delete a monitor. Deletes a monitor, its runs, its changes and its own webhook. A run in progress finishes and is charged. Use it when your user no longer needs it; to stop it for a while, pause it with update_monitor instead.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Monitor ID (mon_…).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "get_account",
       "description": "Get the account, balance and calling key. Returns the account: its balance, plan and settings, and the key that made the call, with its scopes, spend limit and expiry. Never cached. Use it to check the credit balance before a large task; every other result already states credits_remaining. It also says how your user buys credits.",
       "inputSchema": {
@@ -819,7 +1350,7 @@
     },
     {
       "name": "buy_credits",
-      "description": "Buy a credit pack (Stripe Checkout). Creates a Stripe Checkout session for a credit pack; open the returned url to pay. Credits are added when payment completes; GET /v1/billing/checkout/{id} follows it. Use it when your user wants more credits or a call answered insufficient_credits: give them the url, which opens Stripe Checkout in their browser. Nothing is charged until they pay there, and the credits are added when they do. Ask them which pack first.",
+      "description": "Buy a credit pack (Stripe Checkout). Creates a Stripe Checkout session for a credit pack; open the returned url to pay. Use it when your user wants more credits or a call answered insufficient_credits: give them the url, which opens Stripe Checkout in their browser. Nothing is charged until they pay there, and the credits are added when they do. Ask them which pack first.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -848,16 +1379,68 @@
         ],
         "additionalProperties": false
       }
+    },
+    {
+      "name": "send_feedback",
+      "description": "Report a problem. Sends us a report about wrong or missing data in a result, an endpoint or platform you needed, an error that didn't help, or a docs page that misled. Free, with or without an API key: with one, the report is kept with your account; without one, it is limited per IP address. A repeat of the same report answers the first one, with repeat true. Use it for any of those, or when an input that should work was refused. Send request_id from the result's meta. Ask your user first when the report would quote anything from their work.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "agent": {
+            "description": "Your client and model, such as Claude Code with Claude Opus.",
+            "maxLength": 100,
+            "type": "string"
+          },
+          "category": {
+            "description": "What went wrong. wrong_data: a value in a result is wrong. missing_data: a field came back null, or a list short, where the platform shows it. missing_endpoint: no endpoint, platform or parameter does what you needed. error: an error that was wrong or didn't say what to do. docs: a docs page was wrong, unclear or missing something. other: anything else.",
+            "enum": [
+              "wrong_data",
+              "missing_data",
+              "missing_endpoint",
+              "error",
+              "docs",
+              "other"
+            ],
+            "type": "string"
+          },
+          "endpoint": {
+            "description": "The endpoint ID it is about (tiktok.post), or for missing_endpoint the one you looked for.",
+            "maxLength": 100,
+            "type": "string"
+          },
+          "message": {
+            "description": "What happened and what you expected, in plain words: the input you sent, what came back, what should have. Never include API keys or anything private from your user's work.",
+            "maxLength": 4000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "request_id": {
+            "description": "The request the report is about: its x-request-id header, or meta.request_id (req_…).",
+            "maxLength": 64,
+            "type": "string"
+          },
+          "url": {
+            "description": "The link it is about: the input you sent, or the docs page for docs.",
+            "maxLength": 2048,
+            "type": "string"
+          }
+        },
+        "required": [
+          "category",
+          "message"
+        ],
+        "additionalProperties": false
+      }
     }
   ],
   "source": {
     "type": "registry",
     "registry": "registry.modelcontextprotocol.io",
     "name": "dev.socialtap/mcp",
-    "version": "1.1945.1",
+    "version": "1.2661.1",
     "remoteUrl": "https://socialtap.dev/mcp",
-    "publishedAt": "2026-11-23T18:25:33.142106Z",
-    "fetchedAt": "2026-11-24T12:15:48.059Z",
-    "toolsSha256": "6a7cac5f6912b1892cf245c8ea36bd6876d2e5242c63c40b495ae76edac27cfc"
+    "publishedAt": "2026-12-04T01:33:22.464585Z",
+    "fetchedAt": "2026-12-04T03:00:13.369Z",
+    "toolsSha256": "c87de718946b8451853e731ee9b8e872892c31a0f05983e59a1419ef314057e0"
   }
 }

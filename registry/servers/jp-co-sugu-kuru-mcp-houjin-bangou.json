@@ -1,0 +1,220 @@
+{
+  "$schema": "../schema.json",
+  "name": "jp.co.sugu-kuru/mcp-houjin-bangou",
+  "title": "Japan Corporate Number & Invoice Check",
+  "category": "Finance, Crypto & Web3",
+  "description": "Japan Corporate Number (法人番号) & Qualified Invoice (インボイス / T-number) lookup for KYB & accounting.",
+  "repository": "https://github.com/SUGUKURU-CO-LTD/mcp-houjin-bangou",
+  "tools": [
+    {
+      "name": "lookup_corporate_by_number",
+      "description": "13桁の法人番号から国税庁公表の法人情報（存続・閉鎖・合併承継先を含む）を1件照会します。Retrieve a single Japanese corporation (active or closed, with merger successor number and dataset snapshot date) from National Tax Agency public data by 13-digit corporate_number. Rejects Modulo-9 checksum mismatches locally as INVALID_INPUT without network calls; returns NOT_FOUND if unassigned or unpublished (process 99), and RATE_LIMITED on quota limits. Use validate_corporate_number for offline checksum-only checks, search_corporate_by_name when the number is unknown, verify_counterparty to cross-check invoice/contract fields, or enrich_corporate_batch for 2-20 corporations.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "corporate_number": {
+            "type": "string",
+            "pattern": "^[0-9]{13}$",
+            "description": "13-digit Japanese national corporate number as half-width digits only (e.g., '9340001026142'); strip hyphens, spaces, or any leading 'T' from JCT invoice numbers before calling"
+          }
+        },
+        "required": [
+          "corporate_number"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "search_corporate_by_name",
+      "description": "商号・英語表記・カナから日本の法人を検索します（最大20件/ページ）。Search Japanese corporations in National Tax Agency public data by name with optional JIS prefecture filter and cursor pagination (default 10, max 20 per page). Hosted DB mode expands full/half-width ASCII, 75 old/new kanji variants, hiragana/katakana, Zengin half-width kana, and English names (1-2 chars: prefix match; 3+ chars: partial match, ranked exact and active first); local web-api mode uses NTA prefix search (call normalize_company_name first for abbreviations or variant kanji, and narrow broad queries with prefecture if INVALID_INPUT is returned). Follow up with lookup_corporate_by_number for full closure/merger lineage, or use enrich_corporate_batch to match 2-20 names at once.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "Corporate name to search in kanji, katakana, hiragana, or registered Latin characters (e.g., 'スグクル', 'Apple Japan')"
+          },
+          "prefecture": {
+            "description": "Optional 2-digit JIS X 0401 prefecture code ('01' Hokkaido through '47' Okinawa, e.g., '13' Tokyo, '27' Osaka, '46' Kagoshima) to narrow homonymous results",
+            "type": "string",
+            "pattern": "^(0[1-9]|[1-3][0-9]|4[0-7])$"
+          },
+          "cursor": {
+            "description": "Opaque pagination cursor from a prior response's next_cursor; bound to the same name and prefecture query",
+            "type": "string"
+          },
+          "limit": {
+            "default": 10,
+            "description": "Number of results to return (default: 10, max: 20)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "lookup_invoice_issuer",
+      "description": "適格請求書発行事業者登録番号（T+13桁）1件の登録状態と基準日時点の有効期間を国税庁公表データで確認します。Check one Japan Qualified Invoice Issuer registration_number (T + 13 digits) for published registration status, chronological registration periods, optional reference_date validity, and corporate domestic/foreign category. Sole-proprietor PII (name, trade name, address, country) is omitted as null; no tax deductibility advice is provided. Unmatched numbers return status='not_found' (not an error; mid-month registrations appear after the monthly refresh), invalid calendar dates return INVALID_INPUT, and local web-api mode without PostgreSQL returns DATA_UNAVAILABLE. Single explicit numbers only (no range enumeration); prefer verify_counterparty when also cross-checking company name or address.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "registration_number": {
+            "type": "string",
+            "pattern": "^T[0-9]{13}$",
+            "description": "Single Qualified Invoice Issuer registration number ('T' + 13 half-width digits, e.g., 'T9340001026142'); strip hyphens or spaces before calling"
+          },
+          "reference_date": {
+            "description": "Optional real calendar date in 'YYYY-MM-DD' format (e.g., invoice transaction date) to evaluate was_registered_on_reference_date against published registration periods; dates after data_as_of reflect only the latest monthly snapshot",
+            "type": "string",
+            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+          }
+        },
+        "required": [
+          "registration_number"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "verify_counterparty",
+      "description": "請求書・契約書1件の取引先情報（商号・所在地・法人番号・T番号・取引基準日）を国税庁公表データと1ショットで突合します。One-shot KYB & AP audit for a single Japanese counterparty: pass at least one of name, corporate_number, or registration_number (plus optional address and reference_date) to cross-check official name (75 kanji variants, prefix/suffix kabu, Zengin kana, English name), address (kanji block numerals and hihyoji flag), active/closed status, merger predecessor/successor lineage, and JCT T-number validity on reference_date (auto-deriving 'T'+corporate_number for corporations in DB mode when registration_number is omitted). Masks sole-proprietor PII to null, provides objective public facts only (no tax advice), and returns INVALID_INPUT on malformed numbers/dates or DATA_UNAVAILABLE for non-corporate T-numbers without DB.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "Counterparty corporate name on the invoice or contract (e.g., '（株）スグクル', 'ｶ)ｽｸﾞｸﾙ', 'SUGUKURU CO., LTD.'). Do not input personal names.",
+            "type": "string",
+            "maxLength": 300
+          },
+          "address": {
+            "description": "Counterparty address on the invoice or contract (optional postal code prefix allowed, e.g., '〒899-4332 鹿児島県霧島市国分中央1-2-32'). Do not input private residential addresses.",
+            "type": "string",
+            "maxLength": 300
+          },
+          "corporate_number": {
+            "description": "Optional 13-digit Japanese national corporate number (e.g., '9340001026142')",
+            "type": "string",
+            "maxLength": 30
+          },
+          "registration_number": {
+            "description": "Optional Qualified Invoice Issuer registration number ('T' followed by 13 digits, e.g., 'T9340001026142')",
+            "type": "string",
+            "maxLength": 30
+          },
+          "reference_date": {
+            "description": "Optional transaction/invoice reference date in 'YYYY-MM-DD' format to verify JCT registration period validity",
+            "type": "string",
+            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "enrich_corporate_batch",
+      "description": "最大20社の企業名または13桁法人番号を国税庁の法人番号公表データと一括照合し、法人マスタ属性を補完します（T番号一括照会不可）。Batch-match and enrich 1-20 Japanese corporations in one call using public NTA Corporate Number data only (rejects JCT T-numbers per item as invalid_input to prevent bulk invoice lookups). Combines exact corporate_number lookup and 2-stage name/address disambiguation across abbreviations, 75 kanji variants, Zengin kana, and English names; per-item validation errors or multiple homonyms return status='invalid_input' or 'ambiguous' without failing the whole batch. Prefer verify_counterparty when auditing a single vendor with invoice T-number or reference_date.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "items": {
+            "minItems": 1,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "description": "Company name to match/enrich (kanji, kana, Zengin kana like 'ｶ)ｽｸﾞｸﾙ', or registered English name). Do not input personal names or T-numbers.",
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "corporate_number": {
+                  "description": "Optional known 13-digit corporate number to verify/enrich directly",
+                  "type": "string",
+                  "maxLength": 30
+                },
+                "prefecture": {
+                  "description": "Optional 2-digit prefecture code ('01'-'47')",
+                  "type": "string",
+                  "pattern": "^(0[1-9]|[1-3][0-9]|4[0-7])$"
+                },
+                "address_hint": {
+                  "description": "Optional head-office prefecture/city/address hint (e.g., '鹿児島県霧島市') to disambiguate homonymous corporations",
+                  "type": "string",
+                  "maxLength": 300
+                }
+              },
+              "additionalProperties": false
+            },
+            "description": "1 to 20 corporate records to match or enrich; each item requires at least name or corporate_number (JCT T-numbers are rejected)"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "validate_corporate_number",
+      "description": "13桁の法人番号のモジュラス9（ウェイト1-2方式）チェックデジットを外部通信なしで検証します。Offline Modulo-9 (weight 1-2) checksum validator for a 13-digit Japanese corporate_number. Non-13-digit strings (including hyphens, spaces, full-width digits, or a 'T' prefix) fail input schema validation; checksum mismatches return is_valid_check_digit=false with error_reason without throwing. A valid check digit only confirms arithmetic integrity and never proves the corporation exists—call lookup_corporate_by_number to verify existence in NTA public records.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "corporate_number": {
+            "type": "string",
+            "pattern": "^[0-9]{13}$",
+            "description": "13-digit Japanese corporate number string (half-width ASCII digits only, e.g., '9340001026142'); strip hyphens, spaces, full-width digits, or leading 'T' before calling"
+          }
+        },
+        "required": [
+          "corporate_number"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "normalize_company_name",
+      "description": "企業名の表記ゆれ（前後株・略称・全銀協半角カナ・旧字体75字種・英字法人格）をローカルで正規化します。Deterministically normalize a company name offline across NFKC width, 75 old-to-new kanji variants, IVS stripping, and legal-entity abbreviations ('(株)', '㈱', Zengin half-width kana such as 'ｶ)'/'(ｶ', and English suffixes like 'Co., Ltd.'/'K.K.'/'LLC'), returning normalized_name, legal_type, and entity-stripped search_query_optimized. Already-normalized or non-Japanese names return unchanged with legal_type=null; control-character or whitespace-only inputs return INVALID_INPUT. Call before search_corporate_by_name in local web-api mode or for offline CRM deduplication.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "raw_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Raw company name string (1-200 chars, Japanese or Latin, e.g., '（株）髙橋商事', 'ｶ)ｽｸﾞｸﾙ', 'SUGUKURU CO., LTD.')"
+          }
+        },
+        "required": [
+          "raw_name"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "jp.co.sugu-kuru/mcp-houjin-bangou",
+    "version": "1.5.0",
+    "remoteUrl": "https://houjin.mcp.sugu-kuru.co.jp/mcp",
+    "publishedAt": "2026-12-09T14:19:49.030596Z",
+    "fetchedAt": "2026-12-09T14:35:04.273Z",
+    "toolsSha256": "8b332419274aab4c29609e76488c3c2f1c86ffa1d2502edaa568d513c956014b"
+  }
+}

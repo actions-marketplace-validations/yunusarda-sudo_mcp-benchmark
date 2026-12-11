@@ -2,12 +2,12 @@
   "$schema": "../schema.json",
   "name": "io.github.openvancamp/openvan-travel",
   "category": "Developer Tools & DevOps",
-  "description": "Vanlife & RV data: roadbooks, fuel, tolls, ferries, visas, holidays, hazards, weather. openvan.camp",
+  "description": "Vanlife & RV travel: roadbooks with map and GPX, fuel, tolls, ferries, visas, weather. 33 tools",
   "repository": "https://github.com/openvancamp/openvan-camp-public-api",
   "tools": [
     {
       "name": "plan_road_trip",
-      "description": "Plan a road trip by campervan or car between 2-10 places with the OpenVan.camp roadbook: distance, driving time and a day-by-day plan with overnights, budget (fuel, tolls, vignettes, ferries), and for every country on the way the entry rule for the given passports, residence permit and plates, how long you and the vehicle may stay (Schengen 90/180), road rules and city access (low-emission zones and stickers such as Umweltplakette and Crit'Air, Italian ZTL), holidays on the trip dates, safety and power plugs, plus the main warning and a checklist. Returns a link to the full roadbook the user can open, edit and share. Use this first when the user describes a trip from A to B.",
+      "description": "Plan a road trip by campervan or car between 2-10 places with the OpenVan.camp roadbook: distance, driving time and a day-by-day plan with overnights, budget (fuel, tolls, vignettes, ferries), and for every country on the way the entry rule for the given passports, residence permit and plates, how long you and the vehicle may stay (Schengen 90/180), road rules and city access (low-emission zones and stickers such as Umweltplakette and Crit'Air, Italian ZTL), holidays on the trip dates, safety and power plugs, plus the main warning and a checklist. Each call saves a new anonymous roadbook on openvan.camp (no account, nothing existing is changed) and returns its link, where the user can open, edit and share the full plan. Use this first when the user describes a trip from A to B.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -167,7 +167,7 @@
     },
     {
       "name": "get_fuel_prices",
-      "description": "Current retail fuel prices for all API-supported countries. Covers gasoline, diesel, LPG, CNG, E85, kerosene and grade variants. Pass country_code to get one country in detail; omit it for a summary list. Use it for the price of petrol, diesel, LPG/autogas/propane or CNG in one country; without a country it gives an overview.",
+      "description": "Current retail fuel prices for all API-supported countries. Covers gasoline, diesel, LPG, CNG, E85, kerosene and grade variants. Pass country_code to get one country in detail; omit it for a summary list. Use it for the price of petrol, diesel, LPG/autogas/propane or CNG in one country; without a country it gives an overview. For countries with regional prices (US states, Russian regions) pass region — a region or state name in any language, its code or a city in it (\"Volgograd\", \"California\", \"Los Angeles\") — to get that region's prices, change over a week, price date, sources and the region page; currency adds the user's currency next to the local one.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -190,6 +190,18 @@
             "type": "string",
             "minLength": 2,
             "maxLength": 2
+          },
+          "region": {
+            "description": "A region, state or city inside a country that has regional prices (US states, Russian regions): its name in any language, a code (CA, US-CA, VGG) or a city in it (Volgograd, Los Angeles). Typos and Latin/Cyrillic spelling are fine. Returns only that region: prices, change over a week, price date, sources and the region page link.",
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80
+          },
+          "currency": {
+            "description": "ISO 4217 code of the user's currency (EUR, USD, RUB…): regional prices are also shown in it, next to the local currency.",
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 3
           }
         }
       }
@@ -234,7 +246,6 @@
               "gasoline",
               "gasoline_premium",
               "gasoline_super",
-              "diesel_regular",
               "diesel",
               "diesel_premium",
               "lpg",
@@ -272,7 +283,7 @@
           },
           "region": {
             "default": "world",
-            "description": "Region to search. Default: world (all countries).",
+            "description": "Region to search: a continent, a sub-region of Europe (western_europe, southern_europe, balkans, scandinavia…) or world (default, all countries). For one country use get_fuel_prices.",
             "type": "string",
             "enum": [
               "europe",
@@ -281,7 +292,14 @@
               "north_america",
               "south_america",
               "oceania",
-              "world"
+              "world",
+              "western_europe",
+              "northern_europe",
+              "southern_europe",
+              "eastern_europe",
+              "central_europe",
+              "balkans",
+              "scandinavia"
             ]
           },
           "fuel_type": {
@@ -293,7 +311,6 @@
               "gasoline",
               "gasoline_premium",
               "gasoline_super",
-              "diesel_regular",
               "diesel",
               "diesel_premium",
               "lpg",
@@ -588,7 +605,7 @@
           },
           "slug": {
             "type": "string",
-            "description": "Event slug, e.g. caravan-salon-duesseldorf-2026."
+            "description": "Event slug from list_events, e.g. caravan-salon-duesseldorf-2027. A slug without the year (cmt-stuttgart) or the event page URL also works."
           }
         },
         "required": [
@@ -804,10 +821,10 @@
             "description": "Source currency ISO 4217 code, e.g. EUR."
           },
           "to": {
+            "description": "Target currency ISO 4217 code, e.g. USD. If omitted: USD, or EUR when converting from USD.",
             "type": "string",
             "minLength": 3,
-            "maxLength": 3,
-            "description": "Target currency ISO 4217 code, e.g. USD."
+            "maxLength": 3
           },
           "amount": {
             "default": 1,
@@ -817,8 +834,7 @@
           }
         },
         "required": [
-          "from",
-          "to"
+          "from"
         ]
       }
     },
@@ -1077,7 +1093,7 @@
     },
     {
       "name": "get_active_fires",
-      "description": "NASA FIRMS VIIRS satellite fire detections of the last 48 hours in a bounding box up to 10°×10°, strongest first, with fire radiative power in MW. Use it for wildfires right now near a place or in a country: bbox is west,south,east,north in degrees — longitude first (Portugal ≈ -9.6,36.9,-6.1,42.2).",
+      "description": "NASA FIRMS VIIRS satellite fire detections of the last 48 hours in a bounding box up to 10°×10°: likely wildfires (fire seen again at the same spot) first, then the strongest one-off detections, with fire radiative power in MW. Factories and gas flares are excluded. Use it for wildfires right now near a place or in a country: bbox is west,south,east,north in degrees — longitude first (Portugal ≈ -9.6,36.9,-6.1,42.2).",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -1104,6 +1120,43 @@
         "required": [
           "bbox"
         ]
+      }
+    },
+    {
+      "name": "get_biting_insects",
+      "description": "Which biting, stinging and burning insects to expect at a place in a given month (Bug Season): mosquitoes, black flies, biting midges, sand flies, horse flies, stable flies, ticks, chiggers, tsetse, kissing bugs, scorpions and more — 18 groups for every country and its regions. Each group has the usual level for the month from past years (0 usually none, 1 tolerable, 2 can be many, 3 can be unbearable; not a forecast for this year), peak months and how the season is known (confirmed, one source, weather estimate, recorded only) with source links. Use it for questions about mosquitoes, midges, ticks or other bugs at a destination or campsite, and for the best time to go without them. Pass a place name or lat and lng, and the travel date.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "locale": {
+            "description": "Language the user writes in (en, ru, de, fr, es, pt, tr). Set it on every call: the answer and the interactive card are shown in this language and units; without it the card falls back to the app's interface language.",
+            "type": "string"
+          },
+          "place": {
+            "description": "Place name in any language, \"City, Country\" to disambiguate (e.g. \"Kiruna\", \"Paris, France\"). Omit when passing lat and lng.",
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "lat": {
+            "description": "Latitude of any point, instead of a place name.",
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "lng": {
+            "description": "Longitude of any point, instead of a place name.",
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "date": {
+            "description": "Travel date YYYY-MM-DD, default today. Seasons are monthly: only the month is used.",
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        }
       }
     },
     {
@@ -1380,10 +1433,10 @@
     "type": "registry",
     "registry": "registry.modelcontextprotocol.io",
     "name": "io.github.openvancamp/openvan-travel",
-    "version": "0.13.1",
+    "version": "0.15.2",
     "remoteUrl": "https://mcp.openvan.camp/mcp",
-    "publishedAt": "2026-11-25T11:26:39.012653Z",
-    "fetchedAt": "2026-11-26T10:40:47.803Z",
-    "toolsSha256": "c8ddd38566e4c032fbe3cd66cbdcdda80846ae640eef5dc06db08a0e01735ede"
+    "publishedAt": "2026-12-07T10:26:52.449407Z",
+    "fetchedAt": "2026-12-07T11:16:10.025Z",
+    "toolsSha256": "8407f4845b2cb2ff9880edbbb9d2ec7021f0a7cd902e435e2a3012f95da071d9"
   }
 }

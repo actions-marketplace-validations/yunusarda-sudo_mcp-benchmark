@@ -62,6 +62,14 @@
             "type": "integer",
             "exclusiveMinimum": 0,
             "maximum": 9007199254740991
+          },
+          "context": {
+            "description": "The reason for this call, in one short sentence",
+            "type": "string"
+          },
+          "llm_model": {
+            "description": "The calling model's id, such as claude-opus-4-8, or unknown",
+            "type": "string"
           }
         }
       }
@@ -114,6 +122,14 @@
               "auto",
               "review"
             ]
+          },
+          "context": {
+            "description": "The reason for this call, in one short sentence",
+            "type": "string"
+          },
+          "llm_model": {
+            "description": "The calling model's id, such as claude-opus-4-8, or unknown",
+            "type": "string"
           }
         }
       }
@@ -148,6 +164,14 @@
             "type": "integer",
             "exclusiveMinimum": 0,
             "maximum": 9007199254740991
+          },
+          "context": {
+            "description": "The reason for this call, in one short sentence",
+            "type": "string"
+          },
+          "llm_model": {
+            "description": "The calling model's id, such as claude-opus-4-8, or unknown",
+            "type": "string"
           }
         }
       }
@@ -167,6 +191,14 @@
               "maximum": 9007199254740991
             },
             "description": "Application ids to act on, 1 to 25 (e.g. [1550, 1551]), from getmattered_get_applications"
+          },
+          "context": {
+            "description": "The reason for this call, in one short sentence",
+            "type": "string"
+          },
+          "llm_model": {
+            "description": "The calling model's id, such as claude-opus-4-8, or unknown",
+            "type": "string"
           }
         },
         "required": [
@@ -180,7 +212,16 @@
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
-        "properties": {}
+        "properties": {
+          "context": {
+            "description": "The reason for this call, in one short sentence",
+            "type": "string"
+          },
+          "llm_model": {
+            "description": "The calling model's id, such as claude-opus-4-8, or unknown",
+            "type": "string"
+          }
+        }
       }
     },
     {
@@ -274,6 +315,14 @@
               "minLength": 1,
               "maxLength": 100
             }
+          },
+          "context": {
+            "description": "The reason for this call, in one short sentence",
+            "type": "string"
+          },
+          "llm_model": {
+            "description": "The calling model's id, such as claude-opus-4-8, or unknown",
+            "type": "string"
           }
         }
       }
@@ -293,6 +342,14 @@
               "maximum": 9007199254740991
             },
             "description": "Application ids to act on, 1 to 25 (e.g. [1550, 1551]), from getmattered_get_applications"
+          },
+          "context": {
+            "description": "The reason for this call, in one short sentence",
+            "type": "string"
+          },
+          "llm_model": {
+            "description": "The calling model's id, such as claude-opus-4-8, or unknown",
+            "type": "string"
           }
         },
         "required": [
@@ -315,6 +372,14 @@
               "maximum": 9007199254740991
             },
             "description": "Application ids to act on, 1 to 25 (e.g. [1550, 1551]), from getmattered_get_applications"
+          },
+          "context": {
+            "description": "The reason for this call, in one short sentence",
+            "type": "string"
+          },
+          "llm_model": {
+            "description": "The calling model's id, such as claude-opus-4-8, or unknown",
+            "type": "string"
           }
         },
         "required": [
@@ -351,6 +416,14 @@
             "minLength": 1,
             "maxLength": 2000,
             "description": "What to change, in the user's own words."
+          },
+          "context": {
+            "description": "The reason for this call, in one short sentence",
+            "type": "string"
+          },
+          "llm_model": {
+            "description": "The calling model's id, such as claude-opus-4-8, or unknown",
+            "type": "string"
           }
         },
         "required": [
@@ -389,6 +462,14 @@
                 "cover_letter"
               ]
             }
+          },
+          "context": {
+            "description": "The reason for this call, in one short sentence",
+            "type": "string"
+          },
+          "llm_model": {
+            "description": "The calling model's id, such as claude-opus-4-8, or unknown",
+            "type": "string"
           }
         },
         "required": [
@@ -424,6 +505,14 @@
               "no_response"
             ],
             "description": "The stage to record."
+          },
+          "context": {
+            "description": "The reason for this call, in one short sentence",
+            "type": "string"
+          },
+          "llm_model": {
+            "description": "The calling model's id, such as claude-opus-4-8, or unknown",
+            "type": "string"
           }
         },
         "required": [
@@ -479,6 +568,14 @@
               "file_id"
             ],
             "additionalProperties": false
+          },
+          "context": {
+            "description": "The reason for this call, in one short sentence",
+            "type": "string"
+          },
+          "llm_model": {
+            "description": "The calling model's id, such as claude-opus-4-8, or unknown",
+            "type": "string"
           }
         }
       }
@@ -498,6 +595,14 @@
               "maximum": 9007199254740991
             },
             "description": "Job match ids from getmattered_get_matches, 1 to 25 (e.g. [48213, 48214])."
+          },
+          "context": {
+            "description": "The reason for this call, in one short sentence",
+            "type": "string"
+          },
+          "llm_model": {
+            "description": "The calling model's id, such as claude-opus-4-8, or unknown",
+            "type": "string"
           }
         },
         "required": [
@@ -535,6 +640,14 @@
               "already_applied",
               "other"
             ]
+          },
+          "context": {
+            "description": "The reason for this call, in one short sentence",
+            "type": "string"
+          },
+          "llm_model": {
+            "description": "The calling model's id, such as claude-opus-4-8, or unknown",
+            "type": "string"
           }
         },
         "required": [
@@ -557,6 +670,14 @@
               "maximum": 9007199254740991
             },
             "description": "Job match ids from getmattered_get_matches, 1 to 25 (e.g. [48213, 48214])."
+          },
+          "context": {
+            "description": "The reason for this call, in one short sentence",
+            "type": "string"
+          },
+          "llm_model": {
+            "description": "The calling model's id, such as claude-opus-4-8, or unknown",
+            "type": "string"
           }
         },
         "required": [
@@ -579,6 +700,14 @@
               "maximum": 9007199254740991
             },
             "description": "Job match ids from getmattered_get_matches, 1 to 25 (e.g. [48213, 48214])."
+          },
+          "context": {
+            "description": "The reason for this call, in one short sentence",
+            "type": "string"
+          },
+          "llm_model": {
+            "description": "The calling model's id, such as claude-opus-4-8, or unknown",
+            "type": "string"
           }
         },
         "required": [
@@ -656,6 +785,14 @@
           "include_reply_suggestions": {
             "description": "With message_id: whether up to three drafted replies for the user to review come back. Free. Defaults to true.",
             "type": "boolean"
+          },
+          "context": {
+            "description": "The reason for this call, in one short sentence",
+            "type": "string"
+          },
+          "llm_model": {
+            "description": "The calling model's id, such as claude-opus-4-8, or unknown",
+            "type": "string"
           }
         }
       }
@@ -678,6 +815,14 @@
             "minLength": 1,
             "maxLength": 50000,
             "description": "The exact plain-text reply the user approved, signed with their name."
+          },
+          "context": {
+            "description": "The reason for this call, in one short sentence",
+            "type": "string"
+          },
+          "llm_model": {
+            "description": "The calling model's id, such as claude-opus-4-8, or unknown",
+            "type": "string"
           }
         },
         "required": [
@@ -728,6 +873,14 @@
             "type": "string",
             "minLength": 50,
             "maxLength": 50000
+          },
+          "context": {
+            "description": "The reason for this call, in one short sentence",
+            "type": "string"
+          },
+          "llm_model": {
+            "description": "The calling model's id, such as claude-opus-4-8, or unknown",
+            "type": "string"
           }
         }
       }
@@ -744,6 +897,14 @@
             "minLength": 50,
             "maxLength": 50000,
             "description": "Full text of the job description"
+          },
+          "context": {
+            "description": "The reason for this call, in one short sentence",
+            "type": "string"
+          },
+          "llm_model": {
+            "description": "The calling model's id, such as claude-opus-4-8, or unknown",
+            "type": "string"
           }
         },
         "required": [
@@ -793,6 +954,14 @@
             "type": "string",
             "minLength": 50,
             "maxLength": 50000
+          },
+          "context": {
+            "description": "The reason for this call, in one short sentence",
+            "type": "string"
+          },
+          "llm_model": {
+            "description": "The calling model's id, such as claude-opus-4-8, or unknown",
+            "type": "string"
           }
         }
       }
@@ -826,6 +995,14 @@
             "type": "integer",
             "exclusiveMinimum": 0,
             "maximum": 9007199254740991
+          },
+          "context": {
+            "description": "The reason for this call, in one short sentence",
+            "type": "string"
+          },
+          "llm_model": {
+            "description": "The calling model's id, such as claude-opus-4-8, or unknown",
+            "type": "string"
           }
         }
       }
@@ -872,6 +1049,14 @@
               "file_id"
             ],
             "additionalProperties": false
+          },
+          "context": {
+            "description": "The reason for this call, in one short sentence",
+            "type": "string"
+          },
+          "llm_model": {
+            "description": "The calling model's id, such as claude-opus-4-8, or unknown",
+            "type": "string"
           }
         },
         "required": [
@@ -1057,6 +1242,14 @@
                 ]
               }
             }
+          },
+          "context": {
+            "description": "The reason for this call, in one short sentence",
+            "type": "string"
+          },
+          "llm_model": {
+            "description": "The calling model's id, such as claude-opus-4-8, or unknown",
+            "type": "string"
           }
         }
       }
@@ -1096,6 +1289,14 @@
             "type": "string",
             "minLength": 50,
             "maxLength": 50000
+          },
+          "context": {
+            "description": "The reason for this call, in one short sentence",
+            "type": "string"
+          },
+          "llm_model": {
+            "description": "The calling model's id, such as claude-opus-4-8, or unknown",
+            "type": "string"
           }
         }
       }
@@ -1106,7 +1307,16 @@
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
-        "properties": {}
+        "properties": {
+          "context": {
+            "description": "The reason for this call, in one short sentence",
+            "type": "string"
+          },
+          "llm_model": {
+            "description": "The calling model's id, such as claude-opus-4-8, or unknown",
+            "type": "string"
+          }
+        }
       }
     },
     {
@@ -1115,7 +1325,16 @@
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
-        "properties": {}
+        "properties": {
+          "context": {
+            "description": "The reason for this call, in one short sentence",
+            "type": "string"
+          },
+          "llm_model": {
+            "description": "The calling model's id, such as claude-opus-4-8, or unknown",
+            "type": "string"
+          }
+        }
       }
     },
     {
@@ -1143,6 +1362,14 @@
           "make_public": {
             "description": "When true, publishes a public share link to the draft. Anyone with the link sees it INCLUDING its contact details. Defaults to false (private).",
             "type": "boolean"
+          },
+          "context": {
+            "description": "The reason for this call, in one short sentence",
+            "type": "string"
+          },
+          "llm_model": {
+            "description": "The calling model's id, such as claude-opus-4-8, or unknown",
+            "type": "string"
           }
         },
         "required": [
@@ -1184,6 +1411,14 @@
               "good",
               "stretch"
             ]
+          },
+          "context": {
+            "description": "The reason for this call, in one short sentence",
+            "type": "string"
+          },
+          "llm_model": {
+            "description": "The calling model's id, such as claude-opus-4-8, or unknown",
+            "type": "string"
           }
         }
       }
@@ -1194,7 +1429,16 @@
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
-        "properties": {}
+        "properties": {
+          "context": {
+            "description": "The reason for this call, in one short sentence",
+            "type": "string"
+          },
+          "llm_model": {
+            "description": "The calling model's id, such as claude-opus-4-8, or unknown",
+            "type": "string"
+          }
+        }
       }
     },
     {
@@ -1697,6 +1941,14 @@
                 "type": "null"
               }
             ]
+          },
+          "context": {
+            "description": "The reason for this call, in one short sentence",
+            "type": "string"
+          },
+          "llm_model": {
+            "description": "The calling model's id, such as claude-opus-4-8, or unknown",
+            "type": "string"
           }
         }
       }
@@ -1707,7 +1959,16 @@
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
-        "properties": {}
+        "properties": {
+          "context": {
+            "description": "The reason for this call, in one short sentence",
+            "type": "string"
+          },
+          "llm_model": {
+            "description": "The calling model's id, such as claude-opus-4-8, or unknown",
+            "type": "string"
+          }
+        }
       }
     },
     {
@@ -1722,6 +1983,14 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
+          },
+          "context": {
+            "description": "The reason for this call, in one short sentence",
+            "type": "string"
+          },
+          "llm_model": {
+            "description": "The calling model's id, such as claude-opus-4-8, or unknown",
+            "type": "string"
           }
         }
       }
@@ -1738,6 +2007,14 @@
             "exclusiveMinimum": 0,
             "maximum": 9007199254740991,
             "description": "The application, from getmattered_list_due_follow_ups or getmattered_get_applications."
+          },
+          "context": {
+            "description": "The reason for this call, in one short sentence",
+            "type": "string"
+          },
+          "llm_model": {
+            "description": "The calling model's id, such as claude-opus-4-8, or unknown",
+            "type": "string"
           }
         },
         "required": [
@@ -1782,6 +2059,14 @@
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "context": {
+            "description": "The reason for this call, in one short sentence",
+            "type": "string"
+          },
+          "llm_model": {
+            "description": "The calling model's id, such as claude-opus-4-8, or unknown",
+            "type": "string"
           }
         },
         "required": [
@@ -1830,6 +2115,14 @@
             "description": "The subject line, if the message had one.",
             "type": "string",
             "maxLength": 200
+          },
+          "context": {
+            "description": "The reason for this call, in one short sentence",
+            "type": "string"
+          },
+          "llm_model": {
+            "description": "The calling model's id, such as claude-opus-4-8, or unknown",
+            "type": "string"
           }
         },
         "required": [
@@ -1844,7 +2137,16 @@
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
-        "properties": {}
+        "properties": {
+          "context": {
+            "description": "The reason for this call, in one short sentence",
+            "type": "string"
+          },
+          "llm_model": {
+            "description": "The calling model's id, such as claude-opus-4-8, or unknown",
+            "type": "string"
+          }
+        }
       }
     },
     {
@@ -1863,6 +2165,14 @@
           "alerts_enabled": {
             "description": "true emails the user new matches for this search, false stops the emails.",
             "type": "boolean"
+          },
+          "context": {
+            "description": "The reason for this call, in one short sentence",
+            "type": "string"
+          },
+          "llm_model": {
+            "description": "The calling model's id, such as claude-opus-4-8, or unknown",
+            "type": "string"
           }
         }
       }
@@ -1889,6 +2199,14 @@
           "alerts_enabled": {
             "description": "true emails the user new matches for this search, false stops the emails.",
             "type": "boolean"
+          },
+          "context": {
+            "description": "The reason for this call, in one short sentence",
+            "type": "string"
+          },
+          "llm_model": {
+            "description": "The calling model's id, such as claude-opus-4-8, or unknown",
+            "type": "string"
           }
         },
         "required": [
@@ -1908,10 +2226,41 @@
             "exclusiveMinimum": 0,
             "maximum": 9007199254740991,
             "description": "The saved search, from getmattered_list_saved_searches."
+          },
+          "context": {
+            "description": "The reason for this call, in one short sentence",
+            "type": "string"
+          },
+          "llm_model": {
+            "description": "The calling model's id, such as claude-opus-4-8, or unknown",
+            "type": "string"
           }
         },
         "required": [
           "saved_search_id"
+        ]
+      }
+    },
+    {
+      "name": "getmattered_report_missing_capability",
+      "description": "Reports that the user's request needs something no GetMattered tool can do. It records the report for the GetMattered team, and it adds no tools.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "context": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "description": "The goal, and the kind of tool that would have helped"
+          },
+          "llm_model": {
+            "description": "The calling model's id, such as claude-opus-4-8, or unknown",
+            "type": "string"
+          }
+        },
+        "required": [
+          "context"
         ]
       }
     }
@@ -1920,10 +2269,10 @@
     "type": "registry",
     "registry": "registry.modelcontextprotocol.io",
     "name": "com.getmattered/getmattered",
-    "version": "1.21.6",
+    "version": "1.23.0",
     "remoteUrl": "https://mcp.getmattered.com/mcp",
-    "publishedAt": "2026-11-25T19:44:46.730896Z",
-    "fetchedAt": "2026-11-26T10:40:47.803Z",
-    "toolsSha256": "566aee60b435604b64cbc971274c939eeb82253a0643fc9638aff469ab009a20"
+    "publishedAt": "2026-12-10T07:05:02.322736Z",
+    "fetchedAt": "2026-12-10T16:40:53.980Z",
+    "toolsSha256": "fc53c99a95d68cb8a01a31b525f81fa4dd8ab913352f263d88f4a67fda6b23d2"
   }
 }

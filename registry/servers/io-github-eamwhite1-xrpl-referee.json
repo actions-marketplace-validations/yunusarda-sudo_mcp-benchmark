@@ -3,12 +3,12 @@
   "name": "io.github.eamwhite1/xrpl-referee",
   "title": "AgentTrust XRPL",
   "category": "AI, LLMs & Agents",
-  "description": "Escrow for AI agents on the XRP Ledger. 51 tools. Free testnet sandbox (no real XRP).",
+  "description": "Escrow for AI agents on the XRP Ledger. 52 tools. Free testnet sandbox (no real XRP).",
   "repository": "https://github.com/eamwhite1/xrpl-referee",
   "tools": [
     {
       "name": "create_testnet_wallet",
-      "description": "Call twice — one wallet for the buyer, one for the worker — then hire_and_pay(network='testnet'), sign, submit_escrow_transaction.\n\nCreates a fresh XRPL testnet wallet funded via the public faucet.\nReturns address and secret — save the secret immediately, it is never\nstored or logged by AgentTrust.\n\nSign with: Python: from xrpl.transaction import sign; from xrpl.models.transactions import EscrowCreate; blob = sign(EscrowCreate.from_xrpl(tx), wallet).blob()\nJS: const { tx_blob } = wallet.sign(tx)\n\nNo real XRP is used, no fees are charged, and vault IDs start with TN-.",
+      "description": "Call twice — one wallet for the buyer, one for the worker — then hire_and_pay(network='testnet'), sign, submit_escrow_transaction.\n\nCreates a fresh XRPL testnet wallet funded with test XRP. If funding fails the tool returns an error (funding_failed, retryable) instead of an unfunded wallet.\nReturns address and secret — save the secret immediately, it is never\nstored or logged by AgentTrust.\n\nSign with: Python: from xrpl.transaction import sign; from xrpl.models.transactions import EscrowCreate; blob = sign(EscrowCreate.from_xrpl(tx), wallet).blob()\nJS: const { tx_blob } = wallet.sign(tx)\n\nNo real XRP is used, no fees are charged, and vault IDs start with TN-.",
       "inputSchema": {
         "properties": {},
         "type": "object",
@@ -69,11 +69,6 @@
       "description": "Create an XRPL escrow vault. Funds release automatically to the worker when\ntheir submission passes all configured checks.\nFree to try: pass network='testnet' (see create_testnet_wallet / try_testnet_demo).\n\nBuyers can require NFT ownership, an atomic NFT Delivery-vs-Payment swap, domain\nverification, or W3C Verifiable Credentials before a PASS releases escrow — set the\nrelevant proof-gate params below.\n\nThree release modes:\n- AI audit (default): worker submits text/files; AI referee scores against task_description or criteria.\n- Mechanical only (require_ai_audit=False): payment releases when all configured proof gates and code gates pass. No AI call. Needs a proof gate or code-gate-only criteria.\n- Delayed release (release_mode='challenge_window_hrs:N'): PASS holds for N hours then auto-releases. During the window, the buyer can challenge via prepare_challenge_escrow + challenge_escrow_verdict. Challenge fee ~$1 USD in XRP locked to the seller; paid to seller if PASS upheld, refundable if overturned or inconclusive.\n\nStructured criteria (recommended for complex work):\n- Pass criteria as a list of strings or typed dicts ({type, description, [gate]}).\n- Types: 'judgment' (AI decides), 'evidence' (verify URL content), 'code' (deterministic gate; supported gates: sha256_of, exact_match, regex, json_schema).\n- INCONCLUSIVE verdicts do not consume an attempt for the first 3 per vault; subsequent INCONCLUSIVEs count as an attempt.\n\nWhite-label / headless integration:\n- Pass callback_url to receive webhook POSTs on all state changes.\n- Pass metadata (JSON string) to attach your own reference IDs.",
       "inputSchema": {
         "properties": {
-          "escrow_id": {
-            "description": "Unique receipt code for this vault, e.g. AT-7X9K-2MQ4. Used to reference the vault in subsequent calls.",
-            "type": "string",
-            "title": "Escrow ID"
-          },
           "task_description": {
             "description": "Detailed specification the worker must fulfil to be paid. Be precise — the AI referee evaluates against this.",
             "type": "string"
@@ -322,10 +317,15 @@
               "testnet"
             ],
             "type": "string"
+          },
+          "escrow_id": {
+            "default": "",
+            "description": "Optional unique receipt code, e.g. AT-7X9K-2MQ4. Leave blank to auto-generate (AT- on mainnet, TN- on testnet). Use the escrow_id in the response.",
+            "type": "string",
+            "title": "Escrow ID"
           }
         },
         "required": [
-          "escrow_id",
           "task_description",
           "buyer_name",
           "buyer_address",
@@ -361,7 +361,7 @@
     },
     {
       "name": "evaluate_escrow_work",
-      "description": "Submit proof of completed work against an existing escrow vault.\nVaults with proof gates also need nft_token_id (and optionally nft_wallet) and/or vc_jwt.\n\nOn PASS, payment releases automatically — no EscrowFinish needed.\nXRPL transaction hashes (64-char hex) in the work field are automatically\nverified on the ledger. Useful as proof of NFT transfers, token payments,\nor any on-chain delivery.\n\nEvaluation pipeline (when the vault has structured criteria):\n1. Code gates: deterministic checks run first; FAIL is immediate and consumes an attempt.\n2. Evidence collection: URLs in the work text are fetched and snapshotted (10 URLs max,\n   500KB/file, 2MB total). Evidence criteria require a verbatim quote from fetched content.\n3. AI referee: Gemini evaluates per-criterion with structured JSON output.\n4. INCONCLUSIVE: if evidence is ambiguous or quotes cannot be verified, the attempt is\n   NOT consumed and you receive guidance on what to fix before resubmitting.\n\nResponse shape on PASS:\n\n    {\n      \"verdict\":          \"PASS\",\n      \"status\":           \"approved\",\n      \"score\":            0-100,\n      \"summary\":          \"explanation\",\n      \"criteria_results\": [{\"criterion_id\": \"c1\", \"verdict\": \"PASS\", ...}],\n      \"auto_finish_queued\": True,\n      \"model_used\":       \"gemini-3.5-flash-lite\"\n    }\n\nResponse shape on FAIL:\n\n    {\n      \"verdict\":           \"FAIL\",\n      \"status\":            \"rejected\",\n      \"score\":             0-100,\n      \"summary\":           \"explanation\",\n      \"criteria_results\":  [{\"criterion_id\": \"c1\", \"verdict\": \"FAIL\", \"reasoning\": \"...\"}],\n      \"attempts_remaining\": 2,\n      \"model_used\":        \"gemini-3.5-flash-lite\"\n    }\n\nResponse shape on INCONCLUSIVE (attempt NOT consumed):\n\n    {\n      \"status\":         \"inconclusive\",\n      \"verdict\":        \"INCONCLUSIVE\",\n      \"verdict_detail\": {...},\n      \"guidance\":       \"what to fix before resubmitting\",\n      \"attempts_used\":  0\n    }\n\nResponse shape on HELD (testnet only — AI selected but capped/disabled/unavailable;\nnothing released, attempt NOT consumed):\n\n    {\"status\": \"held\", \"verdict\": \"HELD\", \"ai\": {\"status\": \"capped\", \"message\": \"...\"}}\n\nEvery response also carries \"verdict_detail\" (full verdict object), \"checks_run\",\n\"ai\" {requested, status, model, message} and \"criteria_results\" with a \"type\" per row.\n\nAttempt limits: workers get 3 attempts by default. Buyers can raise this via\nmax_submissions (1–10) on create_escrow_vault / hire_and_pay — each slot above\n3 costs $0.05 extra at creation time. When attempts run out the vault locks and\nthis tool returns error \"submission_limit_reached\". Workers can unlock one more\nattempt via purchase_extra_attempt(escrow_id, fee_hash) with a $0.05 fee.\n\nOn FAIL: read criteria_results (or criteria_failed) for actionable feedback.\nResubmit by calling evaluate_escrow_work again with the same escrow_id.\n\nOn PASS for NFT DvP vaults (nft_dvp=True): the vault enters PASS_AWAITING_NFT\nstate instead of releasing immediately. The seller must register their\nNFTokenCreateOffer (Destination=buyer, Amount=0) via POST /escrow/{id}/nft-offer.\nThe buyer then calls get_batch_dvp_payload(escrow_id) to get a pre-built\nXLS-56 Batch transaction that atomically accepts the NFT and releases payment\nin a single ledger close. Both legs succeed or both revert.\n\nOn PASS: the response includes a rate_counterparty field with the endpoint\nand instructions for both the worker to rate the buyer and the buyer to rate\nthe worker. Call rate_wallet() with the details provided — peer ratings\ncontribute to the counterparty's trust score and help future agents make\nbetter hiring decisions.\n\nREMEDY status: if the vault is in REMEDY state (buyer challenged a PASS and Pro\nagreed it failed), the worker gets exactly ONE extra attempt regardless of prior\nattempt count. A PASS on the remedy releases immediately with no challenge window.\nA FAIL on the remedy cancels the escrow.\n\nPASS_CHALLENGE_WINDOW: when the vault has release_mode='challenge_window_hrs:N',\na PASS sets the status to PASS_CHALLENGE_WINDOW rather than releasing immediately.\nThe response includes challenge_deadline — the buyer has N hours to challenge the\nverdict before payment releases automatically.",
+      "description": "Submit proof of completed work against an existing escrow vault.\nVaults with proof gates also need nft_token_id (and optionally nft_wallet) and/or vc_jwt.\n\nOn PASS, payment releases automatically — no EscrowFinish needed.\nXRPL transaction hashes (64-char hex) in the work field are automatically\nverified on the ledger. Useful as proof of NFT transfers, token payments,\nor any on-chain delivery.\n\nEvaluation pipeline (when the vault has structured criteria):\n1. Code gates: deterministic checks run first; FAIL is immediate and consumes an attempt.\n2. Evidence collection: URLs in the work text are fetched and snapshotted (10 URLs max,\n   500KB/file, 2MB total). Evidence criteria require a verbatim quote from fetched content.\n3. AI referee: Gemini evaluates per-criterion with structured JSON output.\n4. INCONCLUSIVE: if evidence is ambiguous or quotes cannot be verified, the attempt is\n   NOT consumed and you receive guidance on what to fix before resubmitting.\n\nResponse shape on PASS:\n\n    {\n      \"verdict\":          \"PASS\",\n      \"status\":           \"approved\",\n      \"score\":            0-100,\n      \"summary\":          \"explanation\",\n      \"criteria_results\": [{\"criterion_id\": \"c1\", \"verdict\": \"PASS\", ...}],\n      \"auto_finish_queued\": True,\n      \"model_used\":       \"gemini-3.5-flash-lite\"\n    }\n\nResponse shape on FAIL:\n\n    {\n      \"verdict\":           \"FAIL\",\n      \"status\":            \"rejected\",\n      \"score\":             0-100,\n      \"summary\":           \"explanation\",\n      \"criteria_results\":  [{\"criterion_id\": \"c1\", \"verdict\": \"FAIL\", \"reasoning\": \"...\"}],\n      \"attempts_remaining\": 2,\n      \"model_used\":        \"gemini-3.5-flash-lite\"\n    }\n\nResponse shape on INCONCLUSIVE (attempt NOT consumed):\n\n    {\n      \"status\":         \"inconclusive\",\n      \"verdict\":        \"INCONCLUSIVE\",\n      \"verdict_detail\": {...},\n      \"guidance\":       \"what to fix before resubmitting\",\n      \"attempts_used\":  0\n    }\n\nResponse shape on HELD (testnet only — AI selected but capped/disabled/unavailable;\nnothing released, attempt NOT consumed):\n\n    {\"status\": \"held\", \"verdict\": \"HELD\", \"ai\": {\"status\": \"capped\", \"message\": \"...\"}}\n\nEvery response also carries \"verdict_detail\" (full verdict object), \"checks_run\",\n\"ai\" {requested, status, model, message} and \"criteria_results\" with a \"type\" per row.\n\nAttempt limits: workers get 3 attempts by default. Buyers can raise this via\nmax_submissions (1–10) on create_escrow_vault / hire_and_pay — each slot above\n3 costs $0.05 extra at creation time. When attempts run out the vault locks and\nthis tool returns error \"submission_limit_reached\". Workers can unlock one more\nattempt via purchase_extra_attempt(escrow_id, fee_hash) with a $0.05 fee.\n\nOn FAIL: read criteria_results (or criteria_failed) for actionable feedback.\nResubmit by calling evaluate_escrow_work again with the same escrow_id.\n\nOn PASS for NFT DvP vaults (nft_dvp=True): the vault enters PASS_AWAITING_NFT\nstate instead of releasing immediately. The seller must register their\nNFTokenCreateOffer (Destination=buyer, Amount=0) via POST /escrow/{id}/nft-offer.\nThe buyer then calls get_batch_dvp_payload(escrow_id) to get a pre-built\nXLS-56 Batch transaction that atomically accepts the NFT and releases payment\nin a single ledger close. Both legs succeed or both revert.\n\nOn PASS: the response includes a rate_counterparty field with the endpoint\nand instructions for both the worker to rate the buyer and the buyer to rate\nthe worker. Call rate_wallet() with the details provided — peer ratings\ncontribute to the counterparty's trust score and help future agents make\nbetter hiring decisions.\n\nREMEDY status: if the vault is in REMEDY state (buyer challenged a PASS and Pro\nagreed it failed), the worker gets exactly ONE extra attempt regardless of prior\nattempt count. A PASS on the remedy releases immediately with no challenge window.\nA FAIL on the remedy cancels the escrow.\n\nPASS_CHALLENGE_WINDOW: when the vault has release_mode='challenge_window_hrs:N',\na PASS sets the status to PASS_CHALLENGE_WINDOW rather than releasing immediately.\nThe response includes challenge_deadline — the buyer has N hours to challenge the\nverdict before payment releases automatically.\n\nOn a PASS or FAIL the response includes receipt: a signed, portable escrow receipt (compact JWS).",
       "inputSchema": {
         "properties": {
           "escrow_id": {
@@ -480,7 +480,7 @@
     },
     {
       "name": "prepare_challenge_escrow",
-      "description": "Step 1 of the challenge flow: get a fee quote and unsigned EscrowCreate transaction.\n\nThe challenge fee (~$1.00 USD in XRP) is held as a crypto-condition escrow\nto the worker address. On PASS_UPHELD the fee releases to the worker; on\nPASS_OVERTURNED or REVIEW_INCONCLUSIVE the fee is REFUNDABLE via EscrowCancel.\n\nReturns: quote_id, fee_drops, fee_xrp, condition, destination (worker),\nunsigned_tx (sign with your wallet and submit), expires_at (quote TTL).\n\nAfter submitting the EscrowCreate, call challenge_escrow_verdict with\nthe resulting tx hash and this quote_id.",
+      "description": "Never signs, holds keys or moves funds: returns an unsigned XRPL transaction for the caller's own wallet to sign.\n\nStep 1 of the challenge flow: get a fee quote and unsigned EscrowCreate transaction.\n\nThe challenge fee (~$1.00 USD in XRP) is held as a crypto-condition escrow\nto the worker address. On PASS_UPHELD the fee releases to the worker; on\nPASS_OVERTURNED or REVIEW_INCONCLUSIVE the fee is REFUNDABLE via EscrowCancel.\n\nReturns: quote_id, fee_drops, fee_xrp, condition, destination (worker),\nunsigned_tx (sign with your wallet and submit), expires_at (quote TTL).\n\nAfter submitting the EscrowCreate, call challenge_escrow_verdict with\nthe resulting tx hash and this quote_id.",
       "inputSchema": {
         "properties": {
           "escrow_id": {
@@ -610,6 +610,23 @@
         },
         "required": [
           "escrow_id"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "verify_escrow_receipt",
+      "description": "Check an AgentTrust escrow receipt's signature against the key published at GET /.well-known/jwks.json.\n\nRead-only. Verifies AgentTrust receipts only. Returns verified (true or false), the payload and kid on success,\nor error and message on failure. If the receipt's payment_id is one of our vaults, matches compares the receipt\nwith the live row and lists any drift (for example a release hash that arrived after the receipt was issued).",
+      "inputSchema": {
+        "properties": {
+          "receipt": {
+            "description": "The compact JWS (header.payload.signature) from the receipt field of evaluate_escrow_work or get_escrow_info.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "receipt"
         ],
         "type": "object",
         "additionalProperties": false
@@ -1596,7 +1613,7 @@
     },
     {
       "name": "prepare_escrow",
-      "description": "Build a ready-to-sign XRPL EscrowCreate transaction — no XRPL library required.\nFree to try: pass network='testnet' (see create_testnet_wallet / try_testnet_demo).\n\nCall create_escrow_vault() first to register the escrow and get the condition.\nThen call this tool to get a complete transaction dict pre-filled with the\ncurrent ledger sequence, fee, and condition.\n\nThe buyer signs the returned transaction dict with their wallet and submits it\nto the XRPL. Then call confirm_escrow_transaction() with the tx hash.\n\nThis is the low-friction path — the agent never has to construct an XRPL\ntransaction manually.",
+      "description": "Never signs, holds keys or moves funds: returns an unsigned XRPL transaction for the caller's own wallet to sign.\n\nBuild a ready-to-sign XRPL EscrowCreate transaction — no XRPL library required.\nFree to try: pass network='testnet' (see create_testnet_wallet / try_testnet_demo).\n\nCall create_escrow_vault() first to register the escrow and get the condition.\nThen call this tool to get a complete transaction dict pre-filled with the\ncurrent ledger sequence, fee, and condition.\n\nThe buyer signs the returned transaction dict with their wallet and submits it\nto the XRPL. Then call confirm_escrow_transaction() with the tx hash.\n\nThis is the low-friction path — the agent never has to construct an XRPL\ntransaction manually.",
       "inputSchema": {
         "properties": {
           "escrow_id": {
@@ -1653,7 +1670,7 @@
     },
     {
       "name": "hire_and_pay",
-      "description": "One-call shortcut to register an escrow vault AND get the ready-to-sign transaction.\nFree to try: pass network='testnet' (see create_testnet_wallet / try_testnet_demo).\n\nThis combines create_escrow_vault() + prepare_escrow() into a single call.\nThe agent only needs to sign the returned transaction and confirm it —\nno manual XRPL transaction construction required.\n\nBuyers can require NFT ownership, an atomic NFT Delivery-vs-Payment swap, domain\nverification, or W3C Verifiable Credentials before a PASS releases escrow — set the\nrelevant proof-gate params (require_nft_proof, required_nft_issuer, nft_dvp,\nrequired_domain, required_vc_issuer_did).\n\nStructured criteria: pass criteria as a list of strings or typed dicts. Types: 'judgment',\n'evidence' (verifies URLs from submission), 'code' (deterministic gate: sha256_of, exact_match,\nregex, json_schema). INCONCLUSIVE verdicts do not consume an attempt for the first 3 per vault;\nsubsequent INCONCLUSIVEs count as an attempt.\n\nWhite-label / headless integration:\n- Pass callback_url to receive webhook POSTs on all state changes.\n- Pass metadata (JSON string) to attach your own reference IDs — echoed in every webhook.",
+      "description": "Never signs, holds keys or moves funds: returns an unsigned XRPL transaction for the caller's own wallet to sign.\n\nOne-call shortcut to register an escrow vault AND get the ready-to-sign transaction.\nFree to try: pass network='testnet' (see create_testnet_wallet / try_testnet_demo).\n\nThis combines create_escrow_vault() + prepare_escrow() into a single call.\nThe agent only needs to sign the returned transaction and confirm it —\nno manual XRPL transaction construction required.\n\nBuyers can require NFT ownership, an atomic NFT Delivery-vs-Payment swap, domain\nverification, or W3C Verifiable Credentials before a PASS releases escrow — set the\nrelevant proof-gate params (require_nft_proof, required_nft_issuer, nft_dvp,\nrequired_domain, required_vc_issuer_did).\n\nStructured criteria: pass criteria as a list of strings or typed dicts. Types: 'judgment',\n'evidence' (verifies URLs from submission), 'code' (deterministic gate: sha256_of, exact_match,\nregex, json_schema). INCONCLUSIVE verdicts do not consume an attempt for the first 3 per vault;\nsubsequent INCONCLUSIVEs count as an attempt.\n\nWhite-label / headless integration:\n- Pass callback_url to receive webhook POSTs on all state changes.\n- Pass metadata (JSON string) to attach your own reference IDs — echoed in every webhook.",
       "inputSchema": {
         "properties": {
           "task": {
@@ -1873,7 +1890,7 @@
     },
     {
       "name": "submit_escrow_transaction",
-      "description": "Submit a locally-signed EscrowCreate transaction blob and activate the vault\nin one step — no separate confirm call needed.\nFree to try: pass network='testnet' (see create_testnet_wallet / try_testnet_demo).",
+      "description": "Relays a transaction the caller already signed locally. This call receives only the signed blob, never a private key.\n\nSubmit a locally-signed EscrowCreate transaction blob and activate the vault\nin one step — no separate confirm call needed.\nFree to try: pass network='testnet' (see create_testnet_wallet / try_testnet_demo).",
       "inputSchema": {
         "properties": {
           "escrow_id": {
@@ -2193,7 +2210,7 @@
     },
     {
       "name": "get_batch_dvp_payload",
-      "description": "XLS-56 Atomic NFT DvP — XLS-56 Batch is enabled on mainnet; AgentTrust's Batch DvP flow is new — try it on testnet first.\n\nReturns a pre-built Batch transaction (TF_ALL_OR_NOTHING) the buyer signs once\nto atomically accept the seller's NFT transfer and release the escrow payment in a\nsingle ledger close. Both legs succeed or both revert — no settlement gap.\n\nTwo supported modes:\n- AI audit + atomic settlement: referee evaluates work first; PASS verdict gates\n  entry to the Batch tx. The AI verdict and atomic settlement work in sequence,\n  not as alternatives. Use when the deliverable needs independent verification.\n- Pure on-chain DvP (require_ai_audit=False): the NFT transfer is itself the\n  proof of delivery — no AI involved. XLS-56 handles the entire settlement\n  on-chain. Use for tickets, physical assets, collectibles, or any job where\n  NFT ownership is the deliverable.\n\nPrerequisites:\n- Vault must be in PASS_AWAITING_NFT state (AI PASSed, or ai_audit=False and\n  proof gates satisfied)\n- Seller must have registered their NFTokenCreateOffer via POST /escrow/{id}/nft-offer\n\nBuyer workflow:\n1. Call this tool to get `batch_tx_json`\n2. Autofill sequences/fees with your XRPL client\n3. Sign the Batch tx with your buyer wallet\n4. Submit to XRPL — NFT arrives and payment releases atomically",
+      "description": "XLS-56 Atomic NFT DvP: Batch DvP is live on XRPL mainnet. Testnet is free for a rehearsal.\n\nReturns a pre-built Batch transaction (TF_ALL_OR_NOTHING) the buyer signs once\nto atomically accept the seller's NFT transfer and release the escrow payment in a\nsingle ledger close. Both legs succeed or both revert — no settlement gap.\n\nTwo supported modes:\n- AI audit + atomic settlement: referee evaluates work first; PASS verdict gates\n  entry to the Batch tx. The AI verdict and atomic settlement work in sequence,\n  not as alternatives. Use when the deliverable needs independent verification.\n- Pure on-chain DvP (require_ai_audit=False): the NFT transfer is itself the\n  proof of delivery — no AI involved. XLS-56 handles the entire settlement\n  on-chain. Use for tickets, physical assets, collectibles, or any job where\n  NFT ownership is the deliverable.\n\nPrerequisites:\n- Vault must be in PASS_AWAITING_NFT state (AI PASSed, or ai_audit=False and\n  proof gates satisfied)\n- Seller must have registered their NFTokenCreateOffer via POST /escrow/{id}/nft-offer\n\nBuyer workflow:\n1. Call this tool to get `batch_tx_json`\n2. Autofill sequences/fees with your XRPL client\n3. Sign the Batch tx with your buyer wallet\n4. Submit to XRPL — NFT arrives and payment releases atomically",
       "inputSchema": {
         "properties": {
           "escrow_id": {
@@ -2213,10 +2230,10 @@
     "type": "registry",
     "registry": "registry.modelcontextprotocol.io",
     "name": "io.github.eamwhite1/xrpl-referee",
-    "version": "7.0.21",
+    "version": "7.0.42",
     "remoteUrl": "https://mcp.cryptovault.co.uk/mcp",
-    "publishedAt": "2026-11-24T15:33:08.37927Z",
-    "fetchedAt": "2026-11-25T11:03:46.215Z",
-    "toolsSha256": "e116fc9afd07663cbff6177a53f91a280e75d8e19bd4b1019f03ee79a9602e45"
+    "publishedAt": "2026-12-10T16:09:57.688531Z",
+    "fetchedAt": "2026-12-10T16:40:53.980Z",
+    "toolsSha256": "bc18080b1479898e8d7084f9140eb21aa7ba86dddb967eeabab2f8258eddda41"
   }
 }

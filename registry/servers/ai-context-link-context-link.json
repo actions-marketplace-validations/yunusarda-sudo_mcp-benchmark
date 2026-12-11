@@ -1,0 +1,127 @@
+{
+  "$schema": "../schema.json",
+  "name": "ai.context-link/context-link",
+  "title": "Context Link",
+  "category": "Communication & Alerting",
+  "description": "The AI company brain that knows your business. One search across your docs, sites, email and files.",
+  "tools": [
+    {
+      "name": "get_context",
+      "description": "Search the user's company brain (their connected workspaces, websites, files, email and saved memories) and get relevant source-backed context. The attached widget displays only the list of sources consulted — it does not show the retrieved content, so use the returned context to answer the user directly.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string",
+            "description": "Optional mode for this session (e.g. 'customer-support'). Weights results toward that mode and includes memories saved in it; memories saved under another mode are excluded. Use the same mode for every Context Link call in the session, including Save Memory."
+          },
+          "connection_type": {
+            "type": "string",
+            "description": "Optional comma-separated list of connection types to restrict retrieval to (e.g. \"site,email\"). Only content from those sources is considered. Valid types: basecamp, custom, email, files, google_doc, memory, monday, notion, one_drive, site, webmention, youtube."
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "ask_question",
+      "description": "Ask the user's company brain a question about their business and receive a concise answer with citations from their connected workspaces, websites, files and email. The attached widget displays only the list of sources consulted — it does not show the answer, so always relay the answer text in your reply.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string",
+            "description": "Optional mode for this session (e.g. 'customer-support'). Weights results toward that mode and includes memories saved in it; memories saved under another mode are excluded. Use the same mode for every Context Link call in the session, including Save Memory."
+          },
+          "connection_type": {
+            "type": "string",
+            "description": "Optional comma-separated list of connection types to restrict retrieval to (e.g. \"site,email\"). Only content from those sources is considered. Valid types: basecamp, custom, email, files, google_doc, memory, monday, notion, one_drive, site, webmention, youtube."
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "save_memory",
+      "description": "Save content to the user's company brain as a named memory for later retrieval. Use this when the user wants to save information, notes, or conversation content. If this session queries Context Link with a mode, save with that same mode.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "content": {
+            "type": "string",
+            "description": "The content to save. Can be plain text, markdown, or structured content."
+          },
+          "namespace": {
+            "type": "string",
+            "description": "A name/label for this memory (use-dashes-for-spaces). If omitted, a timestamped name is generated. A '[mode]/name' namespace (e.g. '[customer-support]/top-links') names a memory in that mode explicitly."
+          },
+          "mode": {
+            "type": "string",
+            "description": "The mode this session is running in. Pass the same mode you use for Get Context / Ask Question / Get Memory, so the memory is saved into that mode and only visible when that mode is used. Omit only when the session uses no mode; the memory is then visible in every mode."
+          }
+        },
+        "required": [
+          "content"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_memory",
+      "description": "Retrieve a memory previously saved to the user's company brain by its namespace. Use this when the user wants to recall saved content. If you don't know the exact namespace, call List Memories first. Pass the session's mode if it has one.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "namespace": {
+            "type": "string",
+            "description": "The namespace/name of the saved memory to retrieve. A '[mode]/name' namespace (e.g. '[customer-support]/top-links') names a memory in that mode explicitly."
+          },
+          "mode": {
+            "type": "string",
+            "description": "Optional mode for this session (e.g. 'customer-support'). Weights results toward that mode and includes memories saved in it; memories saved under another mode are excluded. Use the same mode for every Context Link call in the session, including Save Memory."
+          }
+        },
+        "required": [
+          "namespace"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "list_memories",
+      "description": "List the namespaces of memories saved to the user's company brain, so you can fetch one with Get Memory. Use this when the user refers to saved content but you don't know its exact name. Pass the session's mode if it has one: you get memories saved without a mode plus those saved in that mode.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "description": "Optional mode for this session (e.g. 'customer-support'). Lists memories saved without a mode plus those saved in this mode; memories saved under another mode are excluded. Use the same mode you pass to Get Memory."
+          }
+        },
+        "type": "object"
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "ai.context-link/context-link",
+    "version": "1.2.0",
+    "remoteUrl": "https://www.context-link.ai/mcp",
+    "publishedAt": "2026-12-05T23:53:10.963974Z",
+    "fetchedAt": "2026-12-06T10:08:21.375Z",
+    "toolsSha256": "5290a521a9096c59ce320ae1fb628d7e8a40baad8837b0229427d376b7993c7f"
+  }
+}

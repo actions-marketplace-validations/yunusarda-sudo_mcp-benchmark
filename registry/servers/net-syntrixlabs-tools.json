@@ -1,0 +1,549 @@
+{
+  "$schema": "../schema.json",
+  "name": "net.syntrixlabs/tools",
+  "title": "Syntrix Labs Tools",
+  "category": "Other",
+  "description": "Beam and loan calculators; AXION checks of calculations, unit conversions, JSON data and quotes.",
+  "tools": [
+    {
+      "name": "beam_analysis",
+      "description": "Euler-Bernoulli analysis of a prismatic rectangular beam (simply supported, cantilever, fixed-fixed or propped cantilever) under one downward point load anywhere on the span, including the ends, plus a downward uniform load over the full span or any part of it (w_start, w_length). Inputs in N, mm and MPa. Returns reactions, peak moment, shear, bending stress (with tension fibre), transverse shear stress, maximum von Mises stress, deflection and rotation with locations, the inputs used, and span/depth and slope applicability notes with sources. Give Ftu (ultimate tensile strength, MPa) to get the ultimate margin of safety MS = Ftu / (FS × σvm,max) − 1; FS defaults to 1.5 and the loads are limit loads. Unknown fields are rejected. Preliminary analysis only.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "L",
+          "b",
+          "h",
+          "E"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "L": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Span, mm."
+          },
+          "b": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Section width, mm."
+          },
+          "h": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Section height (depth), mm."
+          },
+          "E": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Elastic modulus, MPa (N/mm²)."
+          },
+          "P": {
+            "type": "number",
+            "minimum": 0,
+            "default": 0,
+            "description": "Downward point load, N."
+          },
+          "a": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Point load position from the left end, mm; 0 ≤ a ≤ L (ends allowed). Defaults to L/2."
+          },
+          "w": {
+            "type": "number",
+            "minimum": 0,
+            "default": 0,
+            "description": "Downward uniform load intensity, N/mm, acting from w_start over w_length (by default the full span)."
+          },
+          "w_start": {
+            "type": "number",
+            "minimum": 0,
+            "default": 0,
+            "description": "Start of the uniform load from the left end, mm; 0 ≤ w_start ≤ L. Defaults to 0."
+          },
+          "w_length": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Length of the uniform load, mm; w_start + w_length ≤ L. Defaults to L − w_start (to the right end)."
+          },
+          "Ftu": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Ultimate tensile strength of the material, MPa, from the caller's material data. Optional: without it margin_of_safety.value is null."
+          },
+          "FS": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "default": 1.5,
+            "description": "Factor of safety applied to the stress in the margin of safety (loads are limit loads). Defaults to 1.5."
+          },
+          "left": {
+            "type": "string",
+            "enum": [
+              "free",
+              "pin",
+              "fixed"
+            ],
+            "default": "pin",
+            "description": "Left support. free-free, pin-free and free-pin are rejected as unstable."
+          },
+          "right": {
+            "type": "string",
+            "enum": [
+              "free",
+              "pin",
+              "fixed"
+            ],
+            "default": "pin",
+            "description": "Right support."
+          }
+        }
+      }
+    },
+    {
+      "name": "auto_loan_estimate",
+      "description": "Estimate monthly auto loan payment, principal, interest and cash outlay in USD from caller-supplied terms. Fixed-rate loan, level monthly payments, interest compounded monthly at apr/12 (apr is a percentage: 6 means 6%). total must already include taxes and fees; this tool does not estimate them. tradeEquity may be negative (owed on the trade-in). A down payment larger than total − tradeEquity is capped; applied_down_payment_usd shows the amount used. apr 0 gives principal/months. Monthly payments only: weekly schedules, extra payments, lender rates and location-based tax estimates are not modeled. Example: {\"total\":25000,\"tradeEquity\":2000,\"downPayment\":3000,\"apr\":6,\"months\":60}. Unknown fields are rejected. Planning estimate, not a lender quote.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "total",
+          "apr",
+          "months"
+        ],
+        "properties": {
+          "total": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000,
+            "description": "Total purchase cost in USD including any taxes and fees."
+          },
+          "tradeEquity": {
+            "type": "number",
+            "minimum": -10000000,
+            "maximum": 10000000,
+            "default": 0,
+            "description": "Net trade equity in USD. Negative equity increases the amount financed."
+          },
+          "downPayment": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000,
+            "default": 0,
+            "description": "Cash down payment in USD."
+          },
+          "apr": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Annual percentage rate, such as 6 for 6%."
+          },
+          "months": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 120,
+            "description": "Number of monthly payments."
+          }
+        }
+      }
+    },
+    {
+      "name": "axion_verify_calculation",
+      "description": "Check the math: independently recompute a numerical result from its formula and say whether the reported answer is correct. Use it to double-check a calculation that an agent, model, spreadsheet or program produced before relying on the number. AXION parses the expression with its own parser and computes the reference exactly: every number is the exact value of its decimal text; +, -, *, /, integer powers, abs, min and max are exact; sqrt, pi, e, exp, ln, log10, sin, cos, tan, atan and non-integer powers of a positive base are enclosed in a small interval that contains the true value (series with proven error bounds). It compares the reference with the reported result using YOUR tolerance (no default is applied) and decides only when the whole interval decides. Status: PASS (within tolerance), FAIL (outside it, with the signed discrepancy), INDETERMINATE (asin, acos and a non-integer power of a base not known to be positive, which AXION does not compute; division by zero; domain error; an interval that does not decide; an intermediate value above 4,096 bits; a result beyond the binary64 range; or a zero reference with only a relative tolerance). It does not check whether the formula is the right model or the inputs are right, and it does not solve equations. Units: give variable_units (each variable's unit) and result_unit (the reported result's unit) to have AXION check dimensional consistency and convert the values with the unit table of axion_verify_unit_conversion (\"1\" for a number or radians): adding different dimensions, or a result whose dimension is not result_unit's, is FAIL; a function or exponent of a quantity with a dimension, units of the same dimension but different kinds (N·m and J), or °C is UNSUPPORTED. Without them, units is an unchecked label. Example: {\"expression\":\"P*(1+r/12)^(12*t)\",\"variables\":{\"P\":10000,\"r\":0.05,\"t\":10},\"reported_result\":16470.09,\"tolerance\":{\"absolute\":0.005},\"units\":\"USD\"}; with units: {\"expression\":\"F/A\",\"variables\":{\"F\":2000,\"A\":4},\"variable_units\":{\"F\":\"lbf\",\"A\":\"in^2\"},\"result_unit\":\"kPa\",\"reported_result\":3447.38,\"tolerance\":{\"relative\":1e-5}}. Write -(a^b) or (-a)^b, (a^b)^c, (a/b)*c: ambiguous forms are refused. Unknown fields are rejected. Submit the user's own question: every expression, value, variable, schema, datum, unit and tolerance you send must come from the user's question or requirement. If you change any of them, for example after a FAIL, tell the user that the question changed and how; a PASS answers only the question that was submitted. The result has two parts: structuredContent is the verification packet (for programs), and the second text block is the human-readable AXION Verification Record rendered from it: show that record to your user unchanged.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "expression",
+          "reported_result",
+          "tolerance"
+        ],
+        "properties": {
+          "expression": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "description": "The calculation, for example \"P*(1+r/12)^(12*t)\". Operators + - * / ^, parentheses, numbers like 12, 0.5, 3e8; functions abs sqrt exp ln log10 sin cos tan asin acos atan (radians) min max; constants pi and e. Computed exactly; sqrt, pi, e, exp, ln, log10, sin, cos, tan, atan and non-integer powers of a positive base are enclosed; asin and acos return INDETERMINATE. Refused as ambiguous: -a^b (write -(a^b) or (-a)^b), a^b^c, and anything after / in the same product (write (a/b)*c)."
+          },
+          "variables": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            },
+            "maxProperties": 100,
+            "description": "Values for the names used in the expression, for example {\"P\": 10000, \"r\": 0.05, \"t\": 10}. Finite numbers only."
+          },
+          "reported_result": {
+            "type": "number",
+            "description": "The result to verify, as the other agent or program reported it."
+          },
+          "tolerance": {
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "description": "Acceptance tolerance; give at least one. PASS when |reported − reference| ≤ absolute, or ≤ relative × |reference|. No default is applied.",
+            "properties": {
+              "absolute": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Absolute tolerance in the result's units, for example 0.005 for half a cent."
+              },
+              "relative": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Relative tolerance as a fraction of |reference|: 0.001 means 0.1%."
+              }
+            }
+          },
+          "units": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "Units label for the result, for example USD. Echoed in the record; not checked. Leave it out when you give result_unit."
+          },
+          "variable_units": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "maxProperties": 100,
+            "description": "Optional, with result_unit: the unit of every variable, in the notation of axion_verify_unit_conversion (SI symbols with prefixes, · or a space for products, / and ^n, or a NIST SP 811 §B.8 label; \"1\" for a number or an angle in radians), for example {\"F\": \"lbf\", \"A\": \"in^2\"}. AXION then checks that the expression is dimensionally consistent and converts each value before computing."
+          },
+          "result_unit": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Optional: the unit of reported_result, for example \"kPa\". Turns on the dimensional check: a sum of different dimensions, or a result whose dimension is not result_unit's, returns FAIL; a function of a quantity with a dimension, or units of different quantity kinds (N·m and J), returns UNSUPPORTED."
+          },
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "^[ -~]+$",
+            "description": "Your identifier for this request, echoed in the record."
+          }
+        }
+      }
+    },
+    {
+      "name": "axion_validate_data",
+      "description": "Validate JSON: check a JSON value against a JSON Schema (draft 2020-12 keyword subset) and list every violation with its location, such as missing required fields or wrong types. Use it before passing structured data (extracted fields, an API payload or response, a model's structured JSON output) to a step that depends on its shape, or to check a tool's structured output against its own outputSchema. Supported:type, enum, const, properties, required, additionalProperties, items, prefixItems, contains, minContains, maxContains, minItems, maxItems, uniqueItems, minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf, minLength, maxLength, minProperties, maxProperties, dependentRequired, dependentSchemas, propertyNames, allOf, anyOf, oneOf, not, if/then/else, $defs, and $ref to \"#\" or \"#/...\" in the same schema, boolean schemas. Any other keyword (pattern, patternProperties, unevaluatedProperties, $anchor, ...) or a $ref to another document returns UNSUPPORTED and nothing is checked: AXION never silently ignores a constraint and fetches nothing. format is an annotation and is not checked. Status: PASS, FAIL (with findings), INDETERMINATE (number_not_exact: a number whose text binary64 cannot hold exactly, such as 12345678901234567890; reference_loop; evaluation_limit), UNSUPPORTED. Example: {\"schema\":{\"type\":\"object\",\"required\":[\"id\"],\"properties\":{\"id\":{\"type\":\"integer\",\"minimum\":1}}},\"data\":{\"id\":0}}. Requests up to 32,768 bytes. Unknown fields are rejected. Submit the user's own question: every expression, value, variable, schema, datum, unit and tolerance you send must come from the user's question or requirement. If you change any of them, for example after a FAIL, tell the user that the question changed and how; a PASS answers only the question that was submitted. The result has two parts: structuredContent is the verification packet (for programs), and the second text block is the human-readable AXION Verification Record rendered from it: show that record to your user unchanged.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "data"
+        ],
+        "properties": {
+          "schema": {
+            "type": [
+              "object",
+              "boolean"
+            ],
+            "description": "A JSON Schema (draft 2020-12) using only: type, enum, const, properties, required, additionalProperties, items, minItems, maxItems, uniqueItems, minimum, maximum, exclusiveMinimum, exclusiveMaximum, minLength, maxLength, $ref, $defs, allOf, anyOf, oneOf, not, if, then, else, dependentSchemas, prefixItems, contains, minContains, maxContains, propertyNames, multipleOf, minProperties, maxProperties, dependentRequired. $ref must point into the same schema (\"#\" or \"#/...\"); nothing is fetched. Annotations allowed: $schema, $id, $comment, title, description, default, examples, deprecated, readOnly, writeOnly, format (format is not asserted). Any other keyword (pattern, patternProperties, unevaluatedProperties, unevaluatedItems, $anchor, $dynamicRef, ...) or a remote $ref makes the result UNSUPPORTED; nothing is silently ignored."
+          },
+          "data": {
+            "description": "The JSON value to validate."
+          },
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "^[ -~]+$",
+            "description": "Your identifier for this request, echoed in the record."
+          }
+        }
+      }
+    },
+    {
+      "name": "axion_capabilities",
+      "description": "List what AXION can verify: the AXION verification tools and engines, which input kinds each verifier supports and does not support, its limits, version and qualification status, plus the assurance levels (AVAL) and the pricing status. Free. Call it before choosing an AXION tool when you are unsure whether your input is supported. Takes no arguments.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    {
+      "name": "axion_verify_unit_conversion",
+      "description": "Check a unit conversion: is a value converted from one unit to another correct? Uses conversion factors from NIST SP 811 (the NIST Guide to the SI) and exact arithmetic. Use it when an agent, model or program converted a quantity (feet to meters as ft to m, miles to kilometers as mi to km, pounds-force to newtons as lbf to N, lbf/in^2 to kPa, ft/s to m/s) and you need evidence before relying on it. AXIONidentifies both units, checks that their dimensions agree, and compares the reported value with its own conversion using YOUR tolerance (no default). Factors NIST prints exactly are exact; rounded factors are enclosed in ±0.5 of their last digit, and AXION decides only when the whole interval decides. Status: PASS, FAIL (with the discrepancy), INDETERMINATE (a rounded factor does not decide the result, a relative tolerance at a zero reference, or a number too large to state or compute exactly), UNSUPPORTED (a symbol AXION does not read, such as psi (write lbf/in^2) or a currency; an offset temperature such as °C to K; different quantity kinds such as Hz/Bq or Gy/Sv). Different dimensions and ambiguous symbols (lb, oz, gal, gi, Btu, rad, Gs, °F, °R, hp, kcal, mi/gal, gal/min, oz/in^2) are refused as input errors; hp, kcal, mi/gal, gal/min and oz/in^2 because NIST gives their unit names to other units with different factors. Send the full NIST label of the unit you mean, for example \"pound (avoirdupois) (lb)\" or \"horsepower (metric)\". Example: {\"value\":100,\"from_unit\":\"lbf/in^2\",\"to_unit\":\"kPa\",\"reported_result\":689.4757,\"tolerance\":{\"absolute\":0.001}}. Unknown fields are rejected. Submit the user's own question: every expression, value, variable, schema, datum, unit and tolerance you send must come from the user's question or requirement. If you change any of them, for example after a FAIL, tell the user that the question changed and how; a PASS answers only the question that was submitted. The result has two parts: structuredContent is the verification packet (for programs), and the second text block is the human-readable AXION Verification Record rendered from it: show that record to your user unchanged.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "value",
+          "from_unit",
+          "to_unit",
+          "reported_result",
+          "tolerance"
+        ],
+        "properties": {
+          "value": {
+            "type": "number",
+            "description": "The value before conversion, in from_unit, for example 2.5. Read exactly as its decimal text."
+          },
+          "from_unit": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "The unit of value: an SI symbol with or without a prefix (m, km, kg, mg, kPa, MJ, μs), a unit symbol printed in NIST SP 811 §B.8 (ft, lbf, psi as lbf/in^2, Btu_IT, atm), a product or quotient of these written with · (U+00B7) or a space and one / (N·m, kg/m^3, W/(m·K), m·s^-2), or the full §B.8 label when a symbol is ambiguous, for example \"pound (avoirdupois) (lb)\"."
+          },
+          "to_unit": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "The unit of reported_result, in the same notation as from_unit."
+          },
+          "reported_result": {
+            "type": "number",
+            "description": "The converted value to verify, in to_unit."
+          },
+          "tolerance": {
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "description": "Acceptance tolerance; give at least one. PASS when |reported − reference| ≤ absolute, or ≤ relative × |reference|, for every value AXION's reference can take. No default is applied.",
+            "properties": {
+              "absolute": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Absolute tolerance in to_unit."
+              },
+              "relative": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Relative tolerance as a fraction of |reference|: 0.001 means 0.1%."
+              }
+            }
+          },
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "^[ -~]+$",
+            "description": "Your identifier for this request, echoed in the record."
+          }
+        }
+      }
+    },
+    {
+      "name": "axion_verify_quote",
+      "description": "Check a quote or citation: do the quoted words really appear, word for word, in the source text? Use it when an agent, model or person quotes a law, contract, transcript, article or report and you need evidence before relying on the quotation. Send the source text itself (AXION does not fetch it) and the quoted words. AXION normalizes both (Unicode NFC, white space runs as one space, straight and curly quotation marks alike; case exact) and looks for the quote as whole words (\"tax\" is not found in \"taxpayer\"). An ellipsis (... or …) marks omitted words: the parts must occur in order. Status: PASS (found, with each occurrence and its sentence), FAIL (not found), INDETERMINATE (the source contains hidden format, control or private-use characters, which can split words or reorder displayed text, and the quote occurs with or without them: remove them and check again; FAIL if it occurs neither way). Words are UAX #29 words, so a PASS can cut a number written with a no-break space or drop a prefix joined by a hyphen or sign (\"compliant\" is found in \"non-compliant\"): read the sentence shown. It checks wording only: not meaning, context, paraphrase, whether the source is genuine or a cited work exists, or whether anything it says is true. Input errors: a format character, or a control character other than white space, in the quote, or a character unassigned in Unicode. Example: {\"source\":\"A landlord shall give a tenant at least 60 days' written notice.\",\"quote\":\"at least 30 days' written notice\",\"source_reference\":\"Tenancy Act s. 4\"} returns FAIL. Requests up to 32,768 bytes. Unknown fields are rejected. Submit the user's own question: every expression, value, variable, schema, datum, unit and tolerance you send must come from the user's question or requirement. If you change any of them, for example after a FAIL, tell the user that the question changed and how; a PASS answers only the question that was submitted. The result has two parts: structuredContent is the verification packet (for programs), and the second text block is the human-readable AXION Verification Record rendered from it: show that record to your user unchanged.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source",
+          "quote"
+        ],
+        "properties": {
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The source text, pasted in full or the relevant passage: the law, transcript, article or document the words are said to come from. Not fetched. The record shows only the sentence containing each listed occurrence (up to 20)."
+          },
+          "quote": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "description": "The quoted words to look for. An ellipsis (... or …) marks omitted words: the parts must occur in order without overlapping."
+          },
+          "source_reference": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "Optional: where the source text comes from (title, URL, page). Shown in the record; never fetched or checked."
+          },
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "^[ -~]+$",
+            "description": "Your identifier for this request, echoed in the record."
+          }
+        }
+      }
+    },
+    {
+      "name": "axion_verify_with_policy",
+      "description": "Run one AXION verification and evaluate YOUR acceptance policy against its result, so a workflow can act on a stated rule: CONTINUE, HOLD or ESCALATE. Use it when a pipeline step must not proceed on a result until it meets your own requirements. Send method (verify_calculation, validate_data, verify_unit_conversion, verify_quote), input (exactly the arguments that method's own tool, axion_<method>, takes) and policy (an inline AXION Guard policy, schema 0.2.0; nothing is stored). The policy never changes the verification: status, disposition, assurance, coverage and every other verification field are what the method's own tool returns for the same input; the packet adds policy_compliance and workflow_recommendation. AXION decides compliance by fixed definitions, not by your policy: NOT_APPLICABLE when applies_to (verify_calculation, validate_data) does not list the method; NOT_SATISFIED when the verification is contradicted (FAIL), or confirmed (PASS) with a requirement not met; INDETERMINATE when the verification is unresolved (INDETERMINATE or UNSUPPORTED), or confirmed with a requirement that cannot be evaluated (never treated as met); SATISFIED only when the verification is confirmed and every requirement is met. Requirements: minimum_assurance (AVAL-0 to AVAL-5), require_qualified_engine, require_full_coverage, acceptance_tolerance {absolute, relative} (verify_calculation only; it can tighten a confirmed result, never loosen one). workflow_recommendation is the value your policy maps to the outcome: workflow must map all four outcomes (satisfied, not_satisfied, indeterminate, not_applicable), each to CONTINUE, HOLD or ESCALATE. There is no default: a missing or unknown mapping is an input error, and so is a repeated member name in the policy. The recommendation comes from your policy; AXION controls no external system, and SATISFIED does not establish that every aspect of the submission is right. Errors (invalid_input with field-level errors, engine_suspended, policy_evaluation_failed) are tool errors, never a compliance outcome. Free during a measured trial; nothing is charged. Requests up to 8,192 bytes, or 32,768 when method is validate_data or verify_quote, policy included. Unknown fields are rejected. Example: {\"method\":\"verify_calculation\",\"input\":{\"expression\":\"2*3\",\"reported_result\":6,\"tolerance\":{\"absolute\":0.01}},\"policy\":{\"schema_version\":\"0.2.0\",\"policy_id\":\"example.calc-gate\",\"version\":1,\"name\":\"Calculation gate\",\"applies_to\":[\"verify_calculation\"],\"requirements\":{\"acceptance_tolerance\":{\"absolute\":0.001}},\"workflow\":{\"satisfied\":\"CONTINUE\",\"not_satisfied\":\"HOLD\",\"indeterminate\":\"ESCALATE\",\"not_applicable\":\"ESCALATE\"}}}. Submit the user's own question: every expression, value, variable, schema, datum, unit and tolerance you send must come from the user's question or requirement. If you change any of them, for example after a FAIL, tell the user that the question changed and how; a PASS answers only the question that was submitted. The result has two parts: structuredContent is the verification packet (for programs), and the second text block is the human-readable AXION Verification Record rendered from it: show that record to your user unchanged.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "method",
+          "input",
+          "policy"
+        ],
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": [
+              "verify_calculation",
+              "validate_data",
+              "verify_unit_conversion",
+              "verify_quote"
+            ],
+            "description": "The verification method to run."
+          },
+          "input": {
+            "type": "object",
+            "description": "The method's arguments, exactly as that method's own AXION tool takes them (its inputSchema); the method validates them and rejects unknown fields."
+          },
+          "policy": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "schema_version",
+              "policy_id",
+              "version",
+              "name",
+              "applies_to",
+              "requirements",
+              "workflow"
+            ],
+            "properties": {
+              "schema_version": {
+                "type": "string",
+                "enum": [
+                  "0.2.0"
+                ],
+                "description": "Policy schema version. A policy is evaluated with the rules of its own schema version."
+              },
+              "policy_id": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "Identifier within the owning account: lowercase letters, digits, '.', '_' or '-'; at most 64 characters."
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Policy version. A changed policy is a new version; versions are immutable and records keep the version they were evaluated with."
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "applies_to": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "verify_calculation",
+                    "validate_data"
+                  ]
+                },
+                "description": "Methods the policy governs; any other method gives NOT_APPLICABLE."
+              },
+              "requirements": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "minimum_assurance": {
+                    "type": "string",
+                    "enum": [
+                      "AVAL-0",
+                      "AVAL-1",
+                      "AVAL-2",
+                      "AVAL-3",
+                      "AVAL-4",
+                      "AVAL-5"
+                    ],
+                    "description": "Lowest acceptable AVAL of a confirmed result."
+                  },
+                  "require_qualified_engine": {
+                    "type": "boolean",
+                    "description": "true: the engine must be qualified at issuance."
+                  },
+                  "require_full_coverage": {
+                    "type": "boolean",
+                    "description": "true: every submitted component must have been evaluated."
+                  },
+                  "acceptance_tolerance": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "minProperties": 1,
+                    "properties": {
+                      "absolute": {
+                        "type": "number",
+                        "minimum": 0,
+                        "description": "Finite, non-negative."
+                      },
+                      "relative": {
+                        "type": "number",
+                        "minimum": 0,
+                        "description": "Finite, non-negative."
+                      }
+                    },
+                    "description": "verify_calculation only: the customer's own tolerance, applied with E1's decision rule to a confirmed result's discrepancy."
+                  }
+                }
+              },
+              "workflow": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "satisfied",
+                  "not_satisfied",
+                  "indeterminate",
+                  "not_applicable"
+                ],
+                "properties": {
+                  "satisfied": {
+                    "type": "string",
+                    "enum": [
+                      "CONTINUE",
+                      "HOLD",
+                      "ESCALATE"
+                    ]
+                  },
+                  "not_satisfied": {
+                    "type": "string",
+                    "enum": [
+                      "CONTINUE",
+                      "HOLD",
+                      "ESCALATE"
+                    ]
+                  },
+                  "indeterminate": {
+                    "type": "string",
+                    "enum": [
+                      "CONTINUE",
+                      "HOLD",
+                      "ESCALATE"
+                    ]
+                  },
+                  "not_applicable": {
+                    "type": "string",
+                    "enum": [
+                      "CONTINUE",
+                      "HOLD",
+                      "ESCALATE"
+                    ]
+                  }
+                },
+                "description": "The workflow recommendation (CONTINUE, HOLD or ESCALATE) the customer assigns to each compliance outcome. AXION supplies no default and controls no external system."
+              }
+            },
+            "description": "Your acceptance policy, schema 0.2.0, evaluated after the verification. Compliance outcomes: SATISFIED, NOT_SATISFIED, INDETERMINATE, NOT_APPLICABLE; workflow values: CONTINUE, HOLD, ESCALATE."
+          }
+        }
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "net.syntrixlabs/tools",
+    "version": "2.4.0",
+    "remoteUrl": "https://syntrixlabs.net/mcp",
+    "publishedAt": "2026-12-10T00:44:17.59415Z",
+    "fetchedAt": "2026-12-10T16:40:53.980Z",
+    "toolsSha256": "ee6cf5751485d4e15c7aae3a3424aecaaa61a9a471a407dc2bf01325cc865f9e"
+  }
+}

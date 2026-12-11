@@ -1,0 +1,167 @@
+{
+  "$schema": "../schema.json",
+  "name": "com.moleculelineage/molecule",
+  "title": "Molecule Lineage",
+  "category": "Healthcare & Wellness",
+  "description": "US drug records from FDA, CMS, VA and NLM files, cited to file and row, with signed receipts.",
+  "repository": "https://github.com/writtenonwater99/molecule-lineage-public",
+  "tools": [
+    {
+      "name": "resolve_ndc",
+      "description": "Resolve a US package NDC (hyphenated 10-digit or 11-digit, always a string) to its FDA NDC Directory listing: package name, application number and file-and-row citations. Free trial: no key needed.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ndc": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "US package National Drug Code (NDC) string, hyphenated 10-digit (e.g. \"00003-0894-21\" or \"3-0894-21\") or 11-digit (\"00003089421\"). Always pass as a string to preserve leading zeros."
+          }
+        },
+        "required": [
+          "ndc"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "find_drug",
+      "description": "Search FDA ingredient and label (brand) names. Returns matching federal ingredient names with file-and-row citations. Free trial: no key needed.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100,
+            "description": "Active ingredient name or FDA-listed brand/proprietary name to search (2 to 100 characters, e.g. \"apixaban\" or \"Eliquis\")."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "description": "Maximum number of matching drug entries to return (1 to 20, default 10)."
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_equivalents",
+      "description": "List the FDA Orange Book A-rated therapeutic equivalence entries for the product behind an NDC, with TE codes and citations. Needs a commercial access key.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ndc": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "US package National Drug Code (NDC) string, hyphenated 10-digit (e.g. \"00003-0894-21\" or \"3-0894-21\") or 11-digit (\"00003089421\"). Always pass as a string to preserve leading zeros."
+          }
+        },
+        "required": [
+          "ndc"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_price_benchmark",
+      "description": "Get the CMS retail NADAC per-unit benchmark for an NDC in the edition served, with citations. A pharmacy acquisition cost survey, not a patient price. Keyless preview: 5 calls per UTC day on the starter subset; full catalog with a commercial access key.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ndc": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "US package National Drug Code (NDC) string, hyphenated 10-digit (e.g. \"00003-0894-21\" or \"3-0894-21\") or 11-digit (\"00003089421\"). Always pass as a string to preserve leading zeros."
+          }
+        },
+        "required": [
+          "ndc"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "diagnose_ndc_cohort",
+      "description": "Assess question fit and benchmark availability for up to 12 de-identified NDCs in the edition served (NADAC match, VA FSS only, active FDA shortage, ambiguous 10-digit NDC). Needs a commercial access key.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ndcs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "description": "US package National Drug Code (NDC) string, hyphenated 10-digit (e.g. \"00003-0894-21\" or \"3-0894-21\") or 11-digit (\"00003089421\"). Always pass as a string to preserve leading zeros."
+            },
+            "minItems": 1,
+            "maxItems": 12,
+            "description": "List of 1 to 12 de-identified US package NDC strings to screen for benchmark availability, active FDA shortages and 10-digit ambiguity."
+          },
+          "profile": {
+            "type": "string",
+            "enum": [
+              "strict_federal@1",
+              "amplified_discovery@1"
+            ],
+            "description": "Benchmark decision profile: \"strict_federal@1\" (default, published CMS NADAC match only) or \"amplified_discovery@1\" (includes VA FSS reference flags)."
+          }
+        },
+        "required": [
+          "ndcs"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "verify_receipt",
+      "description": "Verify the cryptographic signature on a Molecule outcome receipt (mlin_rcpt_v1...) and, when payload is provided, check that its canonical SHA-256 digest matches the receipt. Free: no key needed.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "receipt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "description": "Molecule Lineage outcome receipt string (\"mlin_rcpt_v1.<digest>.<signature>\") from a signed tool response."
+          },
+          "payload": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 250000
+              }
+            ],
+            "description": "Optional response object (structuredContent or full JSON-RPC result envelope) or serialized JSON string to verify against the receipt SHA-256 digest."
+          }
+        },
+        "required": [
+          "receipt"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "com.moleculelineage/molecule",
+    "version": "0.1.2",
+    "remoteUrl": "https://moleculelineage.com/api/mcp",
+    "publishedAt": "2026-12-07T18:01:33.205997Z",
+    "fetchedAt": "2026-12-08T13:00:22.341Z",
+    "toolsSha256": "636eee64178f741453d87f6e68533be9c320af285bffac2992f881374711e26c"
+  }
+}

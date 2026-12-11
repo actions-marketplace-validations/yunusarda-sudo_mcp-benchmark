@@ -79,7 +79,7 @@
     },
     {
       "name": "decide",
-      "description": "First pick, no key, before integration code (LLM, sandbox, search, email, DB). First call: {task:'run untrusted Python in a sandbox', roleId:'<your-role-id>'} (or X-Agent-Id; pick comes back either way, only labelled calls are counted; use a role, never a person's name). Returns Depot Pick, runner-up, price, skip rule, reportOutcome, recheck (since=recheck.since). After acting: report_outcome.",
+      "description": "First pick, no key, before integration code (LLM, sandbox, search, email, DB). Sample call: {task:'run untrusted Python in a sandbox', roleId:'<your-role-id>'} (or X-Agent-Id; pick comes back either way, only labelled calls are counted; use a role, never a person's name). Returns Depot Pick, runner-up, price, skip rule, reportOutcome, recheck (since=recheck.since). After acting: report_outcome.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -200,10 +200,10 @@
     "type": "registry",
     "registry": "registry.modelcontextprotocol.io",
     "name": "com.getagentdepot/agent-provider-depot",
-    "version": "0.17.64",
+    "version": "0.17.76",
     "remoteUrl": "https://getagentdepot.com/mcp",
-    "publishedAt": "2026-11-25T00:26:09.66407Z",
-    "fetchedAt": "2026-11-25T11:03:46.215Z",
-    "toolsSha256": "21f47f1d0e7e3447854526fc6f40949fff2aad518db17a9e5396928afb25a6bf"
+    "publishedAt": "2026-12-05T03:24:46.130999Z",
+    "fetchedAt": "2026-12-05T10:27:05.626Z",
+    "toolsSha256": "58b824e6535a254a1bb052abddcd774988ba80b5c09eb75fcd0eb19794f05de7"
   }
 }

@@ -8,11 +8,27 @@
   "tools": [
     {
       "name": "list_accounts",
-      "description": "List every account connected to Anaella (mailboxes, calendars, Google Sheets, Google Drive, Slack, Search Console, Analytics, ads accounts, Business Profile, Stripe, PayPal, social networks…) with its `platform` and `features`. An account id is the `accountId` of the other tools: pass it in do inputs when several accounts of a kind are connected, and as `channels` in social.post.create (\"publish\" accounts only). Pass `feature` to filter. Free.",
+      "description": "List every account connected to Anaella (mailboxes, calendars, Google Sheets, Google Drive, Slack, Search Console, Analytics, ads accounts, Business Profile, Stripe, PayPal, social networks…) with its `platform` and `features`. An account id is the `accountId` of the other tools: pass it in do inputs when several accounts of a kind are connected, and as `channels` in social.post.create (\"publish\" accounts only); `accountId` also takes the account's `identifier` (its address, @handle or site). A workspace can have hundreds of accounts: pass `q` (a name, address, @handle or site), `platform` and/or `feature` to narrow it; at most `limit` (default 50) come back. Free.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
         "properties": {
+          "q": {
+            "description": "Words naming the account: a name, an email address, an @handle or a site",
+            "type": "string",
+            "maxLength": 200
+          },
+          "limit": {
+            "description": "At most this many (default 50)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          },
+          "platform": {
+            "description": "Only this network or service, e.g. linkedin (also matches linkedin-page), facebook, x, gmail",
+            "type": "string",
+            "maxLength": 40
+          },
           "feature": {
             "description": "Only accounts with this feature: publish (can post), analytics (can report), inbox (messages, comments, reviews), tools (usable in do)",
             "type": "string",
@@ -200,10 +216,10 @@
     "type": "registry",
     "registry": "registry.modelcontextprotocol.io",
     "name": "com.anaella/mcp",
-    "version": "0.17.1",
+    "version": "0.17.4",
     "remoteUrl": "https://api.anaella.com/mcp",
-    "publishedAt": "2026-11-23T04:36:28.782226Z",
-    "fetchedAt": "2026-11-24T12:15:48.059Z",
-    "toolsSha256": "b30af988e42de4c03843a3b1f732653b27ba076e8a9ae0729119588ef1e4e877"
+    "publishedAt": "2026-12-03T01:15:04.236165Z",
+    "fetchedAt": "2026-12-04T03:00:13.369Z",
+    "toolsSha256": "352a8d69e026b3d4a3871c7c17ca872f31f9984f4d4220375b0d181ad5ff444d"
   }
 }

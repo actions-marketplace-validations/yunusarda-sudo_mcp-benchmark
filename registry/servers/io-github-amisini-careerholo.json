@@ -1,0 +1,380 @@
+{
+  "$schema": "../schema.json",
+  "name": "io.github.amisini/careerholo",
+  "title": "CareerHolo",
+  "category": "Developer Tools & DevOps",
+  "description": "Open tech jobs from companies' own boards: search, skill match, pay, hiring trends, visa sponsors.",
+  "tools": [
+    {
+      "name": "search_jobs",
+      "description": "Search open tech jobs by keywords, place, skills, level, work type, visa sponsorship, pay and posting date. Returns 20 jobs a page, newest first, or the best title matches first when there are keywords. Each job has `url` (its CareerHolo page) and `apply_url` (the company's own page).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Keywords: a role, skill or company, e.g. \"data engineer\" or \"rust\""
+          },
+          "location": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "A city, state or country, e.g. \"Berlin\", \"Texas\", \"Canada\", or \"Remote\""
+          },
+          "work_type": {
+            "type": "string",
+            "enum": [
+              "remote",
+              "hybrid",
+              "onsite"
+            ],
+            "description": "How the job is worked"
+          },
+          "remote_from": {
+            "type": "string",
+            "enum": [
+              "anywhere",
+              "us",
+              "canada",
+              "uk",
+              "europe",
+              "latam",
+              "apac"
+            ],
+            "description": "Remote jobs open to people in this region"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "junior",
+              "mid",
+              "senior",
+              "staff"
+            ],
+            "description": "Seniority: junior includes interns, senior includes leads"
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "description": "Skills every job must ask for, e.g. [\"Python\", \"AWS\"]"
+          },
+          "company": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "One employer, e.g. \"Stripe\""
+          },
+          "visa_sponsorship": {
+            "type": "boolean",
+            "description": "Only jobs that say they sponsor a visa"
+          },
+          "salary_stated": {
+            "type": "boolean",
+            "description": "Only jobs that state their pay"
+          },
+          "min_salary_usd": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Stated pay of at least this, US dollars a year"
+          },
+          "posted_within": {
+            "type": "string",
+            "enum": [
+              "3d",
+              "7d",
+              "30d",
+              "90d",
+              "180d"
+            ],
+            "description": "First seen within this many days"
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "relevance",
+              "newest"
+            ],
+            "description": "Default: best title matches first when there are keywords"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 1,
+            "description": "Which page of results: 20 jobs a page, up to page 50"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_job",
+      "description": "One job's details by the id search_jobs gives: whether it is still open, the description (in full where the source allows, else an excerpt), skills, pay, work type and the links.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The job's id"
+          }
+        },
+        "required": [
+          "job_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "match_my_skills",
+      "description": "Rank open tech jobs by how well they fit a person's skills, the way CareerHolo's resume match does: a match percentage for each job, the skills they have and miss, and which skill to learn next for more jobs. Takes skills only, not a name, email or resume text. Nothing sent is stored.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "skills": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 2,
+            "maxItems": 40,
+            "description": "The person's skills, e.g. [\"Python\", \"Django\", \"PostgreSQL\", \"AWS\"]"
+          },
+          "roles": {
+            "type": "array",
+            "maxItems": 6,
+            "items": {
+              "type": "string",
+              "enum": [
+                "eng_management",
+                "product",
+                "devops",
+                "security",
+                "mech_elec",
+                "qa",
+                "data_science",
+                "data_engineering",
+                "data_analysis",
+                "mobile",
+                "fullstack",
+                "frontend",
+                "design",
+                "backend",
+                "it_support",
+                "embedded",
+                "solutions",
+                "software"
+              ]
+            },
+            "description": "Kinds of job wanted; jobs next to them count too"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "intern",
+              "junior",
+              "mid",
+              "senior",
+              "staff"
+            ],
+            "description": "The person's level"
+          },
+          "country": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "Where the person works from, e.g. \"Germany\": jobs there and remote jobs open to it"
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "A city in that country, e.g. \"Berlin\""
+          },
+          "work_type": {
+            "type": "string",
+            "enum": [
+              "remote",
+              "hybrid",
+              "onsite"
+            ],
+            "description": "Only this way of working"
+          },
+          "visa_sponsorship": {
+            "type": "boolean",
+            "description": "Only jobs that sponsor a visa"
+          }
+        },
+        "required": [
+          "skills"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "salary_for",
+      "description": "The median and typical range of stated pay for a tech role in a place, from open postings, in US dollars a year. Roles: Software, Backend, Frontend, Full Stack, Data, DevOps, Site Reliability, Machine Learning, Mobile, iOS, Android and Security Engineer, Data Scientist, Data Analyst, Product Manager, Engineering Manager, Technical Program Manager, UX Designer, UI Designer, Solutions Architect. Places: Remote, United States, UK, Germany, Netherlands, Canada, India, San Francisco, New York, London, Berlin, Amsterdam, Toronto, Bangalore.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "e.g. \"Backend Engineer\""
+          },
+          "place": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "e.g. \"Germany\" or \"Remote\""
+          }
+        },
+        "required": [
+          "role",
+          "place"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "company_jobs",
+      "description": "One employer's open tech jobs, 20 a page, with how many it has open, the skills it hires for and its median stated pay.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "company": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "e.g. \"Stripe\""
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 1,
+            "description": "Which page of results: 20 jobs a page, up to page 50"
+          }
+        },
+        "required": [
+          "company"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "hiring_trends",
+      "description": "Last month against the month before: how many tech jobs opened, and the job titles that gained and lost the most ground, counted by the companies hiring for them. Also tech jobs opened and closed each week for the last 8 weeks.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "job_history",
+      "description": "A job's history from its link on a company's job board (or its CareerHolo id): whether it is still open, when it was first seen, and how often the same role was taken down and posted again. Only jobs CareerHolo has read; the link itself is never fetched.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "The job's link, e.g. https://boards.greenhouse.io/acme/jobs/123"
+          },
+          "job_id": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Or the job's CareerHolo id"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "visa_sponsorship",
+      "description": "Open tech jobs that say they sponsor a visa: how many in each country, the companies with the most, and the newest such jobs, everywhere or in one country.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "e.g. \"Germany\"; leave out for every country"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "new_teams",
+      "description": "Companies that in the last few weeks began hiring into a team they had no roles in before, a team growing fast, or a city they had no roles in: the team, its places and roles, and when.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "enum": [
+              "hardware",
+              "infrastructure",
+              "product-design",
+              "data-ai",
+              "software"
+            ],
+            "description": "Only teams in this field"
+          },
+          "country": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "Only teams hiring in this country"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "search",
+      "description": "Search open tech jobs with one line of words, e.g. \"senior remote rust jobs in Europe\" or \"data engineer in Berlin with visa sponsorship\". Returns up to 20 jobs, each with an id for fetch, a title naming the employer, place and stated pay, and its CareerHolo page.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "What jobs to find"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "fetch",
+      "description": "One job by the id search gives, as a document: the employer, place, level, pay and skills, then the posting (in full where the source allows, else an excerpt), its page and where to apply.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 20,
+            "description": "The job's id, from search"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "io.github.amisini/careerholo",
+    "version": "1.2.0",
+    "remoteUrl": "https://careerholo.com/mcp",
+    "publishedAt": "2026-12-06T09:06:43.281368Z",
+    "fetchedAt": "2026-12-06T10:08:21.375Z",
+    "toolsSha256": "cbb2bf00060eff935c6e188fcc93127f3a57453dc6b37a12b2364581485b0302"
+  }
+}

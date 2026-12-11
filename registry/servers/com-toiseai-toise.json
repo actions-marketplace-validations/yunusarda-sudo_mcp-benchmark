@@ -3,26 +3,29 @@
   "name": "com.toiseai/toise",
   "title": "TOISE — plateforme foncière",
   "category": "Other",
-  "description": "French commercial real-estate land platform: find, qualify, structure and track a deal (78 tools).",
+  "description": "French commercial real-estate land platform: find, qualify, structure and track a deal.",
   "tools": [
     {
       "name": "toise_patrimoine",
-      "description": "Combien de foncier possède cette société ou ce groupe en France : total national de locaux et parcelles, par département et par commune. Par siren ou nom ; parcelles=true pour la liste paginée. Filiales non incluses.",
+      "description": "Utiliser pour savoir combien de foncier possède une société ou un groupe en France : total national de locaux et parcelles, par département et par commune. Pas pour les filiales, ni pour le propriétaire d'une adresse (outils dédiés). Par siren ou nom ; parcelles=true pour la liste paginée.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "siren": {
-            "type": "string"
+            "type": "string",
+            "description": "9 chiffres"
           },
           "nom": {
             "type": "string",
-            "description": "Dénomination, ou son début…"
+            "description": "Dénomination, ou son début, 3 caractères…"
           },
           "departement": {
-            "type": "string"
+            "type": "string",
+            "description": "ex. 75, 2A"
           },
           "code_insee": {
-            "type": "string"
+            "type": "string",
+            "description": "ex. 75056"
           },
           "parcelles": {
             "type": "boolean",
@@ -41,7 +44,7 @@
     },
     {
       "name": "toise_groupe",
-      "description": "Quelles sociétés une société (« Vinci », « Bouygues ») dirige-t-elle, selon le registre national des entreprises, sur un ou deux niveaux, et quel est leur foncier agrégé sur demande. Le lien rendu est un lien de direction déclaré, qui n'établit pas la détention du capital ; les homonymes sont à confirmer. avec_patrimoine pour le foncier.",
+      "description": "Utiliser pour savoir quelles sociétés une société (« Vinci », « Bouygues ») dirige, selon le registre national des entreprises, sur un ou deux niveaux, avec leur foncier agrégé sur demande. Pas pour la fiche d'une seule société, ni pour son seul foncier (outils dédiés). Le lien rendu est un lien de direction déclaré, qui n'établit pas la détention du capital ; les homonymes sont à confirmer. avec_patrimoine pour le foncier.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -51,7 +54,8 @@
             "description": "Nom du groupe ou de la société tête…"
           },
           "siren": {
-            "type": "string"
+            "type": "string",
+            "description": "9 chiffres"
           },
           "profondeur": {
             "type": "integer",
@@ -73,7 +77,7 @@
     },
     {
       "name": "toise_bilan_operation",
-      "description": "Une opération de promotion, de marchand de biens ou de locatif est-elle rentable : bilan poste par poste (marge, TRI, trésorerie), avec quota de logements sociaux. `choix` : hypothèses imposées (clés publiées au référentiel TOISE, mode vocabulaire). Options : avec_contraintes_plu (+ lire_reglement_ecrit), avec_sensibilite, caler_prix_sur_dvf.",
+      "description": "Utiliser pour chiffrer une opération déjà définie (promotion, marchand de biens, locatif, lotissement, exploitation) : bilan poste par poste, marge, TRI, trésorerie, logement social. Pas pour choisir l'usage d'un terrain ni reconvertir un bâtiment. Clés de `choix` : référentiel TOISE (vocabulaire).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -86,20 +90,19 @@
               "locatif",
               "lotisseur",
               "exploitation"
-            ],
-            "description": "vefa : Promotion en VEFA — acheter…"
+            ]
           },
           "surface_plancher_m2": {
-            "type": "number"
+            "type": "number",
+            "description": "m² SDP (SU si marchand/locatif)"
           },
           "prix_terrain": {
             "type": "number",
-            "description": "Prix du terrain ou de l’acquisition…"
+            "description": "€, terrain ou acquisition"
           },
           "programmes": {
             "type": "array",
             "maxItems": 20,
-            "description": "Programme, ou mélange…",
             "items": {
               "type": "object",
               "properties": {
@@ -109,25 +112,26 @@
                 "part": {
                   "type": "number",
                   "maximum": 1,
-                  "description": "Part de surface, entre 0 et 1."
+                  "description": "0 à 1"
                 }
               },
               "required": [
                 "code",
                 "part"
               ]
-            }
+            },
+            "description": "Codes au référentiel"
           },
           "choix": {
             "type": "object",
-            "description": "Hypothèses à imposer, facultatif…"
+            "description": "Hypothèses imposées"
           },
           "surface_louable_m2": {
-            "type": "number",
-            "description": "Locatif : surface LOUABLE imposée (m²)."
+            "type": "number"
           },
           "code_insee": {
-            "type": "string"
+            "type": "string",
+            "description": "ex. 75056"
           },
           "type_logement": {
             "type": "string",
@@ -135,34 +139,32 @@
               "appartement",
               "maison"
             ],
-            "default": "appartement",
-            "description": "Locatif résidentiel avec code_insee…"
+            "default": "appartement"
           },
           "caler_prix_sur_dvf": {
             "type": "boolean",
-            "description": "VEFA et marchand (prix de revente) : cale…"
+            "description": "Prix = médiane DVF"
           },
           "section": {
-            "type": "string"
+            "type": "string",
+            "description": "ex. AB"
           },
           "marge_prudence_taux_pts": {
             "type": "number",
-            "maximum": 3,
-            "description": "Locatif, exploitation : marge de prudence…"
+            "maximum": 3
           },
           "duree_credit_ans": {
             "type": "number",
-            "maximum": 40,
-            "description": "Durée du crédit en années…"
+            "maximum": 40
           },
           "part_logement_social_pct": {
             "type": "number",
             "maximum": 100,
-            "description": "VEFA (promotion résidentielle) : part…"
+            "description": "VEFA, % social"
           },
           "prix_cession_social_m2_ttc": {
             "type": "number",
-            "description": "VEFA : prix de cession au bailleur…"
+            "description": "€ TTC/m² habitable"
           },
           "tva_social_pct": {
             "type": "number",
@@ -171,11 +173,11 @@
           "part_logement_abordable_pct": {
             "type": "number",
             "maximum": 100,
-            "description": "VEFA : part de la surface habitable cédée…"
+            "description": "VEFA, % abordable"
           },
           "prix_cession_abordable_m2_ttc": {
             "type": "number",
-            "description": "VEFA : prix de cession de la part…"
+            "description": "€ TTC/m² habitable"
           },
           "tva_abordable_pct": {
             "type": "number",
@@ -183,8 +185,7 @@
           },
           "dispositif_abordable": {
             "type": "string",
-            "maxLength": 40,
-            "description": "VEFA : libellé du dispositif…"
+            "maxLength": 40
           },
           "zone_abc": {
             "type": "string",
@@ -194,20 +195,16 @@
               "B1",
               "B2",
               "C"
-            ],
-            "description": "VEFA : zonage ABC de la commune…"
+            ]
           },
           "taux_sru_pct": {
-            "type": "number",
-            "description": "VEFA : taux de logements sociaux…"
+            "type": "number"
           },
           "objectif_sru_pct": {
-            "type": "number",
-            "description": "VEFA : objectif SRU de la commune…"
+            "type": "number"
           },
           "mixite_sociale_pct": {
-            "type": "number",
-            "description": "VEFA : part imposée par une servitude…"
+            "type": "number"
           },
           "ebitda": {
             "type": "number"
@@ -235,31 +232,27 @@
           },
           "avec_contraintes_plu": {
             "type": "boolean",
-            "description": "Défaut false. true, avec code_insee…"
+            "description": "Lit le PLU de l’adresse"
           },
           "taxe_amenagement_eur": {
             "type": "number",
-            "description": "VEFA : montant de la taxe d'aménagement +…"
+            "description": "VEFA : TA + RAP, €"
           },
           "surface_construction_m2": {
             "type": "number",
-            "description": "Avec avec_contraintes_plu (vefa)…"
+            "description": "m² taxables (TA)"
           },
           "surface_abattement_ta_m2": {
-            "type": "number",
-            "description": "Part de surface_construction_m2…"
+            "type": "number"
           },
           "nb_logements": {
-            "type": "number",
-            "description": "Avec avec_contraintes_plu : nombre…"
+            "type": "number"
           },
           "nb_places_stationnement": {
-            "type": "number",
-            "description": "Nombre de places prévues, comparé…"
+            "type": "number"
           },
           "confirmer_regles_famille": {
-            "type": "boolean",
-            "description": "Défaut false."
+            "type": "boolean"
           },
           "type_stationnement": {
             "type": "string",
@@ -267,24 +260,19 @@
               "surface",
               "silo_aerien",
               "sous_sol"
-            ],
-            "description": "Réponse à la question stationnement…"
+            ]
           },
           "cout_place_stationnement_eur": {
-            "type": "number",
-            "description": "Avec type_stationnement : coût par place…"
+            "type": "number"
           },
           "appliquer_surcouts_plu": {
-            "type": "boolean",
-            "description": "Défaut false."
+            "type": "boolean"
           },
           "appliquer_delais_plu": {
-            "type": "boolean",
-            "description": "Défaut false : aucun délai ajouté. true…"
+            "type": "boolean"
           },
           "lire_reglement_ecrit": {
-            "type": "boolean",
-            "description": "Avec avec_contraintes_plu : lit…"
+            "type": "boolean"
           },
           "destination": {
             "type": "string",
@@ -298,8 +286,7 @@
               "coliving",
               "entrepot",
               "activite"
-            ],
-            "description": "Destination du programme…"
+            ]
           },
           "programme_destinations": {
             "type": "array",
@@ -322,29 +309,24 @@
               "required": [
                 "destination"
               ]
-            },
-            "description": "Programme mixte : une entrée…"
+            }
           },
           "situation_stationnement": {
             "type": "string",
-            "maxLength": 80,
-            "description": "Situation du terrain quand le règlement…"
+            "maxLength": 80
           },
           "situation_pluviale": {
             "type": "string",
-            "maxLength": 40,
-            "description": "Zone du zonage pluvial du terrain…"
+            "maxLength": 40
           },
           "surface_terrain_m2": {
-            "type": "number",
-            "description": "Surface du terrain (m²) ; défaut…"
+            "type": "number"
           },
           "emprise_projetee_m2": {
             "type": "number"
           },
           "surface_impermeabilisee_m2": {
-            "type": "number",
-            "description": "Surface imperméabilisée projetée…"
+            "type": "number"
           },
           "type_retention": {
             "type": "string",
@@ -352,20 +334,16 @@
               "bassin_enterre",
               "noue",
               "toiture_stockante"
-            ],
-            "description": "Ouvrage de rétention : chiffre le volume…"
+            ]
           },
           "cout_retention_eur_m3": {
-            "type": "number",
-            "description": "Coût de rétention (€/m³) remplaçant…"
+            "type": "number"
           },
           "cout_paysager_m2": {
-            "type": "number",
-            "description": "Coût paysager de la pleine terre (€/m²)…"
+            "type": "number"
           },
           "montana_a": {
-            "type": "number",
-            "description": "Coefficient de Montana…"
+            "type": "number"
           },
           "montana_b": {
             "type": "number",
@@ -377,90 +355,75 @@
               "I",
               "II",
               "III"
-            ],
-            "description": "Région de pluie du terrain selon la carte…"
+            ]
           },
           "adresse": {
-            "type": "string"
+            "type": "string",
+            "description": "ex. 1 rue X, Lyon"
           },
           "parcelle_id": {
-            "type": "string"
+            "type": "string",
+            "description": "ex. 93064000AH0184"
           },
           "numero_parcelle": {
-            "type": "string"
+            "type": "string",
+            "description": "ex. 0184"
           },
           "lat": {
-            "type": "number",
-            "minimum": -90,
-            "maximum": 90
+            "type": "number"
           },
           "lon": {
-            "type": "number",
-            "minimum": -180,
-            "maximum": 180
+            "type": "number"
           },
           "confirmer_adresse": {
-            "type": "boolean",
-            "description": "true = adresse retenue confirmée…"
+            "type": "boolean"
           },
           "adresse_confirmee": {
             "type": "string",
             "description": "Adresse choisie par l’utilisateur."
           },
           "confirmer_surface_urbanisme": {
-            "type": "boolean",
-            "description": "Défaut false."
+            "type": "boolean"
           },
           "hauteur_m": {
             "type": "number",
             "minimum": 3,
-            "maximum": 200,
-            "description": "Hypothèse de hauteur maximale (m)…"
+            "maximum": 200
           },
           "retrait_m": {
             "type": "number",
-            "maximum": 100,
-            "description": "Hypothèse de retrait (m) pour la surface…"
+            "maximum": 100
           },
           "emprise_au_sol_pct": {
             "type": "number",
-            "maximum": 100,
-            "description": "Hypothèse d’emprise au sol (%)…"
+            "maximum": 100
           },
           "niveaux": {
             "type": "number",
-            "maximum": 60,
-            "description": "Hypothèse de nombre de niveaux…"
+            "maximum": 60
           },
           "hauteur_niveau_m": {
             "type": "number",
             "minimum": 2,
-            "maximum": 6,
-            "description": "Hauteur d’un niveau (m, défaut 3)…"
+            "maximum": 6
           },
           "avec_flux_mensuels": {
-            "type": "boolean",
-            "description": "Rend `flux_mensuels`…"
+            "type": "boolean"
           },
           "terrain_nu": {
-            "type": "boolean",
-            "description": "Locatif : le bien est un terrain nu…"
+            "type": "boolean"
           },
           "programme_neuf": {
-            "type": "boolean",
-            "description": "Locatif : programme à construire (neuf)."
+            "type": "boolean"
           },
           "couts_construction": {
-            "type": "object",
-            "description": "Grille de coûts indexée ICC…"
+            "type": "object"
           },
           "surface_a_demolir_m2": {
-            "type": "number",
-            "description": "VEFA : m² à démolir…"
+            "type": "number"
           },
           "avec_sensibilite": {
-            "type": "boolean",
-            "description": "Rend `sensibilite`…"
+            "type": "boolean"
           }
         },
         "required": [
@@ -470,33 +433,30 @@
     },
     {
       "name": "toise_urbanisme",
-      "description": "Que peut-on construire sur ce terrain : zone du PLU, hauteur, emprise, retraits et surface de plancher possible, en fourchette (à Paris, avec la cote du plafond des hauteurs). Fourchette, valeurs sourcées, hypothèses modifiables ; `emprise` tracée (GeoJSON) ou `scenarios` : conformité règle par règle. Ne cite pas le règlement écrit et ne rend pas les servitudes.",
+      "description": "Utiliser pour savoir ce que le PLU permet de construire sur un terrain : zone, hauteur, emprise, retraits et surface de plancher possible, en fourchette (à Paris, avec la cote du plafond des hauteurs). Pas pour les servitudes autour, ni pour le bilan ou le prix du foncier (outils dédiés). Valeurs sourcées, hypothèses modifiables ; `emprise` tracée (GeoJSON) ou `scenarios` : conformité règle par règle. Ne cite pas le règlement écrit.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "confirmer_adresse": {
-            "type": "boolean",
-            "description": "true = adresse retenue confirmée…"
+            "type": "boolean"
           },
           "adresse_confirmee": {
             "type": "string",
             "description": "Adresse choisie par l’utilisateur."
           },
           "adresse": {
-            "type": "string"
+            "type": "string",
+            "description": "ex. 1 rue X, Lyon"
           },
           "lat": {
-            "type": "number",
-            "minimum": -90,
-            "maximum": 90
+            "type": "number"
           },
           "lon": {
-            "type": "number",
-            "minimum": -180,
-            "maximum": 180
+            "type": "number"
           },
           "code_insee": {
-            "type": "string"
+            "type": "string",
+            "description": "ex. 75056"
           },
           "parcelles": {
             "type": "array",
@@ -530,13 +490,16 @@
             "description": "Références cadastrales, douze au plus…"
           },
           "parcelle_id": {
-            "type": "string"
+            "type": "string",
+            "description": "ex. 93064000AH0184"
           },
           "section": {
-            "type": "string"
+            "type": "string",
+            "description": "ex. AB"
           },
           "numero_parcelle": {
-            "type": "string"
+            "type": "string",
+            "description": "ex. 0184"
           },
           "niveaux": {
             "type": "number",
@@ -605,7 +568,7 @@
     },
     {
       "name": "toise_permis",
-      "description": "Tous les permis d'un promoteur ou d'une société (nom ou SIREN du demandeur), ou les permis de construire autour d'une adresse dans un rayon, avec logements et surfaces. Sitadel. Entrée : code_insee, lat/lon + rayon_m, siren_demandeur ou demandeur ; avec_filiales : groupe.",
+      "description": "Tous les permis d'un promoteur ou d'une société (nom ou SIREN du demandeur), ou les permis de construire autour d'une adresse dans un rayon, avec logements et surfaces. Sitadel (SDES), millésime et dernière date couverte rendus. Entrée : code_insee, lat/lon + rayon_m, siren_demandeur ou demandeur ; avec_filiales : groupe.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -614,7 +577,7 @@
           },
           "siren_demandeur": {
             "type": "string",
-            "description": "SIREN du demandeur, 9 chiffres : tous…"
+            "description": "SIREN du demandeur, 9 chiffres…"
           },
           "demandeur": {
             "type": "string",
@@ -633,14 +596,10 @@
             "type": "string"
           },
           "lat": {
-            "type": "number",
-            "minimum": -90,
-            "maximum": 90
+            "type": "number"
           },
           "lon": {
-            "type": "number",
-            "minimum": -180,
-            "maximum": 180
+            "type": "number"
           },
           "rayon_m": {
             "type": "number",
@@ -682,45 +641,46 @@
     },
     {
       "name": "toise_proprietaire",
-      "description": "Qui possède ce terrain, cet immeuble ou cette rue : sociétés, SCI, bailleurs et collectivités propriétaires d'une adresse, d'une parcelle ou d'une commune. Personnes morales seules (DGFiP 2026), avec SIREN ; personnes physiques jamais nommées ; dirigeants du RNE. Entrée : aussi un nom de tour ; code_insee (+ section). Ne rend ni le patrimoine ni le groupe du propriétaire.",
+      "description": "Utiliser pour savoir qui possède un terrain, un immeuble ou une rue : sociétés, SCI, bailleurs et collectivités propriétaires d'une adresse, d'une parcelle ou d'une commune. Pas pour l'autre foncier, le groupe ou la fiche de la société propriétaire (outils dédiés). Personnes morales seules (DGFiP 2026), avec SIREN ; personnes physiques jamais nommées ; dirigeants du RNE. Entrée : aussi un nom de tour ; code_insee (+ section).",
       "inputSchema": {
         "type": "object",
         "properties": {
           "confirmer_adresse": {
-            "type": "boolean",
-            "description": "true = adresse retenue confirmée…"
+            "type": "boolean"
           },
           "adresse_confirmee": {
             "type": "string",
             "description": "Adresse choisie par l’utilisateur."
           },
           "adresse": {
-            "type": "string"
+            "type": "string",
+            "description": "ex. 1 rue X, Lyon"
           },
           "lat": {
-            "type": "number",
-            "minimum": -90,
-            "maximum": 90
+            "type": "number"
           },
           "lon": {
-            "type": "number",
-            "minimum": -180,
-            "maximum": 180
+            "type": "number"
           },
           "parcelle_id": {
-            "type": "string"
+            "type": "string",
+            "description": "ex. 93064000AH0184"
           },
           "code_insee": {
-            "type": "string"
+            "type": "string",
+            "description": "ex. 75056"
           },
           "section": {
-            "type": "string"
+            "type": "string",
+            "description": "ex. AB"
           },
           "numero_parcelle": {
-            "type": "string"
+            "type": "string",
+            "description": "ex. 0184"
           },
           "siren": {
-            "type": "string"
+            "type": "string",
+            "description": "9 chiffres"
           },
           "denomination": {
             "type": "string",
@@ -759,14 +719,10 @@
             "type": "string"
           },
           "lat": {
-            "type": "number",
-            "minimum": -90,
-            "maximum": 90
+            "type": "number"
           },
           "lon": {
-            "type": "number",
-            "minimum": -180,
-            "maximum": 180
+            "type": "number"
           },
           "depuis": {
             "type": "string",
@@ -882,8 +838,7 @@
             "type": "string"
           },
           "surface_taxable_m2": {
-            "type": "number",
-            "description": "Surface taxable du projet, en m²…"
+            "type": "number"
           },
           "valeur_locative_annuelle_eur": {
             "type": "number",
@@ -910,36 +865,31 @@
                   "description": "Libellé du local (occupant, lot)."
                 },
                 "surface_ponderee_m2": {
-                  "type": "number",
-                  "description": "Surface pondérée du local, en m²…"
+                  "type": "number"
                 },
                 "surface_m2": {
                   "type": "number",
                   "description": "Surface réelle en m²…"
                 },
                 "coefficient_ponderation": {
-                  "type": "number",
-                  "description": "Coefficient de pondération moyen…"
+                  "type": "number"
                 },
                 "categorie_actuelle": {
                   "type": "string",
                   "description": "Sous-groupe retenu par l’administration…"
                 },
                 "tarif_actuel_eur_m2": {
-                  "type": "number",
-                  "description": "Tarif au m² de la catégorie actuelle…"
+                  "type": "number"
                 },
                 "categorie_cible": {
                   "type": "string",
                   "description": "Sous-groupe visé par le reclassement…"
                 },
                 "tarif_cible_eur_m2": {
-                  "type": "number",
-                  "description": "Tarif au m² de la catégorie visée…"
+                  "type": "number"
                 },
                 "coefficient_localisation": {
-                  "type": "number",
-                  "description": "Coefficient de localisation du local…"
+                  "type": "number"
                 },
                 "taxe_fonciere_avis_eur": {
                   "type": "number",
@@ -1061,14 +1011,10 @@
             "type": "string"
           },
           "lat": {
-            "type": "number",
-            "minimum": -90,
-            "maximum": 90
+            "type": "number"
           },
           "lon": {
-            "type": "number",
-            "minimum": -180,
-            "maximum": 180
+            "type": "number"
           },
           "mode": {
             "type": "string",
@@ -1082,19 +1028,16 @@
               "trace",
               "admin",
               "transports_commun"
-            ],
-            "description": "voiture, velo, poids_lourd : jusqu’à 45…"
+            ]
           },
           "minutes": {
             "type": "number",
             "minimum": 5,
-            "maximum": 45,
-            "description": "Durée du trajet, de 5 à 45 (voiture)…"
+            "maximum": 45
           },
           "km": {
             "type": "number",
-            "maximum": 30,
-            "description": "Rayon en km, de 1 à 30…"
+            "maximum": 30
           },
           "zone_tracee": {
             "type": "object",
@@ -1105,8 +1048,7 @@
             "description": "Mode admin : { type…"
           },
           "confirmer_adresse": {
-            "type": "boolean",
-            "description": "true = adresse retenue confirmée…"
+            "type": "boolean"
           },
           "adresse_confirmee": {
             "type": "string",
@@ -1122,8 +1064,7 @@
             "description": "Trois valeurs croissantes (ex. [5,10,15])…"
           },
           "codes_postaux": {
-            "type": "boolean",
-            "description": "Ajouter les codes postaux des communes…"
+            "type": "boolean"
           },
           "effectif_min": {
             "type": "string",
@@ -1228,7 +1169,7 @@
     },
     {
       "name": "toise_implantation",
-      "description": "Quelle enseigne manque autour de ce point : concurrence et demande par catégorie de commerce dans la zone de chalandise. Catégorie obligatoire. Aussi salariés URSSAF et indice de fréquentation. Source OpenStreetMap.",
+      "description": "Quelle enseigne manque autour de ce point : concurrence et demande par catégorie de commerce dans la zone de chalandise. Catégorie obligatoire. Aussi salariés URSSAF et fréquentation lue (gares, équipements), sans indice. Source OpenStreetMap.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1236,14 +1177,10 @@
             "type": "string"
           },
           "lat": {
-            "type": "number",
-            "minimum": -90,
-            "maximum": 90
+            "type": "number"
           },
           "lon": {
-            "type": "number",
-            "minimum": -180,
-            "maximum": 180
+            "type": "number"
           },
           "mode": {
             "type": "string",
@@ -1251,19 +1188,16 @@
               "voiture",
               "a_pied",
               "rayon"
-            ],
-            "description": "voiture, velo, poids_lourd : jusqu’à 45…"
+            ]
           },
           "minutes": {
             "type": "number",
             "minimum": 5,
-            "maximum": 45,
-            "description": "Durée du trajet, de 5 à 45 (voiture)…"
+            "maximum": 45
           },
           "km": {
             "type": "number",
-            "maximum": 30,
-            "description": "Rayon en km, de 1 à 30…"
+            "maximum": 30
           },
           "categorie": {
             "type": "string",
@@ -1350,19 +1284,16 @@
                     "isodistance",
                     "trace",
                     "admin"
-                  ],
-                  "description": "voiture, velo, poids_lourd : jusqu’à 45…"
+                  ]
                 },
                 "minutes": {
                   "type": "number",
                   "minimum": 5,
-                  "maximum": 45,
-                  "description": "Durée du trajet, de 5 à 45 (voiture)…"
+                  "maximum": 45
                 },
                 "km": {
                   "type": "number",
-                  "maximum": 30,
-                  "description": "Rayon en km, de 1 à 30…"
+                  "maximum": 30
                 },
                 "zone_tracee": {
                   "type": "object",
@@ -1426,12 +1357,10 @@
         "type": "object",
         "properties": {
           "population_min": {
-            "type": "number",
-            "description": "Habitants, au moins."
+            "type": "number"
           },
           "population_max": {
-            "type": "number",
-            "description": "Habitants, au plus."
+            "type": "number"
           },
           "revenu_min": {
             "type": "number",
@@ -1549,8 +1478,7 @@
               "type": "object",
               "properties": {
                 "libelle": {
-                  "type": "string",
-                  "description": "Nom court…"
+                  "type": "string"
                 },
                 "adresse": {
                   "type": "string"
@@ -1576,19 +1504,16 @@
                     "isodistance",
                     "trace",
                     "admin"
-                  ],
-                  "description": "voiture, velo, poids_lourd : jusqu’à 45…"
+                  ]
                 },
                 "minutes": {
                   "type": "number",
                   "minimum": 5,
-                  "maximum": 45,
-                  "description": "Durée du trajet, de 5 à 45 (voiture)…"
+                  "maximum": 45
                 },
                 "km": {
                   "type": "number",
-                  "maximum": 30,
-                  "description": "Rayon en km, de 1 à 30…"
+                  "maximum": 30
                 },
                 "zone_tracee": {
                   "type": "object",
@@ -1660,7 +1585,7 @@
     },
     {
       "name": "toise_fonctions",
-      "description": "Lister toutes les fonctionnalités TOISE (catalogue), y compris sans outil dédié (PDF/Word, sectorisation, climat, second avis…) : recherche par mots, ou détail d’une fonction (nom : paramètres, accès, coût, outil d’appel).",
+      "description": "Utiliser pour chercher dans le catalogue des fonctions TOISE celles qui n'ont pas d'outil dédié (par exemple PDF/Word, sectorisation, climat, second avis) : recherche par mots, ou détail d’une fonction (nom : paramètres, accès, coût, outil d’appel). Pas pour une question couverte par un outil dédié. Lister toutes les fonctionnalités TOISE (catalogue), y compris sans outil dédié (PDF/Word, sectorisation, climat, second avis…) : recherche par mots, ou détail d’une fonction (nom : paramètres, accès, coût, outil d’appel).",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -1686,7 +1611,7 @@
     },
     {
       "name": "toise_lire_fonction",
-      "description": "Exécute par son nom une fonction du catalogue TOISE sans effet sur le compte (lecture, calcul, document) ; fichier rendu en lien signé.",
+      "description": "Utiliser en dernier recours pour exécuter par son nom une fonction du catalogue TOISE sans outil dédié et sans effet sur le compte (lecture, calcul, document) ; fichier rendu en lien signé. Pas quand un outil dédié couvre la question, ni pour une fonction qui modifie le compte. Exécute par son nom une fonction du catalogue TOISE sans effet sur le compte (lecture, calcul, document) ; fichier rendu en lien signé.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -1716,7 +1641,7 @@
     },
     {
       "name": "toise_executer",
-      "description": "Exécute par son nom une fonction du catalogue TOISE qui modifie le compte (enregistrer, envoyer, payer, supprimer) ; le paramètre confirmer est requis pour un paiement, un envoi ou une suppression.",
+      "description": "Utiliser en dernier recours pour exécuter par son nom une fonction du catalogue TOISE sans outil dédié qui modifie le compte (enregistrer, envoyer, payer, supprimer) ; confirmer: true est requis pour un paiement, un envoi ou une suppression. Pas pour une lecture ou un calcul. Exécute par son nom une fonction du catalogue TOISE qui modifie le compte (enregistrer, envoyer, payer, supprimer) ; le paramètre confirmer est requis pour un paiement, un envoi ou une suppression.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -1749,34 +1674,31 @@
     },
     {
       "name": "toise_dossier_adresse",
-      "description": "Préparer un rendez-vous ou un dossier sur une adresse : parcelle, propriétaire, PLU, contraintes (dont ABF) et risques en un seul appel. Adresse, tour, point, parcelle ou parcelle_ids (unité). Capacité, bâti, DVF, bilans ; une étude. `rubriques` : ces volets seuls.",
+      "description": "Utiliser pour préparer un rendez-vous ou un dossier complet sur une adresse : parcelle, propriétaire, PLU, contraintes (dont ABF) et risques en un seul appel. Pas pour une simple lecture gratuite du point, ni pour un bilan d'opération détaillé (outils dédiés). Adresse, tour, point, parcelle ou parcelle_ids (unité). Capacité, bâti, DVF, bilans ; une étude. `rubriques` : ces volets seuls.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
           "confirmer_adresse": {
-            "type": "boolean",
-            "description": "true = adresse retenue confirmée…"
+            "type": "boolean"
           },
           "adresse_confirmee": {
             "type": "string",
             "description": "Adresse choisie par l’utilisateur."
           },
           "adresse": {
-            "type": "string"
+            "type": "string",
+            "description": "ex. 1 rue X, Lyon"
           },
           "lat": {
-            "type": "number",
-            "minimum": -90,
-            "maximum": 90
+            "type": "number"
           },
           "lon": {
-            "type": "number",
-            "minimum": -180,
-            "maximum": 180
+            "type": "number"
           },
           "parcelle_id": {
-            "type": "string"
+            "type": "string",
+            "description": "ex. 93064000AH0184"
           },
           "parcelle_ids": {
             "type": "array",
@@ -1786,13 +1708,16 @@
             "description": "Unité foncière, IDU"
           },
           "code_insee": {
-            "type": "string"
+            "type": "string",
+            "description": "ex. 75056"
           },
           "section": {
-            "type": "string"
+            "type": "string",
+            "description": "ex. AB"
           },
           "numero_parcelle": {
-            "type": "string"
+            "type": "string",
+            "description": "ex. 0184"
           },
           "surface_bati_m2": {
             "type": "number",
@@ -1806,6 +1731,32 @@
           "detail": {
             "type": "boolean",
             "default": false
+          },
+          "avec_ordres_de_grandeur": {
+            "type": "boolean",
+            "default": false,
+            "description": "Pistes « Et si… » : false (défaut) =…"
+          },
+          "hypotheses": {
+            "type": "object",
+            "description": "Avec avec_ordres_de_grandeur : vos…",
+            "properties": {
+              "surface_par_chambre_m2": {
+                "type": "number"
+              },
+              "hauteur_par_niveau_m": {
+                "type": "number"
+              },
+              "ratio_plancher": {
+                "type": "number"
+              },
+              "reserve_autour_maison": {
+                "type": "number"
+              },
+              "ces_sous_dense_pct": {
+                "type": "number"
+              }
+            }
           },
           "usage_declare": {
             "type": "string",
@@ -1900,14 +1851,13 @@
     },
     {
       "name": "toise_point",
-      "description": "Que sait-on d'un point ou d'une adresse : quelle parcelle, quel zonage du PLU, quels servitudes, risques et bâti autour. Gratuit ; adresse ou nom de tour. Aussi taxes, indicateurs (Pinel, SRU, QPV), bâtiments autour (rayon_batiments_m). Ne rend ni propriétaires ni valeur.",
+      "description": "Utiliser pour une fiche rapide et gratuite d'un point ou d'une adresse : parcelle, zonage du PLU, servitudes, risques et bâti autour. Pas pour les propriétaires, un dossier complet ni la surface constructible chiffrée (outils dédiés). Adresse ou nom de tour. Aussi taxes, indicateurs (Pinel, SRU, QPV), bâtiments autour (rayon_batiments_m). Ne rend pas de valeur.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
           "confirmer_adresse": {
-            "type": "boolean",
-            "description": "true = adresse retenue confirmée…"
+            "type": "boolean"
           },
           "adresse_confirmee": {
             "type": "string",
@@ -1917,14 +1867,10 @@
             "type": "string"
           },
           "lat": {
-            "type": "number",
-            "minimum": -90,
-            "maximum": 90
+            "type": "number"
           },
           "lon": {
-            "type": "number",
-            "minimum": -180,
-            "maximum": 180
+            "type": "number"
           },
           "parcelle_id": {
             "type": "string"
@@ -1947,7 +1893,7 @@
     },
     {
       "name": "toise_acquisition",
-      "description": "Analyser ce deal selon ma doctrine d'investissement : teaser et/ou adresse, score de doctrine, enrichissement et bilan (marge, TRI), contradictions signalées. Analyse le teaser, l'adresse et le bilan en un seul appel.",
+      "description": "Analyser ce deal selon ma doctrine d'investissement : teaser et/ou adresse, confrontation sans note à la doctrine, enrichissement et bilan (marge, TRI), contradictions signalées. Doctrine : doctrine ou doctrine_id.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -1961,14 +1907,10 @@
             "type": "string"
           },
           "lat": {
-            "type": "number",
-            "minimum": -90,
-            "maximum": 90
+            "type": "number"
           },
           "lon": {
-            "type": "number",
-            "minimum": -180,
-            "maximum": 180
+            "type": "number"
           },
           "parcelle_id": {
             "type": "string"
@@ -2038,8 +1980,7 @@
               "locatif",
               "lotisseur"
             ],
-            "default": "locatif",
-            "description": "vefa : Promotion en VEFA — acheter…"
+            "default": "locatif"
           },
           "surface_plancher_m2": {
             "type": "number",
@@ -2055,8 +1996,7 @@
             "description": "Hypothèses du bilan…"
           },
           "typologie": {
-            "type": "string",
-            "description": "Typologie de l’actif…"
+            "type": "string"
           }
         },
         "required": []
@@ -2064,7 +2004,7 @@
     },
     {
       "name": "toise_development",
-      "description": "Que peut-on construire ici et jusqu'à combien payer le foncier : constructibilité, meilleur usage et bilan (marge, TRI) en un seul appel. Adresse ou 1 à 12 parcelles ; même moteur de bilan que le bilan d'opération TOISE.",
+      "description": "Utiliser pour répondre en un seul appel à « que construire ici et jusqu'à combien payer le foncier » : constructibilité, meilleur usage et bilan (marge, TRI). Pas pour un bilan seul aux hypothèses imposées, ni pour la seule lecture des règles du PLU (outils dédiés). Adresse ou 1 à 12 parcelles ; moteur du bilan d'opération.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -2108,8 +2048,7 @@
           },
           "marge_promoteur_pct": {
             "type": "number",
-            "maximum": 50,
-            "description": "Marge du promoteur pour les programmes…"
+            "maximum": 50
           },
           "ecart_rendement_bps": {
             "type": "number",
@@ -2124,8 +2063,7 @@
             "description": "Lit le règlement écrit de la zone…"
           },
           "confirmer_regles_famille": {
-            "type": "boolean",
-            "description": "Défaut false."
+            "type": "boolean"
           },
           "type_stationnement": {
             "type": "string",
@@ -2150,7 +2088,7 @@
     },
     {
       "name": "toise_lot",
-      "description": "Vérifier une liste de 1 à 20 adresses ou terrains d'un coup (sourcing en série) : un verdict par ligne. Offres payantes ; une étude décomptée par ligne traitée ; verdict résumé par ligne.",
+      "description": "Utiliser pour vérifier une liste de 1 à 20 adresses ou terrains d'un coup (sourcing en série) : un verdict par ligne. Pas pour classer jusqu'à 50 actifs, ni pour le dossier détaillé d'une seule adresse (outils dédiés). Offres payantes ; une étude décomptée par ligne traitée.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -2189,8 +2127,7 @@
                   "type": "string"
                 },
                 "surface_bati_m2": {
-                  "type": "number",
-                  "description": "Surface bâtie connue (m²), facultatif."
+                  "type": "number"
                 },
                 "prix_demande_eur": {
                   "type": "number"
@@ -2214,7 +2151,7 @@
     },
     {
       "name": "toise_portefeuille_lot",
-      "description": "Vérifier jusqu'à 50 adresses ou terrains d'un coup (sourcing en lot) : un score et un rang par actif. Offres payantes ; une étude par actif traité ; simuler: true annonce le coût.",
+      "description": "Utiliser pour classer jusqu'à 50 adresses ou terrains d'un coup (sourcing en lot) : un rang par actif. Pas pour un verdict ligne à ligne sur une courte liste, ni pour une seule adresse (outils dédiés). Offres payantes ; une étude par actif traité ; simuler: true annonce le coût.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -2241,8 +2178,7 @@
                   "type": "number"
                 },
                 "surface_bati_m2": {
-                  "type": "number",
-                  "description": "Surface bâtie connue (m²), facultatif."
+                  "type": "number"
                 },
                 "valeur_eur": {
                   "type": "number",
@@ -2267,7 +2203,7 @@
     },
     {
       "name": "toise_parcelles",
-      "description": "Lister les parcelles cadastrales autour d'une adresse ou d'une section, avec leur surface et le propriétaire personne morale. Modes rayon (adresse ou lat/lon + rayon_m, 40 à 400 m), sélection (parcelle_ids), commune (code_insee) ; filiation : parcelles nouvelles ou divisées entre millésimes.",
+      "description": "Lister les parcelles cadastrales autour d'une adresse ou d'une section, avec leur surface et le propriétaire personne morale. Modes rayon (adresse ou lat/lon + rayon_m), sélection (parcelle_ids), commune (code_insee) ; filiation : parcelles nouvelles ou divisées entre millésimes.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2275,22 +2211,17 @@
             "type": "string"
           },
           "confirmer_adresse": {
-            "type": "boolean",
-            "description": "true = adresse retenue confirmée…"
+            "type": "boolean"
           },
           "adresse_confirmee": {
             "type": "string",
             "description": "Adresse choisie par l’utilisateur."
           },
           "lat": {
-            "type": "number",
-            "minimum": -90,
-            "maximum": 90
+            "type": "number"
           },
           "lon": {
-            "type": "number",
-            "minimum": -180,
-            "maximum": 180
+            "type": "number"
           },
           "rayon_m": {
             "type": "number",
@@ -2339,17 +2270,17 @@
     },
     {
       "name": "toise_societe",
-      "description": "Qui est cette société : fiche, dirigeants publiés au registre, établissements, comptes et annonces légales, à partir d'un nom ou d'un SIREN. Par siren (fiche, dirigeants, BODACC) ou par nom (candidats, sans choisir). Aucune coordonnée ; ni mandats d'une personne, ni filiales.",
+      "description": "Utiliser pour la fiche d'une société à partir d'un nom ou d'un SIREN : dirigeants publiés au registre, établissements, comptes et annonces légales. Pas pour son foncier, ses filiales ni le propriétaire d'une adresse (outils dédiés). Par siren (fiche, dirigeants, BODACC) ou par nom (candidats, sans choisir). Aucune coordonnée ni mandats d'une personne.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "siren": {
-            "type": "string"
+            "type": "string",
+            "description": "9 chiffres"
           },
           "nom": {
             "type": "string",
-            "minLength": 3,
-            "description": "Nom…"
+            "minLength": 3
           },
           "numero_voie": {
             "type": "string",
@@ -2359,10 +2290,12 @@
             "type": "string"
           },
           "code_postal": {
-            "type": "string"
+            "type": "string",
+            "description": "ex. 69001"
           },
           "adresse": {
-            "type": "string"
+            "type": "string",
+            "description": "ex. 1 rue X, Lyon"
           },
           "dirigeants": {
             "type": "boolean",
@@ -2381,6 +2314,21 @@
           },
           "curseur": {
             "type": "string"
+          },
+          "loyer_annuel": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Fiche par siren : loyer annuel HT proposé…"
+          },
+          "prix_cession": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Avec loyer_annuel : prix de cession (€)…"
+          },
+          "duree_bail": {
+            "type": "number",
+            "maximum": 99,
+            "description": "Avec loyer_annuel : durée du bail…"
           },
           "hors_domiciliation": {
             "type": "boolean",
@@ -2484,8 +2432,49 @@
       }
     },
     {
+      "name": "toise_reperes",
+      "description": "Que s'est-il passé sur mon territoire : repères publics de la France ou d'un département (loyers de bureaux, ventes DVF, permis de locaux, taux et indices, BODACC, ZAN, friches, ANCT, agenda), sourcés et datés. Bloc absent : indisponible et motif, jamais zéro ; médiane DVF seulement à partir de 5 ventes ; metier change l'ordre, pas le contenu ; format=csv avec compte ; pas de maille communale.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "niveau": {
+            "type": "string",
+            "enum": [
+              "france",
+              "departement"
+            ]
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^(2[AB]|[0-9]{2,3})$",
+            "description": "Code du département (ex. 92, 2A, 974)…"
+          },
+          "metier": {
+            "type": "string",
+            "enum": [
+              "promoteur",
+              "investisseur",
+              "enseigne",
+              "agent",
+              "banque"
+            ],
+            "description": "Vue par métier : même contenu, blocs mis…"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "json",
+              "csv"
+            ],
+            "description": "json (défaut) ; csv ajoute le champ csv…"
+          }
+        }
+      }
+    },
+    {
       "name": "toise_bailleurs",
-      "description": "Qui détient les murs d'une commune : les plus gros propriétaires personnes morales, bailleurs sociaux et collectivités écartés. Bailleurs sociaux et publics écartés par défaut (inclure_public). Classement par commune, sans liste de parcelles.",
+      "description": "Utiliser pour savoir qui détient les murs d'une commune : classement des plus gros propriétaires personnes morales, bailleurs sociaux et collectivités écartés. Pas pour le propriétaire d'une adresse précise, ni pour le foncier d'une société donnée (outils dédiés). inclure_public : ne pas les écarter. Sans liste de parcelles.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2514,7 +2503,7 @@
     },
     {
       "name": "toise_bp_investissement",
-      "description": "Préparer le business plan d'un bureau ou d'un commerce acheté pour être loué : loyer, dette, revente, TRI et DSCR, enregistrable dans le compte. Sans défaut : champs absents dans champs_a_saisir ; repères sourcés si accepter_reperes. lot : actif_bp d'une annonce de marché. Les écritures exigent une connexion OAuth et le paramètre confirmer ; impossibles sous clé d'API.",
+      "description": "Préparer le business plan d'un bureau ou d'un commerce acheté pour être loué : loyer, dette, revente, TRI et DSCR, enregistrable dans le compte. Sans défaut : champs absents dans champs_a_saisir ; repères sourcés si accepter_reperes. lot : actif_bp d'une annonce de marché. Écritures : OAuth et confirmer requis, impossibles sous clé d'API.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -2770,7 +2759,7 @@
     },
     {
       "name": "toise_suivis",
-      "description": "Surveiller ou suivre des adresses : les adresses et zones DÉJÀ suivies sur le compte et leurs alertes (lecture seule ; créer une veille : toiseai.com/compte). Sections synthese, biens, equipe, assistant (journal des appels).",
+      "description": "Surveiller ou suivre des adresses : les adresses et zones DÉJÀ suivies sur le compte et leurs alertes (lecture seule ; créer une veille : toiseai.com/compte). Section assistant : journal des appels.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3001,19 +2990,16 @@
                     "isodistance",
                     "trace",
                     "admin"
-                  ],
-                  "description": "voiture, velo, poids_lourd : jusqu’à 45…"
+                  ]
                 },
                 "minutes": {
                   "type": "number",
                   "minimum": 5,
-                  "maximum": 45,
-                  "description": "Durée du trajet, de 5 à 45 (voiture)…"
+                  "maximum": 45
                 },
                 "km": {
                   "type": "number",
-                  "maximum": 30,
-                  "description": "Rayon en km, de 1 à 30…"
+                  "maximum": 30
                 },
                 "zone_tracee": {
                   "type": "object",
@@ -3167,7 +3153,7 @@
     },
     {
       "name": "toise_compte",
-      "description": "Combien d'unités me reste-t-il aujourd'hui et quelles offres : état d'usage du compte. Quotas du jour et coût de chaque outil.",
+      "description": "Utiliser pour connaître l'état d'usage du compte : unités restantes aujourd'hui et offres. Pas pour ouvrir un compte, ni pour gérer équipe, clés ou abonnement (outils dédiés). Quotas du jour et coût de chaque outil.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -3176,7 +3162,7 @@
     },
     {
       "name": "toise_accords_fonciers",
-      "description": "Où en sont les promesses de vente et compromis d'un terrain de mon portefeuille. Modes accords, fiche, verrouillage, planning, echeances, echeancier (consolidé).",
+      "description": "Où en sont les promesses de vente et compromis d'un terrain de mon portefeuille. echeancier : consolidé.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -3204,7 +3190,6 @@
           },
           "horizon_jours": {
             "type": "integer",
-            "minimum": 0,
             "maximum": 365,
             "description": "Mode echeances : horizon en jours…"
           },
@@ -3221,7 +3206,7 @@
     },
     {
       "name": "toise_compte_ouvrir",
-      "description": "Obtenir un compte TOISE gratuit depuis l'assistant : code de confirmation envoyé par e-mail, puis clé d'API. Actions ouvrir (email : code envoyé, aucun secret) puis confirmer (email, code : clé toise_sk_ affichée une fois).",
+      "description": "Utiliser pour obtenir un compte TOISE gratuit depuis l'assistant, quand l'utilisateur n'en a pas : code de confirmation envoyé par e-mail, puis clé d'API. Pas pour un compte existant (solde ou gestion : outils dédiés). Actions ouvrir (email : code envoyé, aucun secret) puis confirmer (email, code : clé toise_sk_ affichée une fois).",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -3255,7 +3240,7 @@
     },
     {
       "name": "toise_compte_gestion",
-      "description": "Mon compte TOISE : équipe, clés d'API, abonnement, facturation. equipe_*, cles_*, abonnement_*, organisation_audit, assistants_lister ; les modifications exigent une connexion OAuth et le paramètre confirmer (clé d'API : lecture seule) ; lien Stripe, sans paiement.",
+      "description": "Utiliser pour gérer un compte TOISE existant : équipe, clés d'API, abonnement, facturation. Pas pour le solde d'unités, ni pour ouvrir un compte (outils dédiés). equipe_*, cles_*, abonnement_*, organisation_audit, assistants_lister ; modifications : OAuth et confirmer requis (clé d'API : lecture seule) ; lien Stripe, sans paiement.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -3274,6 +3259,7 @@
               "cles_lister",
               "cles_creer",
               "cles_revoquer",
+              "releve_utilisateurs",
               "abonnement_voir",
               "abonnement_souscrire",
               "abonnement_portail",
@@ -3318,6 +3304,15 @@
             "type": "string",
             "maxLength": 60
           },
+          "avec_export": {
+            "type": "boolean",
+            "description": "cles_creer : clé qui peut aussi produire…"
+          },
+          "jour": {
+            "type": "string",
+            "maxLength": 10,
+            "description": "releve_utilisateurs : jour UTC AAAA-MM-JJ…"
+          },
           "expire_at": {
             "type": "string",
             "description": "Date ISO."
@@ -3349,7 +3344,7 @@
     },
     {
       "name": "toise_land_assembly",
-      "description": "Où en est l'assemblage de parcelles DÉJÀ identifiées pour une seule opération : contiguïté, unité foncière, sécurisation et sentiment propriétaire par parcelle. Entrée : parcelles déjà identifiées (pas une adresse).",
+      "description": "Où en est l'assemblage de parcelles DÉJÀ identifiées pour une seule opération : contiguïté, unité foncière, sécurisation et sentiment propriétaire par parcelle. Pas une adresse.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -3364,8 +3359,7 @@
             "maxItems": 12,
             "items": {
               "type": "string"
-            },
-            "description": "Références de parcelles…"
+            }
           },
           "code_insee": {
             "type": "string"
@@ -3375,7 +3369,7 @@
     },
     {
       "name": "toise_droits_fonciers",
-      "description": "Qui détient quels droits de propriété sur un terrain de mon portefeuille, parcelle par parcelle. Modes droits et analyse (anomalies, unités foncières).",
+      "description": "Qui détient quels droits de propriété sur un terrain de mon portefeuille, parcelle par parcelle. analyse : anomalies, unités foncières.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -3411,7 +3405,7 @@
     },
     {
       "name": "toise_negociation_fonciere",
-      "description": "Où en est la négociation avec les propriétaires d'un terrain de mon portefeuille. Modes etat, vue, sentiment, operation (multi-propriétaires), historique (contacts).",
+      "description": "Où en est la négociation avec les propriétaires d'un terrain de mon portefeuille. operation : multi-propriétaires ; historique : contacts.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -3459,7 +3453,7 @@
     },
     {
       "name": "toise_sentiment_proprietaire",
-      "description": "Que propose l'IA sur un terrain de mon portefeuille : sentiment d'un propriétaire, brouillon d'accord, résumé. Modes sentiment, brouillon, resume, courrier (brouillon à valider dans le CRM) ; rien n'est enregistré ni envoyé.",
+      "description": "Que propose l'IA sur un terrain de mon portefeuille : sentiment d'un propriétaire, brouillon d'accord, résumé. courrier : brouillon à valider dans le CRM ; rien n'est enregistré ni envoyé.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -3489,7 +3483,7 @@
     },
     {
       "name": "toise_annonces_marche",
-      "description": "Quels bureaux et commerces sont à vendre ou à louer dans une commune, avec baisses de prix et propriétaire personne morale quand le point est exact. Annonces agrégées ; parcelle seulement si point exact.",
+      "description": "Quels bureaux et commerces sont à vendre ou à louer dans une commune, avec baisses de prix et propriétaire personne morale quand le point est exact. Annonces agrégées.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -3545,6 +3539,16 @@
               "pattern": "^([0-9]{5}|2[ABab][0-9]{3})$"
             },
             "description": "mode=recherche : codes INSEE…"
+          },
+          "strategie": {
+            "type": "string",
+            "enum": [
+              "division_parcellaire",
+              "decoupe_lots",
+              "renovation_lourde",
+              "vendeur_presse"
+            ],
+            "description": "mode=recherche : recherche prête…"
           },
           "mots_cles": {
             "type": "array",
@@ -3623,14 +3627,10 @@
             "type": "number"
           },
           "lat": {
-            "type": "number",
-            "minimum": -90,
-            "maximum": 90
+            "type": "number"
           },
           "lon": {
-            "type": "number",
-            "minimum": -180,
-            "maximum": 180
+            "type": "number"
           },
           "rayon_m": {
             "type": "integer",
@@ -3705,8 +3705,7 @@
             "maximum": 50
           },
           "baisses_seulement": {
-            "type": "boolean",
-            "description": "Ne garder que les annonces ayant connu…"
+            "type": "boolean"
           }
         }
       }
@@ -3796,8 +3795,7 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 60,
-            "default": 24,
-            "description": "Fenêtre en mois…"
+            "default": 24
           },
           "profil": {
             "type": "string",
@@ -3837,20 +3835,17 @@
             "description": "Prix de vente net vendeur en euros…"
           },
           "loyer_annuel_ht": {
-            "type": "number",
-            "description": "Loyer annuel hors taxes en euros…"
+            "type": "number"
           },
           "surface_m2": {
-            "type": "number",
-            "description": "Surface en m²."
+            "type": "number"
           },
           "charges_annuelles": {
             "type": "number",
             "description": "Charges annuelles non récupérables…"
           },
           "travaux": {
-            "type": "number",
-            "description": "Travaux à prévoir, en euros."
+            "type": "number"
           },
           "typologie": {
             "type": "string",
@@ -3874,8 +3869,7 @@
           "amortissement_annees": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 30,
-            "description": "Durée d'amortissement en années…"
+            "maximum": 30
           },
           "honoraires_pct": {
             "type": "number",
@@ -3885,8 +3879,7 @@
           "croissance_loyer": {
             "type": "number",
             "minimum": -0.05,
-            "maximum": 0.1,
-            "description": "Croissance annuelle des loyers…"
+            "maximum": 0.1
           },
           "vacance_pct": {
             "type": "number",
@@ -3927,14 +3920,10 @@
             "type": "string"
           },
           "lat": {
-            "type": "number",
-            "minimum": -90,
-            "maximum": 90
+            "type": "number"
           },
           "lon": {
-            "type": "number",
-            "minimum": -180,
-            "maximum": 180
+            "type": "number"
           },
           "rayon_m": {
             "type": "number",
@@ -4014,7 +4003,8 @@
             "type": "string",
             "enum": [
               "oui",
-              "seul"
+              "seul",
+              "adresse"
             ]
           },
           "surface_terrain_m2": {
@@ -4033,7 +4023,7 @@
     },
     {
       "name": "toise_indicateurs_territoire",
-      "description": "Une commune est-elle en zone tendue, Pinel (ABC), PTZ ou déficitaire SRU : indicateurs RÉGLEMENTAIRES officiels, pas socio-économiques. Aussi densité, URSSAF, QPV, SSMSI, fibre, PFAS, gares, tourisme, finances, offres enregistrées (intercommunalité), climat DRIAS 2030-2100. Ne rend ni population, ni revenus, ni prix.",
+      "description": "Une commune est-elle en zone tendue, Pinel (ABC), PTZ ou déficitaire SRU : indicateurs RÉGLEMENTAIRES officiels, pas socio-économiques. Aussi densité, URSSAF, QPV, SSMSI, fibre, PFAS, gares, tourisme, finances, offres enregistrées (intercommunalité), climat DRIAS 2030-2100. Ne rend pas de prix.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -4045,14 +4035,10 @@
             "type": "string"
           },
           "lat": {
-            "type": "number",
-            "minimum": -90,
-            "maximum": 90
+            "type": "number"
           },
           "lon": {
-            "type": "number",
-            "minimum": -180,
-            "maximum": 180
+            "type": "number"
           }
         },
         "required": []
@@ -4060,7 +4046,7 @@
     },
     {
       "name": "toise_contraintes",
-      "description": "Qu'est-ce qui peut bloquer ou renchérir un projet autour d'une adresse : servitudes, emplacements réservés, ABF et monuments historiques, prescriptions du PLU. Rayon 50 à 1 000 m (100 par défaut) : PLU, SUP, ABF, EBC, OAP, ZAC/PUP mentionnées. Inclut les risques Géorisques (PPRI/PPRT, radon, ICPE, argiles). Non opposable.",
+      "description": "Utiliser pour savoir ce qui peut bloquer ou renchérir un projet autour d'une adresse : servitudes, emplacements réservés, ABF et monuments historiques, prescriptions du PLU, postes électriques proches et capacités d'accueil publiées. Pas pour la hauteur, l'emprise ou la surface constructible du zonage (outil dédié). Rayon 50 à 1 000 m (100 par défaut) : PLU, SUP, ABF, EBC, OAP, ZAC/PUP mentionnées. Inclut les risques Géorisques (PPRI/PPRT, radon, ICPE, argiles). Non opposable.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -4069,14 +4055,10 @@
             "type": "string"
           },
           "lat": {
-            "type": "number",
-            "minimum": -90,
-            "maximum": 90
+            "type": "number"
           },
           "lon": {
-            "type": "number",
-            "minimum": -180,
-            "maximum": 180
+            "type": "number"
           },
           "code_insee": {
             "type": "string"
@@ -4108,7 +4090,7 @@
     },
     {
       "name": "toise_risques",
-      "description": "Quels risques naturels et technologiques touchent cette adresse ou cette commune : inondation, argiles, cavités, radon, sites pollués. Recensement Géorisques : risques de la commune, argiles, sismicité, ICPE à 2 km, Littoral. Ligne absente ≠ risque absent.",
+      "description": "Quels risques naturels et technologiques touchent cette adresse ou cette commune : inondation, argiles, cavités, radon, sites pollués, installations classées et Seveso voisines. Recensement Géorisques : risques de la commune, argiles, sismicité, ICPE à 2 km, forages BSS, géologie, poteaux incendie, assainissement, Littoral ; au point : débroussaillement (OLD), bruit Lden/Ln, distance aux réseaux gaz et électriques. Ligne absente ≠ risque absent.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -4117,14 +4099,15 @@
             "type": "string"
           },
           "lat": {
-            "type": "number",
-            "minimum": -90,
-            "maximum": 90
+            "type": "number"
           },
           "lon": {
-            "type": "number",
-            "minimum": -180,
-            "maximum": 180
+            "type": "number"
+          },
+          "rayon_bss_m": {
+            "type": "integer",
+            "maximum": 2000,
+            "description": "Rayon des forages BSS, m (défaut 500)."
           },
           "code_insee": {
             "type": "string"
@@ -4208,7 +4191,7 @@
     },
     {
       "name": "toise_export",
-      "description": "Obtenir en Word un mémo, un dossier ou une étude ; en PDF un teaser ou un état des risques pré-rempli ; ou un tableau CSV / JSON : CRÉE UN FICHIER, par lien signé, enregistré dans Mon espace (offres payantes). Durée limitée. Entrée : outil + arguments ou donnees ; `document` : .docx, .pdf ou fiche (csv/xlsx) ; .dxf des parcelles.",
+      "description": "Obtenir un document (Word, PDF) ou un tableau (CSV, JSON) à partir d'un outil TOISE : CRÉE UN FICHIER, par lien signé, enregistré dans Mon espace ; offres payantes, sauf PDF du teaser et état des risques. Durée limitée. Entrée : outil + arguments ou donnees ; documents : voir le paramètre document.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -4239,9 +4222,26 @@
               "bilan_xlsx",
               "crm_hubspot",
               "crm_pipedrive",
-              "crm_generique"
+              "crm_generique",
+              "offre_achat",
+              "dossier_banque",
+              "fiche_adresse",
+              "annexe_comparables",
+              "memorandum"
             ],
             "description": "bilan_xlsx : arguments du bilan…"
+          },
+          "offre": {
+            "type": "object",
+            "description": "offre_achat (format pdf ou docx)…"
+          },
+          "fiche_adresse": {
+            "type": "object",
+            "description": "fiche_adresse…"
+          },
+          "dossier_banque": {
+            "type": "object",
+            "description": "dossier_banque…"
           },
           "parcelle_ids": {
             "type": "array",
@@ -4262,14 +4262,25 @@
             "type": "string",
             "maxLength": 120
           },
+          "memorandum": {
+            "type": "object",
+            "description": "memorandum (format pdf ou docx) : saisies…"
+          },
+          "resultat_bilan": {
+            "type": "object",
+            "description": "bilan_xlsx ou memorandum : réponse…"
+          },
+          "resultat_audit": {
+            "type": "object",
+            "description": "dossier_banque : réponse complète…"
+          },
           "outil": {
             "type": "string",
             "pattern": "^toise_[a-z_]+$",
             "description": "Outil de lecture ré-exécuté côté serveur…"
           },
           "arguments": {
-            "type": "object",
-            "description": "Arguments de cet outil."
+            "type": "object"
           },
           "cle_tableau": {
             "type": "string",
@@ -4306,43 +4317,44 @@
     },
     {
       "name": "toise_owner_intelligence",
-      "description": "Qui est derrière un bien et ce qu'il possède d'autre : société, groupe, filiales, patrimoine, permis et BODACC en un seul appel. Propriétaire, patrimoine, groupe et BODACC réunis.",
+      "description": "Utiliser pour la vue complète d'un propriétaire (société, groupe, patrimoine, permis, BODACC) ; vue=acquereurs : sociétés détenant déjà près d'un bien, sans critère d'achat. Pas pour lister les propriétaires d'une adresse. Par adresse, parcelle, siren ou denomination.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
           "adresse": {
-            "type": "string"
+            "type": "string",
+            "description": "ex. 1 rue X, Lyon"
           },
           "lat": {
-            "type": "number",
-            "minimum": -90,
-            "maximum": 90
+            "type": "number"
           },
           "lon": {
-            "type": "number",
-            "minimum": -180,
-            "maximum": 180
+            "type": "number"
           },
           "parcelle_id": {
-            "type": "string"
+            "type": "string",
+            "description": "ex. 93064000AH0184"
           },
           "code_insee": {
-            "type": "string"
+            "type": "string",
+            "description": "ex. 75056"
           },
           "section": {
-            "type": "string"
+            "type": "string",
+            "description": "ex. AB"
           },
           "numero_parcelle": {
-            "type": "string"
+            "type": "string",
+            "description": "ex. 0184"
           },
           "siren": {
-            "type": "string"
+            "type": "string",
+            "description": "9 chiffres"
           },
           "denomination": {
             "type": "string",
-            "minLength": 3,
-            "description": "Dénomination de la société…"
+            "minLength": 3
           },
           "profondeur_groupe": {
             "type": "integer",
@@ -4357,6 +4369,35 @@
             "maximum": 120,
             "default": 24,
             "description": "Fenêtre des signaux BODACC…"
+          },
+          "vue": {
+            "enum": [
+              "proprietaire",
+              "acquereurs"
+            ]
+          },
+          "rayon_m": {
+            "type": "integer",
+            "minimum": 50,
+            "maximum": 2000
+          },
+          "typologie": {
+            "enum": [
+              "commerce",
+              "bureaux",
+              "entrepot",
+              "industrie",
+              "habitation"
+            ]
+          },
+          "surface_m2": {
+            "type": "number"
+          },
+          "tri": {
+            "enum": [
+              "distance",
+              "nombre"
+            ]
           }
         }
       }
@@ -4376,14 +4417,10 @@
             "type": "string"
           },
           "lat": {
-            "type": "number",
-            "minimum": -90,
-            "maximum": 90
+            "type": "number"
           },
           "lon": {
-            "type": "number",
-            "minimum": -180,
-            "maximum": 180
+            "type": "number"
           },
           "parcelle_id": {
             "type": "string"
@@ -4416,7 +4453,7 @@
     },
     {
       "name": "toise_criblage",
-      "description": "Trouver des terrains sous-densifiés ou à fort potentiel d'une commune : cribler les parcelles de personnes morales (taille, zone, emprise bâtie, propriétaire), sans adresse. Département ou commune, modes catalogue, cribler, filtres ; premier étage gratuit. Filtres : `exclure` (Natura 2000, ZNIEFF, PPR, TRI, SIS…), `distance_max` (gare, arrêt, équipement) ; source muette = critère non vérifié.",
+      "description": "Trouver des terrains sous-densifiés ou à fort potentiel d'une commune : cribler les parcelles de personnes morales (taille, zone, emprise bâtie, propriétaire), sans adresse. Département ou commune ; premier étage gratuit. Filtres : `exclure` (Natura 2000, ZNIEFF, PPR, TRI, SIS…), `distance_max` (gare, arrêt, équipement) ; source muette = critère non vérifié.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -4426,7 +4463,8 @@
             "enum": [
               "catalogue",
               "cribler",
-              "filtres"
+              "filtres",
+              "classer"
             ],
             "default": "cribler",
             "description": "catalogue (critères et coûts), cribler…"
@@ -4461,8 +4499,7 @@
           "forme_juridique": {
             "type": "string",
             "minLength": 2,
-            "maxLength": 60,
-            "description": "Forme juridique…"
+            "maxLength": 60
           },
           "densification_min": {
             "type": "string",
@@ -4474,7 +4511,6 @@
           },
           "mesure": {
             "type": "integer",
-            "minimum": 0,
             "maximum": 25,
             "description": "Nombre de parcelles dont le bâti…"
           },
@@ -4566,7 +4602,15 @@
               "minimum": 0,
               "maximum": 100
             },
-            "description": "Score pondéré 0-100, poids 0-100…"
+            "description": "Classement selon vos critères, sans note…"
+          },
+          "elements": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "type": "object"
+            },
+            "description": "Mode classer : { rubrique…"
           },
           "limite": {
             "type": "integer",
@@ -4598,15 +4642,15 @@
             "description": "historique (défaut) : liste des mutations…"
           },
           "confirmer_adresse": {
-            "type": "boolean",
-            "description": "true = adresse retenue confirmée…"
+            "type": "boolean"
           },
           "adresse_confirmee": {
             "type": "string",
             "description": "Adresse choisie par l’utilisateur."
           },
           "adresse": {
-            "type": "string"
+            "type": "string",
+            "description": "ex. 1 rue X, Lyon"
           },
           "surface_m2": {
             "type": "number",
@@ -4627,7 +4671,8 @@
             "description": "Mode comparables : ordre des ventes…"
           },
           "code_insee": {
-            "type": "string"
+            "type": "string",
+            "description": "ex. 75056"
           },
           "type": {
             "type": "string",
@@ -4653,23 +4698,20 @@
             ]
           },
           "section": {
-            "type": "string"
+            "type": "string",
+            "description": "ex. AB"
           },
           "depuis": {
             "type": "integer",
             "minimum": 2021,
             "maximum": 2100,
-            "description": "Première année (2021 par défaut)."
+            "description": "Première année, ex. 2023…"
           },
           "lat": {
-            "type": "number",
-            "minimum": -90,
-            "maximum": 90
+            "type": "number"
           },
           "lon": {
-            "type": "number",
-            "minimum": -180,
-            "maximum": 180
+            "type": "number"
           },
           "rayon_m": {
             "type": "number"
@@ -4812,14 +4854,10 @@
             "description": "Défaut fiche. ancien_neuf : existant…"
           },
           "lat": {
-            "type": "number",
-            "minimum": -90,
-            "maximum": 90
+            "type": "number"
           },
           "lon": {
-            "type": "number",
-            "minimum": -180,
-            "maximum": 180
+            "type": "number"
           },
           "rayon_m": {
             "type": "number",
@@ -4866,9 +4904,9 @@
             "type": "string",
             "enum": [
               "classement",
-              "score"
+              "signaux"
             ],
-            "description": "Commune : ordre des fiches."
+            "description": "Commune : ordre des fiches. classement =…"
           },
           "type_existant": {
             "type": "string",
@@ -4969,14 +5007,10 @@
         "additionalProperties": false,
         "properties": {
           "lat": {
-            "type": "number",
-            "minimum": -90,
-            "maximum": 90
+            "type": "number"
           },
           "lon": {
-            "type": "number",
-            "minimum": -180,
-            "maximum": 180
+            "type": "number"
           },
           "rayon_km": {
             "type": "number",
@@ -4999,13 +5033,10 @@
             "description": "Code(s) NAF : complet (93.11Z, 9311Z)…"
           },
           "effectif_min": {
-            "type": "integer",
-            "minimum": 0,
-            "description": "Effectif salarié minimal…"
+            "type": "integer"
           },
           "effectif_max": {
-            "type": "integer",
-            "minimum": 0
+            "type": "integer"
           },
           "inclure_non_renseigne": {
             "type": "boolean",
@@ -5069,6 +5100,13 @@
                 "type": "number"
               }
             }
+          },
+          "localiser": {
+            "type": "boolean",
+            "description": "True ajoute le bloc localisation…"
+          },
+          "code_insee": {
+            "type": "string"
           },
           "doctrine_id": {
             "type": "integer",
@@ -5139,7 +5177,7 @@
     },
     {
       "name": "toise_audit_bancaire",
-      "description": "Mon dossier passera-t-il en banque : verdict et points d'attention selon le type d'opération. Entrées du bilan d'opération, plus fonds_propres, duree_credit_ans, precommercialisation_pct : ratios, tests de résistance, questions de la banque.",
+      "description": "Mon dossier passera-t-il en banque : verdict et points d'attention selon le type d'opération. Entrées du bilan d'opération, plus fonds_propres : ratios, tests de résistance, questions de la banque.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -5152,8 +5190,7 @@
               "marchand",
               "locatif",
               "exploitation"
-            ],
-            "description": "vefa : Promotion en vente en l’état futur…"
+            ]
           },
           "surface_plancher_m2": {
             "type": "number"
@@ -5180,20 +5217,17 @@
                 "code",
                 "part"
               ]
-            },
-            "description": "Programme ou mélange de programmes…"
+            }
           },
           "choix": {
-            "type": "object",
-            "description": "Hypothèses imposées au bilan…"
+            "type": "object"
           },
           "fonds_propres": {
             "type": "number"
           },
           "duree_credit_ans": {
             "type": "number",
-            "maximum": 40,
-            "description": "Durée du crédit en années…"
+            "maximum": 40
           },
           "precommercialisation_pct": {
             "type": "number",
@@ -5300,8 +5334,7 @@
           },
           "duree_mois": {
             "type": "number",
-            "maximum": 240,
-            "description": "Durée de l’opération, en mois…"
+            "maximum": 240
           },
           "siren_emprunteur": {
             "type": "string",
@@ -5408,7 +5441,6 @@
           },
           "etoiles": {
             "type": "integer",
-            "minimum": 0,
             "maximum": 5,
             "description": "0 = non classé."
           },
@@ -5453,8 +5485,7 @@
               "petite_couronne",
               "grande_ville_province",
               "province"
-            ],
-            "description": "Zone de marché."
+            ]
           },
           "mode": {
             "type": "string",
@@ -5463,8 +5494,7 @@
               "bail_fixe",
               "bail_variable",
               "mandat_gestion"
-            ],
-            "description": "Mode d’exploitation…"
+            ]
           },
           "scenario": {
             "type": "string",
@@ -5497,7 +5527,6 @@
           },
           "mois_montee_en_charge": {
             "type": "integer",
-            "minimum": 0,
             "maximum": 120
           },
           "personnel_pct_ca": {
@@ -5602,7 +5631,6 @@
           },
           "differe_mois": {
             "type": "integer",
-            "minimum": 0,
             "maximum": 36
           },
           "taux_actualisation": {
@@ -5732,8 +5760,7 @@
           "annee_lancement": {
             "type": "integer",
             "minimum": 1900,
-            "maximum": 2100,
-            "description": "Année de lancement de la franchise…"
+            "maximum": 2100
           }
         }
       }
@@ -5746,8 +5773,7 @@
         "additionalProperties": false,
         "properties": {
           "projet": {
-            "type": "string",
-            "description": "Identifiant du projet…"
+            "type": "string"
           },
           "theme": {
             "type": "string",
@@ -5773,8 +5799,7 @@
               "depot",
               "data_room",
               "export"
-            ],
-            "description": "Filtrer par type d’élément."
+            ]
           },
           "limite": {
             "type": "integer",
@@ -5797,8 +5822,45 @@
       }
     },
     {
+      "name": "toise_data_room_partie",
+      "description": "Lire une data room où l'on est invité (acquéreur, conseil, banque) : documents, texte et réponses citées, dans ses seuls droits. Data room TOISE où l'adresse du compte connecté est invitée. Sans paramètre : les invitations ; avec `partie` : documents des dossiers ouverts en consultation et questions-réponses de la partie ; `document` : son texte dans la version servie à la partie (caviardée si le titulaire l'a décidé), complet si le téléchargement est ouvert, sinon extrait de 4 000 caractères ; `question` : réponse citée (fichier, page) tirée des seuls documents consultables, ou « Non trouvé dans la data room » ; `langue` : traduction automatique à côté de l'original. Jamais de fichier ni de lien de téléchargement, ni de dossier non partagé, ni rien des autres acquéreurs. Chaque appel est inscrit au journal de la data room, visible du titulaire. Compte gratuit à adresse vérifiée.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "partie": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "Identifiant de la partie…"
+          },
+          "document": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "Identifiant d’un document…"
+          },
+          "question": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Question posée aux documents…"
+          },
+          "langue": {
+            "type": "string",
+            "enum": [
+              "fr",
+              "en",
+              "de",
+              "es",
+              "it",
+              "nl"
+            ],
+            "description": "Langue de la traduction automatique…"
+          }
+        }
+      }
+    },
+    {
       "name": "toise_friches",
-      "description": "Où sont les friches d'une commune ou autour d'une adresse : sites, surface, zonage, pollution (Cartofriches). Par rayon, commune ou département ; plus de 1 ha par défaut. « Potentielle » = repérage automatique ; propriétaire non fourni.",
+      "description": "Où sont les friches d'une commune ou autour d'une adresse : sites, surface, zonage, pollution (Cartofriches), et sites industriels clés en main France 2030. Par rayon, commune ou département ; plus de 1 ha par défaut. « Potentielle » = repérage automatique ; propriétaire non fourni.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -5807,14 +5869,10 @@
             "type": "string"
           },
           "lat": {
-            "type": "number",
-            "minimum": -90,
-            "maximum": 90
+            "type": "number"
           },
           "lon": {
-            "type": "number",
-            "minimum": -180,
-            "maximum": 180
+            "type": "number"
           },
           "rayon_m": {
             "type": "number",
@@ -5840,8 +5898,7 @@
             ]
           },
           "surface_min_m2": {
-            "type": "number",
-            "description": "Surface minimale en m²…"
+            "type": "number"
           },
           "limite": {
             "type": "integer",
@@ -5856,7 +5913,7 @@
     },
     {
       "name": "toise_scenarios_usage",
-      "description": "Bureaux, logement, commerce, logistique ou hôtel : quel programme peut payer le mieux le foncier sur ce terrain. Entrée : surface_plancher_m2 (+ prix_demande ; code_insee et section pour caler le logement sur DVF). Aide à la décision, pas un conseil.",
+      "description": "Utiliser pour comparer bureaux, logement, commerce, logistique et hôtel sur un terrain dont la surface de plancher est connue : quel programme peut payer le mieux le foncier. Pas pour le bilan détaillé d'un seul programme, ni pour un bâtiment existant à reconvertir (outils dédiés). Entrée : surface_plancher_m2 (+ prix_demande ; code_insee et section pour caler le logement sur DVF). Aide à la décision, pas un conseil.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -5880,8 +5937,7 @@
           },
           "marge_promoteur_pct": {
             "type": "number",
-            "maximum": 50,
-            "description": "Marge du promoteur pour les programmes…"
+            "maximum": 50
           },
           "ecart_rendement_bps": {
             "type": "number",
@@ -5890,8 +5946,7 @@
           },
           "zone": {
             "type": "string",
-            "maxLength": 50,
-            "description": "Zone du PLU…"
+            "maxLength": 50
           },
           "destinations": {
             "type": "object",
@@ -5922,14 +5977,10 @@
             "type": "string"
           },
           "lat": {
-            "type": "number",
-            "minimum": -90,
-            "maximum": 90
+            "type": "number"
           },
           "lon": {
-            "type": "number",
-            "minimum": -180,
-            "maximum": 180
+            "type": "number"
           },
           "rayon_m": {
             "type": "number",
@@ -5989,7 +6040,6 @@
           },
           "joindre": {
             "type": "integer",
-            "minimum": 0,
             "maximum": 3,
             "description": "Nombre d’images dont les PIXELS…"
           }
@@ -5998,7 +6048,7 @@
     },
     {
       "name": "toise_mesures_terrain",
-      "description": "Altitude, pente, profil altimétrique et distances d'un terrain ou d'un tracé. Modes altitude, profil, mesure, millesimes (photos IGN), autour (arrêts, départs 7h-9h ; temps_tc), ensoleillement (solstices, ombres portées). Pas un relevé de géomètre.",
+      "description": "Altitude, pente, profil altimétrique et distances d'un terrain ou d'un tracé. millesimes : photos IGN ; autour : arrêts, départs 7h-9h (temps_tc) ; ensoleillement : solstices, ombres portées. Pas un relevé de géomètre.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -6018,14 +6068,10 @@
             "type": "string"
           },
           "lat": {
-            "type": "number",
-            "minimum": -90,
-            "maximum": 90
+            "type": "number"
           },
           "lon": {
-            "type": "number",
-            "minimum": -180,
-            "maximum": 180
+            "type": "number"
           },
           "trace": {
             "description": "Modes profil et mesure : géométrie…",
@@ -6085,7 +6131,7 @@
     },
     {
       "name": "toise_referentiels",
-      "description": "Quelles valeurs sont acceptées par les outils TOISE : métiers, codes NAF, catégories, vocabulaire. Modes vocabulaire (métiers et clés de `choix` du bilan), criteres, categories, couverture, couches_carte (sources de la carte), etude_partagee.",
+      "description": "Quelles valeurs sont acceptées par les outils TOISE : métiers, codes NAF, catégories, vocabulaire. vocabulaire : métiers et clés de `choix` du bilan ; couches_carte : sources de la carte.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -6125,7 +6171,7 @@
     },
     {
       "name": "toise_potentiel_transformation",
-      "description": "Un immeuble de bureaux, un hôtel ou un commerce vaudrait-il plus reconverti : constructibilité, usages neufs comparés et bilan marchand de biens sur un bâtiment existant. Coût de conversion générique (700 €/m²) : ordre de grandeur à confirmer par devis.",
+      "description": "Utiliser pour savoir si un bâtiment existant (bureaux, hôtel, commerce) vaudrait plus reconverti : constructibilité, usages neufs comparés et bilan marchand de biens. Pas pour un terrain nu, ni pour le bilan d'une opération neuve (outils dédiés). Coût de conversion générique (700 €/m²) : ordre de grandeur à confirmer par devis.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -6134,14 +6180,10 @@
             "type": "string"
           },
           "lat": {
-            "type": "number",
-            "minimum": -90,
-            "maximum": 90
+            "type": "number"
           },
           "lon": {
-            "type": "number",
-            "minimum": -180,
-            "maximum": 180
+            "type": "number"
           },
           "code_insee": {
             "type": "string"
@@ -6162,6 +6204,27 @@
           "valeur_actuelle_eur": {
             "type": "number"
           },
+          "hauteur_m": {
+            "type": "number",
+            "minimum": 2,
+            "maximum": 300
+          },
+          "emprise_au_sol_pct": {
+            "type": "number",
+            "maximum": 100
+          },
+          "retrait_m": {
+            "type": "number",
+            "maximum": 100
+          },
+          "avec_ordres_de_grandeur": {
+            "type": "boolean",
+            "description": "Défaut false : règles lues ou saisies…"
+          },
+          "cout_conversion_eur_m2": {
+            "type": "number",
+            "description": "Coût de conversion (travaux) en € HT/m²…"
+          },
           "prix_revente_m2": {
             "type": "number",
             "description": "Prix de revente au m² du bilan marchand…"
@@ -6179,7 +6242,7 @@
           },
           "lire_destinations": {
             "type": "boolean",
-            "description": "Défaut true : lit les destinations…"
+            "description": "Défaut true : lit destinations…"
           }
         },
         "required": []
@@ -6187,27 +6250,25 @@
     },
     {
       "name": "toise_etude_reconversion",
-      "description": "Que faire de ces bureaux vacants (ou de ce bâtiment) : classement des usages de reconversion avec verdict PLU, complexité et coût, concurrents et enseignes autour. Entrée : adresse (ou lat/lon), caracteristiques et/ou teaser, poids. Base de travail subjective ; coûts à confirmer par devis.",
+      "description": "Que faire de ces bureaux vacants (ou de ce bâtiment) : classement des usages de reconversion avec verdict PLU, complexité et coût, concurrents et enseignes autour. Coûts à confirmer par devis.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
           "adresse": {
             "type": "string",
-            "maxLength": 300
+            "maxLength": 300,
+            "description": "ex. 1 rue X, Lyon"
           },
           "lat": {
-            "type": "number",
-            "minimum": -90,
-            "maximum": 90
+            "type": "number"
           },
           "lon": {
-            "type": "number",
-            "minimum": -180,
-            "maximum": 180
+            "type": "number"
           },
           "code_insee": {
-            "type": "string"
+            "type": "string",
+            "description": "ex. 75056"
           },
           "commune": {
             "type": "string",
@@ -6224,20 +6285,18 @@
           "caracteristiques": {
             "type": "object",
             "additionalProperties": false,
-            "description": "Caractéristiques connues du bâtiment…",
             "properties": {
               "surface_m2": {
                 "type": "number",
-                "description": "Surface de plancher, m²."
+                "description": "m² SDP"
               },
               "niveaux": {
                 "type": "integer",
-                "minimum": 0,
-                "description": "Nombre de niveaux (R+4 = 5)."
+                "description": "R+4 = 5"
               },
               "profondeur_plateau_m": {
                 "type": "number",
-                "description": "Profondeur de plateau façade à façade…"
+                "description": "Façade à façade, m"
               },
               "facade": {
                 "type": "string",
@@ -6248,12 +6307,10 @@
                 ]
               },
               "cages_escalier": {
-                "type": "integer",
-                "minimum": 0
+                "type": "integer"
               },
               "ascenseurs": {
-                "type": "integer",
-                "minimum": 0
+                "type": "integer"
               },
               "sanitaires": {
                 "type": "string",
@@ -6263,24 +6320,20 @@
                 ]
               },
               "effectif_erp": {
-                "type": "integer",
-                "minimum": 0,
-                "description": "Effectif du public autorisé."
+                "type": "integer"
               },
               "hauteur_m": {
                 "type": "number",
-                "description": "Hauteur du dernier plancher, m…"
+                "description": "Dernier plancher, m"
               },
               "sous_sol": {
                 "type": "boolean"
               },
               "parking_places": {
-                "type": "integer",
-                "minimum": 0
+                "type": "integer"
               },
               "annee": {
-                "type": "integer",
-                "minimum": 0
+                "type": "integer"
               },
               "etat_equipements": {
                 "type": "string",
@@ -6298,8 +6351,7 @@
                 "maxLength": 60
               },
               "erp_ouvert": {
-                "type": "boolean",
-                "description": "Bâtiment déjà classé ERP…"
+                "type": "boolean"
               },
               "erp_types": {
                 "type": "array",
@@ -6323,7 +6375,7 @@
                   ]
                 },
                 "maxItems": 14,
-                "description": "Types ERP autorisés (ex. [\"W\",\"Y\",\"L\"])."
+                "description": "ex. [\"W\",\"L\"]"
               },
               "erp_categorie": {
                 "type": "integer",
@@ -6331,19 +6383,16 @@
                 "maximum": 5
               },
               "salles_formation": {
-                "type": "boolean",
-                "description": "Salles de formation / réunion…"
+                "type": "boolean"
               },
               "trefonds_metro": {
-                "type": "boolean",
-                "description": "Tréfonds ou servitude du métro…"
+                "type": "boolean"
               },
               "trefonds_m2": {
                 "type": "number"
               },
               "vacant": {
-                "type": "boolean",
-                "description": "Bâtiment vacant…"
+                "type": "boolean"
               },
               "charge_plancher_kg_m2": {
                 "type": "number"
@@ -6356,39 +6405,11 @@
           "teaser": {
             "type": "string",
             "maxLength": 20000,
-            "description": "Texte d’un teaser collé : surface, R+n…"
-          },
-          "poids": {
-            "type": "object",
-            "additionalProperties": false,
-            "description": "Poids des axes…",
-            "properties": {
-              "plu": {
-                "type": "number",
-                "maximum": 100
-              },
-              "complexite": {
-                "type": "number",
-                "maximum": 100
-              },
-              "marche": {
-                "type": "number",
-                "maximum": 100
-              },
-              "adequation": {
-                "type": "number",
-                "maximum": 100
-              },
-              "economie": {
-                "type": "number",
-                "maximum": 100
-              }
-            }
+            "description": "Texte du teaser collé"
           },
           "hypotheses_valeur": {
             "type": "object",
             "additionalProperties": false,
-            "description": "Hypothèses de l’axe économique…",
             "properties": {
               "frais_acquisition_pct": {
                 "type": "number",
@@ -6410,24 +6431,21 @@
               },
               "decote_etat_existant_pct": {
                 "type": "number",
-                "maximum": 80,
-                "description": "Décote « état existant » (défaut 30 %)…"
+                "maximum": 80
               },
               "vacance_mois": {
                 "type": "number",
-                "maximum": 60,
-                "description": "Bâtiment vacant : mois de vacance…"
+                "maximum": 60
               },
               "franchise_mois": {
                 "type": "number",
-                "maximum": 36,
-                "description": "Mois de franchise de loyer (défaut 3)."
+                "maximum": 36
               },
               "loyer_m2_an": {
                 "type": "number",
                 "minimum": 10,
                 "maximum": 2000,
-                "description": "Loyer € HT HC/m² SU/an saisi : remplace…"
+                "description": "€ HT HC/m² SU/an"
               },
               "taux_capitalisation_pct": {
                 "type": "object",
@@ -6477,7 +6495,6 @@
           "hypotheses_couts": {
             "type": "object",
             "additionalProperties": false,
-            "description": "Variables de coût modifiables…",
             "properties": {
               "bandes": {
                 "type": "object",
@@ -6513,7 +6530,6 @@
               },
               "surcharges_usage": {
                 "type": "object",
-                "description": "Surcharges propres à l’usage, ajoutées…",
                 "additionalProperties": {
                   "type": "object",
                   "additionalProperties": {
@@ -6529,11 +6545,49 @@
               }
             }
           },
-          "couts": {
-            "type": "object",
-            "description": "Ancien nom : équivaut…"
+          "cout_conversion_m2": {
+            "type": "number",
+            "description": "€ HT/m² imposé"
           }
         }
+      }
+    },
+    {
+      "name": "toise_calculateurs",
+      "description": "Combien vaut ce terrain, ce rendement, ces frais : huit calculs foncier et immobilier d'entreprise sur vos hypothèses. Calcul pur sur des hypothèses fournies, même moteur que les calculateurs gratuits du site : charge_fonciere, bilan_promoteur, frais_acquisition, rendement_locatif, indexation_bail (valeurs ou trimestres d’indice, lus alors à l’INSEE), capacite_constructible (règles saisies, aucun PLU lu), capacite_emprunt, taxe_fonciere_cfe. Rend résultats, formules et bases légales datées ; sans entrees, les champs attendus.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "calcul": {
+            "type": "string",
+            "enum": [
+              "charge_fonciere",
+              "bilan_promoteur",
+              "frais_acquisition",
+              "rendement_locatif",
+              "indexation_bail",
+              "capacite_constructible",
+              "capacite_emprunt",
+              "taxe_fonciere_cfe"
+            ],
+            "description": "Calcul demandé."
+          },
+          "entrees": {
+            "type": "object",
+            "description": "Champs du calcul."
+          },
+          "langue": {
+            "type": "string",
+            "enum": [
+              "fr",
+              "en"
+            ]
+          }
+        },
+        "required": [
+          "calcul"
+        ]
       }
     }
   ],
@@ -6541,10 +6595,10 @@
     "type": "registry",
     "registry": "registry.modelcontextprotocol.io",
     "name": "com.toiseai/toise",
-    "version": "1.3.0",
+    "version": "1.5.0",
     "remoteUrl": "https://mcp.toiseai.com/mcp",
-    "publishedAt": "2026-11-25T12:57:34.704785Z",
-    "fetchedAt": "2026-11-26T10:40:47.803Z",
-    "toolsSha256": "6f68063c601cf5adff24ebf5382292678c847128e19477d9b5a1cd64c68ef526"
+    "publishedAt": "2026-12-08T07:05:06.888466Z",
+    "fetchedAt": "2026-12-08T13:00:22.341Z",
+    "toolsSha256": "64c8e62b0c263e9df6cbcaddc2fc71b67022b559a4e10357c54d4a3839e18712"
   }
 }

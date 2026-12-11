@@ -1,0 +1,460 @@
+{
+  "$schema": "../schema.json",
+  "name": "com.thegreycolumn/mcp",
+  "title": "The Grey Column",
+  "category": "Other",
+  "description": "Football intelligence, editorial analysis, fixtures, standings and hypothetical match simulations.",
+  "tools": [
+    {
+      "name": "search",
+      "description": "Published editorial articles and relevant standings documents matching short lexical search terms in the endpoint edition. Results include stable document identifiers, titles and canonical URLs.",
+      "inputSchema": {
+        "properties": {
+          "query": {
+            "description": "Short search terms in this edition’s language.",
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "resolve_entities",
+      "description": "Canonical team and competition slugs and candidate names matched against the publication catalogue across enabled locales, including codes, accents, Arabic spelling variants and partial names. Match scores are lexical tiers, not probabilities; ambiguous names may have multiple candidates.",
+      "inputSchema": {
+        "properties": {
+          "query": {
+            "description": "Entity name, code, slug or partial spelling.",
+            "type": "string"
+          },
+          "kind": {
+            "description": "Team or followed competition.",
+            "enum": [
+              "team",
+              "competition"
+            ],
+            "type": "string"
+          },
+          "locale": {
+            "description": "Enabled edition for display.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Maximum candidates, default 12.",
+            "type": "integer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "query",
+          "kind"
+        ]
+      }
+    },
+    {
+      "name": "fetch",
+      "description": "Complete published Markdown document, source links and canonical citation URL for a stable document identifier. The identifier selects the original editorial edition.",
+      "inputSchema": {
+        "properties": {
+          "id": {
+            "description": "Stable published document identifier.",
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "name": "search_articles",
+      "description": "Published editorial articles filtered by lexical terms, section, club, competition and publication dates. Results include stable document identifiers, standfirsts and canonical citations. A missing query returns filtered recent publications.",
+      "inputSchema": {
+        "properties": {
+          "query": {
+            "description": "Lexical search terms in the selected language.",
+            "type": "string"
+          },
+          "section": {
+            "description": "Editorial category or section slug, e.g. reports, transfers.",
+            "type": "string"
+          },
+          "team": {
+            "description": "Exact team slug or localized name.",
+            "type": "string"
+          },
+          "competition": {
+            "description": "Exact competition slug or localized name.",
+            "type": "string"
+          },
+          "from": {
+            "description": "Inclusive start date/time; date-only means 00:00 UTC.",
+            "type": "string"
+          },
+          "to": {
+            "description": "Exclusive end date/time; date-only means 00:00 UTC.",
+            "type": "string"
+          },
+          "locale": {
+            "description": "Enabled publication locale, e.g. en or ar. Omit to use the endpoint edition.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Maximum results, 1–25. Default is tool-specific.",
+            "type": "integer"
+          },
+          "cursor": {
+            "description": "Opaque next_cursor from the preceding page with unchanged filters.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "find_matches",
+      "description": "Recorded football fixtures and completed matches filtered by team, competition, season, UTC kickoff range, status, matchweek or home/away venue. Results include match identifiers, scores and published coverage. Scheduled fixtures are upcoming by default; remaining fixtures are unsettled. Pagination covers dated fixtures.",
+      "inputSchema": {
+        "properties": {
+          "team": {
+            "description": "Exact team slug or localized name.",
+            "type": "string"
+          },
+          "competition": {
+            "description": "Exact competition slug or localized name.",
+            "type": "string"
+          },
+          "season": {
+            "description": "Season slug, e.g. premier-league-2026-27.",
+            "type": "string"
+          },
+          "from": {
+            "description": "Inclusive start date/time; date-only means 00:00 UTC.",
+            "type": "string"
+          },
+          "to": {
+            "description": "Exclusive end date/time; date-only means 00:00 UTC.",
+            "type": "string"
+          },
+          "opponent": {
+            "description": "Exact opposing team slug or localized name.",
+            "type": "string"
+          },
+          "status": {
+            "description": "Match state. Scheduled defaults to upcoming games and ascending kickoff.",
+            "enum": [
+              "scheduled",
+              "live",
+              "finished",
+              "postponed",
+              "cancelled",
+              "remaining"
+            ],
+            "type": "string"
+          },
+          "matchweek": {
+            "description": "Recorded matchweek number.",
+            "type": "integer"
+          },
+          "venue": {
+            "description": "Home or away from the named team’s perspective.",
+            "enum": [
+              "home",
+              "away"
+            ],
+            "type": "string"
+          },
+          "order": {
+            "description": "Kickoff order; default descending except scheduled.",
+            "enum": [
+              "asc",
+              "desc"
+            ],
+            "type": "string"
+          },
+          "locale": {
+            "description": "Enabled publication locale, e.g. en or ar. Omit to use the endpoint edition.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Maximum results, 1–25. Default is tool-specific.",
+            "type": "integer"
+          },
+          "cursor": {
+            "description": "Opaque next_cursor from the preceding page with unchanged filters.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_match",
+      "description": "Recorded match facts, status, scores, UTC dates, venue, confirmed lineups, events and published editorial coverage. This is not a live external sports feed.",
+      "inputSchema": {
+        "properties": {
+          "match_id": {
+            "description": "Canonical match identifier (match slug).",
+            "type": "string"
+          },
+          "locale": {
+            "description": "Enabled publication locale, e.g. en or ar. Omit to use the endpoint edition.",
+            "type": "string"
+          },
+          "include_events": {
+            "description": "Include recorded events (default true).",
+            "type": "boolean"
+          },
+          "include_lineups": {
+            "description": "Include stored lineups (default true).",
+            "type": "boolean"
+          }
+        },
+        "type": "object",
+        "required": [
+          "match_id"
+        ]
+      }
+    },
+    {
+      "name": "get_standings",
+      "description": "Competition standings or cup ties, optionally including a team’s position, neighboring teams, points gaps, remaining fixtures, knockout ties and conservative points bounds. Historical matchweek tables are reconstructed rather than archived point-in-time snapshots. Matchweek dates follow the Egypt calendar.",
+      "inputSchema": {
+        "properties": {
+          "competition": {
+            "description": "Competition slug or exact localized name.",
+            "type": "string"
+          },
+          "team": {
+            "description": "Optional team slug or exact normalized name.",
+            "type": "string"
+          },
+          "fixture_limit": {
+            "description": "Maximum remaining fixtures in team context, default 25.",
+            "type": "integer"
+          },
+          "season": {
+            "description": "Season slug, e.g. premier-league-2026-27.",
+            "type": "string"
+          },
+          "matchweek": {
+            "description": "Table-stage matchweek number.",
+            "type": "integer"
+          },
+          "date": {
+            "description": "Matchweek date in the site’s Egypt calendar, YYYY-MM-DD. Not a historical as-of cutoff.",
+            "type": "string"
+          },
+          "locale": {
+            "description": "Enabled publication locale, e.g. en or ar. Omit to use the endpoint edition.",
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "competition"
+        ]
+      }
+    },
+    {
+      "name": "simulate_standings",
+      "description": "Hypothetical football results calculated with the website’s standings engine. Supports selected fixture results, changes to completed results, and a single team’s upcoming fixture run. Returns recorded baseline, simulated tables, position and points changes, and per-result effects. Unspecified fixtures retain recorded results; unplayed fixtures without assumptions remain uncounted. Not a prediction or guarantee of qualification.",
+      "inputSchema": {
+        "properties": {
+          "competition": {
+            "description": "Competition slug or exact localized name.",
+            "type": "string"
+          },
+          "run": {
+            "description": "One to 50 unique fixtures in the site’s scenario notation: fixture_id followed by h (home win), d (draw), or a (away win), optionally followed by home score x away score. Example 172h2x0.181a1x2.185d. Default scores 1–0, 0–1, 0–0. Each score 0–15.",
+            "type": "string"
+          },
+          "team": {
+            "description": "Team slug or exact normalized name for the next-fixture shortcut.",
+            "type": "string"
+          },
+          "next_matches": {
+            "description": "Number of upcoming scheduled table fixtures, 1–25.",
+            "type": "integer"
+          },
+          "outcome": {
+            "description": "Assumed outcome from that team’s perspective; default scores 1–0 or 0–0.",
+            "enum": [
+              "win",
+              "draw",
+              "loss"
+            ],
+            "type": "string"
+          },
+          "season": {
+            "description": "Optional season key or slug supported by standings.",
+            "type": "string"
+          },
+          "matchweek": {
+            "description": "Optional round cutoff: include recorded and hypothetical results through this round only. Omit for current recorded results plus all selected fixtures.",
+            "type": "integer"
+          },
+          "locale": {
+            "description": "Enabled publication locale. Omit for endpoint edition.",
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "competition"
+        ]
+      }
+    },
+    {
+      "name": "get_team_form",
+      "description": "Recent wins, draws, losses and goals calculated from a team’s completed recorded fixtures, with optional competition, season, venue and date filters. Penalty shoot-outs do not change the match-score-based record.",
+      "inputSchema": {
+        "properties": {
+          "team": {
+            "description": "Exact team slug or localized name.",
+            "type": "string"
+          },
+          "competition": {
+            "description": "Exact competition slug or localized name.",
+            "type": "string"
+          },
+          "season": {
+            "description": "Season slug, e.g. premier-league-2026-27.",
+            "type": "string"
+          },
+          "from": {
+            "description": "Inclusive start date/time; date-only means 00:00 UTC.",
+            "type": "string"
+          },
+          "to": {
+            "description": "Exclusive end date/time; date-only means 00:00 UTC.",
+            "type": "string"
+          },
+          "venue": {
+            "description": "Home or away from the named team’s perspective.",
+            "enum": [
+              "home",
+              "away"
+            ],
+            "type": "string"
+          },
+          "before": {
+            "description": "Exclusive UTC kickoff cutoff.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Number of completed matches, default 5, maximum 25.",
+            "type": "integer"
+          },
+          "locale": {
+            "description": "Enabled publication locale, e.g. en or ar. Omit to use the endpoint edition.",
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "team"
+        ]
+      }
+    },
+    {
+      "name": "get_transfer_verdict",
+      "description": "Recorded editorial verdict and complete cited evidence from a published transfer assessment. Chronology and verdict dates appear in the article. No new verdict is inferred.",
+      "inputSchema": {
+        "properties": {
+          "id": {
+            "description": "Stable published document identifier. Omit to look up by player or team.",
+            "type": "string"
+          },
+          "player": {
+            "description": "Player slug or name in any edition language. Answers the newest published assessment on the player and lists the earlier ones.",
+            "type": "string"
+          },
+          "team": {
+            "description": "Team slug or localized name. Answers the newest published assessment on the team and lists the earlier ones.",
+            "type": "string"
+          },
+          "locale": {
+            "description": "Enabled publication locale, e.g. en or ar. Omit to use the endpoint edition.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_match_moments",
+      "description": "Published report’s rendered match montage in the requested edition, when available. Results include the video URL, poster, duration and subtitles. An empty video list indicates no available montage. No individual moment data or animation instructions are returned.",
+      "inputSchema": {
+        "properties": {
+          "match_id": {
+            "description": "Canonical match identifier (match slug).",
+            "type": "string"
+          },
+          "locale": {
+            "description": "Enabled publication locale, e.g. en or ar. Omit to use the endpoint edition.",
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "match_id"
+        ]
+      }
+    },
+    {
+      "name": "get_updates",
+      "description": "Changes to currently published articles, including selected-edition translations and linked match updates, or public match records within a UTC window of at most 31 days. Supports cursor pagination. Deletion and unpublication history are excluded.",
+      "inputSchema": {
+        "properties": {
+          "since": {
+            "description": "Exclusive UTC lower bound.",
+            "type": "string"
+          },
+          "until": {
+            "description": "Inclusive UTC upper bound; defaults to now and remains fixed across pages.",
+            "type": "string"
+          },
+          "kind": {
+            "description": "Change kind; default articles.",
+            "enum": [
+              "articles",
+              "matches"
+            ],
+            "type": "string"
+          },
+          "locale": {
+            "description": "Enabled publication locale, e.g. en or ar. Omit to use the endpoint edition.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Maximum results, 1–25. Default is tool-specific.",
+            "type": "integer"
+          },
+          "cursor": {
+            "description": "Opaque next_cursor from the preceding page with unchanged filters.",
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "since"
+        ]
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "com.thegreycolumn/mcp",
+    "version": "1.1.0",
+    "remoteUrl": "https://thegreycolumn.com/mcp",
+    "publishedAt": "2026-12-07T01:29:16.614006Z",
+    "fetchedAt": "2026-12-07T11:16:10.025Z",
+    "toolsSha256": "5fc35132c1787df193342d28b1c5153b75e36750909521bbf1ef9a1f47c12311"
+  }
+}

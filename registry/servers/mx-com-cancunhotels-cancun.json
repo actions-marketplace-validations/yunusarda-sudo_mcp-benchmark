@@ -2,8 +2,8 @@
   "$schema": "../schema.json",
   "name": "mx.com.cancunhotels/cancun",
   "title": "CancunHotels.com.mx: Cancún sargassum and hotels",
-  "category": "Travel, Maps & Navigation",
-  "description": "Daily sargassum status, 7-day beach forecasts, hotel occupancy and hotel comparison for Cancún",
+  "category": "Communication & Alerting",
+  "description": "140+ Cancún hotels, daily sargassum, 7-day beach forecasts, satellite, email alerts and occupancy",
   "tools": [
     {
       "name": "buscar_hoteles",
@@ -230,8 +230,37 @@
       }
     },
     {
+      "name": "shuttle_aeropuerto",
+      "description": "Cuánto cuesta llegar del aeropuerto de Cancún a una zona u hotel: autobús ADO (por persona), shuttle, taxi, van y SUV del módulo del aeropuerto (por vehículo) y ferry a Isla Mujeres o Cozumel, con fuente y fecha; calcula el costo por persona. Cancún airport shuttle, taxi and bus prices by area.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "destino": {
+            "type": "string",
+            "description": "Zona u hotel: Zona Hotelera, Centro, Playa Mujeres, Costa Mujeres, Isla Mujeres, Puerto Morelos, Playa del Carmen, Tulum, Holbox... o el nombre de un hotel"
+          },
+          "personas": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "idioma": {
+            "type": "string",
+            "enum": [
+              "es",
+              "en"
+            ],
+            "description": "Idioma de la respuesta / response language (default es)"
+          }
+        },
+        "required": [
+          "destino"
+        ]
+      }
+    },
+    {
       "name": "listar_guias",
-      "description": "Lista las páginas comparativas y categorías del sitio (solo adultos, Playa Mujeres, Riu, cerca del aeropuerto, menos sargazo...). Lists comparison guides.",
+      "description": "Lista las categorías y guías del sitio (solo adultos, Riu, económicos, Playa Norte en Isla Mujeres, shuttle del aeropuerto, la Zona Hotelera de noche...). Lists categories and guides.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -251,10 +280,10 @@
     "type": "registry",
     "registry": "registry.modelcontextprotocol.io",
     "name": "mx.com.cancunhotels/cancun",
-    "version": "1.3.0",
+    "version": "1.7.1",
     "remoteUrl": "https://cancunhotels.com.mx/mcp",
-    "publishedAt": "2026-11-25T20:18:48.768527Z",
-    "fetchedAt": "2026-11-26T10:40:47.803Z",
-    "toolsSha256": "2feacf95bb35fec860f54c29113e00b779ceb54ace68327c095d5ea93986512a"
+    "publishedAt": "2026-12-02T17:46:13.422519Z",
+    "fetchedAt": "2026-12-03T00:12:04.473Z",
+    "toolsSha256": "d1f4c884cf30ac583d562620de526ab3962ee5cde960c0756729714ec782fe2c"
   }
 }

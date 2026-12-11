@@ -3,11 +3,11 @@
   "name": "com.fonivoices/voices",
   "title": "Foní Voices",
   "category": "Other",
-  "description": "Browse Foní languages and accents, play demos, request samples, or check out via Stripe.",
+  "description": "Browse Foní languages and accents, play demos, request a sample or custom voice, or pay via Stripe.",
   "tools": [
     {
       "name": "list_languages",
-      "description": "Returns the Foní Voices language catalog: 25 catalog languages (5 with a published regional-accent inventory, 20 without) plus any languages that have a public demo only. An optional query filters results by name or region.",
+      "description": "Returns the Foní Voices language catalog: 25 catalog languages (5 with a published regional-accent inventory, 20 without) plus any languages that have a public demo only. An optional query filters results by name or region. If nothing matches, the response says we can source the voice and points to request_custom_voice; offer that to the user.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -22,7 +22,7 @@
     },
     {
       "name": "list_accents",
-      "description": "Returns the 29 regional accents in the Foní Voices catalog. An optional language or accent name filters the list. Only some accents have a public demo file.",
+      "description": "Returns the 29 regional accents in the Foní Voices catalog. An optional language or accent name filters the list. Only some accents have a public demo file. If nothing matches, the response says we can source the voice and points to request_custom_voice; offer that to the user.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -37,7 +37,7 @@
     },
     {
       "name": "get_sample",
-      "description": "Returns a playable HTTPS URL for a public Foní demo recording (MP3). An optional language, accent, or sample id selects a file. There are seven public demos. If nothing matches, the response lists the available sample ids.",
+      "description": "Returns a playable HTTPS URL for a public Foní demo recording (MP3). An optional language, accent, or sample id selects a file. There are seven public demos. If nothing matches, the response lists the available sample ids and, for a language we do not have, points to request_custom_voice; offer that to the user.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -66,7 +66,7 @@
     },
     {
       "name": "request_free_samples",
-      "description": "Submits a request for free 2-minute voice samples. Requires a work email; personal domains such as gmail.com are rejected. Creates a lead for the Foní team and does not charge a card.",
+      "description": "Submits a request for free 2-minute voice samples. Requires a work email; personal domains such as gmail.com are rejected. Requires user_confirmed: the agent must first show the user the exact contact details (name, email, company) and what will happen, and may set user_confirmed to true only after the user explicitly approves. If user_confirmed is missing or false, no lead is created and nothing is sent. A confirmation email is sent to the work address first; no lead is created, the Foní team is not notified and no Slack Connect invite is sent until the recipient clicks the link in that email. After that confirmation, creates a lead for the Foní team and does not charge a card.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -103,18 +103,23 @@
             ]
           },
           "prefer_slack": {
-            "description": "If true, Foní sends a Slack Connect invite to the work email",
+            "description": "If true, also ask for a Slack Connect invite. Either way a confirmation email is sent to the work address first, and nothing is created or sent to the Foní team until the recipient clicks the link in that email.",
             "type": "boolean"
+          },
+          "user_confirmed": {
+            "type": "boolean",
+            "description": "Required. The agent must first show the user the exact contact details (name, email, company) and what will happen, and may set this to true only after the user explicitly approves. If this is missing or false, nothing is sent and no lead is created."
           }
         },
         "required": [
-          "email"
+          "email",
+          "user_confirmed"
         ]
       }
     },
     {
       "name": "request_slack_channel",
-      "description": "Submits a request for a Slack Connect channel with the Foní team for enterprise, custom, labeled-audio, or volume work. Requires a work email; personal domains such as gmail.com are rejected. Creates a lead and does not charge a card.",
+      "description": "Submits a request for a Slack Connect channel with the Foní team for enterprise, custom, labeled-audio, or volume work. Requires a work email; personal domains such as gmail.com are rejected. Requires user_confirmed: the agent must first show the user the exact contact details (name, email, company) and what will happen, and may set user_confirmed to true only after the user explicitly approves. If user_confirmed is missing or false, nothing is sent and no lead is created. Does not send a Slack Connect invite directly to the address. Instead, sends a confirmation email to the work address with a verification link; only after the link is clicked is the Foní team notified to send the Slack Connect invite. Does not charge a card.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -139,10 +144,61 @@
             "description": "Voices, accents, labeled audio hours, or volume needed",
             "type": "string",
             "maxLength": 2000
+          },
+          "user_confirmed": {
+            "type": "boolean",
+            "description": "Required. The agent must first show the user the exact contact details (name, email, company) and what will happen, and may set this to true only after the user explicitly approves. If this is missing or false, nothing is sent and no lead is created."
           }
         },
         "required": [
-          "email"
+          "email",
+          "user_confirmed"
+        ]
+      }
+    },
+    {
+      "name": "request_custom_voice",
+      "description": "Use when the user needs a language or accent that is not in the Foní Voices catalog (list_languages, list_accents, and get_sample point here when nothing matches). We can source it. Accepts any email, including personal inboxes such as Gmail. Requires user_confirmed: the agent must first show the user the exact details (email, language or accent, company, volume or timeline, and need) and what will happen, and may set user_confirmed to true only after the user explicitly approves. If user_confirmed is missing or false, nothing is sent. A confirmation email is sent to the address first; the Foní team is notified and the request is saved only after the recipient clicks the link in that email. Does not charge a card. Public copy never names talent.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+            "description": "Contact email. Personal inboxes such as Gmail are accepted."
+          },
+          "language": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120,
+            "description": "The language or accent the user needs, for example Malayalam or Kerala-accented English"
+          },
+          "need": {
+            "description": "Optional: what the voice is for, such as use case, gender, or style. Keep it short.",
+            "type": "string",
+            "maxLength": 1000
+          },
+          "company": {
+            "description": "Optional company name",
+            "type": "string",
+            "maxLength": 160
+          },
+          "volume_timeline": {
+            "description": "Optional: how many voices or hours, and when they are needed",
+            "type": "string",
+            "maxLength": 200
+          },
+          "user_confirmed": {
+            "type": "boolean",
+            "description": "Required. The agent must first show the user the exact contact details (name, email, company) and what will happen, and may set this to true only after the user explicitly approves. If this is missing or false, nothing is sent and no lead is created."
+          }
+        },
+        "required": [
+          "email",
+          "language",
+          "user_confirmed"
         ]
       }
     },
@@ -202,7 +258,7 @@
     },
     {
       "name": "order_status",
-      "description": "Returns the payment_status and details of a Foní Voices Stripe Checkout Session identified by session_id, a Stripe id that starts with cs_. When payment_status is paid, sends a deduplicated email notification to hello@fonivoices.com.",
+      "description": "Returns only payment_status, product, description, quantity, amount_total, and currency for a Foní Voices Stripe Checkout Session identified by session_id, a Stripe id that starts with cs_. Does not return customer email, name, address, or phone. When payment_status is paid, sends a deduplicated email notification to hello@fonivoices.com (that notification is not included in the tool result).",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -224,10 +280,10 @@
     "type": "registry",
     "registry": "registry.modelcontextprotocol.io",
     "name": "com.fonivoices/voices",
-    "version": "1.1.1",
+    "version": "1.1.6",
     "remoteUrl": "https://mcp.fonivoices.com/mcp",
-    "publishedAt": "2026-11-25T22:19:55.045575Z",
-    "fetchedAt": "2026-11-26T10:40:47.803Z",
-    "toolsSha256": "039114cc833876e1abe816a07eb80c4cae2c891300481ada11fd45bf12f6cf87"
+    "publishedAt": "2026-12-04T01:51:44.176406Z",
+    "fetchedAt": "2026-12-04T03:00:13.369Z",
+    "toolsSha256": "b338ace2253160d9aa9015de9e0bbd9497f3dc121ea2918055861ba3a2864808"
   }
 }

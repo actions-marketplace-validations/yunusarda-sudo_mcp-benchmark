@@ -4,10 +4,11 @@
   "title": "GetMovely",
   "category": "E-Commerce & Retail",
   "description": "Search homes for sale and off-market, sold prices, EPC, stamp duty: 25m homes in England and Wales.",
+  "repository": "https://github.com/PlalalaDa/getmovely-mcp",
   "tools": [
     {
       "name": "search_addresses",
-      "description": "Find homes in England and Wales by street, postcode, town or address. Each row has\nthe home's last sale, freehold or leasehold, whether it is owner-occupied, whether it\nis listed for sale, and its response likelihood (High = listed for sale and\nowner-occupied, Medium = owner-occupied, Unknown = no record). Filter with\n`response_likelihood` to answer \"which homes on this street are owner-occupied and for\nsale\", or sort by it. Returns 20 per page (`limit`, up to 60), newest sale first by default.\nIf the street name exists in several places the answer lists the places as `streets`\ninstead of rows; a search with the town or postcode added returns the homes.\nWhen nothing matches exactly the answer says so (`exact_match` false) and gives at most\nten of the nearest names, which may be in other towns: Scotland and Northern Ireland are\nnot covered.",
+      "description": "Find homes in England and Wales by street, postcode, town or address. Each row has\nthe home's last sale, freehold or leasehold, whether it is owner-occupied, whether it\nis listed for sale, and its response likelihood (High = listed for sale and\nowner-occupied, Medium = owner-occupied, Unknown = no current record that the owner lives there). Filter with\n`response_likelihood` to answer \"which homes on this street are owner-occupied and for\nsale\", or sort by it. Returns 20 per page (`limit`, up to 60), newest sale first by default.\nIf the street name exists in several places the answer lists the places as `streets`\ninstead of rows; a search with the town or postcode added returns the homes.\nWhen nothing matches exactly the answer says so (`exact_match` false) and gives at most\nten of the nearest names, which may be in other towns: Scotland and Northern Ireland are\nnot covered. When the street is held but that number on it is not, the answer has\n`not_held` with the nearest numbers held: the home is missing from the public records\nGetMovely reads (no sale since 1995, no energy certificate), not nonexistent. A row with\n`added_by_visitor` is a home a website visitor added, not checked against an official record.",
       "inputSchema": {
         "properties": {
           "query": {
@@ -50,7 +51,7 @@
               }
             ],
             "default": null,
-            "description": "Only homes with this response likelihood. 'High' = listed for sale and owner-occupied (the homes where a letter reaches an owner who is selling). 'Medium' = owner-occupied, not listed for sale. 'Unknown' = no public record that the owner lives there. 'Owner on GetMovely' = the owner has claimed the address. Leave out for all homes.",
+            "description": "Only homes with this response likelihood. 'High' = listed for sale and owner-occupied (the homes where a letter reaches an owner who is selling). 'Medium' = owner-occupied, not listed for sale. 'Unknown' = no current record that the owner lives there. 'Owner on GetMovely' = the owner has claimed the address. Leave out for all homes.",
             "title": "Response Likelihood"
           },
           "sort": {
@@ -92,7 +93,7 @@
     },
     {
       "name": "get_address",
-      "description": "One home's card, the quick answer to \"is this house for sale\" and \"does the owner\nlive there\": full address, last sale, freehold or leasehold, whether it is\nowner-occupied (from its Energy Performance Certificate), whether it is listed for sale\n(with the portal, the agent and the link to the advert), its response likelihood (High\n= listed for sale and owner-occupied), and the link that opens a letter to its owner\non GetMovely.\n\nUse it for those yes/no facts about a home you already have an `akey` for (from\nsearch_addresses or any row another tool returned). For prices, energy, the street and\nthe area use address_report (everything) or the single-topic tools. An `akey` comes\nonly from another tool's answer; an unknown one fails with \"address not found\". A field that is null means no\npublic record, not \"no\": `owner_occupied` null is not the same as false.",
+      "description": "One home's card, the quick answer to \"is this house for sale\" and \"does the owner\nlive there\": full address, last sale, freehold or leasehold, whether it is\nowner-occupied (from its Energy Performance Certificate), whether it is listed for sale\n(with the portal, the agent and the link to the advert), its response likelihood (High\n= listed for sale and owner-occupied), and the link that opens a letter to its owner\non GetMovely.\n\nUse it for those yes/no facts about a home you already have an `akey` for (from\nsearch_addresses or any row another tool returned). For prices, energy, the street and\nthe area use address_report (everything) or the single-topic tools. An `akey` comes\nonly from another tool's answer; an unknown one fails with \"address not found\". A field that is null means no\npublic record, not \"no\": `owner_occupied` null is not the same as false. `certificate_record`\nsays what the home's certificate recorded about who lives there (owner-occupied or rented)\nand in which month, and whether the home has sold since.",
       "inputSchema": {
         "properties": {
           "akey": {
@@ -519,7 +520,7 @@
     },
     {
       "name": "area_overview",
-      "description": "What homes sell for in one postcode district, for every property type sold\nthere (detached, semi-detached, terraced, flats): the latest whole year's median\nprice per square metre with its quartiles and number of sales, the change since\nthe series began in 2015, and the year in progress against the same months a year\nearlier. `market_now` is the district this month: Rightmove adverts on the market,\nnew in 28 days, the share whose latest change was a price cut, days on the market\nand days until adverts came down (an accepted offer or a withdrawal), by type,\nwith England and Wales alongside; homes getting an energy certificate for a sale\n(the earliest public sign of supply) against a year earlier; and the share of\nsales arranged without open marketing. Given a region, council or town instead,\nit answers for the whole place: per property type the typical price per square\nmetre across its districts, sales, cheapest and dearest district and the change\non a year, with its districts side by side. Use compare_areas to set districts\nagainst each other and price_trends for what tenure, energy rating or size are\nworth within one.",
+      "description": "What homes sell for in one postcode district, for every property type sold\nthere (detached, semi-detached, terraced, flats): the latest whole year's median\nprice per square metre with its quartiles and number of sales, the change since\nthe series began in 2015, and the year in progress against the same months a year\nearlier. `market_now` is the district this month: Rightmove adverts on the market,\nnew in 28 days, the share whose latest change was a price cut, days on the market\nand days until adverts came down (an accepted offer or a withdrawal), by type,\nwith England and Wales alongside; homes getting an energy certificate for a sale\n(the earliest public sign of supply) against a year earlier; and the share of\nsales arranged without open marketing; and the official UK House Price Index of\nthe council the district lies in (the index has no district figure). Given a\nregion, council or town instead,\nit answers for the whole place: for a region or council first the official UK\nHouse Price Index (the average price people quote, its change on a month and a\nyear, by property type, the last 13 months), then per property type the typical\nprice per square metre across its districts, sales, cheapest and dearest district and the change\non a year, with its districts side by side. Use compare_areas to set districts\nagainst each other and price_trends for what tenure, energy rating or size are\nworth within one.",
       "inputSchema": {
         "properties": {
           "outcode": {
@@ -613,7 +614,7 @@
       "inputSchema": {
         "properties": {
           "area": {
-            "description": "Where to look: a postcode district ('BS7'), a full postcode ('SW19 1AB'), a town ('Wimbledon'), or a street with its district or town ('Elm Road, BS7').",
+            "description": "Where to look: a postcode district ('BS7'), a full postcode ('SW19 1AB'), a town ('Wimbledon'), a street with its district or town ('Elm Road, BS7'), or a whole city, council or region ('Leeds', 'Camden', 'London').",
             "maxLength": 160,
             "minLength": 2,
             "title": "Area",
@@ -963,7 +964,7 @@
       "inputSchema": {
         "properties": {
           "area": {
-            "description": "Where to look: a postcode district ('BS7'), a full postcode ('SW19 1AB'), a town ('Wimbledon'), or a street with its district or town ('Elm Road, BS7'). A town of more than four postcode districts must be narrowed to a district.",
+            "description": "Where to look: a postcode district ('BS7'), a full postcode ('SW19 1AB'), a town ('Wimbledon'), a street with its district or town ('Elm Road, BS7'), or a whole city, council or region ('Leeds', 'Camden', 'London'). Across more than four postcode districts the homes are listed without a total; a whole city sorted by anything but the default can be refused when narrow filters would make it read too long.",
             "maxLength": 160,
             "minLength": 2,
             "title": "Area",
@@ -1150,7 +1151,7 @@
           },
           "sort": {
             "default": "owner_occupied_first",
-            "description": "'owner_occupied_first' (default, the website's order), 'longest_held' oldest last sale first, 'recent' newest sale first, by last sale price, or largest floor area first.",
+            "description": "'owner_occupied_first' (default, the website's order), 'longest_held' oldest last sale first, 'recent' newest sale first, by last sale price (a token sum under £1,000, such as £1, sorts after every real price), or largest floor area first.",
             "enum": [
               "owner_occupied_first",
               "longest_held",
@@ -1180,11 +1181,11 @@
     },
     {
       "name": "recent_sales",
-      "description": "What sold in an area, newest first: \"what sold near here this year\", \"flats sold in\nSW19 since January for under £500k\". HM Land Registry price paid data for a postcode\ndistrict, postcode, street or small town, filtered by property type, date range,\nprice range, floor area, tenure and new build. Each sale has the address, price,\ndate, type, freehold or leasehold, and the price per square metre where the home has\na floor area on its Energy Performance Certificate. Market-value sales only. Sales\nreach the register two weeks to two months after completion, so the last few weeks\nare always incomplete. For one home's own history use sale_history.",
+      "description": "What sold in an area, newest first: \"what sold near here this year\", \"flats sold in\nSW19 since January for under £500k\", \"what sold in Manchester this year\". HM Land\nRegistry price paid data for a postcode district, postcode, street, town or city,\nfiltered by property type, date range, price range, floor area, tenure and new build. Each sale has the address, price,\ndate, type, freehold or leasehold, and the price per square metre where the home has\na floor area on its Energy Performance Certificate. Market-value sales only. Sales\nreach the register two weeks to two months after completion, so the last few weeks\nare always incomplete. For one home's own history use sale_history.",
       "inputSchema": {
         "properties": {
           "area": {
-            "description": "Where to look: a postcode district ('BS7'), a full postcode ('SW19 1AB'), a town ('Wimbledon'), or a street with its district or town ('Elm Road, BS7'). A town of more than six postcode districts must be narrowed to a district.",
+            "description": "Where to look: a postcode district ('BS7'), a full postcode ('SW19 1AB'), a town ('Wimbledon'), a street with its district or town ('Elm Road, BS7'), or a whole city, council or region ('Leeds', 'Camden', 'London'). A floor-area filter needs six postcode districts or fewer.",
             "maxLength": 160,
             "minLength": 2,
             "title": "Area",
@@ -1409,6 +1410,64 @@
       }
     },
     {
+      "name": "buyers_looking",
+      "description": "What buyers have said they would pay for a home in one postcode district: the standing\noffers on GetMovely's buyer register. Each row is one buyer's budget, the kind of home and\nbedrooms they want, their position (cash, chain free and so on), their timing, an optional\nnote and a reference such as B-7KQ2; never a name or a contact detail. Counts come split\ninto offers posted by people and offers posted through AI assistants, and each row says\nwhich. Use it for \"is anyone looking to buy in BS7\", \"what are buyers offering for a house\nhere\", or for an owner wondering whether to sell. A standing offer is not binding: it is\nwhat someone would pay, subject to contract. The register is new, so an empty district\nmeans nobody has posted there yet, not that nobody is looking. Newest 20; the page in `url`\nhas the rest, and is where a person posts one or, as the owner of a home that fits,\nresponds.",
+      "inputSchema": {
+        "properties": {
+          "area": {
+            "description": "A postcode district such as 'BS7', 'SW19' or 'M20' (a full postcode is accepted; only the district is used).",
+            "maxLength": 12,
+            "minLength": 2,
+            "title": "Area",
+            "type": "string"
+          },
+          "property_type": {
+            "anyOf": [
+              {
+                "enum": [
+                  "house",
+                  "flat",
+                  "bungalow"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Only offers that would take this kind of home (offers for any kind are kept). 'flat' includes maisonettes.",
+            "title": "Property Type"
+          }
+        },
+        "required": [
+          "area"
+        ],
+        "type": "object",
+        "title": "buyers_lookingArguments"
+      }
+    },
+    {
+      "name": "buyer_demand",
+      "description": "How much interest GetMovely has seen in an area in the last 30 days: the number of\ndistinct people on the website and distinct AI assistants (asking for someone) who asked\nabout a postcode district, counted apart, what they asked about (homes for sale there,\nwhat sold there, one particular home, homes not for sale), where the district ranks among\nthe districts shown, and how many of its homes were opened. Use it for \"are buyers\nlooking in my area\", \"is there demand for homes in BS7\", \"which areas are people asking\nabout\".\n\nA district is shown only when at least three distinct askers asked about it; below that\nthe answer has `shown: false` and no figure, which means too little to show, not zero\ninterest. It measures interest on GetMovely alone, not the market: for prices and how\nfast homes sell use area_overview, and for one home's own demand its owner can use\nhttps://getmovely.co.uk/tools/home-demand.",
+      "inputSchema": {
+        "properties": {
+          "area": {
+            "description": "A postcode district such as 'SW19', 'BS7' or 'M6' (a full postcode is accepted; only the district is used), a place named as a whole ('London', 'Leeds'), or 'England and Wales' for the national figures and the districts most asked about.",
+            "maxLength": 60,
+            "minLength": 2,
+            "title": "Area",
+            "type": "string"
+          }
+        },
+        "required": [
+          "area"
+        ],
+        "type": "object",
+        "title": "buyer_demandArguments"
+      }
+    },
+    {
       "name": "search_guides",
       "description": "GetMovely's plain-English guides to buying and selling homes in England and\nWales: contacting an owner directly and the law on it, buying or selling without an\nestate agent, finding who owns a property or the address behind a listing, how\noften sales fall through, speeding a sale up, best and final offers, stopping\nunwanted letters. Returns the closest guides with a one-paragraph summary and the\nquestions each answers; read_guide gives the full text with its sources.",
       "inputSchema": {
@@ -1458,10 +1517,10 @@
     "type": "registry",
     "registry": "registry.modelcontextprotocol.io",
     "name": "uk.co.getmovely/getmovely",
-    "version": "0.6.1",
+    "version": "0.7.7",
     "remoteUrl": "https://getmovely.co.uk/mcp",
-    "publishedAt": "2026-11-26T07:55:08.763416Z",
-    "fetchedAt": "2026-11-26T10:40:47.803Z",
-    "toolsSha256": "d1bdc3a31cd5814aac3b193b9b2793edc412025f4968e09bbd1a6bfd4547b11e"
+    "publishedAt": "2026-12-10T07:55:19.348066Z",
+    "fetchedAt": "2026-12-10T16:40:53.980Z",
+    "toolsSha256": "7fb15101bece686d63a57296f4b2849720d24de2fa1aeaeeb4a3a1f3e0c121b2"
   }
 }

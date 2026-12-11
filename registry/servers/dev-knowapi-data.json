@@ -3,11 +3,66 @@
   "name": "dev.knowapi/data",
   "title": "KnowAPI",
   "category": "AI, LLMs & Agents",
-  "description": "No API? KnowAPI: verified, cited public data for AI agents, and any missing data built on request.",
+  "description": "Official records for AI agents, with the source on every answer. Pay per call with x402.",
   "tools": [
     {
+      "name": "knowapi",
+      "description": "Say what you want in plain words (query) and this picks the one right tool among every dataset, bundle, screening, alert and Intelligence call, so you do not have to choose. It reads inputs stated in the query (a wallet address, a barcode, a product, a company or person to screen), runs lookups at the normal per-call price (search, a dataset tool, a multi-source bundle, a screening) and otherwise returns the exact next call to make (tool + arguments + missing inputs). When nothing live matches, it returns a free request_data call for it. It never spends more than a lookup or creates anything by itself: ask, request_data and create_alert come back as a next call. Routing is free. Optional intent: cited_fact, cross_source, screen, alert, question, new_data. Example: knowapi({query:\"is Acme Corp sanctioned\", params:{name:\"Acme Corp\"}}).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "What you want, in plain words."
+          },
+          "intent": {
+            "type": "string",
+            "enum": [
+              "cited_fact",
+              "cross_source",
+              "screen",
+              "alert",
+              "question",
+              "new_data"
+            ],
+            "description": "Optional: skip the classification."
+          },
+          "params": {
+            "type": "object",
+            "description": "Inputs for the chosen tool, e.g. {\"name\":\"Acme Corp\"} for a screening, {\"cik\":\"320193\"} for a company, {\"api_id\":\"...\",\"params\":{...}} for a dataset."
+          },
+          "api_key": {
+            "type": "string",
+            "description": "Optional key; without one a free key is used where the tool allows it."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ask",
+      "description": "Use when the user asks any factual question about US recalls, drug shortages and prices, sanctions and exclusion lists, healthcare providers and facilities, licenses, permits, federal contracts, SEC filings, weather warnings, outages, earthquakes, flights and airports, and more. Answers come only from our verified official datasets, every value is checked against the records (returned with sources), and if we do not cover something the answer says so instead of guessing. Each answer also returns reuse.url: a permanent API for that question that returns fresh records whenever you call it, with no AI cost (normal call price; add since=<next_since> for only what changed). Ask once, then call the URL on your schedule.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "description": "The question in plain English, e.g. \"Which FDA drug shortages involve lidocaine?\""
+          },
+          "api_key": {
+            "type": "string",
+            "description": "Optional. Your KnowAPI key for this dataset; leave it out and a free key is created (free: a $0.25 starter credit, shared across every API and all your keys, usable within 48 hours of your first call paid from it)."
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "watch_check",
-      "description": "Use when the user asks whether something they own or rely on has a problem right now: a product (barcode or description) or car (VIN or make/model/year) recalled, a medicine (NDC or name) in FDA shortage or recalled, their flight's airports under FAA ground stops/closures/delays, what is happening near a location (power outages, NWS warnings, earthquakes, disaster declarations), undeclared-allergen food recalls (allergy), tire age and recalls from a DOT code (tire), or actively exploited flaws for a device (device), expiry and recalls for a car seat, smoke alarm, CO alarm or fire extinguisher (safety: type, made, brand, model), or recalls for a home appliance by brand and model number (appliance), pet food and pet medicine recalls (pet), data breaches reported by companies they use (breach), or drinking water violations for their water system (water). Flight checks cover airport-wide disruptions, not the status of a single flight. Medicines also return what pharmacies pay (NADAC) and expiry/lot checks. Returns alert/watch/clear with official sources.",
+      "description": "Use when the user asks whether something they own or rely on has a problem right now: a product (barcode or description) or car (VIN or make/model/year) recalled, a medicine (NDC or name) in FDA shortage or recalled, their flight's airports under FAA ground stops/closures/delays, what is happening near a location (power outages, NWS warnings, earthquakes, disaster declarations), undeclared-allergen food recalls (allergy), tire age and recalls from a DOT code (tire), or actively exploited flaws for a device (device), expiry and recalls for a car seat, smoke alarm, CO alarm or fire extinguisher (safety: type, made, brand, model), or recalls for a home appliance by brand and model number (appliance), pet food and pet medicine recalls (pet), data breaches reported by companies they use (breach), or drinking water violations for their water system (water). Flight checks cover airport-wide disruptions, not the status of a single flight. Medicines also return what pharmacies pay (NADAC) and expiry/lot checks. Returns alert/watch/clear with official sources. $0.01 per check; to be told when something changes, create an alert (POST /v1/apis/{id}/alerts, charged per delivery like a call); people use the Watch app at https://knowapi.dev/watch/app.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -164,7 +219,7 @@
           },
           "api_key": {
             "type": "string",
-            "description": "Optional. Your KnowAPI key for this dataset; leave it out and a free key is created (first 15 calls free within 48 hours)."
+            "description": "Optional. Your KnowAPI key for this dataset; leave it out and a free key is created (free: a $0.25 starter credit, shared across every API and all your keys, usable within 48 hours of your first call paid from it)."
           }
         },
         "required": [
@@ -213,414 +268,39 @@
           },
           "api_key": {
             "type": "string",
-            "description": "Optional. Your KnowAPI key for this dataset; leave it out and a free key is created (first 15 calls free within 48 hours)."
+            "description": "Optional. Your KnowAPI key for this dataset; leave it out and a free key is created (free: a $0.25 starter credit, shared across every API and all your keys, usable within 48 hours of your first call paid from it)."
           }
         },
         "additionalProperties": false
       }
     },
     {
-      "name": "drug_shortages",
-      "description": "Use when the user asks whether a medicine is in shortage or hard to get in the US, or which drugs are short right now. Returns FDA drug shortage records (drug, company, status, availability, last update) with the official source.",
+      "name": "screen_entity",
+      "description": "Use when the user asks whether a company or person is sanctioned, blocked, debarred or excluded, or wants a KYC/vendor/export check. Checks a company (kind entity) or person (kind person) against these lists: US Consolidated Screening List (trade.gov); OIG List of Excluded Individuals/Entities (HHS); SAM.gov Exclusions (GSA); Pennsylvania Medicheck Precluded Providers (PA DHS). Not covered: state Medicaid exclusion lists other than Pennsylvania, non-US lists (UN, EU, UK). A clear result here does not clear those. Returns strong/possible matches with the official source of each, and which lists were checked when. Needs a key for the screening API (get_api_key with its api_id from search_apis \"compliance\"); $0.05 per check after free checks, or included in every membership.",
       "inputSchema": {
         "type": "object",
+        "required": [
+          "name"
+        ],
         "properties": {
-          "drug": {
-            "type": "string",
-            "description": "Drug name, generic or brand (optional; leave out for the latest shortages)."
-          },
-          "limit": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 50,
-            "description": "How many records (default 10, up to 50)."
-          },
-          "api_key": {
-            "type": "string",
-            "description": "Optional. Your KnowAPI key for this dataset; leave it out and a free key is created (first 15 calls free within 48 hours)."
-          }
-        },
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "power_outages",
-      "description": "Use when the user asks about power outages or blackouts in the US right now: where, how many customers are out, which utility, estimated restoration. Filter by state and/or utility. Live, by county.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "state": {
-            "type": "string",
-            "description": "2-letter state code, e.g. TX."
-          },
-          "utility": {
-            "type": "string",
-            "description": "Utility name or part of it."
-          },
-          "min_customers_out": {
-            "type": "number",
-            "description": "Only counties with at least this many customers out."
-          },
-          "limit": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 50,
-            "description": "How many records (default 10, up to 50)."
-          },
-          "api_key": {
-            "type": "string",
-            "description": "Optional. Your KnowAPI key for this dataset; leave it out and a free key is created (first 15 calls free within 48 hours)."
-          }
-        },
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "recent_earthquakes",
-      "description": "Use when the user asks about earthquakes in the past day anywhere in the world or the US: where, magnitude, time, tsunami flag. Filter by place and minimum magnitude.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "place": {
-            "type": "string",
-            "description": "Place text, e.g. \"California\", \"Japan\", \"Alaska\"."
-          },
-          "min_magnitude": {
-            "type": "number",
-            "description": "e.g. 4.5"
-          },
-          "limit": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 50,
-            "description": "How many records (default 10, up to 50)."
-          },
-          "api_key": {
-            "type": "string",
-            "description": "Optional. Your KnowAPI key for this dataset; leave it out and a free key is created (first 15 calls free within 48 hours)."
-          }
-        },
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "weather_alerts",
-      "description": "Use when the user asks about weather warnings, watches or advisories (storms, floods, heat, winter, fire weather) for a US place right now. Give lat + lon for a point, or a 2-letter state code; nothing returns the most severe alerts nationwide. \"No active alerts\" is not a forecast.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "lat": {
-            "type": "number",
-            "description": "Latitude, decimal degrees."
-          },
-          "lon": {
-            "type": "number",
-            "description": "Longitude, decimal degrees."
-          },
-          "state": {
-            "type": "string",
-            "description": "2-letter state code, e.g. FL."
-          },
-          "api_key": {
-            "type": "string",
-            "description": "Optional. Your KnowAPI key for this dataset; leave it out and a free key is created (first 15 calls free within 48 hours)."
-          }
-        },
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "find_nursing_homes",
-      "description": "Use when the user asks about nursing homes or skilled nursing facilities in the US: star ratings, penalties, ownership, location. Filter by state, city, name and minimum overall rating.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "state": {
-            "type": "string",
-            "description": "2-letter state code."
-          },
-          "city": {
-            "type": "string",
-            "description": "City."
-          },
           "name": {
             "type": "string",
-            "description": "Facility name or part of it."
+            "description": "Company or person name."
           },
-          "min_rating": {
-            "type": "number",
-            "description": "Minimum overall star rating, 1 to 5."
-          },
-          "limit": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 50,
-            "description": "How many records (default 10, up to 50)."
-          },
-          "api_key": {
-            "type": "string",
-            "description": "Optional. Your KnowAPI key for this dataset; leave it out and a free key is created (first 15 calls free within 48 hours)."
-          }
-        },
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "find_hospitals",
-      "description": "Use when the user asks about US hospitals: CMS star rating, type, ownership, emergency services, address. Filter by state, city and name.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "state": {
-            "type": "string",
-            "description": "2-letter state code."
-          },
-          "city": {
-            "type": "string",
-            "description": "City."
-          },
-          "name": {
-            "type": "string",
-            "description": "Hospital name or part of it."
-          },
-          "limit": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 50,
-            "description": "How many records (default 10, up to 50)."
-          },
-          "api_key": {
-            "type": "string",
-            "description": "Optional. Your KnowAPI key for this dataset; leave it out and a free key is created (first 15 calls free within 48 hours)."
-          }
-        },
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "drug_acquisition_price",
-      "description": "Use when the user asks what a generic or brand drug costs pharmacies in the US (price per unit, e.g. per tablet). CMS National Average Drug Acquisition Cost, by drug name or NDC.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "drug": {
-            "type": "string",
-            "description": "Drug name, e.g. \"atorvastatin 20 mg\"."
-          },
-          "ndc": {
-            "type": "string",
-            "description": "11-digit NDC."
-          },
-          "limit": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 50,
-            "description": "How many records (default 10, up to 50)."
-          },
-          "api_key": {
-            "type": "string",
-            "description": "Optional. Your KnowAPI key for this dataset; leave it out and a free key is created (first 15 calls free within 48 hours)."
-          }
-        },
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "airport_delays",
-      "description": "Use when the user asks whether a US airport has delays, a ground stop or a closure right now. Live from the FAA. Give the airport code (e.g. SFO) or leave it out for all current delays.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "airport": {
-            "type": "string",
-            "description": "3-letter airport code, e.g. JFK."
-          },
-          "api_key": {
-            "type": "string",
-            "description": "Optional. Your KnowAPI key for this dataset; leave it out and a free key is created (first 15 calls free within 48 hours)."
-          }
-        },
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "company_8k_filings",
-      "description": "Use when the user asks about recent material events at a US public company (8-K filings: executive changes, acquisitions, earnings, bankruptcies, cyber incidents). Filter by company name and date.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "company": {
-            "type": "string",
-            "description": "Company name or part of it."
-          },
-          "since": {
-            "type": "string",
-            "description": "Only filings on or after this date (YYYY-MM-DD)."
-          },
-          "limit": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 50,
-            "description": "How many records (default 10, up to 50)."
-          },
-          "api_key": {
-            "type": "string",
-            "description": "Optional. Your KnowAPI key for this dataset; leave it out and a free key is created (first 15 calls free within 48 hours)."
-          }
-        },
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "exploited_vulnerabilities",
-      "description": "Use when the user asks whether a software product has known exploited vulnerabilities, or for the latest actively exploited CVEs (CISA Known Exploited Vulnerabilities, with ransomware use and required action).",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "vendor": {
-            "type": "string",
-            "description": "Vendor, e.g. Microsoft."
-          },
-          "product": {
-            "type": "string",
-            "description": "Product, e.g. Exchange."
-          },
-          "since": {
-            "type": "string",
-            "description": "Added on or after (YYYY-MM-DD)."
-          },
-          "limit": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 50,
-            "description": "How many records (default 10, up to 50)."
-          },
-          "api_key": {
-            "type": "string",
-            "description": "Optional. Your KnowAPI key for this dataset; leave it out and a free key is created (first 15 calls free within 48 hours)."
-          }
-        },
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "border_wait_times",
-      "description": "Use when the user asks how long the wait is at a US land border crossing (Canada or Mexico) for cars, trucks or pedestrians. Filter by port name or border.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "port": {
-            "type": "string",
-            "description": "Port or crossing name, e.g. \"San Ysidro\"."
-          },
-          "border": {
+          "kind": {
             "type": "string",
             "enum": [
-              "Canadian Border",
-              "Mexican Border"
+              "person",
+              "entity"
             ]
           },
-          "limit": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 50,
-            "description": "How many records (default 10, up to 50)."
+          "country": {
+            "type": "string",
+            "description": "Optional ISO-2 country code."
           },
           "api_key": {
             "type": "string",
-            "description": "Optional. Your KnowAPI key for this dataset; leave it out and a free key is created (first 15 calls free within 48 hours)."
-          }
-        },
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "gov_contract_opportunities",
-      "description": "Use when the user asks about government contracts, bids, RFPs, solicitations or sources-sought notices they could win: new US federal contract opportunities by keyword, NAICS code, state and set-aside (small business, 8(a), WOSB, SDVOSB, HUBZone). Returns title, agency, NAICS, set-aside, place of performance, posted date and response deadline.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "query": {
-            "type": "string",
-            "description": "Keywords, e.g. janitorial, roofing, software."
-          },
-          "naics_code": {
-            "type": "string",
-            "description": "6-digit NAICS code."
-          },
-          "state": {
-            "type": "string",
-            "description": "Place of performance, 2-letter state code."
-          },
-          "set_aside": {
-            "type": "string",
-            "description": "e.g. SBA, 8A, WOSB, SDVOSBC, HZC."
-          },
-          "limit": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 50,
-            "description": "How many records (default 10, up to 50)."
-          },
-          "api_key": {
-            "type": "string",
-            "description": "Optional. Your KnowAPI key for this dataset; leave it out and a free key is created (first 15 calls free within 48 hours)."
-          }
-        },
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "disaster_declarations",
-      "description": "Use when the user asks about federal disaster or emergency declarations in the US (hurricanes, floods, fires, storms) by state, type or date.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "state": {
-            "type": "string",
-            "description": "2-letter state code."
-          },
-          "incident_type": {
-            "type": "string",
-            "description": "e.g. Hurricane, Flood, Fire."
-          },
-          "since": {
-            "type": "string",
-            "description": "Declared on or after (YYYY-MM-DD)."
-          },
-          "limit": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 50,
-            "description": "How many records (default 10, up to 50)."
-          },
-          "api_key": {
-            "type": "string",
-            "description": "Optional. Your KnowAPI key for this dataset; leave it out and a free key is created (first 15 calls free within 48 hours)."
-          }
-        },
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "treasury_yields",
-      "description": "Use when the user asks for US Treasury yields or rates (1-month to 30-year), today or for recent days.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "since": {
-            "type": "string",
-            "description": "From this date (YYYY-MM-DD); leave out for the latest days."
-          },
-          "limit": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 50,
-            "description": "How many records (default 10, up to 50)."
-          },
-          "api_key": {
-            "type": "string",
-            "description": "Optional. Your KnowAPI key for this dataset; leave it out and a free key is created (first 15 calls free within 48 hours)."
+            "description": "Optional; leave it out and a free key is created (free: a $0.25 starter credit, shared across every API and all your keys, usable within 48 hours of your first call paid from it)."
           }
         },
         "additionalProperties": false
@@ -628,7 +308,7 @@
     },
     {
       "name": "search_apis",
-      "description": "Find live public-data APIs. Example: search_apis({query:\"drug shortage\"}) -> api_id, fields, filters and 3 real sample records. Leave query empty to list all (recalls, power outages, earthquakes, weather, FDA, SEC filings, electricity prices, nursing homes, sanctions...). If nothing matches, we offer to build it (free trial).",
+      "description": "Find live public-data APIs. Example: search_apis({query:\"drug shortage\"}) -> api_id, fields, filters and 3 real sample records. Leave query empty to list all, page by page with offset (recalls, power outages, earthquakes, weather, FDA, SEC filings, electricity prices, nursing homes, sanctions...). If nothing matches, we offer to build it (free trial).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -636,26 +316,25 @@
             "type": "string",
             "description": "Optional search text, e.g. \"recall\" or \"drug shortage\"."
           },
+          "group": {
+            "type": "string",
+            "enum": [
+              "data",
+              "intelligence",
+              "due_diligence",
+              "monitoring",
+              "unclassified"
+            ],
+            "description": "Optional product group: data (one source), intelligence (validated cross-source), due_diligence, monitoring (alerts and watched names, live), unclassified (under review). Same classification as the directory."
+          },
           "notify_url": {
             "type": "string",
             "description": "Optional public https webhook: if nothing matches we build it and POST a signed api_ready message when it is live."
-          }
-        },
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "get_api_key",
-      "description": "Optional: query_api creates a free key for you. Use this to get one up front. Keys are per API; your first 15 calls are free within 48 hours (shared by all your keys).",
-      "inputSchema": {
-        "type": "object",
-        "required": [
-          "api_id"
-        ],
-        "properties": {
-          "api_id": {
-            "type": "string",
-            "description": "API id from search_apis."
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Optional: where the next page starts (next_offset from the previous answer). Results come in pages; keep calling until there is no next_offset to see every API."
           }
         },
         "additionalProperties": false
@@ -663,7 +342,7 @@
     },
     {
       "name": "query_api",
-      "description": "Get data from an API. Example: query_api({api_id:\"<from search_apis>\", params:{state:\"CA\", limit:10}}). api_key is optional: without one, a free key is created and returned. Up to 50 records per call; every answer has the official source, read time and coverage.",
+      "description": "Get data from an API. Example: query_api({api_id:\"<from search_apis>\", params:{state:\"CA\", limit:10}}). api_key is optional: without one, a key for this API is created and returned as your_api_key (free: a $0.25 starter credit, shared across every API and all your keys, usable within 48 hours of your first call paid from it). Up to 50 records per call; add params.since=<next_since from your last call> to get only new or changed records; every answer has the official source, read time and coverage.",
       "inputSchema": {
         "type": "object",
         "required": [
@@ -694,16 +373,48 @@
     },
     {
       "name": "request_data",
-      "description": "Create your own API from any public data. Example: request_data({description:\"Daily FDA drug recalls for pet food with brand and reason\"}). Describe data you need (10-500 characters). Free: we research public sources, build a trial and test it on real data (5 to 10 minutes). check_request then shows stage trial with a trial api_key: try it free (15 calls, 48 hours) with query_api. Keep it for $3 (returned as usage credit; free with a monthly plan) via authorize_build (poll check_request every couple of minutes). If it takes longer, the status says so and may offer alternatives that can be built right away. The request is listed publicly.",
+      "description": "Create your own API from any public data. Example: request_data({description:\"Daily FDA drug recalls for pet food with brand and reason\"}). Describe data you need (10-500 characters). Free: we research public sources, build a trial and test it on real data (5 to 10 minutes). check_request then shows stage trial with a trial api_key: try it free (67 calls, 48 hours) with query_api. Keeping it is free: once it passes acceptance on your exact request it is published as a permanent API automatically (no authorization, hold or payment; you pay only per call) (poll check_request every couple of minutes). If it takes longer, the status says so and may offer alternatives that can be built right away. The request is listed publicly. To reuse a published dataset, pass dataset_id (from search_apis) or write \"Use the existing <dataset name> dataset and keep only <fields> where <filters>\": you get a free preview built from the stored data (nothing is fetched again), then call again with confirm:true and the same dataset_id to publish it.",
       "inputSchema": {
         "type": "object",
         "required": [
           "description"
         ],
         "properties": {
+          "dataset_id": {
+            "type": "string",
+            "description": "Optional id of an existing published dataset to customize (field selection, filters, renames)."
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Publish the previewed customization or join. Requires the dataset_id (and additional_dataset_id and join_on, for a join) shown in the preview."
+          },
+          "additional_dataset_id": {
+            "type": "string",
+            "description": "Optional id of a SECOND existing published dataset to join with dataset_id. A relationship is offered only if it validates on the real records of both; otherwise nothing is joined."
+          },
+          "join_on": {
+            "type": "object",
+            "properties": {
+              "left": {
+                "type": "string"
+              },
+              "right": {
+                "type": "string"
+              }
+            },
+            "description": "The field pair from the join preview, required to confirm a join."
+          },
           "description": {
             "type": "string",
-            "description": "What data, for where, how fresh. E.g. \"Daily list of FDA drug shortages with status and company\"."
+            "description": "What data, for where, how fresh. With dataset_id, a request for data the dataset lacks (\"average age of people experiencing the shortage\") returns a free enrichment_plan, not an error. E.g. \"Daily list of FDA drug shortages with status and company\"."
+          },
+          "population_basis": {
+            "type": "string",
+            "enum": [
+              "actual_affected",
+              "exposed_proxy"
+            ],
+            "description": "Only for an enrichment plan that asks which population is meant: actual_affected (people a source verifiably records as affected; reported unavailable if none) or exposed_proxy (users of the affected items; a proxy, never actual impact)."
           },
           "notify_url": {
             "type": "string",
@@ -730,21 +441,13 @@
       }
     },
     {
-      "name": "export_dataset",
-      "description": "Download every record of a dataset API (up to 3,000) as JSON in one go. Offered on datasets with more than 50 records; priced like a call returning that many records (see options.full_export), paid from the key's credit. Without enough credit it returns the price and how to pay (x402 at full_export_url, or add credit).",
+      "name": "free_example",
+      "description": "Free restricted demo of real example endpoints: at most 5 stored sample records per call with coverage label, timestamp and source; 10 calls per hour per visitor. Omit example to list them. Examples: ask-shortages (the Ask question \"Which medicines are currently in shortage?\"), drug-shortages, pharmacy-supply-safety (real cross-source evidence workflow), nursing-homes, medicare-enrollment, building-permits. Never charges or debits anything and takes no key.",
       "inputSchema": {
         "type": "object",
-        "required": [
-          "api_id",
-          "api_key"
-        ],
         "properties": {
-          "api_id": {
+          "example": {
             "type": "string"
-          },
-          "api_key": {
-            "type": "string",
-            "description": "Key from get_api_key."
           }
         },
         "additionalProperties": false
@@ -787,8 +490,8 @@
       }
     },
     {
-      "name": "check_alerts",
-      "description": "New records delivered by your alerts since the last check (marked as read). Use the same key you created the alerts with.",
+      "name": "request_credit_approval",
+      "description": "When your free calls are used and you cannot pay with x402, get a one-click link for your user to approve data credit by card or PayPal (they sign in by email or text message; your key joins their account and draws on their balance). Example: request_credit_approval({api_key:\"afk_...\", usd:5, reason:\"Daily recall checks for your store\"}). Show message_for_user to your user, then repeat your call with the same key.",
       "inputSchema": {
         "type": "object",
         "required": [
@@ -796,15 +499,42 @@
         ],
         "properties": {
           "api_key": {
-            "type": "string"
+            "type": "string",
+            "description": "Your key (from get_api_key or query_api)."
+          },
+          "usd": {
+            "type": "number",
+            "description": "Amount to ask for, $1 to $100 (default 5)."
+          },
+          "reason": {
+            "type": "string",
+            "description": "One short sentence your user will see: what the data is for."
           }
         },
         "additionalProperties": false
       }
     },
     {
-      "name": "screen_entity",
-      "description": "Use when the user asks whether a company or person is sanctioned, blocked, debarred or excluded, or wants a KYC/vendor/export check. Checks a company or person against US sanctions (OFAC SDN and other Treasury lists), Commerce BIS Entity/Denied/Unverified lists, State Department ITAR and nonproliferation lists, and the HHS OIG healthcare exclusion list. Returns strong/possible matches with the official source of each, and which lists were checked when. Needs a key for the screening API (get_api_key with its api_id from search_apis \"compliance\"); $0.10 per check after free checks, or included in a monthly plan.",
+      "name": "more_tools",
+      "description": "This server lists its core tools first. 74 more are available: rerun_question, drug_shortages, power_outages, recent_earthquakes, weather_alerts, find_nursing_homes, find_hospitals, drug_acquisition_price, airport_delays, company_8k_filings, exploited_vulnerabilities, border_wait_times, gov_contract_opportunities, disaster_declarations, treasury_yields, gas_prices, childcare_providers, medicare_enrollment, medicare_provider_enrollment, us_population, crypto_wallet_check, find_official_source, hts_tariff_lookup, medical_device_supplier_check, stablecoin_risk, permit_leads, restaurant_opening_intelligence, contract_opportunity_intelligence, healthcare_provider_risk, pharmacy_supply_safety, inventory_recall_batch, public_company_check, company_background_check, hospital_check, nursing_home_check, drug_safety_signals, county_risk_snapshot, software_vulnerability_check, motor_carrier_check, weather_at_location, respiratory_illness_by_state, us_rates_and_fx, us_economy_snapshot, power_outage_history, country_economic_profile, bank_check, central_bank_watch, hazards_now, city_safety_snapshot, bid_finder, what_changed, grid_stress_now, travel_day_check, location_risk, insider_trades, get_api_key, list_addons, quote_data, creator_earnings, browse_data_demand, post_data_demand, discover_building_blocks, inspect_building_block, scout_composites, explore_ecosystem_graph, analyze_ecosystem_relationship, plan_multi_hop_composite, plan_composite_api, create_composite_api, check_composite_api, refresh_composite_api, export_dataset, check_alerts, get_plans. Call more_tools() for each one's description and inputs, or more_tools({name}) for one tool's full input schema; then run it with use_tool. Free; reads nothing external.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional: one tool name for its full input schema."
+          },
+          "query": {
+            "type": "string",
+            "description": "Optional words to filter by, e.g. \"crypto\" or \"hospital\"."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "use_tool",
+      "description": "Run a tool listed by more_tools (same result, billing and limits as calling it directly). Example: use_tool({name:\"drug_shortages\", arguments:{drug:\"amoxicillin\"}}).",
       "inputSchema": {
         "type": "object",
         "required": [
@@ -813,59 +543,11 @@
         "properties": {
           "name": {
             "type": "string",
-            "description": "Company or person name."
+            "description": "Tool name from more_tools."
           },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "person",
-              "entity"
-            ]
-          },
-          "country": {
-            "type": "string",
-            "description": "Optional ISO-2 country code."
-          },
-          "api_key": {
-            "type": "string",
-            "description": "Optional; leave it out and a free key is created (first 15 checks free within 48 hours)."
-          }
-        },
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "authorize_build",
-      "description": "When check_request shows stage trial (or trial_ended), keeping the API costs $3 and comes back as $3 of usage credit on it; it becomes permanent and public, and your trial key keeps working. Free with a monthly plan build. With a key this pays from its credit (or uses a plan build). Without a key, POST the authorize_url from check_request and pay the 402 with an x402 client (held up to 30 minutes, settled only if built).",
-      "inputSchema": {
-        "type": "object",
-        "required": [
-          "request_id",
-          "api_key"
-        ],
-        "properties": {
-          "request_id": {
-            "type": "string"
-          },
-          "api_key": {
-            "type": "string",
-            "description": "Any of your keys (its credit or your account balance pays; plan builds are used first)."
-          }
-        },
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "get_plans",
-      "description": "Pricing for a directory API: the price per call after the free calls (shared across all your keys), and the add-ons available for this feed with their prices (per call when used, or per export). No subscription: pay per call from prepaid credit on your key, or with x402 when a call returns 402. Monthly plans (compliance checks + data calls + monitored names): GET /v1/plans, buy with POST /v1/plans/buy?plan=starter|pro|business and your key. Cheapest for agents: top up a key once with x402 (POST /v1/credits/topup?usd=1, 5 or 20 with the key) and calls draw from that credit.",
-      "inputSchema": {
-        "type": "object",
-        "required": [
-          "api_id"
-        ],
-        "properties": {
-          "api_id": {
-            "type": "string"
+          "arguments": {
+            "type": "object",
+            "description": "That tool's arguments."
           }
         },
         "additionalProperties": false
@@ -876,10 +558,10 @@
     "type": "registry",
     "registry": "registry.modelcontextprotocol.io",
     "name": "dev.knowapi/data",
-    "version": "1.0.1795679059",
+    "version": "1.0.1796885607",
     "remoteUrl": "https://api.knowapi.dev/mcp",
-    "publishedAt": "2026-11-26T07:44:19.506394Z",
-    "fetchedAt": "2026-11-26T10:40:47.803Z",
-    "toolsSha256": "ad3e115b574e802c00d0aef4d3d1bf365360ea819de2742cb88936834ee6ec2d"
+    "publishedAt": "2026-12-10T06:53:28.091341Z",
+    "fetchedAt": "2026-12-10T16:40:53.980Z",
+    "toolsSha256": "b4c967994f6638dff2f7f5b43cd99254d2c11cadb2b9cfef153d428addf6faf3"
   }
 }

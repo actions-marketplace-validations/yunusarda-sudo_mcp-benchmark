@@ -189,6 +189,8 @@
               "transaction-prices",
               "land-prices",
               "city-flat-prices",
+              "municipality-flat-prices",
+              "suburban-discount",
               "rent",
               "rental-yield",
               "housing-carry",
@@ -212,6 +214,7 @@
               "cash-loan-rates",
               "gold",
               "gold-fineness",
+              "silver",
               "fuel-max-prices",
               "statutory-interest",
               "retail-prices",
@@ -244,6 +247,7 @@
               "public-debt",
               "energy-tariffs",
               "appliance-costs",
+              "prosumer-prices",
               "nowcast",
               "lead-forecasts",
               "broker-fees",
@@ -263,6 +267,7 @@
               "tax-rulings",
               "credit-judgments",
               "business-poland",
+              "estonian-cit",
               "seniority-bonus",
               "pay-transparency",
               "legal-calendar",
@@ -283,12 +288,16 @@
               "consumer-bankruptcies",
               "rkm-price-limits",
               "developer-parking-prices",
+              "care-benefits",
               "pension-earning-limits",
               "savings-bond-sales",
               "eu-fuel-prices",
               "oil-prices",
               "fuel-retail-estimate",
+              "exchange-offices",
               "currency-forecast",
+              "fuel-forecast",
+              "oil-forecasts",
               "eu-inflation",
               "eu-unemployment",
               "eu-gdp-per-capita",
@@ -312,11 +321,26 @@
               "us-economy",
               "car-costs",
               "ofe",
+              "agri-prices",
+              "agri-profitability",
+              "fuel-yard-prices",
+              "heat-price",
               "build-cost",
+              "ranking-market",
               "cumulative-inflation",
               "parental-leave-plan",
+              "activation-allowance",
+              "occasional-leave",
               "labour-office-support",
-              "cash-loan-prepayment"
+              "cash-loan-prepayment",
+              "court-case-costs",
+              "debt-limitation",
+              "lease-notice",
+              "inheritance-confirmation",
+              "foreign-income-pit",
+              "gdp",
+              "healthcare",
+              "healthcare-queues"
             ],
             "description": "Dataset id from search_datasets."
           },
@@ -360,14 +384,14 @@
     },
     {
       "name": "get_currency_rates",
-      "description": "Use for exchange rates, customs exchange rates (customs=true), the most expensive currencies (ranking=true), cross rates such as EUR/USD (code=EUR, quote=USD) and the gold price. Use fineness=true for the price of 1 g of gold 585, 750 or other fineness and for the gold ounce price in USD. NBP mid, bid and ask rates of currencies against PLN (table), the history of one currency (table A daily, table B weekly, e.g. RUB, AED), the NBP gold price (code \"XAU\"), the gold price by fineness and the troy ounce in USD (fineness=true), customs exchange rates (customs=true): NBP table A rate of the penultimate Wednesday of a month, used for customs value in the next month, the ranking of the most expensive currencies (ranking=true): NBP tables A and B of the same day, place 52 weeks earlier, or a cross rate of two table A currencies (code + quote, e.g. EUR and USD for EUR/USD): mid rate of code / mid rate of quote from the same NBP table, with periods and chart series.",
+      "description": "Use for exchange rates, customs exchange rates (customs=true), the most expensive currencies (ranking=true), cross rates such as EUR/USD (code=EUR, quote=USD) and the gold price. Use fineness=true for the price of 1 g of gold 585, 750 or other fineness and for the gold ounce price in USD. NBP mid, bid and ask rates of currencies against PLN (table), the history of one currency (table A daily, table B weekly, e.g. RUB, AED), the NBP gold price (code \"XAU\"), the silver price (code \"XAG\": monthly average from the World Bank Pink Sheet in USD per troy ounce, in PLN at the monthly average of NBP table A USD rates, with the gold/silver ratio), the gold price by fineness and the troy ounce in USD (fineness=true), customs exchange rates (customs=true): NBP table A rate of the penultimate Wednesday of a month, used for customs value in the next month, the ranking of the most expensive currencies (ranking=true): NBP tables A and B of the same day, place 52 weeks earlier, or a cross rate of two table A currencies (code + quote, e.g. EUR and USD for EUR/USD): mid rate of code / mid rate of quote from the same NBP table, with periods and chart series.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "code": {
             "type": "string",
-            "pattern": "^[A-Za-z]{3,4}$",
-            "description": "ISO code, e.g. EUR, USD, CHF, RUB; \"XAU\" for gold. Omit for the main currencies."
+            "pattern": "^[A-Za-z]{3,6}$",
+            "description": "ISO code, e.g. EUR, USD, CHF, RUB; \"XAU\" for gold, \"XAG\" for silver. Omit for the main currencies."
           },
           "days": {
             "type": "integer",
@@ -421,7 +445,7 @@
     },
     {
       "name": "get_fuel_prices",
-      "description": "Use for the maximum fuel prices that the state sets and for crude oil prices (Brent, WTI) in USD and PLN. For average prices in shops, use get_retail_prices. topic max: maximum retail prices of Pb95, Pb98 and diesel in PLN per litre announced by the Minister of Energy in Monitor Polski: price in force, next day price if announced, and recent history. topic oil: Brent and WTI crude oil spot prices (U.S. Energy Information Administration) in USD and PLN per barrel at the NBP mid rate of the trading day, week, month and year change, 52-week range, Ropa Brent w złotych finwire (finwire_brent_pln), and recent weeks of Polish pump prices (European Commission Weekly Oil Bulletin) next to the crude cost per litre. Default all.",
+      "description": "Use for the maximum fuel prices that the state sets, for crude oil prices (Brent, WTI) in USD and PLN, and for the average price of LPG autogas and heating oil in Poland per litre. For average prices in shops, use get_retail_prices. topic max: maximum retail prices of Pb95, Pb98 and diesel in PLN per litre announced by the Minister of Energy in Monitor Polski: price in force, next day price if announced, and recent history. topic oil: Brent and WTI crude oil spot prices (U.S. Energy Information Administration) in USD and PLN per barrel at the NBP mid rate of the trading day, week, month and year change, 52-week range, finwire Brent Oil in PLN (finwire_brent_pln), crude cost per litre today next to the maximum price in force, finwire Crude Oil in the Petrol Price (finwire_crude_share_pb95), and recent weeks of Polish pump prices (European Commission Weekly Oil Bulletin) next to the crude cost per litre. topic lpg: average price of LPG autogas at Polish stations in PLN per litre (European Commission Weekly Oil Bulletin, Monday prices with taxes) next to petrol 95 of the same week, with week and year change and recent weeks. topic heating_oil: the same for light heating oil. Default all (all includes the latest LPG and heating oil prices).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -430,7 +454,9 @@
             "enum": [
               "all",
               "max",
-              "oil"
+              "oil",
+              "lpg",
+              "heating_oil"
             ],
             "description": "Which part, default all."
           },
@@ -800,7 +826,7 @@
     },
     {
       "name": "get_retail_bond_premium",
-      "description": "Use to compare retail savings bonds with bank deposits after tax. For the rate of a bond in the next year or month, use get_bond_next_rate. Premia obligacji skarbowych finwire (finwire_retail_bond_premium): by how much the first-year rate of Polish State Treasury retail savings bonds (OTS, ROR, DOR, TOS, COI, EDO; family ROS and ROD separately) exceeds the finwire deposit index (best 3-month deposits), the finwire savings account index and the average new household term deposit (NBP MIR), after the Polish capital gains tax (Belka tax, rate in taxRate) on both sides, in percentage points; monthly retail bond debt change (Ministry of Finance), household term deposits change (NBP) and a sales response test on our own series. Describes the rate gap only, not investment advice.",
+      "description": "Use to compare retail savings bonds with bank deposits after tax. For the rate of a bond in the next year or month, use get_bond_next_rate. finwire Treasury Bond Premium (finwire_retail_bond_premium): by how much the first-year rate of Polish State Treasury retail savings bonds (OTS, ROR, DOR, TOS, COI, EDO; family ROS and ROD separately) exceeds the finwire deposit index (best 3-month deposits), the finwire savings account index and the average new household term deposit (NBP MIR), after the Polish capital gains tax (Belka tax, rate in taxRate) on both sides, in percentage points; monthly retail bond debt change (Ministry of Finance), household term deposits change (NBP) and a sales response test on our own series. Describes the rate gap only, not investment advice.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -848,7 +874,7 @@
     },
     {
       "name": "get_fixed_cost_burden",
-      "description": "Use for the share of household income that goes to the mortgage, admin fees and utilities, by province. Sztywne koszty gospodarstwa finwire (finwire_fixed_cost_burden): share of net income of a model household (two earners on the regional median wage) taken by the mortgage payment on a 50 m2 flat in the province capital, administrative fee, heating, water, waste, electricity and TV licence; Poland and 16 provinces, monthly, with the share without the mortgage.",
+      "description": "Use for the share of household income that goes to the mortgage, admin fees and utilities, by province. finwire Household Fixed Costs (finwire_fixed_cost_burden): share of net income of a model household (two earners on the regional median wage) taken by the mortgage payment on a 50 m2 flat in the province capital, administrative fee, heating, water, waste, electricity and TV licence; Poland and 16 provinces, monthly, with the share without the mortgage.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -894,7 +920,7 @@
     },
     {
       "name": "get_heating_season",
-      "description": "Use for the heating season: degree days, the cold of this winter against the norm, and the heating bill forecast. Indeks chłodu sezonu finwire (finwire_heating_season_index) and Koszt sezonu grzewczego finwire (finwire_heating_season_cost): heating degree days since 1 July (Eurostat method, IMGW-PIB synoptic stations) vs the 20-season norm for Poland and 17 cities, cold index (100 = norm, below = warmer), season forecast with an 80% interval only when the backtest gate passes (otherwise the reason), season heating cost of a 100 m2 house (gas, heat pump, coal, district heating), monthly means vs norm, coldest and warmest seasons since 1966/67.",
+      "description": "Use for the heating season: degree days, the cold of this winter against the norm, and the heating bill forecast. finwire Heating Season Cold Index (finwire_heating_season_index) and finwire Heating Season Cost (finwire_heating_season_cost): heating degree days since 1 July (Eurostat method, IMGW-PIB synoptic stations) vs the 20-season norm for Poland and 17 cities, cold index (100 = norm, below = warmer), season forecast with an 80% interval only when the backtest gate passes (otherwise the reason), season heating cost of a 100 m2 house (gas, heat pump, coal, district heating), monthly means vs norm, coldest and warmest seasons since 1966/67.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -908,7 +934,7 @@
     },
     {
       "name": "get_ppk_stats",
-      "description": "Use for PPK workplace pensions: participants, participation rate, net assets, average account and fees. PPK (Pracownicze Plany Kapitałowe), the Polish auto-enrolment workplace pension programme, from the monthly PFR Portal PPK bulletin (PPK Register kept by PFR): net assets of target date funds, active accounts, participants, employers running PPK, participation rate, average management fee, number of financial institutions and finwire_ppk_avg_account (Średnie konto PPK finwire: net assets per active account), with monthly history.",
+      "description": "Use for PPK workplace pensions: participants, participation rate, net assets, average account and fees. PPK (Pracownicze Plany Kapitałowe), the Polish auto-enrolment workplace pension programme, from the monthly PFR Portal PPK bulletin (PPK Register kept by PFR): net assets of target date funds, active accounts, participants, employers running PPK, participation rate, average management fee, number of financial institutions and finwire_ppk_avg_account (finwire Average PPK Account: net assets per active account), with monthly history.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -951,9 +977,10 @@
               "oszczednosci",
               "mieszkania",
               "rynek",
-              "prawo"
+              "prawo",
+              "zdrowie"
             ],
-            "description": "Group: kredyt (credit), oszczednosci (savings), mieszkania (housing), rynek (market and forecasts), prawo (law)."
+            "description": "Group: kredyt (credit), oszczednosci (savings), mieszkania (housing), rynek (market and forecasts), prawo (law), zdrowie (health care)."
           },
           "status": {
             "type": "string",
@@ -1019,7 +1046,7 @@
     },
     {
       "name": "get_lead_forecasts",
-      "description": "Use for core inflation in 6-12 months and for impaired (Stage 3) housing and consumer loans in 2-4 quarters. Give the 80% interval and the backtest coverage. If published is false, there is no forecast to give. Two finwire.pl models with 80% intervals. finwire_cost_pressure (Presja kosztowa finwire): NBP core inflation y/y in 6 and 12 months from a unit labour cost proxy, producer prices and the EUR/PLN change. finwire_npl_forecast (Stres kredytowy wyprzedzający finwire): share of impaired (IFRS 9 Stage 3, KNF) housing and consumer loans in 2 and 4 quarters from the WIBOR 3M change, unemployment and the portfolio trend. A forecast is shown only when at least 70% of actual readings fell inside the 80% interval in the rolling backtest; otherwise published is false and only the accuracy statistics are given. A model estimate, not investment advice.",
+      "description": "Use for core inflation in 6-12 months and for impaired (Stage 3) housing and consumer loans in 2-4 quarters. Give the 80% interval and the backtest coverage. If published is false, there is no forecast to give. Two finwire.pl models with 80% intervals. finwire_cost_pressure (finwire Cost Pressure): NBP core inflation y/y in 6 and 12 months from a unit labour cost proxy, producer prices and the EUR/PLN change. finwire_npl_forecast (finwire Leading Credit Stress): share of impaired (IFRS 9 Stage 3, KNF) housing and consumer loans in 2 and 4 quarters from the WIBOR 3M change, unemployment and the portfolio trend. A forecast is shown only when at least 70% of actual readings fell inside the 80% interval in the rolling backtest; otherwise published is false and only the accuracy statistics are given. A model estimate, not investment advice.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1058,6 +1085,22 @@
             "type": "string",
             "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
             "description": "Day YYYY-MM-DD for which tariffs in force are selected; default today."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_prosumer_prices",
+      "description": "Use for what a prosumer with solar panels gets for energy fed into the grid in Poland: RCEm, RCE and net billing. For household tariff rates, use get_energy_prices. Monthly market price of electricity RCEm published by PSE: the value of 1 kWh a prosumer with a PV installation feeds into the grid under net billing in Poland (PLN/MWh excl. VAT, after corrections), with publication date, history, the simple monthly average of RCE, 12-month averages (plain and weighted by PV output), the latest RCE day by hour (cheapest and most expensive 3 hours) and the finwire Prosumer Gap (finwire_prosumer_gap): RCEm as % of the average household price of 1 kWh in the G-11 tariff from Statistics Poland. Net billing rules (deposit multiplier, 12-month deposit, refund limits, RCEm vs RCE settlement) are explained on the source page.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "months": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 120,
+            "description": "Months of history, default 12."
           }
         },
         "additionalProperties": false
@@ -1260,6 +1303,31 @@
       }
     },
     {
+      "name": "get_municipality_flat_prices",
+      "description": "Use for flat prices per m2 in a municipality (gmina), especially a small town or a rural or suburban municipality such as Piaseczno or Kobierzyce, and for how many flats were sold there. For the ranking of cities, use get_city_flat_prices; for districts of a large city, use get_housing_prices. With around (a voivodeship city), use it for how much cheaper a flat is just outside the city, e.g. \"how much cheaper near Warsaw\" or \"flat near Kraków\". Flat transaction prices per m² from notarial deeds (RCN) in one Polish municipality (gmina), also rural and urban-rural ones: number of deeds, median and quartiles of the price per m² in the last 4 full quarters of the county (from 30 deeds; fewer = small sample, count only), primary and secondary market, year-over-year change, deeds per 1000 residents and the last 8 quarters. Warsaw districts and city delegations are merged into the city. With a name matching several municipalities: the list with TERYT codes to choose from. With around (a voivodeship city) instead: finwire Suburban Discount (finwire_suburban_discount) - how much cheaper per m² flats are in the municipalities bordering the city than in the city, with every bordering municipality, its median and discount, the same a year earlier and the national index value. Aggregates only, no individual deeds.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "municipality": {
+            "type": "string",
+            "maxLength": 60,
+            "description": "Municipality name, e.g. \"Piaseczno\", or its 7-digit TERYT code, e.g. \"1418073\"."
+          },
+          "around": {
+            "type": "string",
+            "maxLength": 48,
+            "description": "Voivodeship city for the suburban discount, e.g. \"Warszawa\" or \"krakow\"; omit municipality."
+          },
+          "voivodeship": {
+            "type": "string",
+            "maxLength": 48,
+            "description": "Optional voivodeship to narrow a name, e.g. \"mazowieckie\" or \"14\"."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "get_rents",
       "description": "Use for rents and rental yield. Asking rents (median, per m², month-over-month change) in Polish cities and districts, with gross and net rental yield and payback period.",
       "inputSchema": {
@@ -1276,7 +1344,7 @@
     },
     {
       "name": "get_housing_carry",
-      "description": "Use to find if rent covers mortgage interest in a city (net yield minus mortgage rate). Carry nieruchomości finwire (finwire_housing_carry): per Polish city, the net rental yield of a typical 2-room flat (after one vacant month, flat-rate rental tax, admin fee in vacant months and property tax) minus the variable mortgage interest rate, in percentage points, monthly with history, plus net rent minus first-year interest in PLN per month for a loan covering the whole price. Negative carry = interest exceeds net rent; buying to let on credit then relies on price growth. For rents and plain yields use get_rents. Informational data, not investment advice.",
+      "description": "Use to find if rent covers mortgage interest in a city (net yield minus mortgage rate). finwire Housing Carry (finwire_housing_carry): per Polish city, the net rental yield of a typical 2-room flat (after one vacant month, flat-rate rental tax, admin fee in vacant months and property tax) minus the variable mortgage interest rate, in percentage points, monthly with history, plus net rent minus first-year interest in PLN per month for a loan covering the whole price. Negative carry = interest exceeds net rent; buying to let on credit then relies on price growth. For rents and plain yields use get_rents. Informational data, not investment advice.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1291,7 +1359,7 @@
     },
     {
       "name": "get_cost_of_living",
-      "description": "Use for how much it costs per month to live in a Polish city (family of 2+1, renting or owning) and to compare cities for a move. Give the period of each component; living expenses are a Poland average. Koszt życia w mieście finwire (finwire_city_cost_of_living): monthly cost of housing and living of a family of 2 adults and 1 child in 17 Polish cities, renting a 3-room flat (median asking rent) or owning it without a mortgage, ranked from the cheapest. Components with periods: rent, owners association fee, central heating, water, waste and electricity (GUS rates), property tax at the upper limit, living expenses outside housing (GUS household budget survey, Poland average, indexed with CPI), flat price per m2 (RCN deeds) and years of rent to buy. For rents only use get_rents, for running costs only get_housing_costs.",
+      "description": "Use for how much it costs per month to live in a Polish city (family of 2+1, renting or owning) and to compare cities for a move. Give the period of each component; living expenses are a Poland average. finwire City Cost of Living (finwire_city_cost_of_living): monthly cost of housing and living of a family of 2 adults and 1 child in 17 Polish cities, renting a 3-room flat (median asking rent) or owning it without a mortgage, ranked from the cheapest. Components with periods: rent, owners association fee, central heating, water, waste and electricity (GUS rates), property tax at the upper limit, living expenses outside housing (GUS household budget survey, Poland average, indexed with CPI), flat price per m2 (RCN deeds) and years of rent to buy. For rents only use get_rents, for running costs only get_housing_costs.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1321,7 +1389,7 @@
     },
     {
       "name": "get_coal_waste_prices",
-      "description": "Use for the average price of a tonne of coal or the waste collection fee, in Poland and by province. Cena węgla finwire (finwire_coal_price_pl) and Opłata za odpady finwire (finwire_waste_fee_pl): annual average price of a tonne of hard coal and monthly fee for sorted waste collection per person in multi-family buildings, Poland and 16 provinces, from Statistics Poland (GUS). Annual averages for a past year, not current shop prices.",
+      "description": "Use for the average price of a tonne of coal, the waste collection fee or the GUS annual price of 1 kWh of household gas (W-1.1), in Poland and by province. For current gas tariffs use get_energy_prices. finwire Coal Price (finwire_coal_price_pl), finwire Waste Fee (finwire_waste_fee_pl) and household natural gas price per 1 kWh (tariff W-1.1) with the finwire Gas Price Spread (finwire_gas_region_spread: most expensive minus cheapest province): annual averages, Poland and 16 provinces, from Statistics Poland (GUS). Annual averages for a past year, not current shop prices or tariffs.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1329,9 +1397,10 @@
             "type": "string",
             "enum": [
               "coal",
-              "waste"
+              "waste",
+              "gas"
             ],
-            "description": "coal (default) or waste."
+            "description": "coal (default), waste, or gas (household natural gas, tariff W-1.1, price per 1 kWh, with finwire_gas_region_spread)."
           },
           "region": {
             "type": "string",
@@ -1378,7 +1447,7 @@
     },
     {
       "name": "get_rate_risk",
-      "description": "Use when the user asks if a mortgage payment will rise. Also use for the payment in a year and the fixed against variable rate premium. finwire model on WIBOR fixings and bank offers: finwire_rate_risk_gauge (Ryzyko raty finwire) - chance that the payment of a PLN 400,000, 30-year variable-rate mortgage rises by more than 5% or 10% (or falls by more than 5%) in 3, 6 and 12 months, with the 10th/50th/90th percentile of the payment and backtest accuracy since 2008 (80% interval coverage); finwire_fixed_rate_premium (Premia za stałą stopę finwire) - the typical 5-year fixed rate minus the expected cost of the variable rate over 5 years, in pp, daily and monthly (ECB MIR), with windows of a negative premium. A model estimate, not a certainty and not advice.",
+      "description": "Use when the user asks if a mortgage payment will rise. Also use for the payment in a year and the fixed against variable rate premium. finwire model on WIBOR fixings and bank offers: finwire_rate_risk_gauge (finwire Payment Risk) - chance that the payment of a PLN 400,000, 30-year variable-rate mortgage rises by more than 5% or 10% (or falls by more than 5%) in 3, 6 and 12 months, with the 10th/50th/90th percentile of the payment and backtest accuracy since 2008 (80% interval coverage); finwire_fixed_rate_premium (finwire Fixed Rate Premium) - the typical 5-year fixed rate minus the expected cost of the variable rate over 5 years, in pp, daily and monthly (ECB MIR), with windows of a negative premium. A model estimate, not a certainty and not advice.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1427,9 +1496,10 @@
             "enum": [
               "all",
               "young",
+              "kids",
               "fx"
             ],
-            "description": "Accounts only: all (default), young (accounts for young people and children) or fx (foreign currency accounts)."
+            "description": "Accounts only: all (default), young (accounts for young people and children), kids (accounts for children and teenagers only) or fx (foreign currency accounts)."
           }
         },
         "required": [
@@ -1440,7 +1510,7 @@
     },
     {
       "name": "get_legal_limits",
-      "description": "Use for statutory values of this year: IKE and IKZE limits, PIT and minimum wage, tax on lottery, betting and contest winnings, PCC tax on a private loan or a sale of used goods, the cost of renouncing or disclaiming an inheritance. For next year, use get_next_year_limits (property tax: get_property_tax_next_year). Statutory values for the current year: IKE and IKZE contribution limits, PIT thresholds and rates, tax-free amount, capital gains tax, rental flat-rate tax, minimum wage and other limits, company social benefits fund (ZFŚS) allowance per employee with transfer deadlines, and the GUS life expectancy table (months at ages 55-75, current and previous edition) that ZUS uses to compute pensions; voluntary NFZ health insurance: minimum monthly contribution for the current quarter and a finwire prediction for the next quarter (9% of the GUS average enterprise-sector wage of the previous quarter) and the one-off surcharge for a gap in insurance; business limits in euro (small VAT, PIT and CIT taxpayer, flat-rate tax eligibility, de minimis one-off depreciation, full accounting threshold) in PLN for the previous, current and next year at the NBP rate from the law, fiscal penal code fines and thresholds, company car private use amounts; taxes on private transactions: tax on winnings and prizes (10%, exemption thresholds per game or contest type), civil law transactions tax PCC on private loans, sales of movables and property rights (rates, exemptions, PCC-3 deadline) and maximum costs of renouncing a future inheritance versus disclaiming an inheritance; topic \"local-tax\" gives the upper limits of local property tax rates. Company tax regimes (CIT, Estonian CIT, IP Box) and business rules: get_business_guide.",
+      "description": "Use for statutory values of this year: IKE and IKZE limits, PIT and minimum wage, tax on lottery, betting and contest winnings, PCC tax on a private loan or a sale of used goods, the cost of renouncing or disclaiming an inheritance. For next year, use get_next_year_limits (property tax: get_property_tax_next_year). Statutory values for the current year: IKE and IKZE contribution limits, PIT thresholds and rates, tax-free amount, capital gains tax, rental flat-rate tax, minimum wage and other limits, company social benefits fund (ZFŚS) allowance per employee with transfer deadlines, and the GUS life expectancy table (months at ages 55-75, current and previous edition) that ZUS uses to compute pensions; business limits in euro (small VAT, PIT and CIT taxpayer, flat-rate tax eligibility, de minimis one-off depreciation, full accounting threshold) in PLN for the previous, current and next year at the NBP rate from the law, fiscal penal code fines and thresholds, company car private use amounts; taxes on private transactions: tax on winnings and prizes (10%, exemption thresholds per game or contest type), civil law transactions tax PCC on private loans, sales of movables and property rights (rates, exemptions, PCC-3 deadline), private loan rules from the Civil Code (documentary form above 1000 PLN, cap on fees other than interest, repayment without a date, limitation, lender PIT on interest) and maximum costs of renouncing a future inheritance versus disclaiming an inheritance; topic \"local-tax\" gives the upper limits of local property tax rates. Company tax regimes (CIT, Estonian CIT, IP Box) and business rules: get_business_guide. Also building a house without a permit (Construction Law art. 29-30).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1714,7 +1784,7 @@
     },
     {
       "name": "get_europe_data",
-      "description": "Use to compare Poland with the EU: house prices, mortgage rates, bond yields, household electricity and gas prices, and minimum wages. Poland compared with EU countries: \"house-prices\" (Eurostat house price index), \"mortgage-rates\" (ECB rates on new housing loans), \"bond-yields\" (10-year yields and spreads vs Germany and euro area), \"overburden\" and \"overcrowding\" (housing conditions), \"energy-prices\" (household electricity or gas prices per kWh in EUR and purchasing power standards, half-yearly, with finwire_eu_power_price_gap and kWh per minimum wage), \"minimum-wages\" (statutory minimum wages in EUR and PPS, half-yearly).",
+      "description": "Use to compare Poland with the EU: house prices, mortgage rates, bond yields, household electricity and gas prices, and minimum wages. Poland compared with EU countries: \"house-prices\" (Eurostat house price index), \"mortgage-rates\" (ECB rates on new housing loans), \"bond-yields\" (10-year yields and spreads vs Germany and euro area, finwire_pl_de_yield_spread), \"overburden\" and \"overcrowding\" (housing conditions), \"energy-prices\" (household electricity or gas prices per kWh in EUR and purchasing power standards, half-yearly, with finwire_eu_power_price_gap and kWh per minimum wage), \"minimum-wages\" (statutory minimum wages in EUR and PPS, half-yearly).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1753,7 +1823,7 @@
     },
     {
       "name": "get_family_benefits",
-      "description": "Use for how many children get 800 plus or Aktywny Rodzic (babciowe, nursery, at home) and how much ZUS pays, in Poland, by voivodeship and by municipality (gmina). Give ZUS as the source. Use also for social assistance from MOPS (pomoc społeczna): income criteria, permanent, periodic and purpose allowance, housing allowance (dodatek mieszkaniowy), energy allowance and heating vouchers. Give the legal act as the source. Monthly statistics of ZUS (Polish Social Insurance Institution) on the child benefit 800 plus (świadczenie wychowawcze) and the three Aktywny Rodzic benefits (aktywni rodzice w pracy - working parents and aktywnie w domu - at home, both for children aged 12-35 months; aktywnie w żłobku - nursery fee): benefits paid in the latest month with year-on-year change, PLN paid in the month and since January, average payment, children paid, 800 plus applications, granted and refusals since January, the share of each Aktywny Rodzic variant in Poland and in a chosen voivodeship, and the finwire index finwire_child_benefits_payout (PLN billion paid in the month for all four benefits). Also the family benefits paid by municipalities (świadczenia rodzinne) from the Council of Ministers regulation: family allowance (zasiłek rodzinny) by age of the child, all supplements, income thresholds per person, the zlotowka za zlotowke rule, birth grant (becikowe), care benefit (zasiłek pielęgnacyjny), special care allowance, the benefit period and the next review dates; the nursing benefit świadczenie pielęgnacyjne for this and next year (computed from the minimum wage); Dobry Start; and the finwire index finwire_family_allowance_real (family allowance in prices of the month of the last review, GUS CPI). For the amount of 800 plus, deadlines and how much it grows when saved see the finwire.pl page linked in the result.",
+      "description": "Use for how many children get 800 plus or Aktywny Rodzic (babciowe, nursery, at home) and how much ZUS pays, in Poland, by voivodeship and by municipality (gmina). Give ZUS as the source. Use also for the Aktywny Rodzic amounts, child age, contribution threshold of the parents and deadlines; give the act as the source. Use also for social assistance from MOPS (pomoc społeczna): income criteria, permanent, periodic and purpose allowance, housing allowance (dodatek mieszkaniowy), energy allowance and heating vouchers. Give the legal act as the source. Monthly statistics of ZUS (Polish Social Insurance Institution) on the child benefit 800 plus (świadczenie wychowawcze) and the three Aktywny Rodzic benefits (aktywni rodzice w pracy - working parents and aktywnie w domu - at home, both for children aged 12-35 months; aktywnie w żłobku - nursery fee): benefits paid in the latest month with year-on-year change, PLN paid in the month and since January, average payment, children paid, 800 plus applications, granted and refusals since January, the share of each Aktywny Rodzic variant in Poland and in a chosen voivodeship, and the finwire index finwire_child_benefits_payout (PLN billion paid in the month for all four benefits). Also the family benefits paid by municipalities (świadczenia rodzinne) from the Council of Ministers regulation: family allowance (zasiłek rodzinny) by age of the child, all supplements, income thresholds per person, the zlotowka za zlotowke rule, birth grant (becikowe), care benefit (zasiłek pielęgnacyjny), special care allowance, the benefit period and the next review dates; the nursing benefit świadczenie pielęgnacyjne for this and next year (computed from the minimum wage); Dobry Start; and the finwire index finwire_family_allowance_real (family allowance in prices of the month of the last review, GUS CPI). For the amount of 800 plus, deadlines and how much it grows when saved see the finwire.pl page linked in the result.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1772,6 +1842,15 @@
             "description": "Number of past months of the index in the summary, default 12."
           }
         },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_care_benefits",
+      "description": "Use for the nursing benefit (świadczenie pielęgnacyjne) for a parent or carer of a disabled child, the care benefit (zasiłek pielęgnacyjny), the special care allowance, the care supplement to the pension after age 75 (dodatek pielęgnacyjny) and the social pension (renta socjalna): amounts now and next year, who gets them, the survivor pension cap and how much a social pensioner may earn. Give the legal act as the source. For 800 plus and family allowance, use get_family_benefits. Amounts of the care benefits in Poland today, each with the legal act and the date it applies from: nursing benefit (świadczenie pielęgnacyjne) for a parent or carer of a person under 18 with a disability, this year and next year (computed from the minimum wage, checked against the minister announcement), +100% for each next person in care; care benefit (zasiłek pielęgnacyjny) and since when it has not changed; special care allowance (only rights granted until 31 December 2023); care supplement to the pension (dodatek pielęgnacyjny, from age 75 or with a ZUS decision on inability to live independently; excludes the care benefit); social pension (renta socjalna) gross and net, the survivor pension cap of 300% and the earning limits; support benefit range for adults; and the finwire index finwire_care_benefit_real (care benefit in prices of the month since which it has not changed, GUS CPI).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
         "additionalProperties": false
       }
     },
@@ -2035,7 +2114,7 @@
     },
     {
       "name": "get_eu_gdp",
-      "description": "Use for GDP per capita of EU countries, Poland against the EU in purchasing power, GDP growth of EU countries in a quarter, and when Poland could reach the EU average or another country. Tell the user that the catch-up year is arithmetic, not a forecast. GDP per capita of the 27 EU countries in purchasing power standards (PPS, EU27 = 100) and in EUR per inhabitant with the rank, real growth of GDP per capita (last year, 5- and 10-year averages), actual individual consumption per capita (AIC, EU27 = 100) and the price level of consumption, the latest quarter of real GDP growth (seasonally adjusted, quarter on quarter and year on year), the EU and the euro area, yearly history since 1995 of Poland, the EU and one country, and the finwire index finwire_eu_convergence_years (Licznik doganiania UE finwire): years until GDP per capita of Poland in PPS reaches the EU average at the average real growth of the last 10 years. Arithmetic on a constant pace, not a forecast.",
+      "description": "Use for GDP per capita of EU countries, Poland against the EU in purchasing power, GDP growth of EU countries in a quarter, and when Poland could reach the EU average or another country. Tell the user that the catch-up year is arithmetic, not a forecast. GDP per capita of the 27 EU countries in purchasing power standards (PPS, EU27 = 100) and in EUR per inhabitant with the rank, real growth of GDP per capita (last year, 5- and 10-year averages), actual individual consumption per capita (AIC, EU27 = 100) and the price level of consumption, the latest quarter of real GDP growth (seasonally adjusted, quarter on quarter and year on year), the EU and the euro area, yearly history since 1995 of Poland, the EU and one country, and the finwire index finwire_eu_convergence_years (finwire EU Catch-Up Counter): years until GDP per capita of Poland in PPS reaches the EU average at the average real growth of the last 10 years. Arithmetic on a constant pace, not a forecast.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2090,7 +2169,7 @@
     },
     {
       "name": "get_deposit_bank_average",
-      "description": "Use for the average rate on new deposits in Polish banks by maturity, how much more the best deposits pay than the bank average, and the average rate and APRC of new consumer loans. With view=history: the average deposit rate since 2005 (last 10 or 20 years, historical data) and in how many years an average deposit beat inflation. For offers of single banks, use get_bank_rates. NBP interest rate statistics (MIR) for new household business in PLN: average rate on new term deposits (all maturities and by original maturity) with the value and share of new deposits by maturity, and the average rate and APRC (RRSO) of new consumer loans. With Premia za wybór lokaty finwire (finwire_deposit_choice_premium): how much more the finwire deposit index (5 best 3-month deposits) pays than the average new 1-3 month deposit, in pp and in PLN per year on PLN 10,000 after tax, plus a current estimate. With view=history: the average deposit rate monthly since 2005 by maturity, yearly averages against annual average CPI (GUS) and Realne oprocentowanie przeciętnej lokaty finwire (finwire_real_avg_deposit_rate): the real result of an average deposit year by year before and after tax and in how many years it beat inflation. Market averages, not an offer. Informational data, not investment advice.",
+      "description": "Use for the average rate on new deposits in Polish banks by maturity, how much more the best deposits pay than the bank average, and the average rate and APRC of new consumer loans. With view=history: the average deposit rate since 2005 (last 10 or 20 years, historical data) and in how many years an average deposit beat inflation. For offers of single banks, use get_bank_rates. NBP interest rate statistics (MIR) for new household business in PLN: average rate on new term deposits (all maturities and by original maturity) with the value and share of new deposits by maturity, and the average rate and APRC (RRSO) of new consumer loans. With finwire Deposit Choice Premium (finwire_deposit_choice_premium): how much more the finwire deposit index (5 best 3-month deposits) pays than the average new 1-3 month deposit, in pp and in PLN per year on PLN 10,000 after tax, plus a current estimate. With view=history: the average deposit rate monthly since 2005 by maturity, yearly averages against annual average CPI (GUS) and finwire Real Average Deposit Rate (finwire_real_avg_deposit_rate): the real result of an average deposit year by year before and after tax and in how many years it beat inflation. Market averages, not an offer. Informational data, not investment advice.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2151,7 +2230,7 @@
     },
     {
       "name": "get_household_inflation",
-      "description": "Use for inflation of retirees and pensioners (inflacja emerycka), which price index the pension indexation formula takes this year, and inflation for family types or income groups. For overall CPI, use get_macro_indicator. Give GUS as the source and the month; say that averages are finwire.pl approximations and not a forecast of the indexation rate. Retiree inflation (inflacja emerycka): Statistics Poland CPI y/y for households of retirees and pensioners (together, retirees and pensioners separately) vs total CPI, monthly since 2018; year-to-date and annual averages of monthly readings (finwire.pl approximation, checked on total CPI against the official annual index); which index is higher under art. 89(2) of the Polish pension act (pension indexation takes the retirees and pensioners index unless total CPI is higher; this describes the data, it is not a forecast); basket shares by COICOP division from Statistics Poland CPI weights. Also Inflacja gospodarstw domowych finwire (finwire_household_inflation_index: CPI for family types and income quintiles, finwire.pl method) and official CPI by socio-economic group.",
+      "description": "Use for inflation of retirees and pensioners (inflacja emerycka), which price index the pension indexation formula takes this year, and inflation for family types or income groups. For overall CPI, use get_macro_indicator. Give GUS as the source and the month; say that averages are finwire.pl approximations and not a forecast of the indexation rate. Retiree inflation (inflacja emerycka): Statistics Poland CPI y/y for households of retirees and pensioners (together, retirees and pensioners separately) vs total CPI, monthly since 2018; year-to-date and annual averages of monthly readings (finwire.pl approximation, checked on total CPI against the official annual index); which index is higher under art. 89(2) of the Polish pension act (pension indexation takes the retirees and pensioners index unless total CPI is higher; this describes the data, it is not a forecast); basket shares by COICOP division from Statistics Poland CPI weights. Also finwire Household Inflation (finwire_household_inflation_index: CPI for family types and income quintiles, finwire.pl method) and official CPI by socio-economic group.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2167,7 +2246,7 @@
     },
     {
       "name": "get_household_savings",
-      "description": "Use for how much money households in Poland hold and where: cash, bank deposits, bonds, shares, investment funds, insurance and pension savings, the share outside cash and deposits, and Poland against OECD countries. Give NBP (via the ECB) and OECD as sources and the quarter or year. Financial assets of households in Poland at the end of each quarter since 2003 from the quarterly financial accounts compiled by NBP and published by the ECB (QSA): total, cash, deposits, debt securities, equity, investment funds, life insurance, pension entitlements and other, in PLN billion with shares and year-on-year change; finwire_household_invested_share (Udział oszczędności pracujących finwire: share of financial assets outside cash and deposits, i.e. debt securities, equity and funds, insurance and pension entitlements); Poland among countries in the OECD financial dashboard (share of currency and deposits with rank, equity, funds, pension; net financial worth per person in USD PPP); investment funds, PPK, IKE and IKZE and retail savings bond sales from other finwire datasets.",
+      "description": "Use for how much money households in Poland hold and where: cash, bank deposits, bonds, shares, investment funds, insurance and pension savings, the share outside cash and deposits, and Poland against OECD countries. Give NBP (via the ECB) and OECD as sources and the quarter or year. Financial assets of households in Poland at the end of each quarter since 2003 from the quarterly financial accounts compiled by NBP and published by the ECB (QSA): total, cash, deposits, debt securities, equity, investment funds, life insurance, pension entitlements and other, in PLN billion with shares and year-on-year change; finwire_household_invested_share (finwire Working Savings Share: share of financial assets outside cash and deposits, i.e. debt securities, equity and funds, insurance and pension entitlements); Poland among countries in the OECD financial dashboard (share of currency and deposits with rank, equity, funds, pension; net financial worth per person in USD PPP); investment funds, PPK, IKE and IKZE and retail savings bond sales from other finwire datasets.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2183,7 +2262,7 @@
     },
     {
       "name": "get_poland_forecasts",
-      "description": "Use for forecasts of GDP growth, inflation, unemployment, deficit and public debt of Poland for this and next year from the European Commission, OECD and NBP, how forecasts changed and which institution was most accurate. Say which institution and edition each number comes from and that these are forecasts, not finwire.pl advice. For the next CPI reading or RPP decision, use get_nowcast. Latest edition of every institution with forecasts of real GDP growth, annual average inflation (European Commission: HICP; NBP, OECD and Finwire Nowcast: CPI), unemployment (LFS), general government balance and debt as % of GDP for the current and next years, the previous edition, outturns, mean forecast errors of each institution (forecasts made a year earlier) and the finwire index finwire_forecast_accuracy. Every edition is stored separately (European Commission since spring 2011). Finwire Konsensus is included only for indicators where it beat the best single institution in the backtest. Optional year selects the target year in the summary.",
+      "description": "Use for forecasts of GDP growth, inflation, unemployment, deficit and public debt of Poland for this and next year from the European Commission, OECD and NBP, how forecasts changed and the past forecast errors of each institution. Say which institution and edition each number comes from and that these are forecasts, not finwire.pl advice. For the next CPI reading or RPP decision, use get_nowcast. Latest edition of every institution with forecasts of real GDP growth, annual average inflation (European Commission: HICP; NBP, OECD and Finwire Nowcast: CPI), unemployment (LFS), general government balance and debt as % of GDP for the current and next years, the previous edition, outturns, the mean error of past forecasts of each institution (forecasts made a year earlier) and the finwire index finwire_forecast_accuracy. Every edition is stored separately (European Commission since spring 2011). Finwire Konsensus is shown only for some indicators, selected by backtest. Optional year selects the target year in the summary.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2224,7 +2303,7 @@
     },
     {
       "name": "get_oecd_comparison",
-      "description": "Use to compare Polish pensions (replacement rate) or labour taxes (tax wedge) with OECD countries, also countries outside the EU such as the United States, the United Kingdom or Japan. For the tax wedge in EU countries, use get_eu_earnings. For a pension forecast by birth year, use get_pension_forecast. OECD comparative data. Pension replacement rates from Pensions at a Glance: first pension as % of individual earnings before retirement, net and gross, men and women, average wage, full career from age 22, mandatory schemes, for Poland, the OECD average and every country of the OECD comparison, with the rank of Poland and finwire_oecd_pension_gap (Poland minus the OECD average, percentage points). Tax wedge from Taxing Wages: income tax plus employee and employer social contributions as % of total labour costs for six household profiles in every OECD country (also outside the EU: United States, United Kingdom, Japan, Canada, Switzerland, Norway), history of Poland and the OECD average since 2000, and finwire_oecd_tax_wedge_gap. For the tax wedge in EU countries from Eurostat use get_eu_earnings. For a pension forecast for a birth cohort use get_pension_forecast.",
+      "description": "Use to compare Polish pensions (replacement rate), the retirement age in other countries (now and after reforms, effective exit age) or labour taxes (tax wedge) with OECD countries, also countries outside the EU such as the United States, the United Kingdom or Japan. For the date one person can retire in Poland, use the finwire.pl retirement calculator page. For the tax wedge in EU countries, use get_eu_earnings. For a pension forecast by birth year, use get_pension_forecast. OECD comparative data. Pension replacement rates from Pensions at a Glance: first pension as % of individual earnings before retirement, net and gross, men and women, average wage, full career from age 22, mandatory schemes, for Poland, the OECD average and every country of the OECD comparison, with the rank of Poland and finwire_oecd_pension_gap (Poland minus the OECD average, percentage points). Retirement age from Pensions at a Glance: current and future normal retirement age of men and women with a full career from age 22 in every country (Denmark, Germany, France and others), effective labour market exit age and expected years after exit, effective exit age of Poland and the OECD average since 2000. Tax wedge from Taxing Wages: income tax plus employee and employer social contributions as % of total labour costs for six household profiles in every OECD country (also outside the EU: United States, United Kingdom, Japan, Canada, Switzerland, Norway), history of Poland and the OECD average since 2000, and finwire_oecd_tax_wedge_gap. For the tax wedge in EU countries from Eurostat use get_eu_earnings. For a pension forecast for a birth cohort use get_pension_forecast.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2232,9 +2311,10 @@
             "type": "string",
             "enum": [
               "pension",
-              "tax-wedge"
+              "tax-wedge",
+              "retirement-age"
             ],
-            "description": "pension (replacement rates) or tax-wedge; default both."
+            "description": "pension (replacement rates), tax-wedge or retirement-age; default all."
           },
           "profile": {
             "type": "string",
@@ -2270,7 +2350,7 @@
     },
     {
       "name": "get_tourism_pressure",
-      "description": "Use for tourism in a Polish municipality, county or province: bed places per 1000 residents, nights spent, tourists, bed occupancy by month, and where short-term rental pressure is highest. Presja turystyczna finwire (finwire_tourism_pressure) from Statistics Poland (GUS BDL): bed places in tourist accommodation on 31 July per 1000 residents for Poland and each municipality with its rank; nights spent and tourists per year (Poland, provinces, counties, nights per resident), nights and bed occupancy rate per month (Poland, provinces). With q: municipalities matching the name, with the county nights per resident. GUS has no nights for municipalities after 2014.",
+      "description": "Use for tourism in a Polish municipality, county or province: bed places per 1000 residents, nights spent, tourists, bed occupancy by month, and where short-term rental pressure is highest. finwire Tourism Pressure (finwire_tourism_pressure) from Statistics Poland (GUS BDL): bed places in tourist accommodation on 31 July per 1000 residents for Poland and each municipality with its rank; nights spent and tourists per year (Poland, provinces, counties, nights per resident), nights and bed occupancy rate per month (Poland, provinces). With q: municipalities matching the name, with the county nights per resident. GUS has no nights for municipalities after 2014.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2295,7 +2375,7 @@
     },
     {
       "name": "get_us_economy",
-      "description": "Use for the US economy: US inflation (CPI), the US jobs report, US unemployment, real wages in the USA, US Treasury yields and an inverted yield curve, and US national debt. For Polish data, use get_macro_indicator. For other countries, use get_world_comparison. US economy from official US sources. topic inflation: CPI y/y and m/m and core CPI (BLS) with Polish CPI (GUS) for the same month. topic labor: BLS jobs report, change of nonfarm payrolls, unemployment rate, average hourly earnings and Realne płace w USA finwire (finwire_us_real_wage_growth, wage growth minus CPI, pp). topic yields: US Treasury par yield curve now and a year earlier, 10Y-2Y and 10Y-3M spreads, days with an inverted curve in the last 365 days. topic debt: US public debt (Debt to the Penny) and Licznik długu USA finwire (finwire_us_debt_per_second, debt growth per second in USD and PLN at the NBP mid rate). Default all topics. Each value has its period. No forecasts.",
+      "description": "Use for the US economy: US inflation (CPI), the US jobs report, US unemployment, real wages in the USA, US Treasury yields and an inverted yield curve, and US national debt. For Polish data, use get_macro_indicator. For other countries, use get_world_comparison. US economy from official US sources. topic inflation: CPI y/y and m/m and core CPI (BLS) with Polish CPI (GUS) for the same month. topic labor: BLS jobs report, change of nonfarm payrolls, unemployment rate, average hourly earnings and finwire US Real Wages (finwire_us_real_wage_growth, wage growth minus CPI, pp). topic yields: US Treasury par yield curve now and a year earlier, 10Y-2Y and 10Y-3M spreads, days with an inverted curve in the last 365 days. topic debt: US public debt (Debt to the Penny) and finwire US Debt Counter (finwire_us_debt_per_second, debt growth per second in USD and PLN at the NBP mid rate). Default all topics. Each value has its period. No forecasts.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2366,7 +2446,7 @@
     },
     {
       "name": "get_ofe_stats",
-      "description": "Use for open pension funds (OFE) in Poland: members, net assets, accounting unit value by fund, OFE rates of return over 1, 3, 5 and 10 years, and how 100 PLN in OFE compares with the ZUS subaccount. For IKE and IKZE, use get_ike_ikze_stats. For a pension forecast, use get_pension_forecast. Polish open pension funds (OFE) from KNF. topic market: latest month (members, net assets, weighted average accounting unit value, contributions from ZUS) with the previous month and a year earlier, and each fund (unit value, change in 12 months, share of net assets). topic returns: net rates of return over 12, 36, 60 and 120 months by fund and weighted average (KNF, April and October) and 100 PLN in OFE vs 100 PLN on the ZUS subaccount over the same window (yearly subaccount indexation from 1 June), with Różnica OFE i subkonta ZUS finwire (finwire_ofe_vs_subaccount_10y, pp). Default all topics. Past results, no forecasts, not investment advice.",
+      "description": "Use for open pension funds (OFE) in Poland: members, net assets, accounting unit value by fund, OFE rates of return over 1, 3, 5 and 10 years, and how 100 PLN in OFE compares with the ZUS subaccount. For IKE and IKZE, use get_ike_ikze_stats. For a pension forecast, use get_pension_forecast. Polish open pension funds (OFE) from KNF. topic market: latest month (members, net assets, weighted average accounting unit value, contributions from ZUS) with the previous month and a year earlier, and each fund (unit value, change in 12 months, share of net assets). topic returns: net rates of return over 12, 36, 60 and 120 months by fund and weighted average (KNF, April and October) and 100 PLN in OFE vs 100 PLN on the ZUS subaccount over the same window (yearly subaccount indexation from 1 June), with finwire OFE vs ZUS Subaccount Gap (finwire_ofe_vs_subaccount_10y, pp). Default all topics. Past results, no forecasts, not investment advice.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2388,8 +2468,136 @@
       }
     },
     {
+      "name": "get_agri_prices",
+      "description": "Use for prices of cereals (wheat, rye, barley, oats, triticale, maize), milk, potatoes and livestock (pigs, cattle, poultry) that farms get in Poland, and for how much product buys fertiliser, feed, diesel or a machine. For shop prices, use get_retail_prices. Average procurement prices of farm products in Poland from Statistics Poland (GUS), monthly: wheat, rye, barley, oats, triticale and maize (PLN per dt and per tonne), potatoes (PLN per dt), cow milk (PLN per hl), pigs, cattle and poultry live weight (PLN per kg), with the change on the month and on the year, the 120-month average, the highest monthly price and history; price relations: how many units of wheat, rye, potatoes, milk, pigs or cattle a farmer sells to buy one unit of ammonium nitrate, compound feed, superphosphate, diesel, coal, herbicide or a machine. Monthly data with the month in each value; prices are averages for Poland, not quotes of one buyer.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "product": {
+            "type": "string",
+            "enum": [
+              "wheat",
+              "rye",
+              "barley",
+              "oats",
+              "triticale",
+              "maize",
+              "potatoes",
+              "milk",
+              "pigs",
+              "cattle",
+              "poultry"
+            ],
+            "description": "One product; omit for all."
+          },
+          "months": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 240,
+            "description": "Months of history, default 12."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_agri_profitability",
+      "description": "Use for whether farming in Poland pays better or worse than usual: the finwire Farm Profitability Index and its sectors. Give the id and the method version from the citation field. For product prices, use get_agri_prices. finwire Farm Profitability Index, monthly: how much fertiliser or feed a sold farm product buys compared with the average of the previous 120 months (100 = 10-year average, above 100 farming pays better than usual). Sectors: cereals and potatoes against ammonium nitrate, milk, pigs, cattle and poultry against compound feed (poultry is an approximation), weighted by the sector share in the value of farm procurement (GUS). With sector subindices, weights and their year, coverage, history, the correlation of half-year changes with the GUS farm business climate survey and the GUS price scissors. It measures purchasing power against the main cost, not yields, weather or subsidies.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "months": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 240,
+            "description": "Months of history, default 24."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_fuel_yard_prices",
+      "description": "Use for the price of a tonne of wood pellets, eco-pea coal (ekogroszek), coal (nut, pea, cobble, fines) or coke at storage yards in Poland or in a voivodeship. For the cost of 1 kWh of heat from each fuel, use get_heat_price. For the yearly GUS coal price, use get_coal_waste_prices. Typical (middle) price per tonne of wood pellets, eco-pea coal (ekogroszek), coal nut (orzech), pea (groszek), cobble (kostka), fines (mial) and coke (koks) at Polish storage yards, gross, without transport, from the public price comparison of cieplo.gov.pl, daily. For Poland and 16 voivodeships: typical price, the range of the middle half of offers, number of offers and storage yards; a voivodeship with too few offers has no price. Daily history for Poland since the first reading. Aggregates of offers, not the price of one storage yard; no names or addresses.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "fuel": {
+            "type": "string",
+            "enum": [
+              "pellet",
+              "ekogroszek",
+              "orzech",
+              "groszek",
+              "kostka",
+              "mial",
+              "koks"
+            ],
+            "description": "One fuel; omit for pellet, ekogroszek and orzech."
+          },
+          "region": {
+            "type": "string",
+            "pattern": "^[a-z_-]{4,30}$",
+            "description": "Voivodeship slug without Polish letters, e.g. slaskie, wielkopolskie, kujawsko_pomorskie; omit for Poland only."
+          },
+          "days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 400,
+            "description": "Days of history, default 30."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_heat_price",
+      "description": "Use for which heating is cheapest per kWh of heat: wood pellets, eco-pea coal, coal, natural gas, a heat pump or heating oil (finwire Heat Price). Give the id and the method version from the citation field. For the cost of a whole heating season from the weather, use get_heating_season. finwire Heat Price, daily: cost of 1 kWh of heat delivered in a Polish house from wood pellets, eco-pea coal, coal, natural gas, a heat pump and heating oil, after boiler efficiency (heat pump: electricity price / SCOP). Fuel prices: storage yards (cieplo.gov.pl), URE gas and electricity tariffs without fixed charges, EU Weekly Oil Bulletin. Ranking from the cheapest with each fuel price, its period and source, the assumptions (efficiencies, SCOP, calorific values, example house) and the heat per year of the example house. Headline value: wood pellets. Not a quote for one house and not advice.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 400,
+            "description": "Days of history, default 30."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_ranking_market",
+      "description": "Use for what a business account costs without meeting the conditions, the arrangement fee of a business loan, how high credit card interest is compared with the legal maximum, and up to what amount a first loan from a lending company costs 0 PLN. For one offer, send the user to the ranking page. For cash loans and mortgages, use get_bank_rates. Daily finwire reading from offers of banks and lenders in partner networks (System Partnerski, ComperiaLead), with history and the change vs 30 days earlier. product: business-account = finwire_business_account_cost (median monthly fee for a business account and its card when the company does not meet the fee waiver condition; offers at 0 PLN, welcome bonuses); business-loan = finwire_business_loan_fee (median arrangement fee in PLN that banks charge for a business loan in the ranking scenario; minimum company age; banks set the interest rate individually); credit-card = finwire_credit_card_rate (median interest rate on card purchases against the statutory maximum interest from the NBP reference rate; cards at the maximum, yearly fees, interest-free days); nonbank-loan = finwire_free_loan_limit (highest amount of a first loan at 0 PLN; only for new clients who repay on time; number of lenders). Aggregates of the market, not a quote for one person and not advice. For single offers, send the user to the ranking page.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "product": {
+            "type": "string",
+            "enum": [
+              "business-account",
+              "business-loan",
+              "credit-card",
+              "nonbank-loan"
+            ],
+            "description": "Ranking product."
+          },
+          "history": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 400,
+            "description": "Number of past daily readings in the summary, default 7."
+          }
+        },
+        "required": [
+          "product"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "get_build_cost",
-      "description": "Use for how much it costs to build a house in Poland, the cost of building 1 m2 in a voivodeship, the official replacement cost indicator (koszt odtworzenia 1 m2) announced by voivodes, and how construction prices change (GUS). For flat prices, use get_housing_prices; for BGK price limits of the family housing loan, use get_rkm_price_limits. What building a house costs in Poland according to official indicators. Replacement cost of 1 m2 of a residential building announced by each voivode every half year (average of the two latest announcements, derived from BGK family housing loan limits): voivodeship city, the municipalities bordering it and the other municipalities of the voivodeship. Gives a 120 m2 house per voivodeship and its change in a year, Koszt budowy domu finwire (finwire_house_build_cost: a 120 m2 house at the middle value of the 16 voivodeships), an optional estimate for your floor area, and GUS construction and assembly price indices (m/m and y/y, construction of buildings and other divisions). The replacement cost is an official indicator, not a contractor quote: a real house can cost more or less depending on the project, standard and materials, and the plot is not included.",
+      "description": "Use for how much it costs to build a house in Poland, the cost of building 1 m2 in a voivodeship, the official replacement cost indicator (koszt odtworzenia 1 m2) announced by voivodes, and how construction prices change (GUS). For flat prices, use get_housing_prices; for BGK price limits of the family housing loan, use get_rkm_price_limits. What building a house costs in Poland according to official indicators, and the reference sum insured for the building in home insurance (replacement cost x floor area). Replacement cost of 1 m2 of a residential building announced by each voivode every half year (average of the two latest announcements, derived from BGK family housing loan limits): voivodeship city, the municipalities bordering it and the other municipalities of the voivodeship. Gives a 120 m2 house per voivodeship and its change in a year, finwire House Building Cost (finwire_house_build_cost: a 120 m2 house at the middle value of the 16 voivodeships), an optional estimate for your floor area, and GUS construction and assembly price indices (m/m and y/y, construction of buildings and other divisions). The replacement cost is an official indicator, not a contractor quote: a real house can cost more or less depending on the project, standard and materials, and the plot is not included.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2447,14 +2655,54 @@
       }
     },
     {
+      "name": "get_gdp",
+      "description": "Use for GDP growth of Poland (PKB): the latest quarter on quarter and year on year, history by quarter, whether Poland is in a recession, how many quarters since the last technical recession, Poland against the EU and the euro area, yearly growth and forecasts. For GDP per capita and the EU ranking, use get_eu_gdp. For forecasts with accuracy of each institution, use get_poland_forecasts. Real GDP growth of Poland by quarter: quarter on quarter (seasonally adjusted) and year on year, from GUS and, for quarters before the GUS data, from Eurostat, with the EU and the euro area (Eurostat). The technical recession test: at least two consecutive quarters of falling GDP quarter on quarter; status of the latest two quarters, past recessions in the data, the last quarter with a fall, and the finwire index finwire_quarters_without_recession (quarters since the last technical recession, 0 during a recession). Also yearly real GDP growth (European Commission AMECO, Eurostat data) and the latest GDP forecasts of the European Commission, OECD and NBP. The test is a rule on the data, not an official decision of an institution.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "quarters": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "description": "Number of recent quarters in the history, default 8."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_healthcare_data",
+      "description": "Use for waiting times for NFZ treatment in Poland (kolejki do lekarzy): how long to wait for a specialist, knee or hip replacement, cataract surgery, MRI or CT in a voivodeship, where the wait is shortest, how much NFZ money goes to one inhabitant of a voivodeship, if more money goes with shorter waits, and Polish health spending against the EU. Give the month of the NFZ snapshot. Do not use it to book a visit or to give medical advice. Waiting times for treatment financed by the NFZ (Narodowy Fundusz Zdrowia, National Health Fund) and NFZ money per inhabitant in the 16 Polish voivodeships and in Poland. Without arguments: finwire Healthcare Index (finwire_healthcare_index, 0-100) of Poland and the ranking of voivodeships, finwire Access to Care Index (finwire_care_access_index, days), finwire Care Funding Index (finwire_care_funding_per_capita, PLN of NFZ contracts per inhabitant), the rank correlation of money and waiting time, health expenditure of Poland and the EU (Eurostat) and the statutory minimum of public health spending in % of GDP. With voivodeship: its index, rank, components, doctors and nurses, healthy life years, monthly trend and the median wait for each benefit of the basket. With benefit: the median forecast waiting time (PCUŚ) in each voivodeship, shortest first; with both: the monthly history. Aggregates only, no facilities or doctors. Information, not medical advice.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "voivodeship": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Voivodeship name or slug, e.g. \"mazowieckie\" or \"Śląskie\", 2-digit TERYT code, e.g. \"14\", or \"PL\" for Poland."
+          },
+          "benefit": {
+            "type": "string",
+            "maxLength": 60,
+            "description": "Benefit of the basket: ortopedia, okulistyka, endokrynologia, neurologia, urologia, gastroenterologia, endoproteza_kolano, endoproteza_biodro, zacma, rezonans, tomografia (also \"MRI\", \"cataract\", \"knee\")."
+          },
+          "urgent": {
+            "type": "boolean",
+            "description": "true for urgent cases (the doctor marks urgency on the referral); default stable cases."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "plan_parental_leave",
-      "description": "Use for maternity, parental and paternity leave in Poland: the dates of each leave from the birth date, how to split parental leave between the mother and the father, the maternity benefit (zasiłek macierzyński) per month and in total from gross pay, 81.5% or 100% and 70%, deadlines, and the weeks a parent loses. For 800 plus, Aktywny Rodzic and family allowance, use get_family_benefits. Give the inputs and the assumptions with the result. The result is a calculation from statutory rates. It is not advice. Plan maternity, parental and paternity leave for both parents in Poland from the birth date (or the expected date), with the rules in force now. Order: maternity leave of the mother (20 weeks for one child), then her parental leave, then the father's parental leave (41 weeks for both parents, 43 for multiple births; each parent has 9 non-transferable weeks), paternity leave of up to 2 weeks from the birth. Gives the dates of each period, the split of weeks, the day the mother returns to work, and, when you give the gross pay, the maternity benefit per period, per month and in total. Gives both payment variants: 81.5% for the whole leave on the mother's request within 21 days after the birth (the father's 9 weeks always 70%), or 100% for maternity and paternity leave and 70% for parental leave. Gives the deadlines (81.5% request, paternity leave until the child is 12 months old, parental leave until the end of the year the child turns 6, notice 21 days before parental leave) and the non-transferable weeks that a parent loses. The benefit is never below the parental allowance (świadczenie rodzicielskie). A calculation, not a ZUS decision.",
+      "description": "Use for maternity, parental and paternity leave in Poland: the dates of each leave from the birth date, how to split parental leave between the mother and the father, the leave pay (zasiłek macierzyński) per month and in total from gross pay, 81.5% or 100% and 70%, deadlines, and the weeks a parent loses. For 800 plus, Aktywny Rodzic and family allowance, use get_family_benefits. Give the inputs and the assumptions with the result. The result is a calculation from statutory rates. It is not advice. Plan maternity, parental and paternity leave for both parents in Poland from the child's birth date, with the rules in force now. Order: maternity leave of the mother (20 weeks for one child), then her parental leave, then the father's parental leave (41 weeks for both parents, 43 for multiple births; each parent has 9 non-transferable weeks), paternity leave of up to 2 weeks from the birth. Gives the dates of each period, the split of weeks, the day the mother returns to work, and, when you give the gross pay, the leave pay (zasiłek macierzyński) per period, per month and in total. Gives both payment variants: 81.5% for the whole leave on the mother's request within 21 days after the birth (the father's 9 weeks always 70%), or 100% for maternity and paternity leave and 70% for parental leave. Gives the deadlines (81.5% request, paternity leave until the child is 12 months old, parental leave until the end of the year the child turns 6, notice 21 days before parental leave) and the non-transferable weeks that a parent loses. Leave pay is never below świadczenie rodzicielskie. A calculation, not a ZUS decision.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "birth_date": {
             "type": "string",
-            "description": "Birth date or expected birth date, YYYY-MM-DD; default today."
+            "description": "Child birth date, YYYY-MM-DD (a future date is allowed); default today."
           },
           "children": {
             "type": "integer",
@@ -2466,7 +2714,7 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 6,
-            "description": "Weeks of maternity leave before the birth, default 0."
+            "description": "Weeks of leave taken before the birth date, default 0."
           },
           "mother_parental_weeks": {
             "type": "integer",
@@ -2507,32 +2755,105 @@
       }
     },
     {
-      "name": "get_labour_office_support",
-      "description": "Use for money to start a business in Poland (start-up grant of the labour office, PFRON grant for a person with a disability, start-up loan, local action group premium), the labour office education loan, and whether the sickness benefit (zasiłek chorobowy) is paid after the end of employment and until when. Give the inputs and the assumptions with the result. The result is a calculation from statutory rates. It is not advice. Money to start a business in Poland, with amounts in PLN from the average wage in force today (GUS announcement): start-up grant of the district labour office up to 6 times the average wage (keep the business for 12 months), PFRON grant for a person with a disability up to 15 times (24 months), social cooperative grant up to 6 times per member, start-up loan from the Labour Fund up to 20 times at 0.25% a year for up to 7 years with remission of up to 6 times, education loan of the labour office up to 400% interest free, and the local action group (LEADER) premium (amount set by each group). Gives the conditions, repayment rules, legal articles and the next amount when GUS already announced a new average wage. With employment_end and sickness_start: checks whether ZUS pays the sickness benefit after the end of employment (inability to work starting within 14 days, or 3 months for infectious diseases with a long incubation, lasting at least 30 days, up to 91 days after the end; exclusions of art. 13) and gives the last payable day. A calculation, not a decision of the labour office or ZUS.",
+      "name": "calc_activation_allowance",
+      "description": "Use for the activation allowance in Poland (dodatek aktywizacyjny): how much an unemployed person gets per month and in total after taking a job or starting a business during the unemployment benefit, and whether to take the job now or stay on the benefit. For start-up grants of the labour office, use get_labour_office_support. Give the inputs and the assumptions with the result. The result is a calculation from statutory rates. It is not advice. Activation allowance (dodatek aktywizacyjny) under art. 233 of the Polish Act on the labour market and employment services: an unemployed person with the right to the unemployment benefit who finds a job, other paid work or starts a business on their own gets 50% of the benefit for half of the benefit period that is left. Amounts from the Minister of Labour announcement in force on each day (higher in the first 90 days of the benefit right, lower later; indexed every 1 June). Returns the monthly payments and the total for work from a given day of the benefit, the benefit the person would get to the end of the period, the pay for the same days and the difference, a table by benefit day, and the exclusions (job at the last employer, work abroad for a foreign employer, business from a labour office grant). A calculation, not a decision of the labour office.",
       "inputSchema": {
         "type": "object",
         "properties": {
-          "employment_end": {
+          "benefit_start": {
             "type": "string",
-            "description": "Last day of employment (sickness insurance), YYYY-MM-DD. Give it with sickness_start for the sickness benefit check."
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "First day of the unemployment benefit right, YYYY-MM-DD. Default 30 days before job_start."
           },
-          "sickness_start": {
+          "job_start": {
             "type": "string",
-            "description": "First day of the inability to work, YYYY-MM-DD."
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "First day of work, YYYY-MM-DD. Default today."
           },
-          "sickness_end": {
-            "type": "string",
-            "description": "Last day of the sick leave, YYYY-MM-DD; optional (gives the paid days)."
+          "period": {
+            "type": "integer",
+            "enum": [
+              180,
+              365
+            ],
+            "description": "Benefit period: 180 days, or 365 days (disability, Large Family Card, over 50 with 20 years of service, single parent). Default 180."
           },
-          "long_incubation": {
+          "seniority_bonus": {
             "type": "boolean",
-            "description": "Infectious disease with incubation over 14 days or symptoms after more than 14 days: 3-month window. Default false."
+            "description": "At least 20 years of service: the benefit is 120%; changes only the comparison, not the allowance."
           },
-          "pregnancy_or_tb": {
-            "type": "boolean",
-            "description": "Pregnancy or tuberculosis: no 91-day limit. Default false."
+          "monthly_gross": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000000,
+            "description": "Gross monthly pay in the new job, PLN. Default the minimum wage."
+          },
+          "work": {
+            "type": "string",
+            "enum": [
+              "praca",
+              "dzialalnosc",
+              "ostatni-pracodawca",
+              "za-granica",
+              "dotacja"
+            ],
+            "description": "praca = job found on own initiative (default); dzialalnosc = own business without a grant (de minimis); ostatni-pracodawca, za-granica, dotacja = excluded."
           }
         },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calc_occasional_leave",
+      "description": "Use for paid days off for a wedding, the birth of a child or a funeral in Poland (urlop okolicznościowy): how many days for which relative (grandmother, grandfather, parents, siblings, in-laws) and the pay for those days. For maternity, parental and paternity leave, use plan_parental_leave. Give the inputs and the assumptions with the result. The result is a calculation from statutory rates. It is not advice. Paid days off from work (urlop okolicznościowy) under § 15 of the Polish regulation on justifying absence from work and granting employees time off, with the rules in force now: 2 days for the employee's wedding, the birth of the employee's child, and the death and funeral of a spouse, child, father, mother, stepfather or stepmother; 1 day for the wedding of the employee's child and the death and funeral of a sister, brother, mother-in-law, father-in-law, grandmother, grandfather or a person supported by or under the direct care of the employee. Any other person (aunt, uncle, grandchild, brother-in-law) gives no day off. The employee keeps the pay (§ 16). With the gross monthly pay: pay per day and for all days off (gross pay divided by the working days of the current month). Always returns the table of all events. Only for employees with an employment contract, not for mandate contracts.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "own-wedding",
+              "child-birth",
+              "child-wedding",
+              "funeral"
+            ],
+            "description": "Event: the employee's wedding, birth of the employee's child, wedding of the employee's child, death and funeral. Default funeral."
+          },
+          "relation": {
+            "type": "string",
+            "enum": [
+              "spouse",
+              "child",
+              "father",
+              "mother",
+              "stepfather",
+              "stepmother",
+              "sibling",
+              "mother-in-law",
+              "father-in-law",
+              "grandmother",
+              "grandfather",
+              "dependent",
+              "other"
+            ],
+            "description": "For funeral: who died. dependent = a person supported by or under the direct care of the employee; other = anyone else. Default other."
+          },
+          "gross": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000000,
+            "description": "Gross monthly pay in PLN, for the pay of the days off."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_labour_office_support",
+      "description": "Use for money to start a business in Poland (start-up grant of the labour office, PFRON grant, start-up loan, local action group premium) and the labour office education loan. Give the inputs and the assumptions with the result. The result is a calculation from statutory rates. It is not advice. Money to start a business in Poland, with amounts in PLN from the average wage in force today (GUS announcement): start-up grant of the district labour office up to 6 times the average wage (keep the business for 12 months), PFRON grant up to 15 times (24 months), social cooperative grant up to 6 times per member, start-up loan from the Labour Fund up to 20 times at 0.25% a year for up to 7 years with remission of up to 6 times, education loan of the labour office up to 400% interest free, and the local action group (LEADER) premium (amount set by each group). Gives the conditions, repayment rules, legal articles and the next amount when GUS already announced a new average wage. A calculation, not a decision of the labour office.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
         "additionalProperties": false
       }
     },
@@ -2599,6 +2920,372 @@
       }
     },
     {
+      "name": "calc_inheritance_confirmation",
+      "description": "Use for confirming an inheritance in Poland (stwierdzenie nabycia spadku, akt poświadczenia dziedziczenia, nabycie spadku u notariusza): cost of the court route and the notary route for the family, whether a notary can do it (agreement of all heirs, kind of will), visits, time, documents, the earliest date and Ministry of Justice statistics. For inheritance tax use get_legal_limits. Give the inputs and the assumptions with the result. The result is a calculation from statutory rates. It is not advice. Compare the two ways to confirm who inherits in Poland for a given family: the court decision (stwierdzenie nabycia spadku) and the notarial certificate of inheritance (akt poświadczenia dziedziczenia). Returns each cost item with its legal basis (court fee on the application, Inheritance Register fee, certified copies, land register fee; maximum notary fees with VAT for the inheritance protocol, the certificate, a draft protocol and separate consents, will opening and copies), the totals, which route is cheaper, whether the notary route is available (all heirs must agree; no special will; known heirs), visits, time, documents to bring, the earliest date under Civil Code art. 1026 when the date of death is given, and Ministry of Justice statistics (notarial certificates per year, average duration of non-contentious cases in district courts). Maximum notary fees: a notary may charge less.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "heirs": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30,
+            "description": "Number of heirs and other interested persons, default 2."
+          },
+          "will": {
+            "type": "string",
+            "enum": [
+              "none",
+              "ordinary",
+              "vindication",
+              "special"
+            ],
+            "description": "none (default), ordinary (handwritten, notarial or allographic), vindication (with a vindication legacy) or special (oral, travel, military)."
+          },
+          "will_opened": {
+            "type": "boolean",
+            "description": "The will was already opened and announced. Default false."
+          },
+          "all_agree": {
+            "type": "boolean",
+            "description": "All heirs agree on who inherits and the shares. Default true."
+          },
+          "unknown_heirs": {
+            "type": "boolean",
+            "description": "It is unclear whether there are other heirs. Default false."
+          },
+          "separate_consents": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 30,
+            "description": "Persons who cannot come together and consent to the draft protocol separately. Default 0."
+          },
+          "property": {
+            "type": "boolean",
+            "description": "The estate includes real property or a cooperative flat with a land register. Default false."
+          },
+          "copies": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 30,
+            "description": "Copies of the certificate or decision, default one per heir."
+          },
+          "death_date": {
+            "type": "string",
+            "description": "Date of death YYYY-MM-DD."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calc_court_case_costs",
+      "description": "Use for the cost of a divorce in Poland (court fees, property division, refund for a divorce without fault) or of a consumer bankruptcy (petition fee, trustee fee), with and without a lawyer at the statutory minimum rates. Give the inputs and the assumptions with the result. The result is a calculation from statutory rates. It is not advice. Calculate the cost of a court case in Poland for one party, without a lawyer and with an advocate or legal adviser at the statutory minimum rates. Case divorce: court fee on the divorce petition (half refunded after a divorce without fault on the joint request), fee on the request to divide the joint property (lower with an agreed division plan), the lawyer minimum rate for the divorce and for the division from the value of the share (half of the joint property; 50% with an agreed request), stamp duty on each power of attorney. Case consumer_bankruptcy: fee on the petition, the lawyer minimum rate for bankruptcy cases, stamp duty and the trustee fee range from the GUS wage. The minimum rate is the amount courts award as legal costs; the fee in the contract with a lawyer may be higher.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "case": {
+            "type": "string",
+            "enum": [
+              "divorce",
+              "consumer_bankruptcy"
+            ],
+            "description": "divorce (default) or consumer_bankruptcy."
+          },
+          "estate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000000,
+            "description": "Divorce: value of the joint property to divide in PLN, default 400000."
+          },
+          "division": {
+            "type": "string",
+            "enum": [
+              "none",
+              "disputed",
+              "agreed"
+            ],
+            "description": "Divorce: none (no division), disputed (no agreed plan, default) or agreed (agreed division plan)."
+          },
+          "no_fault": {
+            "type": "boolean",
+            "description": "Divorce without fault on the joint request of the spouses: half of the petition fee is refunded. Default false."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calc_debt_limitation",
+      "description": "Use for when a debt or claim becomes time-barred in Poland (przedawnienie długu, po ilu latach przedawnia się dług, przedawnienie u komornika), the effect of acknowledgment, a lawsuit, enforcement or mediation on the period, and the deadline to file a sprzeciw or zarzuty against a payment order (nakaz zapłaty). Give the inputs and the assumptions with the result. The result is a calculation from statutory rates. It is not advice. Calculate the day a debt (claim) becomes time-barred in Poland under the Civil Code: the period by type of claim (general, periodic payments, business claims, sales by a business, a claim confirmed by a final judgment, payment order or court settlement), the end on the last day of the calendar year, transitional rules of the 2018 reform, interruption by acknowledgment of the debt, a lawsuit and enforcement by a bailiff (the period runs again after the proceedings end), suspension by mediation, a withdrawn lawsuit without effect, and what the date means for a consumer debtor (the court takes limitation into account by itself) or a business debtor (must raise the defence). Optional: the last day to file a statement of opposition (sprzeciw) or objections (zarzuty) against a payment order from the day of service, moved to the next working day from a Saturday or public holiday. Dates in YYYY-MM-DD. It is not legal advice.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "general",
+              "periodic",
+              "business",
+              "sale",
+              "judgment",
+              "judgment_periodic"
+            ],
+            "description": "Type of claim: general (default; loans between people, damages, most consumer debts sold to debt collectors use the original type), periodic (rent, instalments of fees), business (claim connected with running a business), sale (sale by a business: shop, energy, water), judgment (confirmed by a final judgment, payment order or court settlement), judgment_periodic (periodic payments due in the future under a judgment)."
+          },
+          "due_date": {
+            "type": "string",
+            "description": "Day the claim became due (payment term), or for judgment the day the judgment became final, YYYY-MM-DD. Default three years ago."
+          },
+          "debtor_consumer": {
+            "type": "boolean",
+            "description": "The debtor is a consumer (a person, not a business). Default true."
+          },
+          "creditor_consumer": {
+            "type": "boolean",
+            "description": "The creditor is a consumer. Changes only claims due before the 2018 reform. Default false."
+          },
+          "acknowledged": {
+            "type": "string",
+            "description": "Day the debtor acknowledged the debt (signed a balance confirmation or a settlement), YYYY-MM-DD."
+          },
+          "lawsuit_filed": {
+            "type": "string",
+            "description": "Day the creditor filed a lawsuit or a payment order application, YYYY-MM-DD."
+          },
+          "lawsuit_final": {
+            "type": "string",
+            "description": "Day the judgment or payment order became final, YYYY-MM-DD. Omit while the case is pending."
+          },
+          "enforcement_from": {
+            "type": "string",
+            "description": "Day the creditor filed the enforcement application with a bailiff, YYYY-MM-DD."
+          },
+          "enforcement_to": {
+            "type": "string",
+            "description": "Day the enforcement ended or was discontinued, YYYY-MM-DD. Omit while it is pending."
+          },
+          "mediation_from": {
+            "type": "string",
+            "description": "Start of mediation or conciliation (zawezwanie do próby ugodowej), YYYY-MM-DD."
+          },
+          "mediation_to": {
+            "type": "string",
+            "description": "End of mediation or conciliation, YYYY-MM-DD."
+          },
+          "order": {
+            "type": "string",
+            "enum": [
+              "upominawczy",
+              "nakazowy",
+              "epu"
+            ],
+            "description": "Payment order for the deadline part: upominawczy (order for payment procedure, sprzeciw), nakazowy (writ procedure, zarzuty), epu (electronic court, sprzeciw)."
+          },
+          "served_on": {
+            "type": "string",
+            "description": "Day the payment order was served, YYYY-MM-DD. Needs order."
+          },
+          "served_place": {
+            "type": "string",
+            "enum": [
+              "pl",
+              "eu",
+              "outside"
+            ],
+            "description": "Where the order was served: pl (default), eu (other EU state), outside (outside the EU)."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calc_lease_notice",
+      "description": "Use for when a flat lease in Poland ends after notice (wypowiedzenie umowy najmu, okres wypowiedzenia najmu mieszkania, wypowiedzenie przez wynajmującego, najem okazjonalny), the rent to pay until the end, the deadline to return the deposit (zwrot kaucji), the required form and the reasons a landlord may use. Give the inputs and the assumptions with the result. The result is a calculation from statutory rates. It is not advice. Calculate the last day of a residential lease (flat) in Poland after notice. Tenant: the notice period in the contract applies first; otherwise the Civil Code period for a flat (to the end of a calendar month), or a shorter or longer period when rent is paid more or less often than monthly. A fixed-term lease or an occasional lease (najem okazjonalny) can be terminated only in the cases written in the contract; otherwise it ends on the agreed date. Defects that threaten health allow termination without notice. Landlord: only for the reasons and periods of the Tenants Protection Act (rent arrears, breach of the house rules, subletting, renovation, the tenant not living in the flat, another flat, own needs), in writing with the reason. Returns the monthly rent payments until the last day, the rent to pay for a given monthly rent, the deadline to return the deposit, the required form, warnings and the reasons the landlord may use. Dates in YYYY-MM-DD. It is not legal advice.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "party": {
+            "type": "string",
+            "enum": [
+              "najemca",
+              "wynajmujacy"
+            ],
+            "description": "Who gives notice: najemca (tenant, default) or wynajmujacy (landlord)."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "nieokreslony",
+              "okreslony",
+              "okazjonalny"
+            ],
+            "description": "Kind of contract: nieokreslony (indefinite period, default), okreslony (fixed term), okazjonalny (occasional lease with a notarial deed)."
+          },
+          "served": {
+            "type": "string",
+            "description": "Day the notice reached the other party (delivery, not the day it was sent), YYYY-MM-DD. Default today."
+          },
+          "rent_frequency": {
+            "type": "string",
+            "enum": [
+              "miesiecznie",
+              "rzadziej",
+              "czesciej"
+            ],
+            "description": "Rent paid miesiecznie (monthly, default), rzadziej (less often) or czesciej (more often)."
+          },
+          "pay_day": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 31,
+            "description": "Day of the month the rent is due. Default from the Civil Code (rent paid in advance)."
+          },
+          "contract_months": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 120,
+            "description": "Notice period written in the contract, in months. Omit for the statutory period."
+          },
+          "contract_end_of_month": {
+            "type": "boolean",
+            "description": "The contract period ends at the end of a calendar month. Default true."
+          },
+          "contract_allows_notice": {
+            "type": "boolean",
+            "description": "Fixed-term or occasional lease: the contract lists cases when a party can give notice. Default false."
+          },
+          "contract_end": {
+            "type": "string",
+            "description": "Fixed-term or occasional lease: day the contract ends, YYYY-MM-DD."
+          },
+          "tenant_reason": {
+            "type": "string",
+            "enum": [
+              "zwykle",
+              "wady"
+            ],
+            "description": "Tenant: zwykle (ordinary notice, default) or wady (defects of the flat that threaten health, without notice)."
+          },
+          "landlord_reason": {
+            "type": "string",
+            "enum": [
+              "naruszenia",
+              "zaleglosci",
+              "podnajem",
+              "remont",
+              "niezamieszkiwanie",
+              "inny-lokal",
+              "wlasne-potrzeby-z-lokalem",
+              "wlasne-potrzeby",
+              "brak-lokalu-wskazanego"
+            ],
+            "description": "Landlord: naruszenia (breach of the contract or house rules, default), zaleglosci (rent arrears), podnajem (subletting without consent), remont (renovation), niezamieszkiwanie (the tenant does not live in the flat), inny-lokal (the tenant has another flat), wlasne-potrzeby-z-lokalem (own needs, a replacement flat is given), wlasne-potrzeby (own needs, no replacement), brak-lokalu-wskazanego (occasional lease: the flat to move to is no longer available)."
+          },
+          "monthly_rent": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Monthly rent in PLN, to calculate the rent to pay until the last day."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calc_foreign_income_pit",
+      "description": "Use for the Polish income tax of a Polish resident on a salary earned abroad (PIT z zagranicy, praca za granicą, ulga abolicyjna, PIT/ZG): treaty method after the MLI, NBP conversion, 30% per diem, surcharge or refund in Poland. For withholding tax on payments to foreign companies use get_tax_treaty. Give the inputs and the assumptions with the result. The result is a calculation from statutory rates. It is not advice. Calculate the Polish income tax of a Polish tax resident on a salary from an employment contract abroad (PIT z zagranicy) in Germany, Netherlands, United Kingdom, Norway, Ireland, Belgium, Denmark, Austria, Spain, France, Czechia, Sweden, Italy or the United States. Gives the treaty method for the tax year after the MLI convention (exemption with progression: no tax on the foreign income, it only raises the rate on Polish income; proportional credit: the foreign income is taxed in Poland with a credit for the foreign tax and the abolition relief up to its cap), each monthly payment converted at the NBP average rate of the last business day before the payment, the 30% per diem exemption for each day abroad, employee costs, the tax due in Poland, the surcharge or refund against Polish advances, the extra tax caused by the foreign income, whether a PIT-36 return with PIT/ZG and PIT/O is needed and the filing deadline. Not for business income, pensions or non-residents.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string",
+            "enum": [
+              "DE",
+              "NL",
+              "GB",
+              "NO",
+              "IE",
+              "BE",
+              "DK",
+              "AT",
+              "ES",
+              "FR",
+              "CZ",
+              "SE",
+              "IT",
+              "US"
+            ],
+            "description": "Country of work, ISO 3166-1 alpha-2."
+          },
+          "gross_fx": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000000,
+            "description": "Gross salary for the period of work abroad in the currency of that country (EUR, GBP, NOK, DKK, SEK, CZK or USD)."
+          },
+          "foreign_tax_fx": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000000,
+            "description": "Income tax paid abroad in the same currency. Default 0."
+          },
+          "year": {
+            "type": "integer",
+            "minimum": 2019,
+            "maximum": 2100,
+            "description": "Tax year. Default the year of the coming or current PIT season."
+          },
+          "start_month": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12,
+            "description": "First month of work abroad. Default 1."
+          },
+          "months": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12,
+            "description": "Months of work abroad in the tax year. Default 12."
+          },
+          "pay_day": {
+            "type": "string",
+            "enum": [
+              "10",
+              "25",
+              "last"
+            ],
+            "description": "Pay day in the month. Default last."
+          },
+          "days_abroad": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 366,
+            "description": "Days of stay abroad while employed, weekends and leave included. Default the calendar days of the period."
+          },
+          "pl_income": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000000,
+            "description": "Income from Poland on the tax scale after social contributions, PLN. Default 0."
+          },
+          "pl_advances": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000000,
+            "description": "Income tax advances withheld in Poland, PLN. Default 0."
+          },
+          "offshore": {
+            "type": "boolean",
+            "description": "Work outside land territory (at sea): abolition relief without the cap."
+          }
+        },
+        "required": [
+          "country",
+          "gross_fx"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "get_fuel_retail_estimate",
       "description": "Use for what fuel will cost at Polish stations tomorrow (petrol 95, diesel) and how wholesale prices pass into pump prices. For the legally set maximum price and crude oil, use get_fuel_prices; for prices in other EU countries, use get_eu_fuel_prices. finwire estimate of the average pump price of petrol 95 and diesel in Poland for the next day (finwire_hurtcast_pb95, finwire_hurtcast_diesel): wholesale price of the last days plus the typical station margin measured on European Commission Weekly Oil Bulletin prices, plus VAT, not above the maximum price of the Minister of Energy while it applies. Each estimate has its date, VAT rate, maximum price and backtest accuracy (mean absolute error per litre over up to 104 weeks, share of weeks within 10 groszy). It is a prediction of the national average, not the price at a given station. For the legally set maximum price, use get_fuel_prices; for prices in other EU countries, use get_eu_fuel_prices.",
       "inputSchema": {
@@ -2635,6 +3322,46 @@
               "12m"
             ],
             "description": "One horizon; default all published horizons."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_exchange_office_rates",
+      "description": "Use for the rate in an online exchange office (kantor), how much 1000 euro, dollars or another currency costs to buy or sell with commission, and the spread against the NBP rate. For NBP mid rates and history, use get_currency_rates. Name the office and the time of reading. Cost of exchanging a currency against PLN in online exchange offices Walutomat (user-to-user market, commission on the exchanged amount) and InternetowyKantor.pl (instant exchange rate, no commission), compared with the NBP table A mid rate (raw office rates are not included; see the office site). For each office: PLN cost of buying 1000 units and PLN received for selling 1000 units with commission, difference against the value at the NBP mid rate, round-trip spread with commission and the time of reading. Quotes older than 3 hours are the last valid reading. For NBP rates and history, use get_currency_rates.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Za-z]{3}$",
+            "description": "Currency code, e.g. EUR, USD, GBP, CHF. Default: EUR, USD, GBP and CHF."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_fuel_forecast",
+      "description": "Use for what petrol, diesel or LPG may cost at Polish stations in the coming months (next month to 12 months), how a VAT or excise change will move the pump price, and a range of the expected monthly average. For tomorrow, use get_fuel_retail_estimate. For institutional crude oil forecasts, use get_dataset with id oil-forecasts. Do not present the forecast as a price quote or a recommendation. finwire forecast of the monthly average pump price of petrol 95, diesel and LPG in Poland (European Commission Weekly Oil Bulletin prices with taxes) for each of the next 12 calendar months (Finwire Fuelcast; finwire_fuelcast_pb95_3m, finwire_fuelcast_diesel_3m, finwire_fuelcast_lpg_3m). Each horizon 1-12 has the point with VAT, excise and fuel surcharge under the law known on the forecast day, the point with tax cuts extended, 80% and 50% ranges, the breakdown of the change per litre, the price per litre on the EIA Brent path, the backtest error next to the error of \"price unchanged\" and an accuracy flag. Give the flag note with a horizon that is not \"ok\". It is a model forecast of the national average, not a price quote and not investment advice. For tomorrow, use get_fuel_retail_estimate; for maximum prices and crude oil today, use get_fuel_prices.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "fuel": {
+            "type": "string",
+            "enum": [
+              "pb95",
+              "diesel",
+              "lpg"
+            ],
+            "description": "One fuel; default all three."
+          },
+          "horizon": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12,
+            "description": "Months ahead (1 = next calendar month); default all published horizons."
           }
         },
         "additionalProperties": false
@@ -2699,6 +3426,10 @@
           "student_under_26": {
             "type": "boolean",
             "description": "zlecenie: pupil or student under 26 (no ZUS, no PIT)."
+          },
+          "under_26": {
+            "type": "boolean",
+            "description": "zlecenie: person under 26 without pupil or student status (e.g. after graduation, postgraduate or doctoral school): pays ZUS and health contribution, no PIT within the youth relief limit."
           },
           "year": {
             "type": "integer",
@@ -2792,7 +3523,7 @@
     },
     {
       "name": "compare_business_forms",
-      "description": "Use to compare a sole proprietorship (JDG) with a limited company (sp. z o.o.) by taxes and net income to the owner. For a shareholder resident abroad, give the dividend rate from get_tax_treaty. Give the inputs and the assumptions with the result. The result is a calculation from statutory rates. It is not advice. Compare yearly taxes and net income to the owner for running a business in Poland as a sole proprietorship (JDG: tax scale, flat-rate tax (liniowy), lump-sum ryczałt) or a limited liability company (sp. z o.o.) with one shareholder (shareholder pays ZUS and the health contribution) or with two or more shareholders. Company profit taxed with CIT (reduced small-taxpayer rate when revenue fits the EUR limit at the NBP rate set by law, otherwise the standard rate; the rate used is in citRate) and the dividend tax: Polish statutory rate by default, or pass dividend_tax_rate from a tax treaty for a shareholder resident abroad. Assumes all profit is paid out as dividend. Not covered here: who may open which form (residence status), management board pay, Estonian CIT.",
+      "description": "Use to compare a sole proprietorship (JDG) with a limited company (sp. z o.o.) by taxes and net income to the owner. For a shareholder resident abroad, give the dividend rate from get_tax_treaty. Give the inputs and the assumptions with the result. The result is a calculation from statutory rates. It is not advice. Compare yearly taxes and net income to the owner for running a business in Poland as a sole proprietorship (JDG: tax scale, flat-rate tax (liniowy), lump-sum ryczałt) or a limited liability company (sp. z o.o.) with one shareholder (shareholder pays ZUS and the health contribution) or with two or more shareholders. Company profit taxed with CIT (reduced small-taxpayer rate when revenue fits the EUR limit at the NBP rate set by law, otherwise the standard rate; the rate used is in citRate) and the dividend tax: Polish statutory rate by default, or pass dividend_tax_rate from a tax treaty for a shareholder resident abroad. Assumes all profit is paid out as dividend. Not covered here: who may open which form (residence status), management board pay; for Estonian CIT use calc_estonian_cit.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2838,6 +3569,57 @@
         },
         "required": [
           "yearly_revenue"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calc_estonian_cit",
+      "description": "Use for Estonian CIT in Poland (estoński CIT, ryczałt od dochodów spółek): whether it pays off, the tax on dividends (podatek od dywidendy) with the flat-tax credit, and how much the owner keeps vs standard CIT and a sole proprietorship. Give the inputs and the assumptions with the result. The result is a calculation from statutory rates. It is not advice. Monthly net income to the owner in Poland from a monthly business profit under Estonian CIT (ryczałt od dochodów spółek: flat tax only on distributed profit, lower rate for small taxpayers and start-ups, the shareholder deducts part of it from the dividend PIT), under standard CIT with the dividend tax, and as a sole proprietorship (JDG) on the flat tax (liniowy), lump-sum tax on revenue (ryczałt) and the tax scale. Includes the ZUS contributions and składka zdrowotna of a sole shareholder and, optionally, the employer cost of the staff that the Estonian CIT employment condition requires. Returns each option, the best one, and the monthly profit from which Estonian CIT leaves the owner more than the JDG flat tax, the best JDG form and standard CIT (finwire break-even). Assumes all profit is paid out every year. Rates of the Polish tax year. For the eligibility conditions use get_business_guide with topic intl-tax.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "monthly_profit": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000000,
+            "description": "Monthly profit before tax (revenue minus costs), PLN."
+          },
+          "monthly_costs": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000000,
+            "description": "Monthly business costs, PLN; needed for the JDG lump-sum tax charged on revenue. Default 0."
+          },
+          "small_taxpayer": {
+            "type": "boolean",
+            "description": "Small taxpayer or first year of business (lower CIT and Estonian CIT rate). Default true."
+          },
+          "sole_shareholder": {
+            "type": "boolean",
+            "description": "Company with one shareholder, who pays ZUS contributions as a business owner. Default true."
+          },
+          "lump_sum_rate": {
+            "type": "number",
+            "minimum": 2,
+            "maximum": 17,
+            "description": "JDG lump-sum rate for the activity in percent, default 12."
+          },
+          "extra_employees": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3,
+            "description": "Full-time staff that the Estonian CIT employment condition requires, costed at the minimum wage. Default 0."
+          },
+          "year": {
+            "type": "integer",
+            "minimum": 2025,
+            "maximum": 2100,
+            "description": "Polish tax year; default the current one."
+          }
+        },
+        "required": [
+          "monthly_profit"
         ],
         "additionalProperties": false
       }
@@ -2951,7 +3733,7 @@
     },
     {
       "name": "calc_business_suspension",
-      "description": "Use for suspending a sole proprietorship (zawieszenie działalności) in Poland: how long, ZUS and health contribution for the part month, PIT, lump-sum and VAT deadlines, VAT register after 6 months, childcare suspension. Give the inputs and the assumptions with the result. The result is a calculation from statutory rates. It is not advice. Suspension (zawieszenie) of a Polish sole proprietorship (JDG) registered in CEIDG under the Entrepreneurs Law: earliest end of the suspension (at least 30 days counting the first day, or a suspension covering only the whole of February), no upper limit for a standard suspension, latest end of a childcare suspension (up to 3 years, no later than the end of the year the child turns 6), ZUS social contributions for the month the suspension starts and the month of resumption with the base reduced pro rata to insured days (full ZUS with Labour Fund, preferential ZUS without it, start relief with none), minimum health contribution for a month with any business days, contributions and health contribution saved in fully suspended months, ZUS, PIT advance or lump-sum tax and monthly VAT return deadlines moved to the next working day, removal from the VAT register after at least 6 months of suspension and lump-sum tax due after resumption. Amounts use the contribution bases of the year of each month. Facts carry the act, article, link and verification date.",
+      "description": "Use for suspending a sole proprietorship (zawieszenie działalności) in Poland: how long, ZUS for the part month, PIT, lump-sum and VAT deadlines, VAT register after 6 months, suspension for childcare. Give the inputs and the assumptions with the result. The result is a calculation from statutory rates. It is not advice. Suspension (zawieszenie) of a Polish sole proprietorship (JDG) registered in CEIDG under the Entrepreneurs Law: earliest end of the suspension (at least 30 days counting the first day, or a suspension covering only the whole of February), no upper limit for a standard suspension, latest end of a suspension for childcare (up to 3 years, no later than the end of the year the child turns 6), ZUS contributions for the month the suspension starts and the month of resumption with the base reduced pro rata to business days (full ZUS with Labour Fund, preferential ZUS without it, start relief with none), the minimum składka zdrowotna for a month with any business days, ZUS contributions saved in fully suspended months, ZUS, PIT advance or lump-sum tax and monthly VAT return deadlines moved to the next working day, removal from the VAT register after at least 6 months of suspension and lump-sum tax due after resumption. Amounts use the contribution bases of the year of each month. Facts carry the act, article, link and verification date.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2976,7 +3758,7 @@
           },
           "sickness": {
             "type": "boolean",
-            "description": "Voluntary sickness insurance before the suspension."
+            "description": "Paid the optional ZUS składka chorobowa before the suspension."
           },
           "tax": {
             "type": "string",
@@ -2997,7 +3779,7 @@
               "standard",
               "childcare"
             ],
-            "description": "standard, or childcare: suspension to personally care for a child (art. 36aa of the social insurance act)."
+            "description": "standard, or childcare: suspension to bring up a child (art. 36aa of the social security system act)."
           },
           "child_birth": {
             "type": "string",
@@ -3015,6 +3797,111 @@
         },
         "required": [
           "start"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calc_vat_refund",
+      "description": "Use for when the Polish tax office must refund VAT (zwrot VAT, termin zwrotu VAT) after a JPK_V7 return, and for how many periods back input VAT can be deducted (odliczenie VAT). Give the inputs and the assumptions with the result. The result is a calculation from statutory rates. It is not advice. Last day for the Polish tax office to refund excess input VAT (zwrot VAT) under art. 87 of the VAT act, for the day the JPK_V7 return was filed: standard refund 40 days to the business bank account, 25 days to the VAT account (request in the return) or accelerated refund with paid invoices, 15 days for sellers with online cash registers counted from the return deadline (the 25th), 180 days when there were no taxable sales in the period, 60 days with a property security. Calendar days; the filing day is not counted and a deadline on a Saturday or public holiday moves to the next working day (Tax Ordinance art. 12). The tax office may extend the deadline to verify the refund; that is not included. Optional: the input VAT deduction window (art. 86(10)-(13)) for the month the right to deduct arose: the period itself and the next 3 months (2 quarters for quarterly filers) in the current return, with return deadlines, then a correction within 5 years from the start of that year.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "filed": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Day the JPK_V7 return or correction was filed, YYYY-MM-DD."
+          },
+          "variant": {
+            "type": "string",
+            "enum": [
+              "standard",
+              "vat-account",
+              "accelerated",
+              "retail",
+              "no-sales",
+              "no-sales-secured"
+            ],
+            "description": "Refund type; omit to get all types sorted by deadline."
+          },
+          "deduction_month": {
+            "type": "string",
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+            "description": "Month the right to deduct input VAT arose (invoice received and tax point at the seller), YYYY-MM."
+          },
+          "quarterly": {
+            "type": "boolean",
+            "description": "Quarterly VAT returns; default monthly."
+          }
+        },
+        "required": [
+          "filed"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "plan_business_start",
+      "description": "Use when someone in Poland wants to start a sole proprietorship (jak założyć działalność, założenie firmy w CEIDG): steps and deadlines, ZUS stages with monthly amounts for the first 3 years, VAT and cash register. For a person from abroad use plan_business_entry. Give the inputs and the assumptions with the result. The result is a calculation from statutory rates. It is not advice. Give the legal basis and the verification date of each fact. Plan for starting a Polish sole proprietorship (JDG, jednoosobowa działalność gospodarcza) and its first 3 years: CEIDG application (free, business may start on the filing day), NIP and REGON forwarded by CEIDG no later than the next working day, ZUS registration within 7 days (only składka zdrowotna during the start relief), VAT registration before the first sale when expected sales exceed the exemption limit pro rata to the days of business in the start year, business account rules, cash register when sales to private persons exceed the limit (pro rata in the start year, exemption lapses 2 months after the month of exceeding), then the ZUS stages: start relief (ulga na start) 6 months without social contributions, preferential ZUS 24 months from 30% of the minimum wage (a start in the middle of a month counts from the next month), small ZUS plus (mały ZUS plus) from half of the previous-year income when the previous-year revenue is within the limit, or full ZUS. Monthly ZUS contributions and składka zdrowotna for every stage and year use the contribution bases of that year; years without announced bases are marked as estimates. Facts carry the act, article, link and verification date.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "First day of business, YYYY-MM-DD."
+          },
+          "annual_revenue": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000000,
+            "description": "Expected yearly revenue without VAT, PLN."
+          },
+          "annual_costs": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000000,
+            "description": "Yearly costs PLN (tax scale, flat tax), for the składka zdrowotna and the small ZUS plus income."
+          },
+          "consumer_sales": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000000,
+            "description": "Yearly sales to private persons PLN, for the cash register limit. Default 0."
+          },
+          "tax": {
+            "type": "string",
+            "enum": [
+              "scale",
+              "flat",
+              "lump-sum"
+            ],
+            "description": "Income tax form: tax scale, flat 19%, lump sum on revenue. Default scale."
+          },
+          "start_relief": {
+            "type": "boolean",
+            "description": "Use the 6-month start relief (ulga na start). Default true."
+          },
+          "eligible_for_reliefs": {
+            "type": "boolean",
+            "description": "First business, or at least 60 months since the last one, and not working for a former employer. false = full ZUS from the start. Default true."
+          },
+          "sickness": {
+            "type": "boolean",
+            "description": "Pay the optional ZUS składka chorobowa."
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "en",
+              "pl"
+            ],
+            "description": "Language of texts, default en."
+          }
+        },
+        "required": [
+          "start",
+          "annual_revenue"
         ],
         "additionalProperties": false
       }
@@ -3110,7 +3997,7 @@
     },
     {
       "name": "plan_business_entry",
-      "description": "Use when a person from abroad wants to start a business in Poland: available forms, taxes per form, steps and deadlines. Give the legal basis and the verification date of each fact. One call for someone from abroad starting a business in Poland: every legal form with available yes/no and the reason for their residence status, yearly taxes and net income to the owner for each available form (dividend tax at the tax-treaty rate of the owner country), setup steps, residence and identity requirements, and the deadline calendar for the form with the highest net income at these inputs. Facts carry the act, article, link and verification date.",
+      "description": "Use when a person from abroad wants to start a business in Poland: available forms, taxes per form, steps and deadlines. Give the legal basis and the verification date of each fact. One call for someone from abroad starting a business in Poland: every legal form with available yes/no and the legal reason, yearly taxes and net income to the owner for each available form (dividend tax at the tax-treaty rate of the owner country), setup steps, registration and identity documents, and the deadline calendar for the form with the highest net income at these inputs. Facts carry the act, article, link and verification date.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3124,7 +4011,7 @@
               "foreign-company-eu-eea",
               "foreign-company-other"
             ],
-            "description": "eu-eea: EU/EEA citizen; swiss: Swiss citizen; third-country-equal: non-EU national with permanent residence, EU long-term residence, a listed temporary residence permit, refugee or temporary protection status, Pole's Card or EU family member; third-country-other: other non-EU national (visa, visa-free, residence permit for running a business); foreign-company-eu-eea / foreign-company-other: a company seated abroad."
+            "description": "eu-eea: EU/EEA citizen; swiss: Swiss citizen; third-country-equal: non-EU national whom Polish law lets run a business on the same terms as Polish citizens (e.g. permanent residence, EU long-term residence, Pole's Card, EU family member); third-country-other: other non-EU national; foreign-company-eu-eea / foreign-company-other: a company seated abroad."
           },
           "owner_country": {
             "type": "string",
@@ -3197,7 +4084,7 @@
               "foreign-company-eu-eea",
               "foreign-company-other"
             ],
-            "description": "eu-eea: EU/EEA citizen; swiss: Swiss citizen; third-country-equal: non-EU national with permanent residence, EU long-term residence, a listed temporary residence permit, refugee or temporary protection status, Pole's Card or EU family member; third-country-other: other non-EU national (visa, visa-free, residence permit for running a business); foreign-company-eu-eea / foreign-company-other: a company seated abroad."
+            "description": "eu-eea: EU/EEA citizen; swiss: Swiss citizen; third-country-equal: non-EU national whom Polish law lets run a business on the same terms as Polish citizens (e.g. permanent residence, EU long-term residence, Pole's Card, EU family member); third-country-other: other non-EU national; foreign-company-eu-eea / foreign-company-other: a company seated abroad."
           },
           "lang": {
             "type": "string",
@@ -3286,7 +4173,7 @@
     },
     {
       "name": "get_business_guide",
-      "description": "Use for company tax regimes and reliefs (CIT, Estonian CIT, IP Box, R&D relief, Polish Investment Zone). Also use for VAT, residence permits, PESEL, e-signature, hiring foreigners, labour law, accounting and closing a business. Give the legal basis and the verification date of each fact. Verified facts about doing business in Poland, each with the act, article, link to the official text and the verification date. Topics: intl-tax (selling into Poland from abroad, VAT registration, reverse charge, OSS, permanent establishment, transfer pricing, Estonian CIT, IP Box), residence (permits, MOS), identity (PESEL, NIP, trusted profile, e-signature), documents (sworn translation, apostille), forms, setup (steps and deadlines), activity (PKD 2025, regulated activities), wht, treaty, tax-residence, health (NFZ, A1), property (buying property as a foreigner), contracts, labour (Labour Code rules), hiring-foreigners (work permits, declarations), deadlines, accounting (books, invoices, KSeF, whitelist), incentives (Polish Investment Zone, regional aid map, R&D relief), exit (suspension, conversion, liquidation). Pass a topic, a query, or both.",
+      "description": "Use for company tax regimes and reliefs (CIT, Estonian CIT, IP Box, R&D relief, Polish Investment Zone). Also use for VAT, residence permits, PESEL, e-signature, hiring foreigners, labour law, accounting and closing a business. Give the legal basis and the verification date of each fact. Verified facts about doing business in Poland, each with the act, article, link to the official text and the verification date. Topics: intl-tax (selling into Poland from abroad, VAT registration, reverse charge, OSS, permanent establishment, transfer pricing, Estonian CIT, IP Box), residence (permits, MOS), identity (PESEL, NIP, trusted profile, e-signature), documents (sworn translation, apostille), forms, setup (steps and deadlines), activity (PKD 2025, regulated activities), wht, treaty, tax-residence, social-security (A1 certificate, EU coordination of social security), property (buying property as a foreigner), contracts, labour (Labour Code rules), hiring-foreigners (work permits, declarations), deadlines, accounting (books, invoices, KSeF, whitelist), incentives (Polish Investment Zone, regional aid map, R&D relief), exit (suspension, conversion, liquidation). Pass a topic, a query, or both.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3303,7 +4190,7 @@
               "wht",
               "treaty",
               "tax-residence",
-              "health",
+              "social-security",
               "property",
               "contracts",
               "labour",
@@ -3356,10 +4243,10 @@
     "type": "registry",
     "registry": "registry.modelcontextprotocol.io",
     "name": "pl.finwire/data",
-    "version": "1.42.0",
+    "version": "1.69.0",
     "remoteUrl": "https://public-api.finwire.pl/mcp",
-    "publishedAt": "2026-11-25T19:28:57.751336Z",
-    "fetchedAt": "2026-11-26T10:40:47.803Z",
-    "toolsSha256": "8f0f99482f47249c831c1390d374cfbde01e7b6720d4212ccfff702e06a2a906"
+    "publishedAt": "2026-12-09T15:43:02.362786Z",
+    "fetchedAt": "2026-12-10T16:40:53.980Z",
+    "toolsSha256": "10d025ebbbac0b199ae8ef89755c14e12432ee83b0613431c8032f5a5f25f91d"
   }
 }

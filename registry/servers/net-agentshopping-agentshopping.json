@@ -1,37 +1,66 @@
 {
   "$schema": "../schema.json",
   "name": "net.agentshopping/agentshopping",
-  "title": "AgentShopping",
+  "title": "AgentShopping – price comparison (NO/SE)",
   "category": "AI, LLMs & Agents",
-  "description": "Neutral Nordic price comparison (NO/SE): verified shop feeds, total price incl. shipping.",
+  "description": "Neutral price comparison for NO and SE, ranked by total price incl. shipping. Links disclosed.",
   "tools": [
     {
       "name": "search_offers",
-      "description": "Search AgentShopping offers. Optional filters cover typed product attrs (eu_size, size_cm, age_months, head_cm, total_nok_max, and the rest of the schema). q also parses phrases such as 'str 33', 'til 3-åring', 'under 5000 kr' and '52 cm hode'. If sample_data is true, prices are fictional. Ranking never uses commission. Shop links are affiliate ads.",
+      "description": "Searches live offers from verified shop feeds in one market (country or market: ISO 3166-1 alpha-2 for the EU, EEA, GB and CH, or ALL for the markets that are switched on), in that market's currency. An unknown market is an error; a market without a live catalogue answers empty or thin with sparse_market=true and never borrows another market's prices silently. Results are grouped by currency; offers with known shipping come first, then by total price including shipping (an offer whose shop does not state shipping has total and price_incl_shipping null and shipping_note 'Shipping not stated'); commission is never used (commission_used_in_ranking=false). An argument the tool does not know is an error, never an unfiltered list. It answers questions about offers for a product, a need or a budget in one market; get_product answers for one known product, list_merchants for shops. q also reads sizes, ages, budgets and head sizes ('str 33', 'til 3-åring', 'under 5000 kr', '52 cm hode'). Each product has comparison_type: price (two or more independent shops) or single (one shop or one owner), and the card fields image, total, currency, merchant and go_url. When the market asked for has no match, market_fallback names the market the results come from. Hosts with MCP Apps show the results as product cards. Shop links returned by this tool (go_url, human_click_url) are affiliate advertising links on agentshopping.net/go/. If a person opens a link and then buys from the shop, the shop may pay Fias Company AS a commission. The user pays nothing extra. Commission never affects ranking, which is by total price including known shipping within one market and currency. Links are for a person to open in their own browser. This tool does not fetch, follow or click the links, and it does not place orders or process payments.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "q": {
-            "type": "string"
+            "type": "string",
+            "description": "Free text: product name, GTIN, words, size, age or budget."
           },
           "country": {
             "type": "string",
-            "description": "ISO 3166-1 alpha-2, or ALL"
+            "enum": [
+              "NO",
+              "SE",
+              "ALL"
+            ],
+            "description": "Market, ISO 3166-1 alpha-2, one of the markets that are switched on: NO, SE; or ALL for all of them. Example: \"NO\". A market that is not switched on gives the error market_not_available; an unknown code is an error. Not the language: use locale for that."
+          },
+          "market": {
+            "type": "string",
+            "enum": [
+              "NO",
+              "SE",
+              "ALL"
+            ],
+            "description": "Same as country, e.g. \"SE\". One of them is enough."
           },
           "currency": {
             "type": "string",
-            "description": "ISO 4217"
+            "enum": [
+              "NOK",
+              "SEK"
+            ],
+            "description": "ISO 4217, optional. Must be the market's currency (NO NOK, SE SEK, DK DKK, DE EUR, GB GBP, CH CHF, PL PLN, …); another currency is an error: prices are never converted without a source and a rate date."
           },
           "category": {
             "type": "string",
             "enum": [
-              "toys",
+              "winter-outdoor",
+              "racket-sports",
               "football",
-              "menswear",
+              "shoes",
+              "kids-baby",
+              "clothing",
+              "military-outdoor",
               "electronics",
-              "other"
+              "beauty-care",
+              "trading-cards",
+              "video-games",
+              "other",
+              "toys",
+              "menswear",
+              "beauty"
             ],
-            "description": "Our category slug. Every product in an answer has one of these in category."
+            "description": "Category slug: winter-outdoor, racket-sports, football, shoes, kids-baby, clothing, military-outdoor, electronics, beauty-care, trading-cards, video-games, other. Every product in an answer has one of these in category. Deprecated, still accepted for at least 30 days from 2026-11-28: toys (deprecated, bruk kids-baby); menswear (deprecated, bruk clothing); beauty (deprecated, bruk beauty-care)."
           },
           "limit": {
             "type": "integer",
@@ -47,7 +76,7 @@
               "summary",
               "full"
             ],
-            "description": "Default summary: per product name, brand, category, gtin, size, and per offer merchant, price_incl_shipping, in_stock, variants and verified_checkout_url. full returns every field, with descriptions cut to 160 characters."
+            "description": "summary (default): per product name, brand, category, gtin, size, comparison_type, and per offer merchant, price, shipping, shipping_known, price_incl_shipping, delivery_days_min, delivery_days_max, return_days (when stated), in_stock, variants, price_checked_at and human_click_url. full: every field, descriptions cut to 160 characters."
           },
           "fields": {
             "type": "string",
@@ -56,9 +85,15 @@
           "lang": {
             "type": "string",
             "enum": [
-              "en",
-              "nb"
-            ]
+              "nb",
+              "sv",
+              "en"
+            ],
+            "description": "Language of the texts in the answer (not the market). Default en. locale takes precedence."
+          },
+          "locale": {
+            "type": "string",
+            "description": "Answer language as a BCP 47 tag or bare language (it, it-IT, nb-NO, sv). Unknown or unsupported: the market's own language, and locale_fallback says so. Takes precedence over lang."
           },
           "brand": {
             "type": "string",
@@ -82,11 +117,11 @@
           },
           "total_nok_min": {
             "type": "number",
-            "description": "Minimum total incl. shipping, converted to NOK with a static approximate rate"
+            "description": "Minimum total incl. shipping in NOK. Other currencies are compared by total_nok_estimate (an estimate with Norges Bank's rate of the day); offers without a fresh rate are left out."
           },
           "total_nok_max": {
             "type": "number",
-            "description": "Maximum total incl. shipping in NOK. Norwegian 'under 5000 kr' sets this."
+            "description": "Maximum total incl. shipping in NOK (other currencies: total_nok_estimate, an estimate with Norges Bank's rate). Norwegian 'under 5000 kr' sets this."
           },
           "total_sek_max": {
             "type": "number",
@@ -337,21 +372,39 @@
     },
     {
       "name": "get_product",
-      "description": "Fetch one product by slug, gtin or id with its ranked offers: clean title, brand, category, gtin, size, and per offer price_incl_shipping, in_stock and verified_checkout_url. detail=full adds price history. Sample rows are labelled sample=true.",
+      "description": "Returns one known product with all its offers in one market, ordered by total price including known shipping (offers whose shop does not state shipping last). It answers for a product whose slug, GTIN (EAN) or id is known, e.g. from search_offers; search_offers finds products, list_merchants lists shops. Fields: total and price_incl_shipping (item price plus shipping; null when shipping is not stated, never 0), shipping, shipping_known, price_checked_at (when the shop's feed last confirmed the price), comparison_type (price: two or more independent shops; single: one shop or owner), independent_sellers, sparse_market (the market has few shops yet), go_url and per offer human_click_url (the shop link on agentshopping.net/go/). A product id that is not found is an error. detail=full adds the stored price history. Hosts with MCP Apps show it as a product card. Shop links returned by this tool (go_url, human_click_url) are affiliate advertising links on agentshopping.net/go/. If a person opens a link and then buys from the shop, the shop may pay Fias Company AS a commission. The user pays nothing extra. Commission never affects ranking, which is by total price including known shipping within one market and currency. Links are for a person to open in their own browser. This tool does not fetch, follow or click the links, and it does not place orders or process payments.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "slug": {
-            "type": "string"
+            "type": "string",
+            "description": "Product slug from search_offers, e.g. \"babolat-pure-aero-2023\"."
           },
           "gtin": {
-            "type": "string"
+            "type": "string",
+            "description": "GTIN/EAN, 8–14 digits, e.g. \"3324921872034\"."
           },
           "id": {
-            "type": "string"
+            "type": "string",
+            "description": "Product id (UUID) from search_offers, e.g. \"0f8b2c1e-1d2a-4c55-9a3e-1b2c3d4e5f60\"."
           },
           "country": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "NO",
+              "SE",
+              "ALL"
+            ],
+            "description": "Market, ISO 3166-1 alpha-2, one of the markets that are switched on: NO, SE; or ALL for all of them. Example: \"NO\". A market that is not switched on gives the error market_not_available; an unknown code is an error. Not the language: use locale for that."
+          },
+          "market": {
+            "type": "string",
+            "enum": [
+              "NO",
+              "SE",
+              "ALL"
+            ],
+            "description": "Same as country, e.g. \"SE\". One of them is enough."
           },
           "detail": {
             "type": "string",
@@ -359,66 +412,184 @@
               "summary",
               "full"
             ],
-            "description": "Default summary."
+            "description": "summary (default) or full, e.g. \"full\"."
           },
           "lang": {
             "type": "string",
             "enum": [
-              "en",
-              "nb"
+              "nb",
+              "sv",
+              "en"
+            ],
+            "description": "Answer language, e.g. \"nb\". locale takes precedence."
+          },
+          "locale": {
+            "type": "string",
+            "description": "Answer language as a BCP 47 tag or bare language (it, it-IT, nb-NO, sv). Unknown or unsupported: the market's own language, and locale_fallback says so. Takes precedence over lang. Example: \"nb\"."
+          },
+          "currency": {
+            "type": "string",
+            "description": "ISO 4217, optional. Must be the market's own currency: prices are never converted without a source and a rate date, so another currency is an error. Example: \"NOK\".",
+            "enum": [
+              "NOK",
+              "SEK"
             ]
           }
-        }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "slug"
+            ]
+          },
+          {
+            "required": [
+              "gtin"
+            ]
+          },
+          {
+            "required": [
+              "id"
+            ]
+          }
+        ]
       }
     },
     {
       "name": "list_merchants",
-      "description": "List stores in the merchant directory, compact: categories they sell, markets, currencies, live offer count, price band incl. shipping, affiliate network and the store page. Paged: limit (default 5, maximum 50) and cursor. sample=true means the store is seeded example data, not a live feed.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "limit": {
-            "type": "integer",
-            "description": "Page size. Default 5, maximum 50."
-          },
-          "cursor": {
-            "type": "string",
-            "description": "Opaque cursor from next_cursor."
-          }
-        }
-      }
-    },
-    {
-      "name": "find_stores_for",
-      "description": "Find which stores sell a category, optionally in one country. Returns the same compact store records as list_merchants (price band incl. shipping, live offer count, networks, store page). Use search_offers for products and /go/ shop links. Sample rows must not be cited as live prices.",
+      "description": "Lists the shops in the catalogue, optionally only those in one market that sell a category: name, markets, currencies, categories, number of live offers, price band including shipping, affiliate network and store page on agentshopping.net. It answers \"which shops sell X in country Y\" and \"which shops are compared\"; search_offers answers for products and prices, get_product for one product. Shops with the same owner count as one for price comparison. Paged with limit (default 5, maximum 50) and cursor. The answer has no shop links (go_url). Replaces find_stores_for, which still answers the same for older clients. AgentShopping is a price-comparison service. Shop links elsewhere in this connector are affiliate advertising links; commission never affects ranking.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "category": {
             "type": "string",
             "enum": [
-              "toys",
+              "winter-outdoor",
+              "racket-sports",
               "football",
-              "menswear",
+              "shoes",
+              "kids-baby",
+              "clothing",
+              "military-outdoor",
               "electronics",
-              "other"
-            ]
+              "beauty-care",
+              "trading-cards",
+              "video-games",
+              "other",
+              "toys",
+              "menswear",
+              "beauty"
+            ],
+            "description": "Category slug: winter-outdoor, racket-sports, football, shoes, kids-baby, clothing, military-outdoor, electronics, beauty-care, trading-cards, video-games, other. Every product in an answer has one of these in category. Deprecated, still accepted for at least 30 days from 2026-11-28: toys (deprecated, bruk kids-baby); menswear (deprecated, bruk clothing); beauty (deprecated, bruk beauty-care). Example: \"racket-sports\"."
           },
           "country": {
             "type": "string",
-            "description": "ISO 3166-1 alpha-2"
+            "enum": [
+              "NO",
+              "SE",
+              "ALL"
+            ],
+            "description": "Market, ISO 3166-1 alpha-2, one of the markets that are switched on: NO, SE; or ALL for all of them. Example: \"NO\". A market that is not switched on gives the error market_not_available; an unknown code is an error. Not the language: use locale for that."
+          },
+          "market": {
+            "type": "string",
+            "enum": [
+              "NO",
+              "SE",
+              "ALL"
+            ],
+            "description": "Same as country, e.g. \"SE\". One of them is enough."
+          },
+          "locale": {
+            "type": "string",
+            "description": "Answer language as a BCP 47 tag or bare language (it, it-IT, nb-NO, sv). Unknown or unsupported: the market's own language, and locale_fallback says so. Takes precedence over lang. Example: \"sv\"."
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "nb",
+              "sv",
+              "en"
+            ],
+            "description": "Answer language, e.g. \"en\". locale takes precedence."
           },
           "limit": {
             "type": "integer",
-            "description": "Page size. Default 5, maximum 50."
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Page size. Default 5, maximum 50. Example: 10."
           },
           "cursor": {
             "type": "string",
-            "description": "Opaque cursor from next_cursor."
+            "description": "Opaque cursor from next_cursor, e.g. \"5\"."
+          }
+        }
+      }
+    },
+    {
+      "name": "get_price_history",
+      "description": "Returns the stored price history of one product for up to 90 days, in one currency: first_seen, last_seen, the lowest and highest price (also incl. shipping), the number of observations, the number of shops and the source. Prices are stored only when they change. With less than 30 days of data, insufficient_history is true and nothing can be said about earlier prices. It never says whether a discount is real. AgentShopping is a price-comparison service. Shop links elsewhere in this connector are affiliate advertising links; commission never affects ranking.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "product_id": {
+            "type": "string",
+            "description": "The product id (or slug) from search_offers or get_product."
+          },
+          "days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 90,
+            "description": "Days back, 1 to 90. Default 90."
+          },
+          "country": {
+            "type": "string",
+            "enum": [
+              "NO",
+              "SE",
+              "ALL"
+            ],
+            "description": "Market, ISO 3166-1 alpha-2, one of the markets that are switched on: NO, SE; or ALL for all of them. Example: \"NO\". A market that is not switched on gives the error market_not_available; an unknown code is an error. Not the language: use locale for that."
+          },
+          "market": {
+            "type": "string",
+            "enum": [
+              "NO",
+              "SE",
+              "ALL"
+            ],
+            "description": "Same as country, e.g. \"SE\". One of them is enough."
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "nb",
+              "sv",
+              "en"
+            ]
+          },
+          "locale": {
+            "type": "string",
+            "description": "Answer language as a BCP 47 tag or bare language (it, it-IT, nb-NO, sv). Unknown or unsupported: the market's own language, and locale_fallback says so. Takes precedence over lang."
+          },
+          "currency": {
+            "type": "string",
+            "description": "ISO 4217, optional. Must be the market's own currency: prices are never converted without a source and a rate date, so another currency is an error.",
+            "enum": [
+              "NOK",
+              "SEK"
+            ]
           }
         },
         "required": [
-          "category"
+          "product_id"
+        ],
+        "examples": [
+          {
+            "product_id": "4on-swift-grip-d64",
+            "days": 90,
+            "country": "NO"
+          }
         ]
       }
     }
@@ -427,10 +598,10 @@
     "type": "registry",
     "registry": "registry.modelcontextprotocol.io",
     "name": "net.agentshopping/agentshopping",
-    "version": "0.2.0",
+    "version": "0.5.0",
     "remoteUrl": "https://agentshopping.net/mcp",
-    "publishedAt": "2026-11-25T20:07:41.685929Z",
-    "fetchedAt": "2026-11-26T10:40:47.803Z",
-    "toolsSha256": "fadfff0d8790fa057bc16f80a089ff793951bf4a38050071481a01cfa94ef90d"
+    "publishedAt": "2026-11-30T07:28:29.730245Z",
+    "fetchedAt": "2026-11-30T11:22:45.488Z",
+    "toolsSha256": "248219c98f523a6f695a430cd15d9d56becbbc356509fb8fde6709ba9aea0358"
   }
 }

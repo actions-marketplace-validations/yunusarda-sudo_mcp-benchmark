@@ -3,7 +3,8 @@
   "name": "com.milazima/mila-zima",
   "title": "Mila Zima",
   "category": "AI, LLMs & Agents",
-  "description": "Mila Zima, an AI pop star: her look, the rules, ready prompts, pictures, songs and films.",
+  "description": "Mila Zima: her look, the rules, ready prompts, pictures, songs and films.",
+  "repository": "https://github.com/milazimacom/mila-zima",
   "tools": [
     {
       "name": "get_character",
@@ -17,7 +18,7 @@
     },
     {
       "name": "get_rules",
-      "description": "What Mila Zima will not do, the words to keep out of prompts, and the terms: fan use is free with an AI label, commercial use needs permission.",
+      "description": "What Mila Zima will not do, the words to keep out of prompts, and the terms of use: fan use is free with an AI label, commercial use needs permission, which uses to ask about first. Read it once per session; build_prompt and check_prompt apply the same rules for you.",
       "inputSchema": {
         "type": "object",
         "properties": {},
@@ -27,7 +28,7 @@
     },
     {
       "name": "build_prompt",
-      "description": "Returns a ready prompt with her fixed description filled in, the reference pictures to attach and how to use it. It only writes text; it does not generate anything.",
+      "description": "Use this when you want a picture, clip or song of her. It returns a ready prompt with the same fixed description that get_character gives already filled in, the reference pictures to attach and how to use it. It checks your scene, clothes and hair against her rules and lists anything it finds under warnings; the prompt is still returned, so fix the scene and call again. If you change the prompt afterwards, run check_prompt on the new text. It only writes text; it does not generate anything.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -75,7 +76,7 @@
     },
     {
       "name": "check_prompt",
-      "description": "Finds words and scenes that break her rules or pull the picture away from her look.",
+      "description": "Use this on any prompt you wrote yourself or edited after build_prompt, before you send it to an image or video model. It scans the text for words that pull the picture away from her look and for scenes she is never put in. Returns ok=true when the text is clean; otherwise found lists each word with the reason, and she_will_not repeats the rules it comes from. It reads text only and changes nothing.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -92,7 +93,7 @@
     },
     {
       "name": "list_pictures",
-      "description": "The published pictures of her latest look, with direct addresses, sizes and descriptions.",
+      "description": "The published pictures of her current look, each with a direct address, size and a one-line description of what it shows. Use it to pick a reference or to show someone what she looks like; use build_prompt to make a new picture.",
       "inputSchema": {
         "type": "object",
         "properties": {},
@@ -102,7 +103,7 @@
     },
     {
       "name": "list_songs",
-      "description": "Her released songs and where to hear them, plus the style text for making a demo in her sound.",
+      "description": "Her released songs with where to hear each one, plus the style text for making a demo in her sound with a music model and the address for sending her lyrics. The recordings themselves are not included and are not for re-release.",
       "inputSchema": {
         "type": "object",
         "properties": {},
@@ -112,7 +113,7 @@
     },
     {
       "name": "list_films",
-      "description": "Her music films: page, YouTube address, film file, length, number of shots.",
+      "description": "Her music films: page, YouTube address, film file, length and number of shots. Use get_film_shots with a film id from this list to see how one was made.",
       "inputSchema": {
         "type": "object",
         "properties": {},
@@ -122,7 +123,7 @@
     },
     {
       "name": "get_film_shots",
-      "description": "Every shot of one film in order. With \"shot\" it returns how that shot was made: the model, what it was given, what it cost.",
+      "description": "Every shot of one film in order, with its still. With \"shot\" it returns how that one shot was made: the model, what it was given, what it cost.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -141,16 +142,33 @@
         ],
         "additionalProperties": false
       }
+    },
+    {
+      "name": "check_picture",
+      "description": "Use this after you made a picture of her and before you call it her. Crop the full-size picture to her head and shoulders, scale the crop to about 512 pixels, save it as JPEG and send the file in base64. It compares the face with her locked face and returns a score and one of three answers: pass (0.68 or more), unsure (0.60 to 0.68: put it beside her locked face and look), fail. A turned face is measured but never passes: it gets unsure or fail. If the face is too small or not found it says so and measures nothing. It checks her face only: not her body, hair, ring or clothes. It is a free public measure, not the gate her own production uses, and its numbers are not that gate's numbers. Nothing is stored.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "image_base64": {
+            "type": "string",
+            "description": "The picture file (JPEG or PNG, under 150 kB, sides between 160 and 2048 pixels) in base64. A data: address is accepted too."
+          }
+        },
+        "required": [
+          "image_base64"
+        ],
+        "additionalProperties": false
+      }
     }
   ],
   "source": {
     "type": "registry",
     "registry": "registry.modelcontextprotocol.io",
     "name": "com.milazima/mila-zima",
-    "version": "1.0.0",
+    "version": "1.2.0",
     "remoteUrl": "https://milazima.com/mcp",
-    "publishedAt": "2026-11-24T20:24:55.4014Z",
-    "fetchedAt": "2026-11-25T11:03:46.215Z",
-    "toolsSha256": "19ca5b569f252ecec595c56333beb179fcdc563c9d96c8c01885035036c8764b"
+    "publishedAt": "2026-12-06T15:53:30.868437Z",
+    "fetchedAt": "2026-12-07T11:16:10.025Z",
+    "toolsSha256": "bb26bb4e4c2b7cf167ce6f537df65d6b5f11f7aa467a0c3d4937ad867e7cb3bb"
   }
 }

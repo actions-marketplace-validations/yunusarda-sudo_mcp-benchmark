@@ -1,22 +1,22 @@
 {
-  "lastRun": "2026-11-26T10:40:47.803Z",
+  "lastRun": "2026-12-10T16:40:53.980Z",
   "mode": "full",
   "truncated": true,
-  "backlogCursor": "2026-11-19T06:42:20.950531Z\u0000io.github.ritvikindupuri/agentpot",
+  "backlogCursor": "2026-11-10T23:04:34.563255Z\u0000com.underhyper/mcp",
   "limits": {
     "maxProbes": 1500,
     "maxPerOperator": 3
   },
-  "listedServers": 2781,
+  "listedServers": 10235,
   "counts": {
-    "scanned": 74854,
-    "latestActive": 73734,
-    "candidates": 44747,
+    "scanned": 88060,
+    "latestActive": 86757,
+    "candidates": 54681,
     "probed": 1500,
-    "ok": 913,
-    "authRequired": 565,
+    "ok": 883,
+    "authRequired": 595,
     "failed": 22,
-    "removed": 2,
-    "operatorCapped": 83
+    "removed": 7,
+    "operatorCapped": 74
   }
 }

@@ -1,0 +1,63 @@
+{
+  "$schema": "../schema.json",
+  "name": "com.paidtoolindex/trust-index",
+  "title": "PaidToolIndex",
+  "category": "Finance, Crypto & Web3",
+  "description": "Trust check paid AI tools and payee wallets: uptime, honest 402 price, verdict. x402 USDC on Base.",
+  "tools": [
+    {
+      "name": "trust_lookup",
+      "description": "Look up a paid AI agent tool in PaidToolIndex by slug or endpoint URL: current status, latency, advertised vs observed 402 price, payee wallet, 30-day uptime and recent change alerts, from daily unpaid probes. $0.01 USDC on Base per successful call, no account. Provide exactly one of slug or url. Unknown tools and errors are not charged.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "slug": {
+            "description": "PaidToolIndex tool slug, for example doc2json-convert-document. Do not send both this and url.",
+            "type": "string"
+          },
+          "url": {
+            "description": "Public endpoint URL of a tracked tool. Do not send both this and slug.",
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "trust_check",
+      "description": "PaidToolIndex trust check before an agent pays: give an x402/MCP endpoint URL, a site URL or a payee wallet; get listed or not, latest status, last seen up, 30-day uptime, advertised vs observed 402 price, payee wallet, and a verdict (ok / caution / unknown) with reason codes, from daily unpaid probes. $0.01 USDC on Base. Targets not in the index are answered free. Targets not in the index return verdict unknown and are not charged.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Paid endpoint URL (x402 or MCP), a site URL, or a 0x payee wallet address."
+          }
+        },
+        "required": [
+          "target"
+        ]
+      }
+    },
+    {
+      "name": "index_info",
+      "description": "Free tool: current price, network, payTo, and lookup routes. Does not charge and does not look up a tool.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {}
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "com.paidtoolindex/trust-index",
+    "version": "0.2.0",
+    "remoteUrl": "https://paidtoolindex.com/index/mcp",
+    "publishedAt": "2026-12-05T17:10:57.232698Z",
+    "fetchedAt": "2026-12-06T10:08:21.375Z",
+    "toolsSha256": "62badc0694544953bd26e31cd6f65c17313b9d5ce79e6e28f345c373806d5b56"
+  }
+}

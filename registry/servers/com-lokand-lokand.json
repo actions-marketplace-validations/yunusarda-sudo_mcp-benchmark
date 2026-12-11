@@ -9,18 +9,20 @@
       "name": "get_started",
       "description": "How to use Lokand as an agent: the recipes for creating a restaurant for a customer, editing menus, and handing over ownership. Call this first if you're unsure what to do.",
       "inputSchema": {
-        "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
-        "properties": {}
+        "properties": {},
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
       }
     },
     {
       "name": "list_businesses",
       "description": "List the businesses the signed-in user is a member of (id, name, slug, role). Use it to pick the business_id other ops need.",
       "inputSchema": {
-        "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
-        "properties": {}
+        "properties": {},
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
       }
     },
     {
@@ -122,8 +124,8 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 100,
-                "default": "Menu",
-                "description": "Menu name, e.g. \"Menu\" or \"Dinner\""
+                "description": "Menu name, e.g. \"Menu\" or \"Dinner\"",
+                "default": "Menu"
               },
               "description": {
                 "type": "string",
@@ -131,6 +133,9 @@
               },
               "categories": {
                 "type": "array",
+                "description": "Sections in display order; items in display order",
+                "minItems": 1,
+                "maxItems": 50,
                 "items": {
                   "type": "object",
                   "properties": {
@@ -142,6 +147,7 @@
                     },
                     "items": {
                       "type": "array",
+                      "maxItems": 100,
                       "items": {
                         "type": "object",
                         "properties": {
@@ -162,6 +168,9 @@
                           },
                           "variations": {
                             "type": "array",
+                            "description": "Variations of this dish (sizes, volumes, portions), each with its own ABSOLUTE price — see add_item. Use instead of one item per variation.",
+                            "minItems": 1,
+                            "maxItems": 12,
                             "items": {
                               "type": "object",
                               "properties": {
@@ -181,10 +190,7 @@
                                 "price"
                               ],
                               "additionalProperties": false
-                            },
-                            "minItems": 1,
-                            "maxItems": 12,
-                            "description": "Variations of this dish (sizes, volumes, portions), each with its own ABSOLUTE price — see add_item. Use instead of one item per variation."
+                            }
                           },
                           "is_available": {
                             "type": "boolean",
@@ -195,6 +201,7 @@
                             "properties": {
                               "allergens": {
                                 "type": "array",
+                                "maxItems": 14,
                                 "items": {
                                   "type": "string",
                                   "enum": [
@@ -213,11 +220,11 @@
                                     "lupin",
                                     "molluscs"
                                   ]
-                                },
-                                "maxItems": 14
+                                }
                               },
                               "contains": {
                                 "type": "array",
+                                "maxItems": 3,
                                 "items": {
                                   "type": "string",
                                   "enum": [
@@ -225,11 +232,11 @@
                                     "pork",
                                     "tobacco"
                                   ]
-                                },
-                                "maxItems": 3
+                                }
                               },
                               "suitableFor": {
                                 "type": "array",
+                                "maxItems": 9,
                                 "items": {
                                   "type": "string",
                                   "enum": [
@@ -243,8 +250,7 @@
                                     "spicy",
                                     "organic"
                                   ]
-                                },
-                                "maxItems": 9
+                                }
                               },
                               "caloriesKcal": {
                                 "type": "integer",
@@ -269,8 +275,7 @@
                           "name"
                         ],
                         "additionalProperties": false
-                      },
-                      "maxItems": 100
+                      }
                     }
                   },
                   "required": [
@@ -278,10 +283,7 @@
                     "items"
                   ],
                   "additionalProperties": false
-                },
-                "minItems": 1,
-                "maxItems": 50,
-                "description": "Sections in display order; items in display order"
+                }
               }
             },
             "required": [
@@ -291,8 +293,8 @@
           },
           "replace": {
             "type": "boolean",
-            "default": false,
-            "description": "Deactivate the business's other menus in the same step"
+            "description": "Deactivate the business's other menus in the same step",
+            "default": false
           }
         },
         "required": [
@@ -330,8 +332,8 @@
           },
           "is_active": {
             "type": "boolean",
-            "default": true,
-            "description": "Whether the menu is live on the public site"
+            "description": "Whether the menu is live on the public site",
+            "default": true
           }
         },
         "required": [
@@ -413,6 +415,9 @@
           },
           "variations": {
             "type": "array",
+            "description": "Variations of this dish — sizes, volumes, portions, cuts — each with its own ABSOLUTE price (not a surcharge): e.g. [{name:'Small',price:3},{name:'Large',price:4.5}]. Use this instead of creating one item per variation. The item's own `price` becomes the 'from' price (the cheapest variation) automatically, so you may omit `price` when you pass variations. Names must be unique.",
+            "minItems": 1,
+            "maxItems": 12,
             "items": {
               "type": "object",
               "properties": {
@@ -422,7 +427,9 @@
                   "maxLength": 60
                 },
                 "price": {
-                  "$ref": "#/properties/price"
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000000
                 },
                 "is_available": {
                   "type": "boolean"
@@ -433,10 +440,7 @@
                 "price"
               ],
               "additionalProperties": false
-            },
-            "minItems": 1,
-            "maxItems": 12,
-            "description": "Variations of this dish — sizes, volumes, portions, cuts — each with its own ABSOLUTE price (not a surcharge): e.g. [{name:'Small',price:3},{name:'Large',price:4.5}]. Use this instead of creating one item per variation. The item's own `price` becomes the 'from' price (the cheapest variation) automatically, so you may omit `price` when you pass variations. Names must be unique."
+            }
           },
           "is_available": {
             "type": "boolean",
@@ -451,6 +455,7 @@
             "properties": {
               "allergens": {
                 "type": "array",
+                "maxItems": 14,
                 "items": {
                   "type": "string",
                   "enum": [
@@ -469,11 +474,11 @@
                     "lupin",
                     "molluscs"
                   ]
-                },
-                "maxItems": 14
+                }
               },
               "contains": {
                 "type": "array",
+                "maxItems": 3,
                 "items": {
                   "type": "string",
                   "enum": [
@@ -481,11 +486,11 @@
                     "pork",
                     "tobacco"
                   ]
-                },
-                "maxItems": 3
+                }
               },
               "suitableFor": {
                 "type": "array",
+                "maxItems": 9,
                 "items": {
                   "type": "string",
                   "enum": [
@@ -499,8 +504,7 @@
                     "spicy",
                     "organic"
                   ]
-                },
-                "maxItems": 9
+                }
               },
               "caloriesKcal": {
                 "type": "integer",
@@ -531,7 +535,7 @@
     },
     {
       "name": "update_item",
-      "description": "Update a menu item's fields (name, description, price, availability, category, sort order). Only provided fields change. Setting is_available=false takes a dish off the public site (86 it).",
+      "description": "Update a menu item's fields (name, description, price, availability, category, sort order, build-your-own choices). Only provided fields change. Setting is_available=false takes a dish off the public site (86 it).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -562,6 +566,7 @@
                 "properties": {
                   "allergens": {
                     "type": "array",
+                    "maxItems": 14,
                     "items": {
                       "type": "string",
                       "enum": [
@@ -580,11 +585,11 @@
                         "lupin",
                         "molluscs"
                       ]
-                    },
-                    "maxItems": 14
+                    }
                   },
                   "contains": {
                     "type": "array",
+                    "maxItems": 3,
                     "items": {
                       "type": "string",
                       "enum": [
@@ -592,11 +597,11 @@
                         "pork",
                         "tobacco"
                       ]
-                    },
-                    "maxItems": 3
+                    }
                   },
                   "suitableFor": {
                     "type": "array",
+                    "maxItems": 9,
                     "items": {
                       "type": "string",
                       "enum": [
@@ -610,8 +615,7 @@
                         "spicy",
                         "organic"
                       ]
-                    },
-                    "maxItems": 9
+                    }
                   },
                   "caloriesKcal": {
                     "type": "integer",
@@ -646,6 +650,9 @@
             "anyOf": [
               {
                 "type": "array",
+                "description": "Variations of this dish — sizes, volumes, portions, cuts — each with its own ABSOLUTE price (not a surcharge): e.g. [{name:'Small',price:3},{name:'Large',price:4.5}]. Use this instead of creating one item per variation. The item's own `price` becomes the 'from' price (the cheapest variation) automatically, so you may omit `price` when you pass variations. Names must be unique.",
+                "minItems": 1,
+                "maxItems": 12,
                 "items": {
                   "type": "object",
                   "properties": {
@@ -655,7 +662,9 @@
                       "maxLength": 60
                     },
                     "price": {
-                      "$ref": "#/properties/price"
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1000000
                     },
                     "is_available": {
                       "type": "boolean"
@@ -666,16 +675,75 @@
                     "price"
                   ],
                   "additionalProperties": false
-                },
-                "minItems": 1,
-                "maxItems": 12,
-                "description": "Variations of this dish — sizes, volumes, portions, cuts — each with its own ABSOLUTE price (not a surcharge): e.g. [{name:'Small',price:3},{name:'Large',price:4.5}]. Use this instead of creating one item per variation. The item's own `price` becomes the 'from' price (the cheapest variation) automatically, so you may omit `price` when you pass variations. Names must be unique."
+                }
               },
               {
                 "type": "null"
               }
             ],
             "description": "Replaces the item's whole variation list. Variations keep their identity by name, so re-sending the list to change one price is safe. Pass null to drop variations entirely — send `price` alongside it, otherwise the item keeps its old 'from' price."
+          },
+          "choices": {
+            "anyOf": [
+              {
+                "type": "array",
+                "description": "Choices a guest makes when ordering this item (build-your-own): e.g. a poke bowl size with [{category_id: <Bases>, min:1, max:1, included:1}, {category_id: <Proteins>, min:1, max:4, included:2, extra_price:3}]. Options are the available items of each category, priced at their own price as a surcharge; the server prices every order.",
+                "minItems": 1,
+                "maxItems": 12,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "category_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The category whose items are the options; each item's price is its surcharge"
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 60,
+                      "description": "Label shown to guests; defaults to the category name"
+                    },
+                    "min": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 20,
+                      "description": "Picks required"
+                    },
+                    "max": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 20,
+                      "description": "Picks allowed; an option may be picked more than once"
+                    },
+                    "included": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 20,
+                      "description": "Picks covered by the item's price"
+                    },
+                    "extra_price": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1000000,
+                      "description": "Added for each pick past `included`",
+                      "default": 0
+                    }
+                  },
+                  "required": [
+                    "category_id",
+                    "min",
+                    "max",
+                    "included"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Replaces the item's build-your-own choice groups (see add-on categories). Pass null to remove them."
           },
           "is_available": {
             "type": "boolean"
@@ -814,12 +882,12 @@
           },
           "category_ids": {
             "type": "array",
+            "minItems": 1,
+            "maxItems": 200,
             "items": {
               "type": "string",
               "minLength": 1
-            },
-            "minItems": 1,
-            "maxItems": 200
+            }
           }
         },
         "required": [
@@ -872,12 +940,12 @@
           },
           "item_ids": {
             "type": "array",
+            "minItems": 1,
+            "maxItems": 500,
             "items": {
               "type": "string",
               "minLength": 1
-            },
-            "minItems": 1,
-            "maxItems": 500
+            }
           }
         },
         "required": [
@@ -891,7 +959,7 @@
     },
     {
       "name": "update_business",
-      "description": "Update a business's profile: name, description, about text, opening hours, contact info, currency, default locale, the locales visitors can switch between, menu display options, country, business details, or place (location, address, timezone, category, cuisines). Only provided fields change.",
+      "description": "Update a business's profile: name, site address (slug), description, about text, opening hours, contact info, currency, default locale, the locales visitors can switch between, menu display options, online ordering on/off, country, business details, or place (location, address, timezone, category, cuisines). Only provided fields change.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -903,6 +971,17 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 200
+          },
+          "slug": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The site's subdomain: <slug>.lokand.co. The old address keeps redirecting and stays reserved for this business; printed QR codes and custom domains are unaffected. Fails with slug_taken when another business holds it."
+          },
+          "ordering_enabled": {
+            "type": "boolean",
+            "description": "Online ordering: guests order from the site's /order page and table QR codes, and orders land on the dashboard's Orders board."
           },
           "description": {
             "anyOf": [
@@ -937,7 +1016,8 @@
                     "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
                   },
                   "close": {
-                    "$ref": "#/properties/hours/properties/mon/properties/open"
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
                   },
                   "closed": {
                     "type": "boolean"
@@ -946,22 +1026,106 @@
                 "additionalProperties": false
               },
               "tue": {
-                "$ref": "#/properties/hours/properties/mon"
+                "type": "object",
+                "properties": {
+                  "open": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                  },
+                  "close": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                  },
+                  "closed": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
               },
               "wed": {
-                "$ref": "#/properties/hours/properties/mon"
+                "type": "object",
+                "properties": {
+                  "open": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                  },
+                  "close": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                  },
+                  "closed": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
               },
               "thu": {
-                "$ref": "#/properties/hours/properties/mon"
+                "type": "object",
+                "properties": {
+                  "open": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                  },
+                  "close": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                  },
+                  "closed": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
               },
               "fri": {
-                "$ref": "#/properties/hours/properties/mon"
+                "type": "object",
+                "properties": {
+                  "open": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                  },
+                  "close": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                  },
+                  "closed": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
               },
               "sat": {
-                "$ref": "#/properties/hours/properties/mon"
+                "type": "object",
+                "properties": {
+                  "open": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                  },
+                  "close": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                  },
+                  "closed": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
               },
               "sun": {
-                "$ref": "#/properties/hours/properties/mon"
+                "type": "object",
+                "properties": {
+                  "open": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                  },
+                  "close": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                  },
+                  "closed": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
               }
             },
             "additionalProperties": false,
@@ -1015,12 +1179,26 @@
           },
           "supported_locales": {
             "type": "array",
-            "items": {
-              "$ref": "#/properties/default_locale"
-            },
+            "description": "Locales visitors can switch between, e.g. [\"pl\",\"en\"]; the default locale is always included",
             "minItems": 1,
             "maxItems": 12,
-            "description": "Locales visitors can switch between, e.g. [\"pl\",\"en\"]; the default locale is always included"
+            "items": {
+              "type": "string",
+              "enum": [
+                "en",
+                "tr",
+                "es",
+                "fr",
+                "de",
+                "it",
+                "pt",
+                "nl",
+                "pl",
+                "ja",
+                "zh",
+                "ar"
+              ]
+            }
           },
           "menu_options": {
             "type": "object",
@@ -1034,6 +1212,7 @@
               },
               "orderingExcludedTags": {
                 "type": "array",
+                "maxItems": 3,
                 "items": {
                   "type": "string",
                   "enum": [
@@ -1041,8 +1220,7 @@
                     "pork",
                     "tobacco"
                   ]
-                },
-                "maxItems": 3
+                }
               }
             },
             "additionalProperties": false,
@@ -1083,6 +1261,7 @@
               },
               "extra": {
                 "type": "array",
+                "maxItems": 10,
                 "items": {
                   "type": "object",
                   "properties": {
@@ -1102,8 +1281,7 @@
                     "value"
                   ],
                   "additionalProperties": false
-                },
-                "maxItems": 10
+                }
               }
             },
             "additionalProperties": false,
@@ -1163,10 +1341,11 @@
               },
               "cuisines": {
                 "type": "array",
+                "maxItems": 6,
                 "items": {
-                  "$ref": "#/properties/place/properties/category"
-                },
-                "maxItems": 6
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]{1,39}$"
+                }
               }
             },
             "additionalProperties": false,
@@ -1213,13 +1392,16 @@
                     "pattern": "^#[0-9a-fA-F]{6}$"
                   },
                   "accent": {
-                    "$ref": "#/properties/theme_config/properties/colors/properties/primary"
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
                   },
                   "bg": {
-                    "$ref": "#/properties/theme_config/properties/colors/properties/primary"
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
                   },
                   "fg": {
-                    "$ref": "#/properties/theme_config/properties/colors/properties/primary"
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
                   }
                 },
                 "additionalProperties": false
@@ -1234,7 +1416,10 @@
                     "pattern": "^[A-Za-z0-9 ,_\\-]+$"
                   },
                   "body": {
-                    "$ref": "#/properties/theme_config/properties/fonts/properties/heading"
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80,
+                    "pattern": "^[A-Za-z0-9 ,_\\-]+$"
                   }
                 },
                 "additionalProperties": false
@@ -1255,6 +1440,7 @@
               },
               "sections": {
                 "type": "array",
+                "maxItems": 6,
                 "items": {
                   "type": "object",
                   "properties": {
@@ -1277,8 +1463,7 @@
                     "kind"
                   ],
                   "additionalProperties": false
-                },
-                "maxItems": 6
+                }
               },
               "menuStyle": {
                 "type": "string",
@@ -1290,6 +1475,7 @@
               },
               "navLinks": {
                 "type": "array",
+                "maxItems": 8,
                 "items": {
                   "type": "object",
                   "properties": {
@@ -1310,8 +1496,7 @@
                     "path"
                   ],
                   "additionalProperties": false
-                },
-                "maxItems": 8
+                }
               },
               "mobileNav": {
                 "type": "string",
@@ -1322,7 +1507,9 @@
               },
               "v": {
                 "type": "number",
-                "const": 2
+                "enum": [
+                  2
+                ]
               },
               "theme": {
                 "type": "object",
@@ -1334,31 +1521,40 @@
                         "type": "object",
                         "properties": {
                           "primary": {
-                            "$ref": "#/properties/theme_config/properties/colors/properties/primary"
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
                           },
                           "accent": {
-                            "$ref": "#/properties/theme_config/properties/colors/properties/primary"
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
                           },
                           "bg": {
-                            "$ref": "#/properties/theme_config/properties/colors/properties/primary"
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
                           },
                           "fg": {
-                            "$ref": "#/properties/theme_config/properties/colors/properties/primary"
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
                           },
                           "primaryFg": {
-                            "$ref": "#/properties/theme_config/properties/colors/properties/primary"
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
                           },
                           "card": {
-                            "$ref": "#/properties/theme_config/properties/colors/properties/primary"
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
                           },
                           "muted": {
-                            "$ref": "#/properties/theme_config/properties/colors/properties/primary"
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
                           },
                           "line": {
-                            "$ref": "#/properties/theme_config/properties/colors/properties/primary"
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
                           },
                           "line2": {
-                            "$ref": "#/properties/theme_config/properties/colors/properties/primary"
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
                           }
                         },
                         "additionalProperties": false
@@ -1367,10 +1563,12 @@
                         "type": "object",
                         "properties": {
                           "bg": {
-                            "$ref": "#/properties/theme_config/properties/colors/properties/primary"
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
                           },
                           "ink": {
-                            "$ref": "#/properties/theme_config/properties/colors/properties/primary"
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
                           }
                         },
                         "additionalProperties": false
@@ -1379,13 +1577,22 @@
                         "type": "object",
                         "properties": {
                           "heading": {
-                            "$ref": "#/properties/theme_config/properties/fonts/properties/heading"
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 80,
+                            "pattern": "^[A-Za-z0-9 ,_\\-]+$"
                           },
                           "body": {
-                            "$ref": "#/properties/theme_config/properties/fonts/properties/heading"
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 80,
+                            "pattern": "^[A-Za-z0-9 ,_\\-]+$"
                           },
                           "mono": {
-                            "$ref": "#/properties/theme_config/properties/fonts/properties/heading"
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 80,
+                            "pattern": "^[A-Za-z0-9 ,_\\-]+$"
                           }
                         },
                         "additionalProperties": false
@@ -1471,15 +1678,20 @@
                   },
                   "links": {
                     "type": "array",
+                    "maxItems": 8,
                     "items": {
                       "type": "object",
                       "properties": {
                         "label": {
                           "type": "string",
-                          "maxLength": 30
+                          "maxLength": 30,
+                          "minLength": 1
                         },
                         "path": {
-                          "$ref": "#/properties/theme_config/properties/navLinks/items/properties/path"
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 60,
+                          "pattern": "^\\/[a-z0-9\\-/]*$"
                         }
                       },
                       "required": [
@@ -1487,8 +1699,7 @@
                         "path"
                       ],
                       "additionalProperties": false
-                    },
-                    "maxItems": 8
+                    }
                   },
                   "cta": {
                     "type": "string",
@@ -1506,11 +1717,15 @@
               },
               "pages": {
                 "type": "array",
+                "maxItems": 12,
                 "items": {
                   "type": "object",
                   "properties": {
                     "id": {
-                      "$ref": "#/properties/theme_config/properties/home"
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40,
+                      "pattern": "^[a-z0-9][a-z0-9-]*$"
                     },
                     "path": {
                       "type": "string",
@@ -1528,20 +1743,26 @@
                     },
                     "sections": {
                       "type": "array",
+                      "maxItems": 25,
                       "items": {
                         "anyOf": [
                           {
                             "type": "object",
                             "properties": {
                               "id": {
-                                "$ref": "#/properties/theme_config/properties/home"
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 40,
+                                "pattern": "^[a-z0-9][a-z0-9-]*$"
                               },
                               "hidden": {
                                 "type": "boolean"
                               },
                               "kind": {
                                 "type": "string",
-                                "const": "hero"
+                                "enum": [
+                                  "hero"
+                                ]
                               },
                               "settings": {
                                 "type": "object",
@@ -1557,7 +1778,8 @@
                                   "image": {
                                     "type": "string",
                                     "maxLength": 2048,
-                                    "format": "uri"
+                                    "format": "uri",
+                                    "pattern": "^[hH][tT][tT][pP][sS]?://"
                                   },
                                   "layout": {
                                     "type": "string",
@@ -1608,29 +1830,35 @@
                             "type": "object",
                             "properties": {
                               "id": {
-                                "$ref": "#/properties/theme_config/properties/home"
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 40,
+                                "pattern": "^[a-z0-9][a-z0-9-]*$"
                               },
                               "hidden": {
-                                "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/0/properties/hidden"
+                                "type": "boolean"
                               },
                               "kind": {
                                 "type": "string",
-                                "const": "menu"
+                                "enum": [
+                                  "menu"
+                                ]
                               },
                               "settings": {
                                 "type": "object",
                                 "properties": {
                                   "title": {
-                                    "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/0/properties/settings/properties/title"
+                                    "type": "string",
+                                    "maxLength": 120
                                   },
                                   "menuIds": {
                                     "type": "array",
+                                    "maxItems": 10,
                                     "items": {
                                       "type": "string",
                                       "minLength": 1,
                                       "maxLength": 64
-                                    },
-                                    "maxItems": 10
+                                    }
                                   },
                                   "style": {
                                     "type": "string",
@@ -1672,29 +1900,35 @@
                             "type": "object",
                             "properties": {
                               "id": {
-                                "$ref": "#/properties/theme_config/properties/home"
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 40,
+                                "pattern": "^[a-z0-9][a-z0-9-]*$"
                               },
                               "hidden": {
-                                "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/0/properties/hidden"
+                                "type": "boolean"
                               },
                               "kind": {
                                 "type": "string",
-                                "const": "featured"
+                                "enum": [
+                                  "featured"
+                                ]
                               },
                               "settings": {
                                 "type": "object",
                                 "properties": {
                                   "title": {
-                                    "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/0/properties/settings/properties/title"
+                                    "type": "string",
+                                    "maxLength": 120
                                   },
                                   "itemIds": {
                                     "type": "array",
+                                    "maxItems": 12,
                                     "items": {
                                       "type": "string",
                                       "minLength": 1,
                                       "maxLength": 64
-                                    },
-                                    "maxItems": 12
+                                    }
                                   },
                                   "count": {
                                     "type": "integer",
@@ -1718,27 +1952,36 @@
                             "type": "object",
                             "properties": {
                               "id": {
-                                "$ref": "#/properties/theme_config/properties/home"
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 40,
+                                "pattern": "^[a-z0-9][a-z0-9-]*$"
                               },
                               "hidden": {
-                                "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/0/properties/hidden"
+                                "type": "boolean"
                               },
                               "kind": {
                                 "type": "string",
-                                "const": "story"
+                                "enum": [
+                                  "story"
+                                ]
                               },
                               "settings": {
                                 "type": "object",
                                 "properties": {
                                   "title": {
-                                    "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/0/properties/settings/properties/title"
+                                    "type": "string",
+                                    "maxLength": 120
                                   },
                                   "body": {
                                     "type": "string",
                                     "maxLength": 4000
                                   },
                                   "image": {
-                                    "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/0/properties/settings/properties/image"
+                                    "type": "string",
+                                    "maxLength": 2048,
+                                    "format": "uri",
+                                    "pattern": "^[hH][tT][tT][pP][sS]?://"
                                   },
                                   "imagePosition": {
                                     "type": "string",
@@ -1762,23 +2005,30 @@
                             "type": "object",
                             "properties": {
                               "id": {
-                                "$ref": "#/properties/theme_config/properties/home"
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 40,
+                                "pattern": "^[a-z0-9][a-z0-9-]*$"
                               },
                               "hidden": {
-                                "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/0/properties/hidden"
+                                "type": "boolean"
                               },
                               "kind": {
                                 "type": "string",
-                                "const": "text"
+                                "enum": [
+                                  "text"
+                                ]
                               },
                               "settings": {
                                 "type": "object",
                                 "properties": {
                                   "title": {
-                                    "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/0/properties/settings/properties/title"
+                                    "type": "string",
+                                    "maxLength": 120
                                   },
                                   "body": {
-                                    "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/3/properties/settings/properties/body"
+                                    "type": "string",
+                                    "maxLength": 4000
                                   },
                                   "align": {
                                     "type": "string",
@@ -1801,28 +2051,38 @@
                             "type": "object",
                             "properties": {
                               "id": {
-                                "$ref": "#/properties/theme_config/properties/home"
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 40,
+                                "pattern": "^[a-z0-9][a-z0-9-]*$"
                               },
                               "hidden": {
-                                "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/0/properties/hidden"
+                                "type": "boolean"
                               },
                               "kind": {
                                 "type": "string",
-                                "const": "gallery"
+                                "enum": [
+                                  "gallery"
+                                ]
                               },
                               "settings": {
                                 "type": "object",
                                 "properties": {
                                   "title": {
-                                    "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/0/properties/settings/properties/title"
+                                    "type": "string",
+                                    "maxLength": 120
                                   },
                                   "images": {
                                     "type": "array",
+                                    "maxItems": 24,
                                     "items": {
                                       "type": "object",
                                       "properties": {
                                         "url": {
-                                          "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/0/properties/settings/properties/image"
+                                          "type": "string",
+                                          "maxLength": 2048,
+                                          "format": "uri",
+                                          "pattern": "^[hH][tT][tT][pP][sS]?://"
                                         },
                                         "alt": {
                                           "type": "string",
@@ -1833,8 +2093,7 @@
                                         "url"
                                       ],
                                       "additionalProperties": false
-                                    },
-                                    "maxItems": 24
+                                    }
                                   },
                                   "layout": {
                                     "type": "string",
@@ -1858,20 +2117,26 @@
                             "type": "object",
                             "properties": {
                               "id": {
-                                "$ref": "#/properties/theme_config/properties/home"
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 40,
+                                "pattern": "^[a-z0-9][a-z0-9-]*$"
                               },
                               "hidden": {
-                                "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/0/properties/hidden"
+                                "type": "boolean"
                               },
                               "kind": {
                                 "type": "string",
-                                "const": "visit"
+                                "enum": [
+                                  "visit"
+                                ]
                               },
                               "settings": {
                                 "type": "object",
                                 "properties": {
                                   "title": {
-                                    "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/0/properties/settings/properties/title"
+                                    "type": "string",
+                                    "maxLength": 120
                                   },
                                   "showMap": {
                                     "type": "boolean"
@@ -1890,20 +2155,26 @@
                             "type": "object",
                             "properties": {
                               "id": {
-                                "$ref": "#/properties/theme_config/properties/home"
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 40,
+                                "pattern": "^[a-z0-9][a-z0-9-]*$"
                               },
                               "hidden": {
-                                "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/0/properties/hidden"
+                                "type": "boolean"
                               },
                               "kind": {
                                 "type": "string",
-                                "const": "hours"
+                                "enum": [
+                                  "hours"
+                                ]
                               },
                               "settings": {
                                 "type": "object",
                                 "properties": {
                                   "title": {
-                                    "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/0/properties/settings/properties/title"
+                                    "type": "string",
+                                    "maxLength": 120
                                   }
                                 },
                                 "additionalProperties": false
@@ -1919,20 +2190,26 @@
                             "type": "object",
                             "properties": {
                               "id": {
-                                "$ref": "#/properties/theme_config/properties/home"
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 40,
+                                "pattern": "^[a-z0-9][a-z0-9-]*$"
                               },
                               "hidden": {
-                                "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/0/properties/hidden"
+                                "type": "boolean"
                               },
                               "kind": {
                                 "type": "string",
-                                "const": "location"
+                                "enum": [
+                                  "location"
+                                ]
                               },
                               "settings": {
                                 "type": "object",
                                 "properties": {
                                   "title": {
-                                    "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/0/properties/settings/properties/title"
+                                    "type": "string",
+                                    "maxLength": 120
                                   },
                                   "showMap": {
                                     "type": "boolean"
@@ -1951,20 +2228,26 @@
                             "type": "object",
                             "properties": {
                               "id": {
-                                "$ref": "#/properties/theme_config/properties/home"
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 40,
+                                "pattern": "^[a-z0-9][a-z0-9-]*$"
                               },
                               "hidden": {
-                                "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/0/properties/hidden"
+                                "type": "boolean"
                               },
                               "kind": {
                                 "type": "string",
-                                "const": "contact"
+                                "enum": [
+                                  "contact"
+                                ]
                               },
                               "settings": {
                                 "type": "object",
                                 "properties": {
                                   "title": {
-                                    "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/0/properties/settings/properties/title"
+                                    "type": "string",
+                                    "maxLength": 120
                                   },
                                   "showPhone": {
                                     "type": "boolean"
@@ -1989,23 +2272,30 @@
                             "type": "object",
                             "properties": {
                               "id": {
-                                "$ref": "#/properties/theme_config/properties/home"
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 40,
+                                "pattern": "^[a-z0-9][a-z0-9-]*$"
                               },
                               "hidden": {
-                                "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/0/properties/hidden"
+                                "type": "boolean"
                               },
                               "kind": {
                                 "type": "string",
-                                "const": "loyalty"
+                                "enum": [
+                                  "loyalty"
+                                ]
                               },
                               "settings": {
                                 "type": "object",
                                 "properties": {
                                   "title": {
-                                    "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/0/properties/settings/properties/title"
+                                    "type": "string",
+                                    "maxLength": 120
                                   },
                                   "body": {
-                                    "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/3/properties/settings/properties/body"
+                                    "type": "string",
+                                    "maxLength": 4000
                                   }
                                 },
                                 "additionalProperties": false
@@ -2021,23 +2311,30 @@
                             "type": "object",
                             "properties": {
                               "id": {
-                                "$ref": "#/properties/theme_config/properties/home"
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 40,
+                                "pattern": "^[a-z0-9][a-z0-9-]*$"
                               },
                               "hidden": {
-                                "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/0/properties/hidden"
+                                "type": "boolean"
                               },
                               "kind": {
                                 "type": "string",
-                                "const": "loyalty-card"
+                                "enum": [
+                                  "loyalty-card"
+                                ]
                               },
                               "settings": {
                                 "type": "object",
                                 "properties": {
                                   "title": {
-                                    "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/0/properties/settings/properties/title"
+                                    "type": "string",
+                                    "maxLength": 120
                                   },
                                   "body": {
-                                    "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/3/properties/settings/properties/body"
+                                    "type": "string",
+                                    "maxLength": 4000
                                   }
                                 },
                                 "additionalProperties": false
@@ -2053,35 +2350,47 @@
                             "type": "object",
                             "properties": {
                               "id": {
-                                "$ref": "#/properties/theme_config/properties/home"
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 40,
+                                "pattern": "^[a-z0-9][a-z0-9-]*$"
                               },
                               "hidden": {
-                                "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/0/properties/hidden"
+                                "type": "boolean"
                               },
                               "kind": {
                                 "type": "string",
-                                "const": "order-cta"
+                                "enum": [
+                                  "order-cta"
+                                ]
                               },
                               "settings": {
                                 "type": "object",
                                 "properties": {
                                   "title": {
-                                    "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/0/properties/settings/properties/title"
+                                    "type": "string",
+                                    "maxLength": 120
                                   },
                                   "body": {
-                                    "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/3/properties/settings/properties/body"
+                                    "type": "string",
+                                    "maxLength": 4000
                                   },
                                   "links": {
                                     "type": "array",
+                                    "maxItems": 6,
                                     "items": {
                                       "type": "object",
                                       "properties": {
                                         "label": {
                                           "type": "string",
-                                          "maxLength": 40
+                                          "maxLength": 40,
+                                          "minLength": 1
                                         },
                                         "url": {
-                                          "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/0/properties/settings/properties/image"
+                                          "type": "string",
+                                          "maxLength": 2048,
+                                          "format": "uri",
+                                          "pattern": "^[hH][tT][tT][pP][sS]?://"
                                         }
                                       },
                                       "required": [
@@ -2089,8 +2398,7 @@
                                         "url"
                                       ],
                                       "additionalProperties": false
-                                    },
-                                    "maxItems": 6
+                                    }
                                   },
                                   "showOrderOnline": {
                                     "type": "boolean"
@@ -2109,29 +2417,37 @@
                             "type": "object",
                             "properties": {
                               "id": {
-                                "$ref": "#/properties/theme_config/properties/home"
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 40,
+                                "pattern": "^[a-z0-9][a-z0-9-]*$"
                               },
                               "hidden": {
-                                "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/0/properties/hidden"
+                                "type": "boolean"
                               },
                               "kind": {
                                 "type": "string",
-                                "const": "team"
+                                "enum": [
+                                  "team"
+                                ]
                               },
                               "settings": {
                                 "type": "object",
                                 "properties": {
                                   "title": {
-                                    "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/0/properties/settings/properties/title"
+                                    "type": "string",
+                                    "maxLength": 120
                                   },
                                   "members": {
                                     "type": "array",
+                                    "maxItems": 12,
                                     "items": {
                                       "type": "object",
                                       "properties": {
                                         "name": {
                                           "type": "string",
-                                          "maxLength": 80
+                                          "maxLength": 80,
+                                          "minLength": 1
                                         },
                                         "role": {
                                           "type": "string",
@@ -2142,15 +2458,17 @@
                                           "maxLength": 600
                                         },
                                         "image": {
-                                          "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/0/properties/settings/properties/image"
+                                          "type": "string",
+                                          "maxLength": 2048,
+                                          "format": "uri",
+                                          "pattern": "^[hH][tT][tT][pP][sS]?://"
                                         }
                                       },
                                       "required": [
                                         "name"
                                       ],
                                       "additionalProperties": false
-                                    },
-                                    "maxItems": 12
+                                    }
                                   }
                                 },
                                 "additionalProperties": false
@@ -2166,29 +2484,37 @@
                             "type": "object",
                             "properties": {
                               "id": {
-                                "$ref": "#/properties/theme_config/properties/home"
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 40,
+                                "pattern": "^[a-z0-9][a-z0-9-]*$"
                               },
                               "hidden": {
-                                "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/0/properties/hidden"
+                                "type": "boolean"
                               },
                               "kind": {
                                 "type": "string",
-                                "const": "awards"
+                                "enum": [
+                                  "awards"
+                                ]
                               },
                               "settings": {
                                 "type": "object",
                                 "properties": {
                                   "title": {
-                                    "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/0/properties/settings/properties/title"
+                                    "type": "string",
+                                    "maxLength": 120
                                   },
                                   "items": {
                                     "type": "array",
+                                    "maxItems": 20,
                                     "items": {
                                       "type": "object",
                                       "properties": {
                                         "title": {
                                           "type": "string",
-                                          "maxLength": 120
+                                          "maxLength": 120,
+                                          "minLength": 1
                                         },
                                         "issuer": {
                                           "type": "string",
@@ -2204,8 +2530,7 @@
                                         "title"
                                       ],
                                       "additionalProperties": false
-                                    },
-                                    "maxItems": 20
+                                    }
                                   }
                                 },
                                 "additionalProperties": false
@@ -2221,33 +2546,42 @@
                             "type": "object",
                             "properties": {
                               "id": {
-                                "$ref": "#/properties/theme_config/properties/home"
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 40,
+                                "pattern": "^[a-z0-9][a-z0-9-]*$"
                               },
                               "hidden": {
-                                "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/0/properties/hidden"
+                                "type": "boolean"
                               },
                               "kind": {
                                 "type": "string",
-                                "const": "faq"
+                                "enum": [
+                                  "faq"
+                                ]
                               },
                               "settings": {
                                 "type": "object",
                                 "properties": {
                                   "title": {
-                                    "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/0/properties/settings/properties/title"
+                                    "type": "string",
+                                    "maxLength": 120
                                   },
                                   "items": {
                                     "type": "array",
+                                    "maxItems": 20,
                                     "items": {
                                       "type": "object",
                                       "properties": {
                                         "q": {
                                           "type": "string",
-                                          "maxLength": 200
+                                          "maxLength": 200,
+                                          "minLength": 1
                                         },
                                         "a": {
                                           "type": "string",
-                                          "maxLength": 1200
+                                          "maxLength": 1200,
+                                          "minLength": 1
                                         }
                                       },
                                       "required": [
@@ -2255,8 +2589,7 @@
                                         "a"
                                       ],
                                       "additionalProperties": false
-                                    },
-                                    "maxItems": 20
+                                    }
                                   }
                                 },
                                 "additionalProperties": false
@@ -2272,29 +2605,37 @@
                             "type": "object",
                             "properties": {
                               "id": {
-                                "$ref": "#/properties/theme_config/properties/home"
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 40,
+                                "pattern": "^[a-z0-9][a-z0-9-]*$"
                               },
                               "hidden": {
-                                "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/0/properties/hidden"
+                                "type": "boolean"
                               },
                               "kind": {
                                 "type": "string",
-                                "const": "reviews"
+                                "enum": [
+                                  "reviews"
+                                ]
                               },
                               "settings": {
                                 "type": "object",
                                 "properties": {
                                   "title": {
-                                    "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/0/properties/settings/properties/title"
+                                    "type": "string",
+                                    "maxLength": 120
                                   },
                                   "items": {
                                     "type": "array",
+                                    "maxItems": 12,
                                     "items": {
                                       "type": "object",
                                       "properties": {
                                         "quote": {
                                           "type": "string",
-                                          "maxLength": 600
+                                          "maxLength": 600,
+                                          "minLength": 1
                                         },
                                         "author": {
                                           "type": "string",
@@ -2309,8 +2650,7 @@
                                         "quote"
                                       ],
                                       "additionalProperties": false
-                                    },
-                                    "maxItems": 12
+                                    }
                                   }
                                 },
                                 "additionalProperties": false
@@ -2326,26 +2666,36 @@
                             "type": "object",
                             "properties": {
                               "id": {
-                                "$ref": "#/properties/theme_config/properties/home"
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 40,
+                                "pattern": "^[a-z0-9][a-z0-9-]*$"
                               },
                               "hidden": {
-                                "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/0/properties/hidden"
+                                "type": "boolean"
                               },
                               "kind": {
                                 "type": "string",
-                                "const": "reservations"
+                                "enum": [
+                                  "reservations"
+                                ]
                               },
                               "settings": {
                                 "type": "object",
                                 "properties": {
                                   "title": {
-                                    "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/0/properties/settings/properties/title"
+                                    "type": "string",
+                                    "maxLength": 120
                                   },
                                   "body": {
-                                    "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/3/properties/settings/properties/body"
+                                    "type": "string",
+                                    "maxLength": 4000
                                   },
                                   "url": {
-                                    "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/0/properties/settings/properties/image"
+                                    "type": "string",
+                                    "maxLength": 2048,
+                                    "format": "uri",
+                                    "pattern": "^[hH][tT][tT][pP][sS]?://"
                                   },
                                   "label": {
                                     "type": "string",
@@ -2368,27 +2718,51 @@
                             "type": "object",
                             "properties": {
                               "id": {
-                                "$ref": "#/properties/theme_config/properties/home"
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 40,
+                                "pattern": "^[a-z0-9][a-z0-9-]*$"
                               },
                               "hidden": {
-                                "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/0/properties/hidden"
+                                "type": "boolean"
                               },
                               "kind": {
                                 "type": "string",
-                                "const": "social"
+                                "enum": [
+                                  "social"
+                                ]
                               },
                               "settings": {
                                 "type": "object",
                                 "properties": {
                                   "title": {
-                                    "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/0/properties/settings/properties/title"
+                                    "type": "string",
+                                    "maxLength": 120
                                   },
                                   "links": {
                                     "type": "array",
+                                    "maxItems": 8,
                                     "items": {
-                                      "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/12/properties/settings/properties/links/items"
-                                    },
-                                    "maxItems": 8
+                                      "type": "object",
+                                      "properties": {
+                                        "label": {
+                                          "type": "string",
+                                          "maxLength": 40,
+                                          "minLength": 1
+                                        },
+                                        "url": {
+                                          "type": "string",
+                                          "maxLength": 2048,
+                                          "format": "uri",
+                                          "pattern": "^[hH][tT][tT][pP][sS]?://"
+                                        }
+                                      },
+                                      "required": [
+                                        "label",
+                                        "url"
+                                      ],
+                                      "additionalProperties": false
+                                    }
                                   }
                                 },
                                 "additionalProperties": false
@@ -2404,20 +2778,26 @@
                             "type": "object",
                             "properties": {
                               "id": {
-                                "$ref": "#/properties/theme_config/properties/home"
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 40,
+                                "pattern": "^[a-z0-9][a-z0-9-]*$"
                               },
                               "hidden": {
-                                "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/0/properties/hidden"
+                                "type": "boolean"
                               },
                               "kind": {
                                 "type": "string",
-                                "const": "legal"
+                                "enum": [
+                                  "legal"
+                                ]
                               },
                               "settings": {
                                 "type": "object",
                                 "properties": {
                                   "title": {
-                                    "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/0/properties/settings/properties/title"
+                                    "type": "string",
+                                    "maxLength": 120
                                   }
                                 },
                                 "additionalProperties": false
@@ -2433,14 +2813,19 @@
                             "type": "object",
                             "properties": {
                               "id": {
-                                "$ref": "#/properties/theme_config/properties/home"
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 40,
+                                "pattern": "^[a-z0-9][a-z0-9-]*$"
                               },
                               "hidden": {
-                                "$ref": "#/properties/theme_config/properties/pages/items/properties/sections/items/anyOf/0/properties/hidden"
+                                "type": "boolean"
                               },
                               "kind": {
                                 "type": "string",
-                                "const": "custom-html"
+                                "enum": [
+                                  "custom-html"
+                                ]
                               },
                               "settings": {
                                 "type": "object",
@@ -2465,8 +2850,7 @@
                             "additionalProperties": false
                           }
                         ]
-                      },
-                      "maxItems": 25
+                      }
                     }
                   },
                   "required": [
@@ -2476,8 +2860,7 @@
                     "sections"
                   ],
                   "additionalProperties": false
-                },
-                "maxItems": 12
+                }
               },
               "inheritBrand": {
                 "type": "boolean"
@@ -2506,8 +2889,8 @@
           },
           "publish": {
             "type": "boolean",
-            "default": true,
-            "description": "true to go live, false to take the site offline"
+            "description": "true to go live, false to take the site offline",
+            "default": true
           }
         },
         "required": [
@@ -2555,8 +2938,8 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 100,
-                "default": "Menu",
-                "description": "Menu name, e.g. \"Menu\" or \"Dinner\""
+                "description": "Menu name, e.g. \"Menu\" or \"Dinner\"",
+                "default": "Menu"
               },
               "description": {
                 "type": "string",
@@ -2564,6 +2947,9 @@
               },
               "categories": {
                 "type": "array",
+                "description": "Sections in display order; items in display order",
+                "minItems": 1,
+                "maxItems": 50,
                 "items": {
                   "type": "object",
                   "properties": {
@@ -2575,6 +2961,7 @@
                     },
                     "items": {
                       "type": "array",
+                      "maxItems": 100,
                       "items": {
                         "type": "object",
                         "properties": {
@@ -2595,6 +2982,9 @@
                           },
                           "variations": {
                             "type": "array",
+                            "description": "Variations of this dish (sizes, volumes, portions), each with its own ABSOLUTE price — see add_item. Use instead of one item per variation.",
+                            "minItems": 1,
+                            "maxItems": 12,
                             "items": {
                               "type": "object",
                               "properties": {
@@ -2614,10 +3004,7 @@
                                 "price"
                               ],
                               "additionalProperties": false
-                            },
-                            "minItems": 1,
-                            "maxItems": 12,
-                            "description": "Variations of this dish (sizes, volumes, portions), each with its own ABSOLUTE price — see add_item. Use instead of one item per variation."
+                            }
                           },
                           "is_available": {
                             "type": "boolean",
@@ -2628,6 +3015,7 @@
                             "properties": {
                               "allergens": {
                                 "type": "array",
+                                "maxItems": 14,
                                 "items": {
                                   "type": "string",
                                   "enum": [
@@ -2646,11 +3034,11 @@
                                     "lupin",
                                     "molluscs"
                                   ]
-                                },
-                                "maxItems": 14
+                                }
                               },
                               "contains": {
                                 "type": "array",
+                                "maxItems": 3,
                                 "items": {
                                   "type": "string",
                                   "enum": [
@@ -2658,11 +3046,11 @@
                                     "pork",
                                     "tobacco"
                                   ]
-                                },
-                                "maxItems": 3
+                                }
                               },
                               "suitableFor": {
                                 "type": "array",
+                                "maxItems": 9,
                                 "items": {
                                   "type": "string",
                                   "enum": [
@@ -2676,8 +3064,7 @@
                                     "spicy",
                                     "organic"
                                   ]
-                                },
-                                "maxItems": 9
+                                }
                               },
                               "caloriesKcal": {
                                 "type": "integer",
@@ -2702,8 +3089,7 @@
                           "name"
                         ],
                         "additionalProperties": false
-                      },
-                      "maxItems": 100
+                      }
                     }
                   },
                   "required": [
@@ -2711,10 +3097,7 @@
                     "items"
                   ],
                   "additionalProperties": false
-                },
-                "minItems": 1,
-                "maxItems": 50,
-                "description": "Sections in display order; items in display order"
+                }
               }
             },
             "required": [
@@ -2734,7 +3117,8 @@
                     "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
                   },
                   "close": {
-                    "$ref": "#/properties/hours/properties/mon/properties/open"
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
                   },
                   "closed": {
                     "type": "boolean"
@@ -2743,22 +3127,106 @@
                 "additionalProperties": false
               },
               "tue": {
-                "$ref": "#/properties/hours/properties/mon"
+                "type": "object",
+                "properties": {
+                  "open": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                  },
+                  "close": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                  },
+                  "closed": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
               },
               "wed": {
-                "$ref": "#/properties/hours/properties/mon"
+                "type": "object",
+                "properties": {
+                  "open": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                  },
+                  "close": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                  },
+                  "closed": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
               },
               "thu": {
-                "$ref": "#/properties/hours/properties/mon"
+                "type": "object",
+                "properties": {
+                  "open": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                  },
+                  "close": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                  },
+                  "closed": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
               },
               "fri": {
-                "$ref": "#/properties/hours/properties/mon"
+                "type": "object",
+                "properties": {
+                  "open": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                  },
+                  "close": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                  },
+                  "closed": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
               },
               "sat": {
-                "$ref": "#/properties/hours/properties/mon"
+                "type": "object",
+                "properties": {
+                  "open": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                  },
+                  "close": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                  },
+                  "closed": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
               },
               "sun": {
-                "$ref": "#/properties/hours/properties/mon"
+                "type": "object",
+                "properties": {
+                  "open": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                  },
+                  "close": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                  },
+                  "closed": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
               }
             },
             "additionalProperties": false,
@@ -2842,10 +3310,11 @@
               },
               "cuisines": {
                 "type": "array",
+                "maxItems": 6,
                 "items": {
-                  "$ref": "#/properties/place/properties/category"
-                },
-                "maxItems": 6
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]{1,39}$"
+                }
               }
             },
             "additionalProperties": false,
@@ -2879,7 +3348,6 @@
               },
               "config": {
                 "type": "object",
-                "additionalProperties": {},
                 "description": "Site document: a v3 document (as get_site.document) or a legacy v2/v1 config such as {\"colors\":{\"primary\":\"#aa3300\"}}. Stored as v3."
               }
             },
@@ -2890,8 +3358,8 @@
           },
           "publish": {
             "type": "boolean",
-            "default": true,
-            "description": "Put the site live immediately (default true). Pass false to keep it a draft."
+            "description": "Put the site live immediately (default true). Pass false to keep it a draft.",
+            "default": true
           },
           "customer_email": {
             "type": "string",
@@ -2936,8 +3404,8 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 100,
-                "default": "Menu",
-                "description": "Menu name, e.g. \"Menu\" or \"Dinner\""
+                "description": "Menu name, e.g. \"Menu\" or \"Dinner\"",
+                "default": "Menu"
               },
               "description": {
                 "type": "string",
@@ -2945,6 +3413,9 @@
               },
               "categories": {
                 "type": "array",
+                "description": "Sections in display order; items in display order",
+                "minItems": 1,
+                "maxItems": 50,
                 "items": {
                   "type": "object",
                   "properties": {
@@ -2956,6 +3427,7 @@
                     },
                     "items": {
                       "type": "array",
+                      "maxItems": 100,
                       "items": {
                         "type": "object",
                         "properties": {
@@ -2976,6 +3448,9 @@
                           },
                           "variations": {
                             "type": "array",
+                            "description": "Variations of this dish (sizes, volumes, portions), each with its own ABSOLUTE price — see add_item. Use instead of one item per variation.",
+                            "minItems": 1,
+                            "maxItems": 12,
                             "items": {
                               "type": "object",
                               "properties": {
@@ -2995,10 +3470,7 @@
                                 "price"
                               ],
                               "additionalProperties": false
-                            },
-                            "minItems": 1,
-                            "maxItems": 12,
-                            "description": "Variations of this dish (sizes, volumes, portions), each with its own ABSOLUTE price — see add_item. Use instead of one item per variation."
+                            }
                           },
                           "is_available": {
                             "type": "boolean",
@@ -3009,6 +3481,7 @@
                             "properties": {
                               "allergens": {
                                 "type": "array",
+                                "maxItems": 14,
                                 "items": {
                                   "type": "string",
                                   "enum": [
@@ -3027,11 +3500,11 @@
                                     "lupin",
                                     "molluscs"
                                   ]
-                                },
-                                "maxItems": 14
+                                }
                               },
                               "contains": {
                                 "type": "array",
+                                "maxItems": 3,
                                 "items": {
                                   "type": "string",
                                   "enum": [
@@ -3039,11 +3512,11 @@
                                     "pork",
                                     "tobacco"
                                   ]
-                                },
-                                "maxItems": 3
+                                }
                               },
                               "suitableFor": {
                                 "type": "array",
+                                "maxItems": 9,
                                 "items": {
                                   "type": "string",
                                   "enum": [
@@ -3057,8 +3530,7 @@
                                     "spicy",
                                     "organic"
                                   ]
-                                },
-                                "maxItems": 9
+                                }
                               },
                               "caloriesKcal": {
                                 "type": "integer",
@@ -3083,8 +3555,7 @@
                           "name"
                         ],
                         "additionalProperties": false
-                      },
-                      "maxItems": 100
+                      }
                     }
                   },
                   "required": [
@@ -3092,10 +3563,7 @@
                     "items"
                   ],
                   "additionalProperties": false
-                },
-                "minItems": 1,
-                "maxItems": 50,
-                "description": "Sections in display order; items in display order"
+                }
               }
             },
             "required": [
@@ -3115,7 +3583,8 @@
                     "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
                   },
                   "close": {
-                    "$ref": "#/properties/hours/properties/mon/properties/open"
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
                   },
                   "closed": {
                     "type": "boolean"
@@ -3124,22 +3593,106 @@
                 "additionalProperties": false
               },
               "tue": {
-                "$ref": "#/properties/hours/properties/mon"
+                "type": "object",
+                "properties": {
+                  "open": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                  },
+                  "close": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                  },
+                  "closed": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
               },
               "wed": {
-                "$ref": "#/properties/hours/properties/mon"
+                "type": "object",
+                "properties": {
+                  "open": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                  },
+                  "close": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                  },
+                  "closed": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
               },
               "thu": {
-                "$ref": "#/properties/hours/properties/mon"
+                "type": "object",
+                "properties": {
+                  "open": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                  },
+                  "close": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                  },
+                  "closed": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
               },
               "fri": {
-                "$ref": "#/properties/hours/properties/mon"
+                "type": "object",
+                "properties": {
+                  "open": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                  },
+                  "close": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                  },
+                  "closed": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
               },
               "sat": {
-                "$ref": "#/properties/hours/properties/mon"
+                "type": "object",
+                "properties": {
+                  "open": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                  },
+                  "close": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                  },
+                  "closed": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
               },
               "sun": {
-                "$ref": "#/properties/hours/properties/mon"
+                "type": "object",
+                "properties": {
+                  "open": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                  },
+                  "close": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                  },
+                  "closed": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
               }
             },
             "additionalProperties": false,
@@ -3223,10 +3776,11 @@
               },
               "cuisines": {
                 "type": "array",
+                "maxItems": 6,
                 "items": {
-                  "$ref": "#/properties/place/properties/category"
-                },
-                "maxItems": 6
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]{1,39}$"
+                }
               }
             },
             "additionalProperties": false,
@@ -3260,7 +3814,6 @@
               },
               "config": {
                 "type": "object",
-                "additionalProperties": {},
                 "description": "Site document: a v3 document (as get_site.document) or a legacy v2/v1 config such as {\"colors\":{\"primary\":\"#aa3300\"}}. Stored as v3."
               }
             },
@@ -3271,8 +3824,8 @@
           },
           "publish": {
             "type": "boolean",
-            "default": true,
-            "description": "Put the site live immediately (default true). Pass false to keep it a draft."
+            "description": "Put the site live immediately (default true). Pass false to keep it a draft.",
+            "default": true
           }
         },
         "required": [
@@ -3314,7 +3867,7 @@
     },
     {
       "name": "create_checkout_link",
-      "description": "Create a Stripe Checkout link to upgrade a business to a paid plan. Hand the returned URL to the customer — anyone who opens it can pay; the plan activates automatically after payment (3-month free trial). Pass customer_country (ISO 3166-1 alpha-2) so first-time pricing is quoted in the customer's region, not the agent's.",
+      "description": "Create a Stripe Checkout link to upgrade a business to a paid plan. Hand the returned URL to the customer — anyone who opens it can pay; the plan activates automatically after payment. Pass customer_country (ISO 3166-1 alpha-2) so first-time pricing is quoted in the customer's region, not the agent's.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3364,7 +3917,7 @@
     },
     {
       "name": "import_menu",
-      "description": "Start an AI import of a restaurant's menu from the URL of its existing website. Returns an import_id to poll with import_status; when complete, call commit_import to turn the draft into a real menu.",
+      "description": "Read a restaurant's menu from a URL — its existing website, a PDF menu, or a photo of the menu — with AI. Runs to completion and returns an import_id plus a summary of the draft (sections, items, unpriced or unclear items). Nothing is added to the menu until you call commit_import.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3375,7 +3928,11 @@
           "url": {
             "type": "string",
             "format": "uri",
-            "description": "Public https URL of the site to import the menu from"
+            "description": "Public https URL of the menu: a web page, a PDF or a photo"
+          },
+          "import_id": {
+            "type": "string",
+            "description": "Optional client-chosen UUID, to poll import_status for live progress"
           }
         },
         "required": [
@@ -3387,8 +3944,42 @@
       }
     },
     {
+      "name": "scan_menu_photos",
+      "description": "Read a menu from photos or files the owner uploaded (e.g. photos attached in chat): up to 10 menu photos, PDFs or spreadsheets, read and merged into one draft. Pass their urls. Returns an import_id plus a summary of the draft. Nothing is added to the menu until you call commit_import.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "business_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "files": {
+            "type": "array",
+            "description": "Urls (or media keys) of the owner's own uploaded menu photos or files, in page order",
+            "minItems": 1,
+            "maxItems": 10,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            }
+          },
+          "import_id": {
+            "type": "string",
+            "description": "Optional client-chosen UUID, to poll import_status for live progress"
+          }
+        },
+        "required": [
+          "business_id",
+          "files"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
       "name": "import_status",
-      "description": "Check an AI menu import: processing, complete (draft ready to commit), or failed. `progress.found` lists what is known so far; complete responses include the draft for review.",
+      "description": "Check a menu import started by import_menu or scan_menu_photos: processing (with live progress), complete (the full draft, ready to commit), or failed.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3462,8 +4053,8 @@
           },
           "overwrite": {
             "type": "boolean",
-            "default": false,
-            "description": "false (default) fills only options the owner hasn't set; true replaces their existing values."
+            "description": "false (default) fills only options the owner hasn't set; true replaces their existing values.",
+            "default": false
           },
           "locale": {
             "type": "string",
@@ -3516,7 +4107,6 @@
           },
           "patch": {
             "type": "object",
-            "additionalProperties": {},
             "description": "RFC 7386 JSON merge patch on the whole theme data document"
           }
         },
@@ -3540,7 +4130,6 @@
           },
           "settings": {
             "type": "object",
-            "additionalProperties": {},
             "description": "Merge patch on the theme's global settings"
           }
         },
@@ -3564,7 +4153,6 @@
           },
           "tokens": {
             "type": "object",
-            "additionalProperties": {},
             "description": "Merge patch on theme tokens: colors{primary,accent,bg,fg,primaryFg,card,muted,line,line2}, loyalty{bg,ink}, fonts{heading,body,mono}, radius, radiusButton, heroLayout, serif, density, headingCase, buttonStyle, reserveKind. null removes an override."
           },
           "custom_css": {
@@ -3784,6 +4372,8 @@
           },
           "links": {
             "type": "array",
+            "description": "Custom navigation; [] restores the automatic page list",
+            "maxItems": 8,
             "items": {
               "type": "object",
               "properties": {
@@ -3802,9 +4392,7 @@
                 "path"
               ],
               "additionalProperties": false
-            },
-            "maxItems": 8,
-            "description": "Custom navigation; [] restores the automatic page list"
+            }
           }
         },
         "required": [
@@ -3838,12 +4426,13 @@
             "description": "Section type from get_site"
           },
           "kind": {
-            "$ref": "#/properties/type",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
             "description": "Alias of type"
           },
           "settings": {
             "type": "object",
-            "additionalProperties": {},
             "description": "Settings as a JSON merge patch (null removes a key). get_site lists each type's settings."
           },
           "position": {
@@ -3892,7 +4481,6 @@
             "anyOf": [
               {
                 "type": "object",
-                "additionalProperties": {},
                 "description": "Settings as a JSON merge patch (null removes a key). get_site lists each type's settings."
               },
               {
@@ -4021,7 +4609,6 @@
           },
           "settings": {
             "type": "object",
-            "additionalProperties": {},
             "description": "Settings as a JSON merge patch (null removes a key). get_site lists each type's settings."
           },
           "position": {
@@ -4078,7 +4665,6 @@
             "anyOf": [
               {
                 "type": "object",
-                "additionalProperties": {},
                 "description": "Settings as a JSON merge patch (null removes a key). get_site lists each type's settings."
               },
               {
@@ -4198,13 +4784,13 @@
           },
           "item_ids": {
             "type": "array",
+            "description": "Menu item ids, in display order; [] = automatic",
+            "maxItems": 12,
             "items": {
               "type": "string",
               "minLength": 1,
               "maxLength": 64
-            },
-            "maxItems": 12,
-            "description": "Menu item ids, in display order; [] = automatic"
+            }
           },
           "page_id": {
             "type": "string",
@@ -4288,6 +4874,67 @@
       }
     },
     {
+      "name": "set_search_visibility",
+      "description": "Hide the site from search engines (hidden=true) or let them index it again (hidden=false). Hidden pages carry noindex (meta tag and X-Robots-Tag), the sitemap goes away and robots.txt stops pointing to it; the site stays reachable for anyone with the link or QR code.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "business_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "hidden": {
+            "type": "boolean",
+            "description": "true = ask search engines not to index the site; false = let them index it"
+          }
+        },
+        "required": [
+          "business_id",
+          "hidden"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "update_ticket_design",
+      "description": "Pro: change how one ticket type's tickets look (each type can differ, e.g. VIP gold, General plain). `settings` uses the theme's ticket_* settings (get_site lists them, in the Ticket group); unset values follow the theme's ticket settings, and those follow the site's colors. null resets the type. Ticket type ids come from list_events. Change the look of every ticket with update_theme_settings instead.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "business_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ticket_type_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Ticket type id from list_events"
+          },
+          "settings": {
+            "anyOf": [
+              {
+                "type": "object",
+                "description": "Settings as a JSON merge patch (null removes a key). get_site lists each type's settings."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Merge patch on how this ticket type looks, using the theme's ticket_* settings; null makes it follow the theme again"
+          }
+        },
+        "required": [
+          "business_id",
+          "ticket_type_id",
+          "settings"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
       "name": "publish_brand_template",
       "description": "Chains only: make this location's published site the brand template that every linked location of its organization shows (see set_brand_link). Requires brand owner/admin and the franchise plan.",
       "inputSchema": {
@@ -4325,7 +4972,7 @@
     },
     {
       "name": "update_loyalty_card",
-      "description": "Set up or change the business's loyalty stamp card: how many stamps earn the reward, the reward text, whether the card is live, and its look. Only provided fields change; the first call must include stamps_required and reward_text. Requires the Pro plan (402 plan_required otherwise — offer create_checkout_link).",
+      "description": "Set up or change the business's loyalty stamp card program: how many stamps earn the reward, the reward text, whether the card is live and whether guests can add it to Apple Wallet / Google Wallet. Only provided fields change; the first call must include stamps_required and reward_text. The card's look is theme settings (the card_* settings in get_site's theme settings: stamp icon, layout, pattern, finish, radius, logo and colors) — change it with update_theme_settings; card_config here is the older shape of the same thing and is applied as theme settings. The page's copy is the loyalty page's loyalty-card section (update_section). Available on every plan (up to 50 members on Free; unlimited on Pro and Business).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -4349,6 +4996,14 @@
             "type": "boolean",
             "description": "Whether diners can join and collect stamps"
           },
+          "apple_wallet": {
+            "type": "boolean",
+            "description": "Whether guests can add the card to Apple Wallet (default on)"
+          },
+          "google_wallet": {
+            "type": "boolean",
+            "description": "Whether guests can add the card to Google Wallet (default on)"
+          },
           "card_config": {
             "anyOf": [
               {
@@ -4362,13 +5017,16 @@
                         "pattern": "^#[0-9a-fA-F]{6}$"
                       },
                       "cardFg": {
-                        "$ref": "#/properties/card_config/anyOf/0/properties/colors/properties/cardBg"
+                        "type": "string",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
                       },
                       "stampFilled": {
-                        "$ref": "#/properties/card_config/anyOf/0/properties/colors/properties/cardBg"
+                        "type": "string",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
                       },
                       "stampEmpty": {
-                        "$ref": "#/properties/card_config/anyOf/0/properties/colors/properties/cardBg"
+                        "type": "string",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
                       }
                     },
                     "additionalProperties": false
@@ -4381,7 +5039,13 @@
                       "coffee",
                       "gift",
                       "leaf",
-                      "smile"
+                      "smile",
+                      "beer",
+                      "wine",
+                      "cocktail",
+                      "pizza",
+                      "burger",
+                      "icecream"
                     ]
                   },
                   "headline": {
@@ -4429,10 +5093,12 @@
                     "type": "object",
                     "properties": {
                       "bg": {
-                        "$ref": "#/properties/card_config/anyOf/0/properties/colors/properties/cardBg"
+                        "type": "string",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
                       },
                       "fg": {
-                        "$ref": "#/properties/card_config/anyOf/0/properties/colors/properties/cardBg"
+                        "type": "string",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
                       },
                       "note": {
                         "type": "string",
@@ -4448,11 +5114,36 @@
                 "type": "null"
               }
             ],
-            "description": "The card's look — colors{cardBg,cardFg,stampFilled,stampEmpty}, stampIcon, headline, subline. Replaces the whole style; null resets it to match the site theme."
+            "description": "Older shape of the card's look — colors{cardBg,cardFg,stampFilled,stampEmpty}, stampIcon, layout, pattern, finish, radius, showLogo, back{bg,fg}. Written as the site's card_* theme settings, replacing them all; null resets the card to the site's colors. Prefer update_theme_settings."
           }
         },
         "required": [
           "business_id"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "send_loyalty_wallet_message",
+      "description": "Send a short message to every guest who keeps the business's loyalty card in Apple Wallet or Google Wallet, or who turned on notifications from it in their browser. It replaces the News line on each pass and arrives as a notification on the guest's phone. Plain text, up to 200 characters, e.g. \"Happy hour today 5-7pm: 2-for-1 cocktails\". At most one message per 15 minutes, and repeating the current message sends nothing (Google Wallet also caps notifications at 3 per pass a day, stamps included). Returns how many guests it reaches. Free on every plan.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "business_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "What holders see on the lock screen"
+          }
+        },
+        "required": [
+          "business_id",
+          "message"
         ],
         "additionalProperties": false,
         "$schema": "http://json-schema.org/draft-07/schema#"
@@ -4523,12 +5214,12 @@
           },
           "paths": {
             "type": "array",
+            "description": "Return only these files",
+            "maxItems": 20,
             "items": {
               "type": "string",
               "maxLength": 120
-            },
-            "maxItems": 20,
-            "description": "Return only these files"
+            }
           },
           "search": {
             "type": "string",
@@ -4579,8 +5270,8 @@
               "development",
               "unpublished"
             ],
-            "default": "development",
-            "description": "development = your private work-in-progress theme (one per user, replaced on each upload); unpublished = a saved theme ready to publish"
+            "description": "development = your private work-in-progress theme (one per user, replaced on each upload); unpublished = a saved theme ready to publish",
+            "default": "development"
           },
           "allow_live": {
             "type": "boolean",
@@ -4619,15 +5310,21 @@
           "files": {
             "type": "object",
             "additionalProperties": {
-              "type": [
-                "string",
-                "null"
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
               ]
             },
             "description": "path → whole new file text, or null to delete the file"
           },
           "edits": {
             "type": "array",
+            "description": "Find/replace changes inside existing files. Prefer this over whole files: send only the lines that change",
+            "maxItems": 40,
             "items": {
               "type": "object",
               "properties": {
@@ -4652,9 +5349,7 @@
                 "replace"
               ],
               "additionalProperties": false
-            },
-            "maxItems": 40,
-            "description": "Find/replace changes inside existing files. Prefer this over whole files: send only the lines that change"
+            }
           },
           "name": {
             "type": "string",
@@ -4923,6 +5618,77 @@
       }
     },
     {
+      "name": "upload_image",
+      "description": "Add an image file to the business's media library: pass the file's bytes as base64 (JPEG, PNG, WebP, GIF or HEIC, up to 15 MB). It is re-encoded (EXIF/GPS stripped) and stored as the business's own; the returned url works anywhere list_assets urls do (use_asset, update_section, update_block). For an image already online, pass its url to those ops directly instead.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "business_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "data_base64": {
+            "type": "string",
+            "minLength": 16,
+            "maxLength": 20972544,
+            "description": "The file's bytes, base64-encoded (no data: prefix)"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "A name for the library, e.g. storefront-night"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "photo",
+              "logo"
+            ],
+            "description": "Default photo"
+          }
+        },
+        "required": [
+          "business_id",
+          "data_base64"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "create_image_upload",
+      "description": "Get a short-lived URL to upload an image file to the business's media library without base64: PUT the raw file bytes to upload_url (any Content-Type; JPEG, PNG, WebP, GIF or HEIC, up to 15 MB), e.g. `curl -T photo.jpg <upload_url>`. The response is {ok, url}: the image's url in the library, usable anywhere list_assets urls are. One URL per file; it expires after 15 minutes. For small images upload_image takes base64.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "business_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "A name for the library, e.g. storefront-night"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "photo",
+              "logo"
+            ],
+            "description": "Default photo"
+          }
+        },
+        "required": [
+          "business_id"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
       "name": "use_asset",
       "description": "Put one of the business's own images (a url from list_assets) to use: as the logo (target \"logo\") or as a menu item's photo (target \"item\" with item_id). For a site section or block image, pass the same url to update_section / update_block instead.",
       "inputSchema": {
@@ -5062,14 +5828,14 @@
           },
           "names": {
             "type": "array",
+            "description": "Exact table names",
+            "minItems": 1,
+            "maxItems": 100,
             "items": {
               "type": "string",
               "minLength": 1,
               "maxLength": 40
-            },
-            "minItems": 1,
-            "maxItems": 100,
-            "description": "Exact table names"
+            }
           },
           "count": {
             "type": "integer",
@@ -5137,6 +5903,7 @@
           },
           "label": {
             "type": "string",
+            "minLength": 1,
             "maxLength": 80,
             "description": "What it is or where it goes, e.g. \"Window\""
           },
@@ -5145,7 +5912,7 @@
             "minLength": 1,
             "maxLength": 2048,
             "format": "uri",
-            "pattern": "^https?:\\/\\/",
+            "pattern": "^[hH][tT][tT][pP][sS]?://",
             "description": "http(s) URL; omit for a menu code"
           }
         },
@@ -5177,7 +5944,7 @@
             "minLength": 1,
             "maxLength": 2048,
             "format": "uri",
-            "pattern": "^https?:\\/\\/"
+            "pattern": "^[hH][tT][tT][pP][sS]?://"
           },
           "label": {
             "type": "string",
@@ -5325,21 +6092,21 @@
           },
           "table_ids": {
             "type": "array",
+            "description": "table_ordering: which tables; default all active ones",
+            "maxItems": 500,
             "items": {
               "type": "string",
               "minLength": 1
-            },
-            "maxItems": 500,
-            "description": "table_ordering: which tables; default all active ones"
+            }
           },
           "shortlink_ids": {
             "type": "array",
+            "description": "link: which short links (default all); menu: the short link to encode",
+            "maxItems": 200,
             "items": {
               "type": "string",
               "minLength": 1
-            },
-            "maxItems": 200,
-            "description": "link: which short links (default all); menu: the short link to encode"
+            }
           },
           "copies": {
             "type": "integer",
@@ -5383,7 +6150,7 @@
             "type": "number",
             "minimum": 20,
             "maximum": 300,
-            "description": "Printed code width in mm. press_pdf/svg_zip: default 90. home_pdf: exact width instead of a layout"
+            "description": "press_pdf/svg_zip: printed tile width in mm, default 90. home_pdf: width of the code itself (outer modules), instead of a layout"
           },
           "cut_lines": {
             "type": "boolean",
@@ -5521,6 +6288,7 @@
           },
           "menus": {
             "type": "array",
+            "maxItems": 20,
             "items": {
               "type": "object",
               "properties": {
@@ -5529,21 +6297,24 @@
                   "minLength": 1
                 },
                 "name": {
-                  "$ref": "#/properties/business/properties/name"
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
                 },
                 "description": {
-                  "$ref": "#/properties/business/properties/description"
+                  "type": "string",
+                  "maxLength": 2000
                 }
               },
               "required": [
                 "menu_id"
               ],
               "additionalProperties": false
-            },
-            "maxItems": 20
+            }
           },
           "categories": {
             "type": "array",
+            "maxItems": 100,
             "items": {
               "type": "object",
               "properties": {
@@ -5552,7 +6323,9 @@
                   "minLength": 1
                 },
                 "name": {
-                  "$ref": "#/properties/business/properties/name"
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
                 }
               },
               "required": [
@@ -5560,11 +6333,11 @@
                 "name"
               ],
               "additionalProperties": false
-            },
-            "maxItems": 100
+            }
           },
           "items": {
             "type": "array",
+            "maxItems": 500,
             "items": {
               "type": "object",
               "properties": {
@@ -5573,18 +6346,20 @@
                   "minLength": 1
                 },
                 "name": {
-                  "$ref": "#/properties/business/properties/name"
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
                 },
                 "description": {
-                  "$ref": "#/properties/business/properties/description"
+                  "type": "string",
+                  "maxLength": 2000
                 }
               },
               "required": [
                 "item_id"
               ],
               "additionalProperties": false
-            },
-            "maxItems": 500
+            }
           }
         },
         "required": [
@@ -5621,16 +6396,905 @@
         "additionalProperties": false,
         "$schema": "http://json-schema.org/draft-07/schema#"
       }
+    },
+    {
+      "name": "list_events",
+      "description": "List the business's events (upcoming first, then past) with their ticket types, prices, capacity, and tickets sold / checked in.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "business_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "include_past": {
+            "type": "boolean",
+            "description": "Also list events that already started; default false"
+          }
+        },
+        "required": [
+          "business_id"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "create_event",
+      "description": "Create an event with its ticket types, e.g. a concert night with General and VIP tickets. Tickets are sold in person by staff (issue_tickets or the dashboard); customers see them on the site's My tickets page. Starts as a draft unless publish is true. Requires the Pro plan.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "business_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO 8601 with offset, e.g. 2026-12-31T21:00:00+03:00"
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO 8601 with offset, e.g. 2026-12-31T21:00:00+03:00"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "venue_name": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Defaults to the business itself"
+          },
+          "venue_address": {
+            "type": "string",
+            "maxLength": 240
+          },
+          "image_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "ticket_types": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60,
+                  "description": "e.g. \"General\", \"VIP\""
+                },
+                "price": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "In the business's currency; 0 for free"
+                },
+                "capacity": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "How many are for sale; omit for no limit"
+                },
+                "description": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 500
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "max_per_order": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 50
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "price"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "publish": {
+            "type": "boolean",
+            "description": "Show it on the site and open sales now; default false"
+          }
+        },
+        "required": [
+          "business_id",
+          "title",
+          "starts_at",
+          "ticket_types"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "update_event",
+      "description": "Change an event's details or status (draft, published, cancelled). Only provided fields change. Cancelling keeps sold tickets on record; void them in the dashboard if you refund.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "business_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "event_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO 8601 with offset, e.g. 2026-12-31T21:00:00+03:00"
+          },
+          "ends_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "description": "ISO 8601 with offset, e.g. 2026-12-31T21:00:00+03:00"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ISO 8601 with offset, e.g. 2026-12-31T21:00:00+03:00"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "venue_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "venue_address": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 240
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uri"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "published",
+              "cancelled"
+            ]
+          }
+        },
+        "required": [
+          "business_id",
+          "event_id"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "set_ticket_type",
+      "description": "Add a ticket type to an event, or change one (pass ticket_type_id). Setting is_active false stops sales but keeps sold tickets valid.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "business_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "event_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ticket_type_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "price": {
+            "type": "number",
+            "minimum": 0
+          },
+          "capacity": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "max_per_order": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 50
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "is_active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "business_id",
+          "event_id"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "issue_tickets",
+      "description": "Record an in-person ticket sale and issue the tickets: which ticket types, how many, how it was paid (cash, card_terminal, other), and optionally the buyer's name, email or phone. With an email, the buyer is emailed their tickets and can sign in on the site to keep them. Returns each ticket's code. Requires the Pro plan.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "business_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "event_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "properties": {
+                "ticket_type_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "qty": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 50
+                }
+              },
+              "required": [
+                "ticket_type_id",
+                "qty"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "payment_method": {
+            "type": "string",
+            "enum": [
+              "cash",
+              "card_terminal",
+              "other"
+            ]
+          },
+          "buyer": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "email": {
+                "type": "string",
+                "format": "email"
+              },
+              "phone": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "business_id",
+          "event_id",
+          "lines",
+          "payment_method"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "set_online_ticket_sales",
+      "description": "Turn online payments (paid tickets on the site's event pages, and reservation deposits) on or off, through the owner's own payment account; money goes straight to that account, Lokand takes no cut, and tickets are emailed on payment. One account at a time: disconnect one before connecting the other. `stripe: true` connects the owner's Stripe account (Stripe Connect) and returns `onboarding_url`, a Stripe page the OWNER must open to sign in to or create their Stripe account; payments start once Stripe enables charges (`status` turns `active`; call again to check or to get a fresh link). `stripe: false` disconnects Stripe. `iyzico` (Turkey; the owner's iyzico merchant API key and secret key, from Settings > Company settings in the iyzico merchant panel; mode `sandbox` for test keys) connects iyzico; the keys are checked with iyzico before saving and are never returned. `iyzico: null` disconnects iyzico. Owner or admin; requires the Pro plan.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "business_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "stripe": {
+            "type": "boolean"
+          },
+          "iyzico": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "api_key": {
+                    "type": "string",
+                    "minLength": 8
+                  },
+                  "secret_key": {
+                    "type": "string",
+                    "minLength": 8
+                  },
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "live",
+                      "sandbox"
+                    ]
+                  }
+                },
+                "required": [
+                  "api_key",
+                  "secret_key"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "business_id"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "set_sms_account",
+      "description": "Connect the business's own SMS account, so tickets bought online by a guest who gave a phone number go out as a text from the business's own approved sender name, billed to that account. Provider `netgsm`: the Netgsm user code, an API sub-user password (Netgsm panel > API settings), and a sender name (msgheader, 3-11 characters) approved on that account; Turkish numbers only. The account is checked with Netgsm before saving and the password is never returned. Pass `test_phone` to send one test text after connecting. `account: null` disconnects. Without an account, phone tickets go out on Lokand's WhatsApp. Owner or admin; requires the Pro plan.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "business_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "account": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "provider": {
+                    "type": "string",
+                    "enum": [
+                      "netgsm"
+                    ]
+                  },
+                  "username": {
+                    "type": "string",
+                    "minLength": 3
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "sender": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 11
+                  }
+                },
+                "required": [
+                  "provider",
+                  "username",
+                  "password",
+                  "sender"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "test_phone": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "business_id",
+          "account"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "list_reservations",
+      "description": "List the business's table reservations in a time range (default: from 12 hours ago to 14 days ahead), earliest first: time, party size, guest, status (requested = waiting for the owner to accept, confirmed, seated, cancelled, declined, no_show) and whether a deposit was paid. Owners and admins also see the guest's email and phone. Also returns the booking settings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "business_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "from": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO 8601 with offset, e.g. 2026-12-31T20:00:00+03:00"
+          },
+          "to": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO 8601 with offset, e.g. 2026-12-31T20:00:00+03:00"
+          }
+        },
+        "required": [
+          "business_id"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "set_reservation_settings",
+      "description": "Turn online table reservations on or off and set how they work. Guests book on the site's /reserve page (the site's Reservations section links there). Fields (all optional; only those given change): enabled; slotMinutes (15, 30 or 60, how often start times are offered); durationMinutes (how long a table is kept); minParty/maxParty; capacity (guests the room seats at once); leadMinutes (bookings close this long before); maxDaysAhead; autoConfirm (false = each booking waits for the owner to accept); depositPerGuest (0 = none; charged online through the business's own iyzico account, the one online ticket sales use, so it needs set_online_ticket_sales connected, else bookings go through without a deposit); hours (per weekday mon..sun, a list of {open, close} HH:MM windows in local time; null = use the business's opening hours); note (shown on the booking page). Owner or admin. Available on every plan.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "business_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "slotMinutes": {
+            "type": "number",
+            "enum": [
+              15,
+              30,
+              60
+            ]
+          },
+          "durationMinutes": {
+            "type": "integer",
+            "minimum": 15,
+            "maximum": 600
+          },
+          "minParty": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "maxParty": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "capacity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "leadMinutes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10080
+          },
+          "maxDaysAhead": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 365
+          },
+          "autoConfirm": {
+            "type": "boolean"
+          },
+          "depositPerGuest": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "hours": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "mon": {
+                    "type": "array",
+                    "maxItems": 4,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "open": {
+                          "type": "string",
+                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                        },
+                        "close": {
+                          "type": "string",
+                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                        }
+                      },
+                      "required": [
+                        "open",
+                        "close"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "tue": {
+                    "type": "array",
+                    "maxItems": 4,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "open": {
+                          "type": "string",
+                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                        },
+                        "close": {
+                          "type": "string",
+                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                        }
+                      },
+                      "required": [
+                        "open",
+                        "close"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "wed": {
+                    "type": "array",
+                    "maxItems": 4,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "open": {
+                          "type": "string",
+                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                        },
+                        "close": {
+                          "type": "string",
+                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                        }
+                      },
+                      "required": [
+                        "open",
+                        "close"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "thu": {
+                    "type": "array",
+                    "maxItems": 4,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "open": {
+                          "type": "string",
+                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                        },
+                        "close": {
+                          "type": "string",
+                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                        }
+                      },
+                      "required": [
+                        "open",
+                        "close"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "fri": {
+                    "type": "array",
+                    "maxItems": 4,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "open": {
+                          "type": "string",
+                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                        },
+                        "close": {
+                          "type": "string",
+                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                        }
+                      },
+                      "required": [
+                        "open",
+                        "close"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "sat": {
+                    "type": "array",
+                    "maxItems": 4,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "open": {
+                          "type": "string",
+                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                        },
+                        "close": {
+                          "type": "string",
+                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                        }
+                      },
+                      "required": [
+                        "open",
+                        "close"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "sun": {
+                    "type": "array",
+                    "maxItems": 4,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "open": {
+                          "type": "string",
+                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                        },
+                        "close": {
+                          "type": "string",
+                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                        }
+                      },
+                      "required": [
+                        "open",
+                        "close"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "business_id"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "check_reservation_availability",
+      "description": "The start times guests can book on a local date (YYYY-MM-DD, the business's time zone) for a party size, each with whether there is still room.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "business_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "party_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        },
+        "required": [
+          "business_id",
+          "date",
+          "party_size"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "create_reservation",
+      "description": "Add a reservation the business took itself (by phone, message or at the door): confirmed, no deposit. It may be outside online booking hours or over capacity. With `notify` and an email, the guest gets a confirmation email.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "business_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO 8601 with offset, e.g. 2026-12-31T20:00:00+03:00"
+          },
+          "party_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "guest_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "guest_email": {
+            "type": "string",
+            "format": "email"
+          },
+          "guest_phone": {
+            "type": "string",
+            "pattern": "^\\+[1-9]\\d{6,14}$",
+            "description": "International format, e.g. +905551234567"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "notify": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "business_id",
+          "starts_at",
+          "party_size",
+          "guest_name"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "update_reservation",
+      "description": "Change a reservation's status: confirmed (accept a requested one), declined (only a requested one), seated, no_show, or cancelled. The guest is emailed when a request is accepted or declined, or a booking is cancelled (set notify false to skip). A paid deposit isn't refunded automatically; the owner refunds it in their iyzico panel.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "business_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reservation_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "seated",
+              "cancelled",
+              "declined",
+              "no_show"
+            ]
+          },
+          "notify": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "business_id",
+          "reservation_id",
+          "status"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
     }
   ],
   "source": {
     "type": "registry",
     "registry": "registry.modelcontextprotocol.io",
     "name": "com.lokand/lokand",
-    "version": "1.0.6",
+    "version": "1.0.16",
     "remoteUrl": "https://api.lokand.com/mcp",
-    "publishedAt": "2026-11-25T21:07:57.003789Z",
-    "fetchedAt": "2026-11-26T10:40:47.803Z",
-    "toolsSha256": "cc1b3b9b4567accf95e048f49b4e60183338c12820cb0cfd0b7c484f7742ca2b"
+    "publishedAt": "2026-12-09T23:04:48.167132Z",
+    "fetchedAt": "2026-12-10T16:40:53.980Z",
+    "toolsSha256": "0146465e18da270de1a69107a5d5da61e6055249301f4d8e194b40d3b3fef84b"
   }
 }

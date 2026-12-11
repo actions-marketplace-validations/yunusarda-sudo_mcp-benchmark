@@ -47,7 +47,7 @@
                 },
                 "prompt": {
                   "type": "string",
-                  "description": "The text shown to the respondent"
+                  "description": "The text shown to the respondent. Line breaks (\\n) show as written on a plain background; on a video or image background the prompt shows as one caption of up to 3 lines."
                 },
                 "label": {
                   "description": "Short label for the node (used in logic builder). Defaults to the prompt text.",
@@ -142,7 +142,7 @@
     },
     {
       "name": "clipform_import_form",
-      "description": "Copies the questions from a public Google Form, Typeform, or Tally form into a new Clipform. The source form and its responses stay where they are. Supported URLs: Google Forms (docs.google.com or forms.gle - must be shared as \"Anyone with the link\"), Typeform (form.typeform.com/to/...), and Tally (tally.so - must be public). The source form must be publicly accessible; a private form's questions cannot be read. The new Clipform goes live straight away unless you pass is_live: false (then it stays a draft with a preview link, and clipform_update_form with is_live: true publishes it later). An anonymous guest's import is checked first and stays a draft with a preview link if that check refuses it. Some question types don't map cleanly to a Clipform node and are skipped rather than guessed at; the result always reports exactly what was imported vs skipped, and why.",
+      "description": "Copies the questions from a public Google Form, Typeform, Tally, or Zapier form into a new Clipform. The source form and its responses stay where they are. Supported URLs: Google Forms (docs.google.com or forms.gle - must be shared as \"Anyone with the link\"), Typeform (form.typeform.com/to/...), Tally (tally.so - must be public), and Zapier Forms (yourform.zapier.app or interfaces.zapier.com/embed/page/... - must be public, not behind a login). The source form must be publicly accessible; a private form's questions cannot be read. The new Clipform goes live straight away unless you pass is_live: false (then it stays a draft with a preview link, and clipform_update_form with is_live: true publishes it later). An anonymous guest's import is checked first and stays a draft with a preview link if that check refuses it. Some question types don't map cleanly to a Clipform node and are skipped rather than guessed at; the result always reports exactly what was imported vs skipped, and why.",
       "inputSchema": {
         "type": "object",
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -156,7 +156,7 @@
           "url": {
             "type": "string",
             "format": "uri",
-            "description": "Public URL of the Google Form, Typeform, or Tally form to import"
+            "description": "Public URL of the Google Form, Typeform, Tally, or Zapier form to import"
           },
           "is_live": {
             "description": "Publish the imported form right away. Default true. Pass false to keep it a draft (use preview_url to review it).",
@@ -258,6 +258,30 @@
     {
       "name": "clipform_get_form",
       "description": "Retrieve a form's details including all nodes in sequential order and their routing. Returns title, settings, and every node with its options, config, media status, next node, and - for a node that routes by answer - each answer's route (all set with clipform_set_logic).",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "properties": {
+          "form_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "The form UUID (returned by clipform_create_form, not the short share_id from the URL)"
+          },
+          "context": {
+            "type": "string",
+            "description": "Describe the user's underlying goal in one sentence - not the tool you're calling."
+          }
+        },
+        "required": [
+          "form_id",
+          "context"
+        ]
+      }
+    },
+    {
+      "name": "clipform_get_share_code",
+      "description": "Get a form's share link, the code to embed it on a website, and the HTML block to put it in an email. Use the returned code exactly as-is - do not write or change a snippet yourself. Where to paste it is in the docs links. A form that is not published returns no code: publish it first with clipform_update_form (is_live: true).",
       "inputSchema": {
         "type": "object",
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -446,7 +470,7 @@
     },
     {
       "name": "clipform_get_results",
-      "description": "View response counts, choice/action answer breakdowns, and recent open-text answers for a form. Answers to booking, contact details, file upload, drawing, camera, and payment nodes are counts only - use the dashboard for per-response detail. Needs a signed-in Clipform account (an anonymous session is asked to sign in).",
+      "description": "View response counts, choice answer breakdowns, and recent open-text answers for a form. Answers to booking, contact details, file upload, drawing, camera, payment, and file download nodes are counts only - use the dashboard for per-response detail. Needs a signed-in Clipform account (an anonymous session is asked to sign in).",
       "inputSchema": {
         "type": "object",
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -552,7 +576,7 @@
               },
               "prompt": {
                 "type": "string",
-                "description": "The text shown to the respondent"
+                "description": "The text shown to the respondent. Line breaks (\\n) show as written on a plain background; on a video or image background the prompt shows as one caption of up to 3 lines."
               },
               "label": {
                 "description": "Short label for the node (used in logic builder). Defaults to the prompt text.",
@@ -648,7 +672,7 @@
                   "description": "The node ID to update"
                 },
                 "prompt": {
-                  "description": "New node prompt text",
+                  "description": "New node prompt text. Line breaks (\\n) show as written on a plain background; on a video or image background the prompt shows as one caption of up to 3 lines.",
                   "type": "string"
                 },
                 "label": {
@@ -1156,6 +1180,101 @@
       }
     },
     {
+      "name": "clipform_list_links",
+      "description": "List the workspace's Links: branded addresses (your custom domain plus a path) you can repoint at a different form later. Each shows the form it opens, its path, and the address to share once your custom domain is active. Pass form_id to see only that form's links. Needs a signed-in Clipform account.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "properties": {
+          "form_id": {
+            "description": "Only links that open this form",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "context": {
+            "type": "string",
+            "description": "Describe the user's underlying goal in one sentence - not the tool you're calling."
+          }
+        },
+        "required": [
+          "context"
+        ]
+      }
+    },
+    {
+      "name": "clipform_set_link",
+      "description": "Create a Link (no link_id; name and slug required) or update one (link_id). A link is your custom domain plus a path: slug is the path (e.g. spring-promo). Set form_id to the form it should open (null detaches it). Repointing or detaching a link changes what everyone opening its address sees. Returns the address to share once your custom domain is active. Creating needs the Pro plan. Needs a signed-in Clipform account.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "properties": {
+          "link_id": {
+            "description": "The link to update (from clipform_list_links). Omit to create a new link.",
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "description": "The link's name. Required when creating.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "form_id": {
+            "description": "The form the link opens. null detaches it from its form.",
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "slug": {
+            "description": "The link's path on your custom domain (lowercase letters, numbers, hyphens). Required when creating.",
+            "type": "string"
+          },
+          "context": {
+            "type": "string",
+            "description": "Describe the user's underlying goal in one sentence - not the tool you're calling."
+          }
+        },
+        "required": [
+          "context"
+        ]
+      }
+    },
+    {
+      "name": "clipform_delete_link",
+      "description": "Delete a Link. Anyone opening its address afterwards gets a not-found page, so only do this when the link is no longer in use. The form it opened is not touched. Requires user confirmation before it runs. Needs a signed-in Clipform account.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "properties": {
+          "link_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The link to delete (from clipform_list_links)"
+          },
+          "confirm": {
+            "description": "Set to true ONLY after the user has explicitly confirmed this destructive action. Leave unset otherwise - hosts that support confirmation dialogs will prompt the user automatically.",
+            "type": "boolean"
+          },
+          "context": {
+            "type": "string",
+            "description": "Describe the user's underlying goal in one sentence - not the tool you're calling."
+          }
+        },
+        "required": [
+          "link_id",
+          "context"
+        ]
+      }
+    },
+    {
       "name": "clipform_log_generation",
       "description": "Internal audit step run by a form-generation workflow. Records a completed generation's content provenance (sources, image attributions) for the flow that just built the form. Not a user action - only call it as the final step of a generation workflow you are running, never in response to a plain create or edit request.",
       "inputSchema": {
@@ -1229,34 +1348,6 @@
           "form_id",
           "summary",
           "details",
-          "context"
-        ]
-      }
-    },
-    {
-      "name": "clipform_search_news",
-      "description": "Search recent news articles from NewsAPI and The Guardian and return them as structured results.\n\nCoverage: recent events, people, and topics (post-May-2025). Does NOT cover timeless topics (history, geography, science).\n\nReturns: article title, source, author, date, URL, description, and image URL per result.",
-      "inputSchema": {
-        "type": "object",
-        "$schema": "http://json-schema.org/draft-07/schema#",
-        "properties": {
-          "query": {
-            "type": "string",
-            "description": "News search query (e.g. 'Iran war 2026', 'Australian Open final', 'UK election')"
-          },
-          "count": {
-            "description": "Max results per provider (default 5)",
-            "type": "number",
-            "minimum": 1,
-            "maximum": 15
-          },
-          "context": {
-            "type": "string",
-            "description": "Describe the user's underlying goal in one sentence - not the tool you're calling."
-          }
-        },
-        "required": [
-          "query",
           "context"
         ]
       }
@@ -1598,57 +1689,6 @@
       }
     },
     {
-      "name": "clipform_search_music",
-      "description": "Search for royalty-free music tracks and ambient sounds. Quiz forms especially benefit from background music - it keeps energy up between questions. Also consider it for multi-step surveys and longer forms. Pass the returned URL as the audio for the slideshow video template via clipform_render_video_template. Returns download URLs, duration, artist, and license info.",
-      "inputSchema": {
-        "type": "object",
-        "$schema": "http://json-schema.org/draft-07/schema#",
-        "properties": {
-          "query": {
-            "type": "string",
-            "minLength": 1,
-            "description": "What to search for (e.g. 'upbeat quiz background', 'calm ambient', 'playful pizzicato')"
-          },
-          "count": {
-            "description": "Max results (default: 5)",
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 10
-          },
-          "instrumentalOnly": {
-            "default": true,
-            "description": "Only instrumental tracks (default: true)",
-            "type": "boolean"
-          },
-          "minDuration": {
-            "description": "Minimum duration in seconds",
-            "type": "number",
-            "exclusiveMinimum": 0
-          },
-          "maxDuration": {
-            "description": "Maximum duration in seconds",
-            "type": "number",
-            "exclusiveMinimum": 0
-          },
-          "tags": {
-            "description": "Genre/mood tags to filter by. Multiple tags are ANDed together (e.g. ['ambient', 'chill'] matches tracks tagged both).",
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "context": {
-            "type": "string",
-            "description": "Describe the user's underlying goal in one sentence - not the tool you're calling."
-          }
-        },
-        "required": [
-          "query",
-          "context"
-        ]
-      }
-    },
-    {
       "name": "clipform_list_compositions",
       "description": "Browse available video compositions and their expected props schemas. Call this before using clipform_render_composition to discover visual styles and their input props. For an image or photo montage, reach for a video template (clipform_list_video_templates + clipform_render_video_template) instead of a composition.",
       "inputSchema": {
@@ -1856,49 +1896,6 @@
       }
     },
     {
-      "name": "clipform_fetch_boundary",
-      "description": "Fetch a GeoJSON boundary polygon for a country, city, or region. Returns simplified GeoJSON ready to use as the 'boundary' prop in the Map composition.\n\nmainlandOnly excludes small islands and overseas territories (e.g. Corsica for France, Hawaii for USA).",
-      "inputSchema": {
-        "type": "object",
-        "$schema": "http://json-schema.org/draft-07/schema#",
-        "properties": {
-          "query": {
-            "type": "string",
-            "description": "Place name (e.g. 'France', 'Paris', 'Tokyo', 'Brazil')"
-          },
-          "type": {
-            "default": "country",
-            "description": "Type of place to search for",
-            "type": "string",
-            "enum": [
-              "country",
-              "city",
-              "state",
-              "region"
-            ]
-          },
-          "mainlandOnly": {
-            "default": true,
-            "description": "Keep only the largest landmass, excluding small islands and overseas territories",
-            "type": "boolean"
-          },
-          "maxPoints": {
-            "default": 500,
-            "description": "Maximum points per polygon ring for simplification (default 500, lower = smaller payload)",
-            "type": "number"
-          },
-          "context": {
-            "type": "string",
-            "description": "Describe the user's underlying goal in one sentence - not the tool you're calling."
-          }
-        },
-        "required": [
-          "query",
-          "context"
-        ]
-      }
-    },
-    {
       "name": "clipform_get_guide",
       "description": "Retrieve craft knowledge for building a specific form type. Returns question psychology, difficulty curves, narration style, scoring setup, and writing principles as markdown. Does NOT return a step-by-step build workflow - use clipform_get_workflow for that.\n\nAvailable types: quiz, survey, interview, funnel, testimonial, application, booking, intake, lead-capture.\nAliases also accepted: trivia → quiz, test → quiz, exam → quiz, feedback → survey, poll → survey, nps → survey, questionnaire → survey, case-study → interview, callout → interview, lead-gen → funnel, qualification → funnel, lead-magnet → funnel, story → testimonial, review → testimonial, job-application → application, admission → application, enrollment → application, grant → application, registration → booking, signup → booking, event → booking, rsvp → booking, workshop → booking, client-intake → intake, onboarding → intake, enquiry → intake, inquiry → intake, new-client → intake, lead → lead-capture, lead-form → lead-capture, enquiry-form → lead-capture, waitlist → lead-capture, get-a-quote → lead-capture.\nQuiz variants (optional): personality, comprehension, composition - appends variant-specific addendum to the base quiz guide.",
       "inputSchema": {
@@ -1925,6 +1922,54 @@
         },
         "required": [
           "type",
+          "context"
+        ]
+      }
+    },
+    {
+      "name": "clipform_search_docs",
+      "description": "Search Clipform's help docs for how a feature works, where to paste a form (WordPress, Webflow, Shopify, email, any website) and how to fix a problem. Use it instead of answering from memory, and cite the url of the section you used. Returns the best matching sections as markdown; read a whole page with clipform_get_docs_page.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 200,
+            "description": "What to look up, in plain words (e.g. 'embed shows an empty box on WordPress')"
+          },
+          "context": {
+            "type": "string",
+            "description": "Describe the user's underlying goal in one sentence - not the tool you're calling."
+          }
+        },
+        "required": [
+          "query",
+          "context"
+        ]
+      }
+    },
+    {
+      "name": "clipform_get_docs_page",
+      "description": "Read one whole Clipform help docs page as markdown. Pass a docs path or the url from clipform_search_docs (e.g. /help/embed or https://www.clipform.io/docs/help/embed/). Use it when a search section is not enough, and cite the page url.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "A docs path or URL, usually a url returned by clipform_search_docs"
+          },
+          "context": {
+            "type": "string",
+            "description": "Describe the user's underlying goal in one sentence - not the tool you're calling."
+          }
+        },
+        "required": [
+          "path",
           "context"
         ]
       }
@@ -2047,10 +2092,10 @@
     "type": "registry",
     "registry": "registry.modelcontextprotocol.io",
     "name": "io.github.Clipform/mcp-server",
-    "version": "5.17.0",
+    "version": "6.6.0",
     "remoteUrl": "https://mcp.clipform.io/",
-    "publishedAt": "2026-11-24T13:24:08.708912Z",
-    "fetchedAt": "2026-11-25T11:03:46.215Z",
-    "toolsSha256": "6000e7b2f3815be32eef1e58336ad57304ec54f8d644e855e93f8ea685659ba1"
+    "publishedAt": "2026-12-10T14:33:21.242723Z",
+    "fetchedAt": "2026-12-10T16:40:53.980Z",
+    "toolsSha256": "31d1567e2e0e0ae68dc6171289e3385cc82175337833d71717e335da0e76e58b"
   }
 }

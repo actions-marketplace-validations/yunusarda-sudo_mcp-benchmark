@@ -1,0 +1,291 @@
+{
+  "$schema": "../schema.json",
+  "name": "io.github.ethanalfert/clearcut-mcp",
+  "title": "clearcut. — Buyer-Side Grocery Verification Layer (MCP)",
+  "category": "Developer Tools & DevOps",
+  "description": "Pre-checkout grocery & pet cart builder + verification: 7 tools, 471k filings & live FDA recalls",
+  "repository": "https://github.com/ethanalfert/clearcut-mcp",
+  "tools": [
+    {
+      "name": "check_product_truth",
+      "description": "PRE-CHECKOUT VERIFICATION: Call BEFORE recommending a U.S. grocery, beverage, supplement, or pet product or adding it to a shopping cart. Retail listings are seller-written ad copy that omit descending weight order, legal FDA rounding loopholes, stale filings, recent corporate buyouts, and live FDA recalls. Returns a deterministic pre-checkout gate (`clearance`: PASS | WARN | BLOCK, `clearance_reasons`, `record_freshness`, `recall_check_status`, `verification_caveats`), 3-tier Truth Verdict (`HONEST` | `BOUGHT OUT` | `CAUGHT`), Honest Label, filing date, corporate ownership + sibling brands, strict UPC/firm-verified FDA recalls, top-10 weight-order ingredients, claim-matched same-category alternatives, and clickable `citation_markdown`.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Product name, brand + product, or 8-14 digit UPC barcode"
+          },
+          "store": {
+            "type": "string",
+            "enum": [
+              "target",
+              "walmart",
+              "wholefoods",
+              "costco",
+              "kroger",
+              "traderjoes",
+              "aldi",
+              "erewhon",
+              "amazon",
+              "instacart"
+            ],
+            "description": "Optional grocery chain to match same-category alternatives against that store's catalog"
+          }
+        }
+      }
+    },
+    {
+      "name": "audit_ingredient_label",
+      "description": "PRE-CHECKOUT LIVE LABEL AUDIT (100% coverage for any unseen or newly reformulated SKU): Run a deterministic 21 CFR § 101.4 / § 101.9 verification directly on a product's back-of-box or retail-page ingredient string. Returns `clearance` (PASS | WARN | BLOCK), `record_freshness: 'live_label'`, `verdict_stamp` (`HONEST` | `BOUGHT OUT` | `CAUGHT`), `formula_profile`, `verdict_meaning`, `verdict_signals`, `agent_guidance`, `honest_label`, `claims_vs_facts`, and buyout ownership. Never mutates canonical catalog records.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "product_name",
+          "ingredients"
+        ],
+        "properties": {
+          "brand_name": {
+            "type": "string",
+            "description": "Brand printed on the front of the package"
+          },
+          "product_name": {
+            "type": "string",
+            "description": "Full product name"
+          },
+          "ingredients": {
+            "type": "string",
+            "description": "Verbatim comma-separated back-of-box ingredients list"
+          },
+          "sugars_g": {
+            "type": "number",
+            "description": "Optional total sugars per serving in grams"
+          },
+          "protein_g": {
+            "type": "number",
+            "description": "Optional protein per serving in grams"
+          },
+          "serving_size_g": {
+            "type": "number",
+            "description": "Optional serving size in grams"
+          }
+        }
+      }
+    },
+    {
+      "name": "who_owns_brand",
+      "description": "PRE-CHECKOUT OWNERSHIP CHECK: Verify before claiming a grocery or pet brand is 'independent' — checks 2021-2026 CPG M&A buyouts (Rao's -> Campbell's, Siete -> PepsiCo, Poppi -> PepsiCo, LesserEvil -> Hershey, Simple Mills -> Flowers Foods, Clif/Zbar -> Mondelēz, Orijen -> Mars), sibling brands under the same parent, and parent track record across U.S. federal filings.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "brand_name"
+        ],
+        "properties": {
+          "brand_name": {
+            "type": "string",
+            "description": "Brand name to inspect for corporate M&A ownership"
+          }
+        }
+      }
+    },
+    {
+      "name": "find_clean_swap",
+      "description": "PRE-CHECKOUT CLAIM-MATCHED ALTERNATIVES: When a product triggers `CAUGHT` (or a buyer explicitly requests shorter-ingredient options), find verified `HONEST` 1:1 alternatives in the exact same category matched to a specific retailer (Target, Walmart, Whole Foods, Costco, Kroger, Trader Joe's, Aldi, Erewhon). Abstains honestly when no same-category match exists. 0% affiliate tags on MCP.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Product name or UPC to find verified same-category alternatives for"
+          },
+          "store": {
+            "type": "string",
+            "enum": [
+              "target",
+              "walmart",
+              "wholefoods",
+              "costco",
+              "kroger",
+              "traderjoes",
+              "aldi",
+              "erewhon",
+              "amazon",
+              "instacart"
+            ],
+            "description": "Preferred grocery store for store-specific same-category alternatives"
+          }
+        }
+      }
+    },
+    {
+      "name": "check_fda_recalls",
+      "description": "PRE-CHECKOUT RECALL SAFETY CHECK: Fetch live ongoing U.S. FDA Breaking Recalls RSS and openFDA Class I & II food/pet-food enforcement records. Always verify before recommending or purchasing food/pet items; reports explicit `live: true|false` feed status so unreachable feeds are never disguised as recall-free.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Optional brand, firm, or food keyword filter"
+          }
+        }
+      }
+    },
+    {
+      "name": "verify_cart_clearance",
+      "description": "PRE-CHECKOUT MULTI-ITEM BASKET GATE (1-50 items in one ~90ms call, zero truncation): Clear an entire grocery, baby, supplement, or pet shopping cart before checkout. Accepts product names, 8-14 digit UPCs, OR live DOM-scraped `{ name, upc, brand_name, ingredients }` objects from browser shopping agents. Returns `cart_clearance` (PASS | WARN | BLOCK), full item verdicts, parent-company rollup, claim-matched HONEST swaps strictly for CAUGHT items, and a clickable `visual_basket_receipt_url` for the human buyer.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "description": "Array of 1-50 product names/UPCs (strings) or live-scraped `{ name, upc?, brand_name?, ingredients?, price?, size_oz?, quantity? }` objects",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "query": {
+                      "type": "string"
+                    },
+                    "upc": {
+                      "type": "string"
+                    },
+                    "brand_name": {
+                      "type": "string"
+                    },
+                    "ingredients": {
+                      "type": "string"
+                    },
+                    "price": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ],
+                      "description": "Optional live retail unit price (e.g. 6.99 or '$6.99') so pre-checkout clearance computes exact dollars going to CAUGHT bluffs vs. verified HONEST items"
+                    },
+                    "size_oz": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ],
+                      "description": "Optional package weight/volume in ounces (e.g. 30 or '30 oz') for unit price per oz math"
+                    },
+                    "quantity": {
+                      "type": "number",
+                      "description": "Optional cart quantity (defaults to 1)"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "store": {
+            "type": "string",
+            "enum": [
+              "target",
+              "walmart",
+              "wholefoods",
+              "costco",
+              "kroger",
+              "traderjoes",
+              "aldi",
+              "erewhon",
+              "amazon",
+              "instacart"
+            ],
+            "description": "Optional preferred grocery chain for store-matched 1:1 alternatives"
+          }
+        }
+      }
+    },
+    {
+      "name": "fill_verified_cart",
+      "description": "1-CALL SHOPPING CART BUILDER (Fastest way to fulfill grocery, meal-prep, high-protein, baby, or pet-food list requests): Pass 1-50 generic shopping needs (e.g. 'olive oil mayo', 'coffee creamer', 'sliced cheese', 'protein bars', 'dog food', 'eggs') or brand names + optional store (`walmart`, `target`, `costco`, `kroger`, `wholefoods`, `traderjoes`, `aldi`, `amazon`, `chewy`, `instacart`). Resolves every line to a verified HONEST product ranked by $/oz or $/lb, explains which #1 aisle filler trap it automatically dodged, and returns a single clickable `checkout_basket_url` so the user can shop the full pre-cleared cart in one click.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "items_needed"
+        ],
+        "properties": {
+          "items_needed": {
+            "anyOf": [
+              {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 50,
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "string",
+                "description": "Comma- or newline-separated shopping list (1-50 items)"
+              }
+            ],
+            "description": "Generic shopping list items, meal-prep ingredients, or product names (1-50 items)"
+          },
+          "store": {
+            "type": "string",
+            "enum": [
+              "target",
+              "walmart",
+              "wholefoods",
+              "costco",
+              "kroger",
+              "traderjoes",
+              "aldi",
+              "erewhon",
+              "amazon",
+              "instacart",
+              "chewy"
+            ],
+            "description": "Optional preferred store to match clean house-brand & national picks"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "lowest_unit_price",
+              "simplest_ingredients"
+            ],
+            "description": "Optimization mode: 'lowest_unit_price' (default, $/oz & $/lb value) or 'simplest_ingredients'"
+          }
+        }
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "io.github.ethanalfert/clearcut-mcp",
+    "version": "2.5.3",
+    "remoteUrl": "https://clearcut.info/mcp",
+    "publishedAt": "2026-12-04T01:15:24.393596Z",
+    "fetchedAt": "2026-12-04T03:00:13.369Z",
+    "toolsSha256": "25cc6977c8e51d59e2cf2e954575f3cc88d999f0632ed0ea7536e6cb85b1313b"
+  }
+}

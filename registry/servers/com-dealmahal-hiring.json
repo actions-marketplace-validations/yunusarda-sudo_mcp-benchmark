@@ -1,0 +1,127 @@
+{
+  "$schema": "../schema.json",
+  "name": "com.dealmahal/hiring",
+  "title": "DealMahal Hiring Data (free, no key)",
+  "category": "Other",
+  "description": "Free, no-key live hiring data: who is hiring a role in 20 countries, company hiring trends, pay.",
+  "tools": [
+    {
+      "name": "find_hiring_lists",
+      "description": "List DealMahal's live hiring lists (companies hiring a role in a country, or remote). Filter by a role and/or place in plain words, e.g. role 'data engineer', place 'India'. Returns each list's company and job counts and its id for get_hiring_list.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "description": "Role in plain words, e.g. 'software engineer', 'account executive'. Optional."
+          },
+          "place": {
+            "type": "string",
+            "description": "Country or 'remote', e.g. 'United States', 'Germany', 'remote'. Optional."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_hiring_list",
+      "description": "Which companies are hiring a role in a country right now: total companies and open jobs, jobs posted in 7 and 30 days, remote share, top locations, published pay, change vs last week, and the top 10 companies (website, careers page, open roles, hiring score). Data from official public job feeds, rebuilt nightly.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "description": "Role in plain words or a list id from find_hiring_lists, e.g. 'software engineer' or 'software-engineer/united-states'."
+          },
+          "place": {
+            "type": "string",
+            "description": "Country or 'remote'. Default: United States."
+          }
+        },
+        "required": [
+          "role"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_company_hiring",
+      "description": "Hiring summary for one company by name, e.g. 'Stripe' or 'OpenAI': open roles, new roles in 7 and 30 days, hiring trend (open roles now vs 7, 30 and 90 days ago from nightly readings, roles opened and closed), hiring score, busiest teams and cities, remote share and its latest postings with links.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "company": {
+            "type": "string",
+            "description": "Company name, e.g. 'Stripe'."
+          }
+        },
+        "required": [
+          "company"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "compare_company_hiring",
+      "description": "Compare 2 to 5 companies by name, e.g. ['OpenAI', 'Anthropic']: open roles now, change vs 7, 30 and 90 days ago (from nightly readings of each company's own job feed), roles opened and closed, new roles in 30 days. Answers 'who is hiring more' or 'is X slowing down'.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "companies": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 2,
+            "maxItems": 5,
+            "description": "Company names, e.g. ['Stripe', 'Adyen']."
+          }
+        },
+        "required": [
+          "companies"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_salary_benchmark",
+      "description": "Pay for a role in a country from yearly pay ranges that employers published in live job posts: median, 25th and 75th percentile, sample size, and the companies with the highest published ranges. Nothing estimated.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "description": "Role in plain words, e.g. 'product manager'."
+          },
+          "place": {
+            "type": "string",
+            "description": "Country, e.g. 'United Kingdom'. Default: United States."
+          }
+        },
+        "required": [
+          "role"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_hiring_index",
+      "description": "The latest weekly DealMahal Hiring Index: change in open jobs at the same companies vs last week, companies posting the most new jobs, biggest increases and decreases, fastest growing roles and best paid US roles.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "com.dealmahal/hiring",
+    "version": "1.0.2",
+    "remoteUrl": "https://dealmahal.com/mcp",
+    "publishedAt": "2026-12-08T09:55:22.513892Z",
+    "fetchedAt": "2026-12-08T13:00:22.341Z",
+    "toolsSha256": "5cab82b2a6a97967b72febc9d366a434f3301ae1e8c8526b91dac6a81b1f2448"
+  }
+}

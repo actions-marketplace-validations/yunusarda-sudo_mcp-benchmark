@@ -1,0 +1,273 @@
+{
+  "$schema": "../schema.json",
+  "name": "com.munimcp/municipal-permits",
+  "title": "US Municipal Building Permits MCP (Socrata, EnerGov, ArcGIS, Accela, CKAN, Carto, OpenDataSoft)",
+  "category": "E-Commerce & Retail",
+  "description": "Search live & historical US building permits across 200 cities in 50 states+DC via 7 chassis.",
+  "repository": "https://github.com/datagoosedev/munimcp-docs",
+  "tools": [
+    {
+      "name": "list_jurisdictions",
+      "description": "List covered permit cities & S1-S7 health ($0). Use when checking coverage, states, or chassis; do not use for permits (use search_permits or search_permits_by_state).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "state_code": {
+            "type": "string",
+            "description": "2-letter US state/DC code."
+          },
+          "query": {
+            "type": "string",
+            "description": "City, state, ID, or host."
+          },
+          "chassis": {
+            "type": "string",
+            "enum": [
+              "socrata",
+              "energov",
+              "arcgis",
+              "accela",
+              "ckan",
+              "carto",
+              "ods"
+            ],
+            "description": "Portal chassis filter."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "HEALTHY",
+              "DEGRADED",
+              "QUARANTINED"
+            ],
+            "description": "Health filter."
+          },
+          "has_valuation": {
+            "type": "boolean",
+            "description": "Require estimated_cost."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 20,
+            "description": "Page size (1-200)."
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "Offset."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "search_permits",
+      "description": "Search live & historical city permits, property history, APNs & coords. Use when querying one city; do not use for multi-city scans (use search_permits_by_state) or discovery (use list_jurisdictions). [Price: $0.03 USDC via x402]",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "jurisdiction_id": {
+            "type": "string",
+            "description": "City ID; omit if using city."
+          },
+          "city": {
+            "type": "string",
+            "description": "City/county name."
+          },
+          "state_code": {
+            "type": "string",
+            "description": "2-letter state for city."
+          },
+          "query": {
+            "type": "string",
+            "description": "Permit #, keyword, or street."
+          },
+          "address": {
+            "type": "string",
+            "description": "Street address history."
+          },
+          "parcel_id": {
+            "type": "string",
+            "description": "Parcel/APN/BBL filter."
+          },
+          "issued_after": {
+            "type": "string",
+            "description": "Start date (YYYY-MM-DD)."
+          },
+          "issued_before": {
+            "type": "string",
+            "description": "End date (YYYY-MM-DD)."
+          },
+          "min_estimated_cost": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Min USD valuation."
+          },
+          "permit_type": {
+            "type": "string",
+            "description": "Permit type/desc."
+          },
+          "contractor": {
+            "type": "string",
+            "description": "Contractor filter."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 10,
+            "description": "Max rows (1-50; prev 3)."
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "Offset."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "search_permits_by_state",
+      "description": "Fan out search across ranked state cities or up to 8 jurisdiction_ids. Use when scanning multiple cities; do not use for one city (use search_permits) or discovery (use list_jurisdictions). [Price: $0.05 USDC via x402]",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "state_code": {
+            "type": "string",
+            "description": "2-letter US state/DC."
+          },
+          "jurisdiction_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 8,
+            "description": "Up to 8 city IDs."
+          },
+          "query": {
+            "type": "string",
+            "description": "Permit #, keyword, or street."
+          },
+          "address": {
+            "type": "string",
+            "description": "Street address filter."
+          },
+          "parcel_id": {
+            "type": "string",
+            "description": "Parcel/APN/BBL filter."
+          },
+          "issued_after": {
+            "type": "string",
+            "description": "Start date (YYYY-MM-DD)."
+          },
+          "issued_before": {
+            "type": "string",
+            "description": "End date (YYYY-MM-DD)."
+          },
+          "min_estimated_cost": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Min USD valuation."
+          },
+          "permit_type": {
+            "type": "string",
+            "description": "Permit type/desc."
+          },
+          "contractor": {
+            "type": "string",
+            "description": "Contractor filter."
+          },
+          "max_jurisdictions": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8,
+            "default": 5,
+            "description": "Max cities (1-8)."
+          },
+          "jurisdiction_offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "City offset."
+          },
+          "limit_per_jurisdiction": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 15,
+            "default": 5,
+            "description": "Rows/city (1-15)."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_permit_detail",
+      "description": "Fetch one PermitRecord by exact permit_id/UUID. Use when you have permit_id; do not use for search (use search_permits). [Price: $0.01 USDC via x402]",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "jurisdiction_id": {
+            "type": "string",
+            "description": "City ID."
+          },
+          "permit_id": {
+            "type": "string",
+            "description": "Permit # or UUID."
+          }
+        },
+        "required": [
+          "jurisdiction_id",
+          "permit_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "request_portal_coverage",
+      "description": "Submit an uncovered city to the $0 SSRF-checked queue. Use only after list_jurisdictions confirms it is missing; do not use to search.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "jurisdiction_name": {
+            "type": "string",
+            "description": "City/county."
+          },
+          "state_code": {
+            "type": "string",
+            "description": "2-letter state."
+          },
+          "portal_url": {
+            "type": "string",
+            "description": "Public HTTPS URL."
+          },
+          "use_case": {
+            "type": "string",
+            "description": "Optional workflow."
+          }
+        },
+        "required": [
+          "jurisdiction_name",
+          "state_code",
+          "portal_url"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "com.munimcp/municipal-permits",
+    "version": "1.7.1",
+    "remoteUrl": "https://munimcp.com/v1/mcp/municipal_permits_v1",
+    "publishedAt": "2026-12-06T10:54:41.841443Z",
+    "fetchedAt": "2026-12-07T11:16:10.025Z",
+    "toolsSha256": "e8c5e69bc06dd9852cba054a5660b73e74c36276064940635dec025ce6c2bb24"
+  }
+}

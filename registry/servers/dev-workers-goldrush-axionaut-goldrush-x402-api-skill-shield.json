@@ -1,0 +1,123 @@
+{
+  "$schema": "../schema.json",
+  "name": "dev.workers.goldrush-axionaut.goldrush-x402-api/skill-shield",
+  "title": "GoldRush Skill Shield & EVM TX Firewall MCP",
+  "category": "Finance, Crypto & Web3",
+  "description": "Base USDC (x402) MCP firewall: EVM tx drainer guard, SKILL.md & npm audits, token safety.",
+  "tools": [
+    {
+      "name": "scan_skill",
+      "description": "Audit untrusted SKILL.md, prompts, or web markdown for prompt injection, invisible Unicode smuggling, pipe-to-shell droppers, and secret harvesting; returns sanitized_text.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "Untrusted markdown or prompt text"
+          },
+          "source_name": {
+            "type": "string",
+            "description": "Optional source identifier"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    },
+    {
+      "name": "scan_mcp_manifest",
+      "description": "Audit an MCP server tools[] JSON manifest for tool-poisoning XML tags, cross-tool shadowing, and hidden exfiltration instructions.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "manifest": {
+            "type": "object",
+            "description": "MCP manifest object containing tools[]"
+          }
+        },
+        "required": [
+          "manifest"
+        ]
+      }
+    },
+    {
+      "name": "scan_package",
+      "description": "Audit a package.json object for dangerous install lifecycle hooks, remote tarballs/git URLs, and obfuscated scripts.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "package": {
+            "type": "object",
+            "description": "Parsed package.json object"
+          }
+        },
+        "required": [
+          "package"
+        ]
+      }
+    },
+    {
+      "name": "redact_secrets",
+      "description": "Strip API keys, JWTs, PEM keys, and EVM private keys from logs or text before outbound LLM calls.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "Text or log snippet to sanitize"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    },
+    {
+      "name": "guard_evm_tx",
+      "description": "Pre-sign EVM transaction firewall ($0.03 USDC): decodes ERC-20 approve/permit/setApprovalForAll, Permit2, proxy upgrades, and EIP-7702 authorization_list, and checks target/spender addresses via GoPlus.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "to": {
+            "type": "string",
+            "description": "Target EVM contract or recipient address (0x...)"
+          },
+          "data": {
+            "type": "string",
+            "description": "Hex calldata payload (0x...)"
+          },
+          "value": {
+            "type": "string",
+            "description": "Optional native value in wei"
+          },
+          "chain": {
+            "type": "string",
+            "description": "base (default), ethereum, arbitrum, optimism, polygon, bsc, avalanche"
+          },
+          "from": {
+            "type": "string",
+            "description": "Optional signer EOA address"
+          },
+          "authorization_list": {
+            "type": "array",
+            "description": "Optional EIP-7702 authorization tuples"
+          }
+        },
+        "required": [
+          "to"
+        ]
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "dev.workers.goldrush-axionaut.goldrush-x402-api/skill-shield",
+    "version": "4.2.0",
+    "remoteUrl": "https://goldrush-x402-api.goldrush-axionaut.workers.dev/mcp",
+    "publishedAt": "2026-12-07T03:39:57.809803Z",
+    "fetchedAt": "2026-12-07T11:16:10.025Z",
+    "toolsSha256": "3db37d9bd752f5f53636d04b0cc2000b8d3eddf1858f75ad6977db1d119c61ae"
+  }
+}

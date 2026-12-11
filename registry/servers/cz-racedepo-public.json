@@ -1,0 +1,441 @@
+{
+  "$schema": "../schema.json",
+  "name": "cz.racedepo/public",
+  "title": "RACEDEPO",
+  "category": "Design, UI & 3D Media",
+  "description": "Czech track days, supersport rides and drifting for cars: dates, circuits, free inquiry. Read-only.",
+  "tools": [
+    {
+      "name": "site_info",
+      "description": "What this site is, who operates it, the main links (calendar, inquiry form, FAQ, llms.txt, sitemap) and the lists of event types, regions and levels used as filters.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    {
+      "name": "events_search",
+      "description": "Upcoming published events (end date today or later), filtered like the site calendar: typ (event type id), kraj (region key), misto (place id), uroven (level key), od and do (dates), and by price, currency, what the price covers, instructor and riding time. Sorted by date, price, price per riding minute or riding time. Paged with a cursor.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "typ": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Event type id from site_info.event_types."
+          },
+          "kraj": {
+            "type": "string",
+            "enum": [
+              "praha",
+              "stredocesky",
+              "jihocesky",
+              "plzensky",
+              "karlovarsky",
+              "ustecky",
+              "liberecky",
+              "kralovehradecky",
+              "pardubicky",
+              "vysocina",
+              "jihomoravsky",
+              "olomoucky",
+              "zlinsky",
+              "moravskoslezsky",
+              "zahranici"
+            ]
+          },
+          "misto": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Place id from places_list."
+          },
+          "uroven": {
+            "type": "string",
+            "enum": [
+              "beginner",
+              "advanced",
+              "all"
+            ]
+          },
+          "od": {
+            "type": "string",
+            "format": "date",
+            "description": "Events ending on or after this date."
+          },
+          "do": {
+            "type": "string",
+            "format": "date",
+            "description": "Events starting on or before this date."
+          },
+          "cena_od": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Price from at least this amount, in the currency mena."
+          },
+          "cena_do": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Price from at most this amount, in the currency mena."
+          },
+          "mena": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "description": "ISO 4217 currency code; events with another or unknown currency are left out."
+          },
+          "cena_zahrnuje": {
+            "type": "string",
+            "enum": [
+              "track_time",
+              "track_time_coaching",
+              "course",
+              "vehicle_included",
+              "package",
+              "other"
+            ]
+          },
+          "instruktor": {
+            "type": "string",
+            "enum": [
+              "none",
+              "available",
+              "included"
+            ]
+          },
+          "jizda_od": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1440,
+            "description": "Riding time at least this many minutes."
+          },
+          "jizda_do": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1440,
+            "description": "Riding time at most this many minutes."
+          },
+          "razeni": {
+            "type": "string",
+            "enum": [
+              "datum",
+              "cena",
+              "cena_za_minutu",
+              "doba_jizdy"
+            ],
+            "default": "datum"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 20
+          },
+          "cursor": {
+            "type": "string",
+            "maxLength": 300
+          }
+        }
+      }
+    },
+    {
+      "name": "event_get",
+      "description": "One published event by id or by its URL path, with its summary and sections as plain text, the URL of its Markdown version and links to related offers on other sites of the network.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "path": {
+            "type": "string",
+            "maxLength": 2048,
+            "description": "Root-relative URL path or absolute URL on this site."
+          }
+        }
+      }
+    },
+    {
+      "name": "events_compare",
+      "description": "Two to ten published events side by side: price, currency, what the price covers, riding time, sessions, instructor, group size, required gear, included services and cancellation terms, each with its source and check date, and the price per riding minute where the prices are comparable.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "ids": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 10,
+            "uniqueItems": true,
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "Event ids from events_search or event_get."
+          }
+        },
+        "required": [
+          "ids"
+        ]
+      }
+    },
+    {
+      "name": "events_recommend",
+      "description": "Upcoming events ranked by a fixed, published scoring: price per riding minute, price, riding time, instructor, group size and how recently the price was checked. Every score lists its components and weights. No randomness.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "typ": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Event type id from site_info.event_types."
+          },
+          "kraj": {
+            "type": "string",
+            "enum": [
+              "praha",
+              "stredocesky",
+              "jihocesky",
+              "plzensky",
+              "karlovarsky",
+              "ustecky",
+              "liberecky",
+              "kralovehradecky",
+              "pardubicky",
+              "vysocina",
+              "jihomoravsky",
+              "olomoucky",
+              "zlinsky",
+              "moravskoslezsky",
+              "zahranici"
+            ]
+          },
+          "misto": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Place id from places_list."
+          },
+          "uroven": {
+            "type": "string",
+            "enum": [
+              "beginner",
+              "advanced",
+              "all"
+            ]
+          },
+          "od": {
+            "type": "string",
+            "format": "date",
+            "description": "Events ending on or after this date."
+          },
+          "do": {
+            "type": "string",
+            "format": "date",
+            "description": "Events starting on or before this date."
+          },
+          "cena_od": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Price from at least this amount, in the currency mena."
+          },
+          "cena_do": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Price from at most this amount, in the currency mena."
+          },
+          "mena": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "description": "ISO 4217 currency code; events with another or unknown currency are left out."
+          },
+          "cena_zahrnuje": {
+            "type": "string",
+            "enum": [
+              "track_time",
+              "track_time_coaching",
+              "course",
+              "vehicle_included",
+              "package",
+              "other"
+            ]
+          },
+          "instruktor": {
+            "type": "string",
+            "enum": [
+              "none",
+              "available",
+              "included"
+            ]
+          },
+          "jizda_od": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1440,
+            "description": "Riding time at least this many minutes."
+          },
+          "jizda_do": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1440,
+            "description": "Riding time at most this many minutes."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "default": 5
+          }
+        }
+      }
+    },
+    {
+      "name": "places_list",
+      "description": "Published places (circuits and venues) with their region and number of upcoming events.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kraj": {
+            "type": "string",
+            "enum": [
+              "praha",
+              "stredocesky",
+              "jihocesky",
+              "plzensky",
+              "karlovarsky",
+              "ustecky",
+              "liberecky",
+              "kralovehradecky",
+              "pardubicky",
+              "vysocina",
+              "jihomoravsky",
+              "olomoucky",
+              "zlinsky",
+              "moravskoslezsky",
+              "zahranici"
+            ]
+          },
+          "only_upcoming": {
+            "type": "boolean",
+            "default": false
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 20
+          },
+          "cursor": {
+            "type": "string",
+            "maxLength": 300
+          }
+        }
+      }
+    },
+    {
+      "name": "articles_list",
+      "description": "Published articles, newest first.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 20
+          },
+          "cursor": {
+            "type": "string",
+            "maxLength": 300
+          }
+        }
+      }
+    },
+    {
+      "name": "article_get",
+      "description": "One published article by id or by its URL path, with its summary and sections as plain text and the URL of its Markdown version.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "path": {
+            "type": "string",
+            "maxLength": 2048,
+            "description": "Root-relative URL path or absolute URL on this site."
+          }
+        }
+      }
+    },
+    {
+      "name": "faq_get",
+      "description": "Frequently asked questions about this site, its events and inquiries, one group per FAQ page.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "group": {
+            "type": "string",
+            "description": "Exact group name from the output."
+          }
+        }
+      }
+    },
+    {
+      "name": "editors_list",
+      "description": "Published editors and authors of this site with their role, expertise and public profiles.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 20
+          },
+          "cursor": {
+            "type": "string",
+            "maxLength": 300
+          }
+        }
+      }
+    },
+    {
+      "name": "editor_get",
+      "description": "One published editor by id or by its URL path, with the profile as plain text and the URL of its Markdown version.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "path": {
+            "type": "string",
+            "maxLength": 2048,
+            "description": "Root-relative URL path or absolute URL on this site."
+          }
+        }
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "cz.racedepo/public",
+    "version": "5.1.0",
+    "remoteUrl": "https://racedepo.cz/mcp/public",
+    "publishedAt": "2026-12-09T12:06:37.95037Z",
+    "fetchedAt": "2026-12-09T14:35:04.273Z",
+    "toolsSha256": "da2eb403215a0032fc52111b61e21d980422c6cf8257e343dce56157e837532c"
+  }
+}

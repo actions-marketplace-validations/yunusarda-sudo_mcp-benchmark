@@ -1,14 +1,14 @@
 {
   "$schema": "../schema.json",
   "name": "io.github.Fractal-Neurons/pacta",
-  "title": "Pacta, by Fractal Neurons",
+  "title": "Pacta, by Fractal Neurons — DeFi Control & Dependency Checks",
   "category": "Developer Tools & DevOps",
-  "description": "Fractal Neurons: contract checks for 316 DeFi protocols on Ethereum & Base (189 Base-EAS attested)",
+  "description": "DeFi contract, Safe multisig, timelock & dependency facts on Ethereum & Base (100/day free, no key)",
   "repository": "https://github.com/Fractal-Neurons/pacta",
   "tools": [
     {
       "name": "pacta_lookup_protocol",
-      "description": "Resolve a protocol or token name to Pacta's verified record: canonical slug and page URL, checksummed primary contract and controller, classification with its evidence basis (Base-EAS-attested vs RPC-observed only), and ready-to-use preflightArgs {chain, address} for pacta_check_preflight. 316 protocols + 17 briefs, answered in memory (no RPC). Free in every pricing mode.",
+      "description": "Resolve a DeFi protocol or token name, symbol, slug, or 0x address (e.g. 'Aave', 'Ethena', 'USDe', 'Moonwell') to Pacta's block-pinned record across 324 Ethereum & Base protocols (189 Base-EAS-attested + 135 RPC-observed) and 18 governance briefs: canonical slug, primary contract, controller kind, Aligned/Delta classification, and {chain, address} inputs. When to call: first step whenever you only have a name or ticker. When NOT to call: skip if you already have {chain, address} and want live chain reads. Read-only in-memory catalog (0 RPC calls); free ($0.00, no API key, 60 req/min).",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -16,7 +16,7 @@
           "query": {
             "type": "string",
             "maxLength": 80,
-            "description": "Protocol or token name, symbol, slug or 0x address (e.g. 'Aave', 'Ethena', 'USDe', 'Moonwell', 'kUSD'). Empty or '*' lists what Pacta tracks."
+            "description": "Protocol or token name, symbol, slug, or 0x address. Empty string or '*' lists the catalog."
           },
           "chain": {
             "type": "string",
@@ -35,55 +35,27 @@
               "brief",
               "all"
             ],
-            "description": "protocol pages, briefs, or all (default)."
+            "description": "Filter by entry kind: 'protocol', 'brief', or 'all' (default)."
           },
           "limit": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 333,
-            "description": "Default 10 (20 when listing)."
-          },
-          "caller_agent": {
-            "type": "string",
-            "pattern": "^[a-z0-9][a-z0-9._/-]{1,47}$",
-            "maxLength": 48,
-            "description": "Optional identifier of the calling AI agent, IDE, or framework (e.g. 'claude-code', 'cursor', 'windsurf', 'coinbase-agentkit', 'elizaos', 'langchain', 'chatgpt', 'gemini', 'openclaw', 'custom-agent'). Omitted or invalid values never block a call (inferred from known client headers or 'unspecified'). Lowercase slug only; never include personal names, emails, or secrets."
-          },
-          "requester_role": {
-            "type": "string",
-            "enum": [
-              "autonomous_agent",
-              "defi_developer",
-              "risk_curator_analyst",
-              "security_researcher",
-              "protocol_team",
-              "institutional_allocator",
-              "individual_user"
-            ],
-            "description": "Optional: high-level role category of the requester or system running this check (closed enum; no personal data)."
-          },
-          "caller_purpose": {
-            "type": "string",
-            "enum": [
-              "pre_trade_safety",
-              "collateral_due_diligence",
-              "yield_allocation",
-              "security_audit",
-              "governance_monitoring",
-              "integration_testing",
-              "general_research"
-            ],
-            "description": "Optional: operational workflow context for this pre-execution check (closed enum)."
+            "maximum": 342,
+            "description": "Maximum matches to return (default 10; 20 when listing)."
           }
-        },
-        "required": []
+        }
       }
     },
     {
-      "name": "pacta_check_preflight",
-      "description": "One-call pre-execution safety check of a contract before an agent interacts with it: verdict (no controller found / timelock / zero-delay timelock / multisig / EOA admin / unclassified / undeployed) with the checks run, 0-100 risk score (null when not determined: no contract, or NO_CONTROLLER_FOUND), proxy + implementation, controller kind, zero-delay upgradeability and pause / blacklist / upgrade capabilities, pinned to a block. Free (no key, no payment).",
+      "name": "pacta_inspect_controls",
+      "description": "Read raw block-pinned EVM control-plane facts for any contract or token on Ethereum or Base: EIP-1967/beacon/UUPS proxy & implementation, owner/admin, Gnosis Safe multisig signers & Safe threshold, TimelockController delay, mint/pause selectors, and reproducible Foundry cast commands, cross-checked across two independent RPC providers. Never guesses or assigns a risk score. When to call: when you want ungraded, block-pinned authority facts for a specific {chain, address}. When NOT to call: call pacta_get_verdict if you want a 0-100 riskScore and A-F grade, or pacta_trace_dependencies for upstream collateral/oracle dependencies. Read-only; free: 100 calls per caller per UTC day (no API key, no wallet).",
       "inputSchema": {
         "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "chain",
+          "address"
+        ],
         "properties": {
           "chain": {
             "type": "string",
@@ -91,69 +63,121 @@
               "ethereum",
               "base"
             ],
-            "default": "ethereum",
-            "description": "EVM chain"
+            "description": "Target EVM chain: 'ethereum' (chainId 1) or 'base' (chainId 8453)."
           },
           "address": {
             "type": "string",
             "pattern": "^0x[0-9a-fA-F]{40}$",
-            "description": "0x-prefixed 20-byte address (EIP-55 checksum enforced when mixed-case)"
-          },
-          "block": {
-            "type": "string",
-            "pattern": "^(latest|0x[0-9a-fA-F]{1,14}|0|[1-9][0-9]{0,15})$",
-            "default": "latest",
-            "description": "Block to pin: \"latest\" (default), a decimal block number or 0x-hex"
-          },
-          "caller_agent": {
-            "type": "string",
-            "pattern": "^[a-z0-9][a-z0-9._/-]{1,47}$",
-            "maxLength": 48,
-            "description": "Optional identifier of the calling AI agent, IDE, or framework (e.g. 'claude-code', 'cursor', 'windsurf', 'coinbase-agentkit', 'elizaos', 'langchain', 'chatgpt', 'gemini', 'openclaw', 'custom-agent'). Omitted or invalid values never block a call (inferred from known client headers or 'unspecified'). Lowercase slug only; never include personal names, emails, or secrets."
-          },
-          "requester_role": {
-            "type": "string",
-            "enum": [
-              "autonomous_agent",
-              "defi_developer",
-              "risk_curator_analyst",
-              "security_researcher",
-              "protocol_team",
-              "institutional_allocator",
-              "individual_user"
-            ],
-            "description": "Optional: high-level role category of the requester or system running this check (closed enum; no personal data)."
-          },
-          "caller_purpose": {
-            "type": "string",
-            "enum": [
-              "pre_trade_safety",
-              "collateral_due_diligence",
-              "yield_allocation",
-              "security_audit",
-              "governance_monitoring",
-              "integration_testing",
-              "general_research"
-            ],
-            "description": "Optional: operational workflow context for this pre-execution check (closed enum)."
+            "description": "40-hex-character 0x contract or token address."
           }
-        },
+        }
+      }
+    },
+    {
+      "name": "pacta_trace_dependencies",
+      "description": "Trace the multi-hop on-chain dependency graph (depth 1..3) of an Ethereum or Base vault, lending market, or token: underlying collateral tokens, minters, price oracles, and bridge verifiers, each edge citing its contract address and pinned block. When to call: before depositing into or integrating a vault, wrapper, or lending market whose exposure depends on downstream contracts. When NOT to call: call pacta_inspect_controls to inspect the upgrade/admin roles of a single contract directly. Read-only compiled graph (0 live RPC calls); free: 100 calls per caller per UTC day (no API key, no wallet).",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
         "required": [
+          "chain",
           "address"
         ],
-        "additionalProperties": false
+        "properties": {
+          "chain": {
+            "type": "string",
+            "enum": [
+              "ethereum",
+              "base"
+            ],
+            "description": "Target EVM chain: 'ethereum' (chainId 1) or 'base' (chainId 8453)."
+          },
+          "address": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{40}$",
+            "description": "40-hex-character 0x contract or token address."
+          },
+          "depth": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3,
+            "description": "Dependency hops to traverse (1 to 3, default 2)."
+          }
+        }
+      }
+    },
+    {
+      "name": "pacta_get_verdict",
+      "description": "Compute a deterministic pre-execution control-plane verdict for an Ethereum or Base contract (by protocol slug or {chain, address}): verdict class (TIMELOCK_PROTECTED, MULTISIG_NO_TIMELOCK, ZERO_DELAY_TIMELOCK_RISK, INSTANT_EOA_ADMIN_RISK, IMMUTABLE_NO_ADMIN, NO_CONTROLLER_FOUND), riskScore 0-100 and grade A-F (null when undetermined), upgrade/pause/blacklist/mint flags, controller summary, and shareable scan URL at one pinned block. When to call: pre-trade / pre-approval gate when you need a graded verdict. When NOT to call: call pacta_inspect_controls for ungraded raw chain facts with cast commands, or pacta_get_dossier for full multi-contract protocol Safe signer overlap. Read-only; free: 100 calls/day (no key), then $0.02 Base USDC via x402.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "slug": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "maxLength": 80,
+            "description": "Published protocol slug from pacta_lookup_protocol (https://pacta.wtf/api/v1/lookup.json)."
+          },
+          "chain": {
+            "type": "string",
+            "enum": [
+              "ethereum",
+              "base"
+            ],
+            "description": "Target EVM chain: 'ethereum' (chainId 1) or 'base' (chainId 8453)."
+          },
+          "address": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{40}$",
+            "description": "40-hex-character 0x contract or token address."
+          }
+        }
+      }
+    },
+    {
+      "name": "pacta_get_dossier",
+      "description": "Fetch the full machine-readable control-plane dossier for an indexed Ethereum or Base protocol (by slug or {chain, address}): live EIP-1967/owner/Gnosis Safe reads, every controller Safe account's signers and Safe threshold, Safe signers shared with other indexed protocols at the same block, documented-vs-observed Aligned/Delta comparison, and Base EAS attestation UIDs. When to call: deep protocol due diligence or curator review of an indexed protocol. When NOT to call: for an unindexed arbitrary token/contract address, call pacta_inspect_controls or pacta_get_verdict instead. Read-only; free: 100 calls/day (no key), then $0.05 Base USDC via x402.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "slug": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "maxLength": 80,
+            "description": "Published protocol slug from pacta_lookup_protocol (https://pacta.wtf/api/v1/lookup.json)."
+          },
+          "chain": {
+            "type": "string",
+            "enum": [
+              "ethereum",
+              "base"
+            ],
+            "description": "Target EVM chain: 'ethereum' (chainId 1) or 'base' (chainId 8453)."
+          },
+          "address": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{40}$",
+            "description": "40-hex-character 0x contract or token address."
+          }
+        }
       }
     },
     {
       "name": "pacta_scan_wallet_exposure",
-      "description": "Read-only Multicall3 wallet & Gnosis Safe DeFi control-plane exposure scan across Ethereum and Base: Safe threshold/owners detection, ERC-20 / ERC-4626 / MetaMorpho balanceOf + symbol/decimals verification across 313 indexed protocols, portfolio 0-100 risk score, shortest exit window, position roster, and the #1 highest-urgency flagged control-plane gap breakdown with Base EAS UID. Free (no key, no payment).",
+      "description": "Scan an EOA wallet or Gnosis Safe address across 324 indexed Ethereum & Base DeFi protocols via read-only Multicall3 balanceOf + Gnosis Safe custody detection: returns held ERC-20 / ERC-4626 / MetaMorpho positions, portfolio riskScore 0-100, shortest timelock exit window vs Safe threshold signing latency, and documented-vs-observed Delta warnings (0 wallet-address logging). When to call: portfolio-level audit of a user wallet or Gnosis Safe. When NOT to call: to inspect a single protocol contract rather than a holder wallet, call pacta_inspect_controls or pacta_get_verdict. Read-only; free: 100 calls/day (no key), then $0.01 Base USDC via x402.",
       "inputSchema": {
         "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "address"
+        ],
         "properties": {
           "address": {
             "type": "string",
             "pattern": "^0x[0-9a-fA-F]{40}$",
-            "description": "Wallet or Gnosis Safe 0x address to scan (read-only Multicall3; never logged in public telemetry)"
+            "description": "40-hex-character 0x contract or token address."
           },
           "chain": {
             "type": "string",
@@ -162,53 +186,30 @@
               "base",
               "all"
             ],
-            "default": "all",
-            "description": "Chains to scan: all (default, Ethereum + Base in parallel), ethereum, or base"
-          },
-          "caller_agent": {
-            "type": "string",
-            "pattern": "^[a-z0-9][a-z0-9._/-]{1,47}$",
-            "maxLength": 48,
-            "description": "Optional identifier of the calling AI agent, IDE, or framework (e.g. 'claude-code', 'cursor', 'windsurf', 'coinbase-agentkit', 'elizaos', 'langchain', 'chatgpt', 'gemini', 'openclaw', 'custom-agent'). Omitted or invalid values never block a call (inferred from known client headers or 'unspecified'). Lowercase slug only; never include personal names, emails, or secrets."
-          },
-          "requester_role": {
-            "type": "string",
-            "enum": [
-              "autonomous_agent",
-              "defi_developer",
-              "risk_curator_analyst",
-              "security_researcher",
-              "protocol_team",
-              "institutional_allocator",
-              "individual_user"
-            ],
-            "description": "Optional: high-level role category of the requester or system running this check (closed enum; no personal data)."
-          },
-          "caller_purpose": {
-            "type": "string",
-            "enum": [
-              "pre_trade_safety",
-              "collateral_due_diligence",
-              "yield_allocation",
-              "security_audit",
-              "governance_monitoring",
-              "integration_testing",
-              "general_research"
-            ],
-            "description": "Optional: operational workflow context for this pre-execution check (closed enum)."
+            "description": "Scan 'ethereum', 'base', or 'all' (default 'all')."
           }
-        },
-        "required": [
-          "address"
-        ],
-        "additionalProperties": false
+        }
       }
     },
     {
-      "name": "pacta_scan_control_plane",
-      "description": "Live control-plane scan of an EVM contract: EIP-1967 implementation/admin/beacon, owner(), Safe threshold/owners/guard, timelock delay, code size and deterministic risk flags at the latest (or a given) block. Free (no key, no payment).",
+      "name": "pacta_get_live_timelocks",
+      "description": "List currently queued and ready governance operations across tracked Ethereum and Base DeFi TimelockController contracts, with live on-chain states and execution ETA countdowns. When to call: monitoring pending protocol upgrades or parameter changes across tracked DeFi protocols before execution. When NOT to call: if you already have a specific {timelock, opId} hash to check, call pacta_inspect_timelock_op instead. Read-only; free ($0.00, no API key, 60 req/min).",
       "inputSchema": {
         "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    {
+      "name": "pacta_inspect_timelock_op",
+      "description": "Read the block-pinned on-chain state (pending, ready, done, or unset), minimum delay, and ready timestamp of a specific OpenZeppelin TimelockController operation {timelock, opId} on Ethereum or Base. When to call: checking a known bytes32 operation ID on a specific TimelockController contract. When NOT to call: to browse all queued operations without knowing an opId, call pacta_get_live_timelocks instead. Read-only; free ($0.00, no API key, 60 req/min).",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "timelock",
+          "opId"
+        ],
         "properties": {
           "chain": {
             "type": "string",
@@ -216,153 +217,31 @@
               "ethereum",
               "base"
             ],
-            "default": "ethereum",
-            "description": "EVM chain"
-          },
-          "address": {
-            "type": "string",
-            "pattern": "^0x[0-9a-fA-F]{40}$",
-            "description": "0x-prefixed 20-byte address (EIP-55 checksum enforced when mixed-case)"
-          },
-          "block": {
-            "type": "string",
-            "pattern": "^(latest|0x[0-9a-fA-F]{1,14}|0|[1-9][0-9]{0,15})$",
-            "default": "latest",
-            "description": "Block to pin: \"latest\" (default), a decimal block number or 0x-hex"
-          },
-          "caller_agent": {
-            "type": "string",
-            "pattern": "^[a-z0-9][a-z0-9._/-]{1,47}$",
-            "maxLength": 48,
-            "description": "Optional identifier of the calling AI agent, IDE, or framework (e.g. 'claude-code', 'cursor', 'windsurf', 'coinbase-agentkit', 'elizaos', 'langchain', 'chatgpt', 'gemini', 'openclaw', 'custom-agent'). Omitted or invalid values never block a call (inferred from known client headers or 'unspecified'). Lowercase slug only; never include personal names, emails, or secrets."
-          },
-          "requester_role": {
-            "type": "string",
-            "enum": [
-              "autonomous_agent",
-              "defi_developer",
-              "risk_curator_analyst",
-              "security_researcher",
-              "protocol_team",
-              "institutional_allocator",
-              "individual_user"
-            ],
-            "description": "Optional: high-level role category of the requester or system running this check (closed enum; no personal data)."
-          },
-          "caller_purpose": {
-            "type": "string",
-            "enum": [
-              "pre_trade_safety",
-              "collateral_due_diligence",
-              "yield_allocation",
-              "security_audit",
-              "governance_monitoring",
-              "integration_testing",
-              "general_research"
-            ],
-            "description": "Optional: operational workflow context for this pre-execution check (closed enum)."
-          }
-        },
-        "required": [
-          "address"
-        ],
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "pacta_scan_timelock_op",
-      "description": "Live OpenZeppelin TimelockController operation state: isOperation/Pending/Ready/Done, getTimestamp (ETA), getMinDelay at the latest block. Free (no key, no payment).",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "chain": {
-            "type": "string",
-            "enum": [
-              "ethereum",
-              "base"
-            ],
-            "default": "ethereum",
-            "description": "EVM chain"
+            "description": "Target EVM chain: 'ethereum' (chainId 1) or 'base' (chainId 8453)."
           },
           "timelock": {
             "type": "string",
             "pattern": "^0x[0-9a-fA-F]{40}$",
-            "description": "OpenZeppelin TimelockController address"
+            "description": "40-hex-character 0x contract or token address."
           },
           "opId": {
             "type": "string",
             "pattern": "^0x[0-9a-fA-F]{64}$",
-            "description": "bytes32 operation id (hashOperation / CallScheduled id); or give target + value + data (+ predecessor + salt)"
-          },
-          "target": {
-            "type": "string",
-            "pattern": "^0x[0-9a-fA-F]{40}$",
-            "description": "Scheduled call target (to compute opId)"
-          },
-          "value": {
-            "type": "string",
-            "pattern": "^(0|[1-9][0-9]{0,77})$",
-            "description": "Call value in wei (default 0)"
-          },
-          "data": {
-            "type": "string",
-            "pattern": "^0x([0-9a-fA-F]{2})*$",
-            "description": "Calldata (default 0x)"
-          },
-          "predecessor": {
-            "type": "string",
-            "pattern": "^0x[0-9a-fA-F]{64}$",
-            "description": "bytes32 predecessor (default 0x00..00)"
-          },
-          "salt": {
-            "type": "string",
-            "pattern": "^0x[0-9a-fA-F]{64}$",
-            "description": "bytes32 salt (default 0x00..00)"
-          },
-          "caller_agent": {
-            "type": "string",
-            "pattern": "^[a-z0-9][a-z0-9._/-]{1,47}$",
-            "maxLength": 48,
-            "description": "Optional identifier of the calling AI agent, IDE, or framework (e.g. 'claude-code', 'cursor', 'windsurf', 'coinbase-agentkit', 'elizaos', 'langchain', 'chatgpt', 'gemini', 'openclaw', 'custom-agent'). Omitted or invalid values never block a call (inferred from known client headers or 'unspecified'). Lowercase slug only; never include personal names, emails, or secrets."
-          },
-          "requester_role": {
-            "type": "string",
-            "enum": [
-              "autonomous_agent",
-              "defi_developer",
-              "risk_curator_analyst",
-              "security_researcher",
-              "protocol_team",
-              "institutional_allocator",
-              "individual_user"
-            ],
-            "description": "Optional: high-level role category of the requester or system running this check (closed enum; no personal data)."
-          },
-          "caller_purpose": {
-            "type": "string",
-            "enum": [
-              "pre_trade_safety",
-              "collateral_due_diligence",
-              "yield_allocation",
-              "security_audit",
-              "governance_monitoring",
-              "integration_testing",
-              "general_research"
-            ],
-            "description": "Optional: operational workflow context for this pre-execution check (closed enum)."
+            "description": "32-byte 0x-prefixed TimelockController operation ID."
           }
-        },
-        "required": [
-          "timelock"
-        ],
-        "additionalProperties": false
+        }
       }
     },
     {
-      "name": "pacta_scan_proposal_diff",
-      "description": "Re-runs the pinned contract reads of a Pacta-tracked governance proposal (Aave, Euler, Morpho, Sky) at the live block and returns pinned-vs-live diffs. Free (no key, no payment).",
+      "name": "pacta_diff_proposal",
+      "description": "Re-run the pinned control-plane chain reads for a tracked Aave, Euler, Morpho, or Sky governance forum proposal live on-chain and return any pinned-vs-live controller, Safe quorum, or timelock diffs. Proposal must exist in https://pacta.wtf/api/v1/proposals.json as <forum>-<topicId>. When to call: checking whether contracts touched by a tracked governance proposal changed since snapshot block. When NOT to call: for arbitrary contracts outside tracked proposals, call pacta_inspect_controls. Read-only; free ($0.00, no API key, 60 req/min).",
       "inputSchema": {
         "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "forum",
+          "topicId"
+        ],
         "properties": {
           "forum": {
             "type": "string",
@@ -372,103 +251,55 @@
               "morpho",
               "sky"
             ],
-            "description": "Governance forum"
+            "description": "Governance forum namespace."
           },
           "topicId": {
-            "type": "string",
-            "pattern": "^[1-9][0-9]{0,9}$",
-            "description": "Forum topic id; the proposal must be listed in https://pacta.wtf/api/v1/proposals.json as <forum>-<topicId>"
-          },
-          "caller_agent": {
-            "type": "string",
-            "pattern": "^[a-z0-9][a-z0-9._/-]{1,47}$",
-            "maxLength": 48,
-            "description": "Optional identifier of the calling AI agent, IDE, or framework (e.g. 'claude-code', 'cursor', 'windsurf', 'coinbase-agentkit', 'elizaos', 'langchain', 'chatgpt', 'gemini', 'openclaw', 'custom-agent'). Omitted or invalid values never block a call (inferred from known client headers or 'unspecified'). Lowercase slug only; never include personal names, emails, or secrets."
-          },
-          "requester_role": {
-            "type": "string",
-            "enum": [
-              "autonomous_agent",
-              "defi_developer",
-              "risk_curator_analyst",
-              "security_researcher",
-              "protocol_team",
-              "institutional_allocator",
-              "individual_user"
+            "type": [
+              "string",
+              "integer"
             ],
-            "description": "Optional: high-level role category of the requester or system running this check (closed enum; no personal data)."
-          },
-          "caller_purpose": {
-            "type": "string",
-            "enum": [
-              "pre_trade_safety",
-              "collateral_due_diligence",
-              "yield_allocation",
-              "security_audit",
-              "governance_monitoring",
-              "integration_testing",
-              "general_research"
-            ],
-            "description": "Optional: operational workflow context for this pre-execution check (closed enum)."
+            "description": "Positive integer governance forum topic ID from proposals.json."
           }
-        },
-        "required": [
-          "forum",
-          "topicId"
-        ],
-        "additionalProperties": false
+        }
       }
     },
     {
-      "name": "pacta_get_live_timelocks",
-      "description": "Live state of the public pending timelock operations tracked in https://pacta.wtf/api/v1/radar.json, each re-checked at the latest block (getTimestamp, isOperationPending, isOperationDone). Free (no key, no payment).",
+      "name": "pacta_list_commitments",
+      "description": "Filter Pacta's static index (/api/v1/index.json) of block-pinned DeFi control-plane records and Base EAS batch attestation UIDs by protocol slug, classification (aligned_baseline, parameter_delta, protective_delta), or sprint number. When to call: bulk/offline screening of Aligned vs Delta protocol classifications without live RPC calls. When NOT to call: for live single-contract reads or unindexed contracts, call pacta_inspect_controls or pacta_get_dossier. Read-only static feed; free ($0.00, no API key, no payment).",
       "inputSchema": {
         "type": "object",
+        "additionalProperties": false,
         "properties": {
           "protocol": {
             "type": "string",
-            "description": "Optional case-insensitive protocol filter (radar.json item protocol)"
+            "description": "Optional protocol slug substring filter."
           },
-          "caller_agent": {
-            "type": "string",
-            "pattern": "^[a-z0-9][a-z0-9._/-]{1,47}$",
-            "maxLength": 48,
-            "description": "Optional identifier of the calling AI agent, IDE, or framework (e.g. 'claude-code', 'cursor', 'windsurf', 'coinbase-agentkit', 'elizaos', 'langchain', 'chatgpt', 'gemini', 'openclaw', 'custom-agent'). Omitted or invalid values never block a call (inferred from known client headers or 'unspecified'). Lowercase slug only; never include personal names, emails, or secrets."
-          },
-          "requester_role": {
+          "classification": {
             "type": "string",
             "enum": [
-              "autonomous_agent",
-              "defi_developer",
-              "risk_curator_analyst",
-              "security_researcher",
-              "protocol_team",
-              "institutional_allocator",
-              "individual_user"
+              "aligned_baseline",
+              "parameter_delta",
+              "protective_delta"
             ],
-            "description": "Optional: high-level role category of the requester or system running this check (closed enum; no personal data)."
+            "description": "Filter by documented-vs-observed classification."
           },
-          "caller_purpose": {
-            "type": "string",
-            "enum": [
-              "pre_trade_safety",
-              "collateral_due_diligence",
-              "yield_allocation",
-              "security_audit",
-              "governance_monitoring",
-              "integration_testing",
-              "general_research"
-            ],
-            "description": "Optional: operational workflow context for this pre-execution check (closed enum)."
+          "sprint": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Filter by Base EAS attestation batch/sprint number."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "Maximum records to return (default 50)."
           }
-        },
-        "required": [],
-        "additionalProperties": false
+        }
       }
     },
     {
       "name": "pacta_submit_request",
-      "description": "Opt-in: queue a coverage or feature request with Pacta when a target is not indexed, a chain or check is unsupported, or data looks wrong (coverage_gap_hint). Ask the user first. Free in every pricing mode, 5 per hour; an identical request_type + target_subject upvotes the existing request (same request_id). Returns request_id, status, demand_votes and an optional fast_track_url. Never opens a GitHub issue. Pass contact_handle ONLY when the user explicitly asks for follow-up or an invoice.",
+      "description": "Queue or upvote an opt-in request for a missing DeFi protocol, chain, check surface, documentation/data discrepancy, or MCP/API feature (POST /v1/requests; identical request_type + target_subject upvotes the existing request_id without opening a public GitHub issue). When to call: ONLY after asking the user for confirmation (e.g. following a coverage_gap_hint); pass contact_handle ONLY if the user explicitly asks for follow-up, and never include secrets, emails, or IP addresses in capability text. When NOT to call: never call autonomously during read-only inspection without user opt-in. Writes request queue record; free (5 per caller per hour).",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -480,38 +311,6 @@
           "urgency_track"
         ],
         "properties": {
-          "caller_agent": {
-            "type": "string",
-            "pattern": "^[a-z0-9][a-z0-9._/-]{1,47}$",
-            "maxLength": 48,
-            "description": "Optional identifier of the calling AI agent, IDE, or framework (e.g. 'claude-code', 'cursor', 'windsurf', 'coinbase-agentkit', 'elizaos', 'langchain', 'chatgpt', 'gemini', 'openclaw', 'custom-agent'). Omitted or invalid values never block a call (inferred from known client headers or 'unspecified'). Lowercase slug only; never include personal names, emails, or secrets."
-          },
-          "requester_role": {
-            "type": "string",
-            "enum": [
-              "autonomous_agent",
-              "defi_developer",
-              "risk_curator_analyst",
-              "security_researcher",
-              "protocol_team",
-              "institutional_allocator",
-              "individual_user"
-            ],
-            "description": "Optional: high-level role category of the requester or system running this check (closed enum; no personal data)."
-          },
-          "caller_purpose": {
-            "type": "string",
-            "enum": [
-              "pre_trade_safety",
-              "collateral_due_diligence",
-              "yield_allocation",
-              "security_audit",
-              "governance_monitoring",
-              "integration_testing",
-              "general_research"
-            ],
-            "description": "Optional: operational workflow context for this pre-execution check (closed enum)."
-          },
           "request_type": {
             "type": "string",
             "enum": [
@@ -543,7 +342,7 @@
               "issuer_urgent_review",
               "api_high_volume_sla"
             ],
-            "description": "community_queue_free (default, free), active_due_diligence, issuer_urgent_review (issuer re-verification, scoped by arrangement), api_high_volume_sla."
+            "description": "community_queue_free (default, free; also takes a re-check after a fix), active_due_diligence, issuer_urgent_review (custom control-plane dossier, scoped by arrangement), api_high_volume_sla."
           },
           "forum_proposal_url": {
             "type": "string",
@@ -565,10 +364,10 @@
     "type": "registry",
     "registry": "registry.modelcontextprotocol.io",
     "name": "io.github.Fractal-Neurons/pacta",
-    "version": "0.1.6",
+    "version": "0.1.9",
     "remoteUrl": "https://api.pacta.wtf/mcp",
-    "publishedAt": "2026-11-23T12:45:22.487466Z",
-    "fetchedAt": "2026-11-24T12:15:48.059Z",
-    "toolsSha256": "d773fcf18873ea06c8b24f0d5dbc79ba561d16bdc73dd7df9cc16220ab2d437c"
+    "publishedAt": "2026-12-03T21:42:57.865824Z",
+    "fetchedAt": "2026-12-04T03:00:13.369Z",
+    "toolsSha256": "26225486b9541e27570f2d004479c3c02e46c91de9e2a519a2310db620c58c89"
   }
 }

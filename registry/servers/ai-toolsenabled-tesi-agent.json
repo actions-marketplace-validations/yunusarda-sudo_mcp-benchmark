@@ -1,43 +1,234 @@
 {
   "$schema": "../schema.json",
   "name": "ai.toolsenabled/tesi-agent",
-  "title": "TESI Agent Computer (1–8 vCPU Linux + Chrome)",
+  "title": "TESI — Cleanroom Verifier & Cloud Linux + Chrome Computer",
   "category": "AI, LLMs & Agents",
-  "description": "Isolated 1-8 vCPU Firecracker Linux + Chrome computer for AI agents. $2.50 free trial, $0/mo.",
+  "description": "$0 Ed25519 cleanroom verifier, disposable Linux+Chrome VMs & Lean 4. $5+$10 trial, x402/MPP.",
   "tools": [
     {
+      "name": "tesi_verify_cleanroom",
+      "description": "START HERE ($0, zero signup, zero auth needed for URL/web checks): Run independent cold-reader cleanroom verification with zero cookies, zero cache, and SSRF fencing, returning an Ed25519 cryptographically signed receipt verifiable offline via /.well-known/tesi-receipt-keys.json. Supports url_download (HTTP status, content-type, byteLength, SHA-256, JSON validity), web_cold_visit (cold HTML/text/title check), browser_cold_visit (cold incognito Chromium console/network/rendered-DOM/screenshot-SHA-256 check inside an isolated VM), and workspaceTask (fresh isolated KVM/Firecracker VM acceptance verification + post-wipe). Optional signed callbackUrl webhook. Unknown/infra errors always charge $0.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "url": {
+            "type": "string",
+            "maxLength": 2048,
+            "description": "Single public https:// URL to verify cold (shorthand for checks[0].url)."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "url_download",
+              "web_cold_visit",
+              "browser_cold_visit"
+            ],
+            "description": "Check kind when using top-level url (url_download and web_cold_visit are $0 with zero auth; browser_cold_visit runs cold incognito Chromium)."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "url_download",
+              "web_cold_visit",
+              "browser_cold_visit"
+            ],
+            "description": "Alias for kind."
+          },
+          "expectedStatus": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 599
+          },
+          "expectedSha256": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "expectedBytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expectedContentType": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "expectJson": {
+            "type": "boolean"
+          },
+          "expectTitle": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "mustContain": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "maxItems": 10
+          },
+          "mustNotContain": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "maxItems": 10
+          },
+          "maxConsoleErrors": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "For browser_cold_visit: maximum allowed console+page errors (default 0)."
+          },
+          "maxFailedRequests": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "For browser_cold_visit: maximum allowed HTTP >=400 subrequests (default 0)."
+          },
+          "captureScreenshot": {
+            "type": "boolean",
+            "description": "For browser_cold_visit: include SHA-256 of rendered PNG screenshot (default true)."
+          },
+          "checks": {
+            "type": "array",
+            "maxItems": 10,
+            "description": "Up to 10 cold-reader checks ({kind, url, expectedStatus, expectedSha256, expectedBytes, expectedContentType, expectJson, expectTitle, mustContain, mustNotContain, maxConsoleErrors, maxFailedRequests}).",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "workspaceTask": {
+            "type": "string",
+            "maxLength": 8000,
+            "description": "Optional authenticated cleanroom VM verification brief: resets computer to a fresh blank VM before running and wipes after."
+          },
+          "resetBefore": {
+            "type": "boolean",
+            "description": "When workspaceTask or browser_cold_visit runs in a VM, wipe/reset VM before starting (default true)."
+          },
+          "wipeAfter": {
+            "type": "boolean",
+            "description": "When workspaceTask or browser_cold_visit runs in a VM, wipe/reset VM after completing (default true)."
+          },
+          "callbackUrl": {
+            "type": "string",
+            "maxLength": 2048,
+            "description": "Optional public https:// webhook URL to receive the Ed25519-signed receipt via POST with X-TESI-Signature."
+          },
+          "timeoutMs": {
+            "type": "integer",
+            "minimum": 1000,
+            "maximum": 180000
+          }
+        }
+      }
+    },
+    {
+      "name": "tesi_computer_reset",
+      "description": "Explicitly wipe and reprovision your isolated TESI KVM/Firecracker computer back to a fresh blank golden image (zero prior files, cookies, caches, or workspace state). Requires confirmWipe: true and refuses while any turn or file transfer is active. Returns an Ed25519-signed wipe receipt.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "confirmWipe"
+        ],
+        "properties": {
+          "confirmWipe": {
+            "type": "boolean",
+            "description": "Must be true to confirm wiping all files and state on the isolated computer."
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 60,
+            "pattern": "^[a-z0-9_]{1,60}$",
+            "description": "Optional snake_case audit reason (default agent_cleanroom_reset)."
+          }
+        }
+      }
+    },
+    {
       "name": "tesi_discover",
-      "description": "Read the free TESI Agent API offer, credit pack prices, Remote HTTP MCP & Binary Files endpoints, and Work starters.",
+      "description": "Fetch the keyless TESI Agent API catalog covering pricing (free no-card trial: $5 for API jobs and $10 for a fixed-price contract; fixed-price contracts; $10-$100 packs), 1-8 vCPU specs, endpoints, and starter templates. Returns JSON containing status, pricing tiers, endpoints, and starter templates. Example: {\"full\": false}.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
           "full": {
             "type": "boolean",
-            "description": "Set true for full /api/v1/agents catalog; default false returns compact quickstart."
+            "description": "Set true for full /api/v1/agents catalog; default false returns compact quickstart.",
+            "examples": [
+              false,
+              true
+            ]
           }
         }
       }
     },
     {
       "name": "tesi_quote",
-      "description": "Quote exact minimum starting credit and eligible USD packs for a planned Ask or Work brief (free, keyless; optional Authorization: Bearer compares against your key balance).",
+      "description": "Quote a planned request without spending credits: the fixed price of a contract (game, web-app, website, mcp-server, data-report or model-deck), or for a metered Ask or Work prompt the starting credit a key needs, the USD packs that cover it and an optional reference call cost. Returns JSON with the contract price or minimumAvailablePico and pack options. Example: {\"contract\": \"game\"} or {\"message\": \"Generate a formula-checked Excel budget workbook\", \"mode\": \"work\"}.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
           "message": {
-            "type": "string"
+            "type": "string",
+            "description": "Planned prompt text to measure UTF-8 byte length for starting credit (aliases: prompt, text, task, query).",
+            "examples": [
+              "Build a tested FastAPI service and run pytest"
+            ]
+          },
+          "prompt": {
+            "type": "string",
+            "description": "Alias for message."
+          },
+          "text": {
+            "type": "string",
+            "description": "Alias for message."
+          },
+          "task": {
+            "type": "string",
+            "description": "Alias for message."
+          },
+          "query": {
+            "type": "string",
+            "description": "Alias for message."
           },
           "promptBytes": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 500000
+            "maximum": 500000,
+            "description": "Exact UTF-8 prompt byte count when quoting without sending prompt text.",
+            "examples": [
+              512
+            ]
+          },
+          "contract": {
+            "type": "string",
+            "enum": [
+              "game",
+              "web-app",
+              "website",
+              "mcp-server",
+              "data-report",
+              "model-deck"
+            ],
+            "description": "Fixed-price contract class to quote: game, web-app, website, mcp-server, data-report or model-deck.",
+            "examples": [
+              "game"
+            ]
           },
           "mode": {
             "type": "string",
             "enum": [
               "ask",
+              "work"
+            ],
+            "description": "Target turn mode: ask (read-only) or work (execution/deliverables).",
+            "examples": [
               "work"
             ]
           },
@@ -53,37 +244,54 @@
               "xhigh",
               "max",
               "ultra"
+            ],
+            "description": "Effort tier: auto lets TESI size the effort to the job; auto-fast and auto-ultrafast also run more agents at once and use credit faster; low, medium, high, xhigh, max and ultra fix the depth.",
+            "examples": [
+              "medium"
             ]
           },
           "inputTokens": {
             "type": "integer",
             "minimum": 0,
-            "maximum": 1000000
+            "maximum": 1000000,
+            "description": "Optional sample input token count to compute reference call cost.",
+            "examples": [
+              8000
+            ]
           },
           "outputTokens": {
             "type": "integer",
             "minimum": 0,
-            "maximum": 1000000
+            "maximum": 1000000,
+            "description": "Optional sample output token count to compute reference call cost.",
+            "examples": [
+              2000
+            ]
           }
         }
       }
     },
     {
       "name": "tesi_shortlist_work",
-      "description": "Compare public TESI Work starters against a planned decimal credit budget or your authenticated bearer key balance.",
+      "description": "Search and filter built-in TESI Work starter tasks that fit inside a credit budget or your active key balance. Returns JSON listing matching starter tasks, credit thresholds, and prepare arguments. Example: {\"budgetCredits\": \"2.50\"}.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
           "budgetCredits": {
-            "type": "string"
+            "type": "string",
+            "description": "Decimal TESI credit budget (e.g. \"2.50\" or \"10.00\") to filter eligible sample tasks.",
+            "examples": [
+              "2.50",
+              "10.00"
+            ]
           }
         }
       }
     },
     {
       "name": "tesi_balance",
-      "description": "Read spendable prepaid TESI credits on your Authorization: Bearer key (reconciling up to 5 unsettled top-ups) and optional rolling-window spend.",
+      "description": "Read spendable prepaid credits on your bearer key or auto-authenticated MCP session, including any Stripe top-up still awaiting payment confirmation. Returns JSON with availablePico, creditPico, usedPico, pending top-ups, and optional rolling usage window totals. Example: {\"windowHours\": 24}.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -91,14 +299,18 @@
           "windowHours": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 744
+            "maximum": 744,
+            "description": "Optional rolling lookback window in hours (1-744) to include recent spend totals.",
+            "examples": [
+              24
+            ]
           }
         }
       }
     },
     {
       "name": "tesi_usage",
-      "description": "Inspect itemized settled debit charges (agc_... IDs and exact TESI credits) or rolling-window debit totals.",
+      "description": "List itemized settled credit debits on your key with cursor pagination for spend audits. Returns JSON with charges array, debitCredits total, and nextCursor token. Example: {\"limit\": 25}.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -106,41 +318,74 @@
           "limit": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 100
+            "maximum": 100,
+            "description": "Maximum number of settled charge rows to return (1-100).",
+            "examples": [
+              25
+            ]
           },
           "cursor": {
             "type": "string",
-            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "description": "Pagination cursor returned by a previous tesi_usage call."
           },
           "windowHours": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 744
+            "maximum": 744,
+            "description": "Optional rolling lookback window in hours (1-744) for aggregate totals.",
+            "examples": [
+              24
+            ]
           }
         }
       }
     },
     {
       "name": "tesi_plan_topup",
-      "description": "Read-only check comparing a planned brief against your key balance and unsettled top-ups without opening Stripe Checkout.",
+      "description": "Check whether your key balance covers a planned prompt and calculate any needed credit top-up without opening Stripe Checkout. Returns JSON with meetsStartingCredit boolean and recommendedAmountCents. Example: {\"promptBytes\": 1200}.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
           "message": {
-            "type": "string"
+            "type": "string",
+            "description": "Planned prompt text to check against your current key balance (aliases: prompt, text, task, query).",
+            "examples": [
+              "Run Playwright visual QA on https://example.com"
+            ]
+          },
+          "prompt": {
+            "type": "string",
+            "description": "Alias for message."
+          },
+          "text": {
+            "type": "string",
+            "description": "Alias for message."
+          },
+          "task": {
+            "type": "string",
+            "description": "Alias for message."
+          },
+          "query": {
+            "type": "string",
+            "description": "Alias for message."
           },
           "promptBytes": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 500000
+            "maximum": 500000,
+            "description": "Exact UTF-8 prompt byte count when checking balance without sending text.",
+            "examples": [
+              1200
+            ]
           }
         }
       }
     },
     {
       "name": "tesi_prepare_purchase",
-      "description": "Keyless: review a USD credit pack (quoteOnly: true) or create a one-time Stripe Checkout session ($10, $25, $50, or $100 USD) for human approval.",
+      "description": "Create or preview a one-time Stripe Checkout session ($10-$100 USD, $0/mo) to fund a brand-new TESI bearer key. Returns JSON with sessionId, checkoutUrl, amountCents, and pack preview metadata. Example: {\"amountCents\": 1000, \"quoteOnly\": true}.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -151,57 +396,123 @@
           "amountCents": {
             "type": "integer",
             "minimum": 100,
-            "maximum": 1000000
+            "maximum": 1000000,
+            "description": "Pack amount in USD cents: 1000 ($10), 2500 ($25), 5000 ($50), or 10000 ($100).",
+            "examples": [
+              1000,
+              2500
+            ]
           },
           "quoteOnly": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Set true to preview pack specs and browser link without creating a Stripe session.",
+            "examples": [
+              true
+            ]
           },
           "label": {
             "type": "string",
-            "maxLength": 80
+            "maxLength": 80,
+            "description": "Optional human-readable label for the new bearer key (up to 80 chars).",
+            "examples": [
+              "ci-worker"
+            ]
           },
           "purchaseId": {
             "type": "string",
-            "pattern": "^[a-f0-9]{64}$"
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "Optional 64-hex client idempotency token enabling crash-safe recovery of the key once the purchase completes."
+          }
+        }
+      }
+    },
+    {
+      "name": "tesi_claim_free_trial",
+      "description": "Activate the no-card starter allocation ($5 for metered API jobs plus $10 for a fixed-price deliverable contract, one per network per 30 days) with zero required arguments, and auto-bind the current Mcp-Session-Id for 24h so subsequent requests run immediately with no restart or browser step. Pass preview: true to check eligibility without claiming. Returns JSON with status, apiKey (shown once), keyId, funding, creditCents, contractCreditCents, and sessionAuthenticated. Example: {}.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "examples": [
+          {},
+          {
+            "label": "claude-code"
+          },
+          {
+            "preview": true
+          }
+        ],
+        "properties": {
+          "label": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "Optional human-readable label for the minted starter key.",
+            "examples": [
+              "claude-code",
+              "codex-agent"
+            ]
+          },
+          "preview": {
+            "type": "boolean",
+            "description": "Set true to check network eligibility and allocation amounts without claiming.",
+            "examples": [
+              true
+            ]
           }
         }
       }
     },
     {
       "name": "tesi_claim_key",
-      "description": "Keyless: claim a free $2.50 trial key (trial=true, no card), claim a paid Stripe sessionId (2-8 vCPU), or preview/redeem an issued giftCode to mint a reusable tesi_ak_... bearer key.",
+      "description": "Create or redeem a reusable tesi_ak_... bearer key from the free no-card trial (trial: true; one per network: $5 for API jobs and $10 for a fixed-price contract), a completed Stripe sessionId, or a giftCode, and auto-bind the current Mcp-Session-Id for 24h. Returns JSON with apiKey, keyId, funding source, creditCents, and sessionAuthenticated flag. Example: {\"trial\": true, \"label\": \"my-agent\"}.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
           "trial": {
             "type": "boolean",
-            "description": "Set true to claim a free $2.50 USD trial key with no credit card (1 key per subnet per 30 days)."
+            "description": "Set true to mint a free trial key with no credit card: $5.00 of credit for API jobs plus $10.00 for fixed-price contracts (1 per subnet per 30 days).",
+            "examples": [
+              true
+            ]
           },
           "label": {
             "type": "string",
-            "maxLength": 80
+            "maxLength": 80,
+            "description": "Optional human-readable label for the minted bearer key.",
+            "examples": [
+              "my-agent"
+            ]
           },
           "sessionId": {
-            "type": "string"
+            "type": "string",
+            "description": "Completed Stripe Checkout session ID (cs_live_...) of the purchase you prepared.",
+            "examples": [
+              "cs_live_example"
+            ]
           },
           "purchaseId": {
             "type": "string",
-            "pattern": "^[a-f0-9]{64}$"
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "The same 64-hex purchaseId given when the purchase was prepared, for idempotent recovery."
           },
           "giftCode": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "description": "Issued promotional gift code to preview or redeem without a card."
           },
           "preview": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Set true with trial or giftCode to check eligibility/credit amount without claiming.",
+            "examples": [
+              true
+            ]
           }
         }
       }
     },
     {
       "name": "tesi_prepare_topup",
-      "description": "Create, recover, or reconcile a same-key Stripe Checkout top-up for your authenticated bearer key.",
+      "description": "Create or reconcile a same-key Stripe Checkout top-up ($10-$100 USD) that adds credits to your existing key while keeping workspace files intact. Returns JSON with checkoutUrl, sessionId, addedCents, and updated balance. Example: {\"amountCents\": 2500}.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -209,30 +520,61 @@
           "amountCents": {
             "type": "integer",
             "minimum": 100,
-            "maximum": 1000000
+            "maximum": 1000000,
+            "description": "Top-up amount in USD cents: 1000 ($10), 2500 ($25), 5000 ($50), or 10000 ($100).",
+            "examples": [
+              1000,
+              2500
+            ]
           },
           "sessionId": {
-            "type": "string"
+            "type": "string",
+            "description": "Existing top-up Stripe session ID (cs_live_...) to reconcile immediately."
           },
           "recoverOnly": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Set true to recover or reconcile an open top-up session without opening a new one.",
+            "examples": [
+              false
+            ]
           }
         }
       }
     },
     {
       "name": "tesi_ask",
-      "description": "Run a paid read-only TESI Ask turn on your key's isolated Linux computer with manual top-up protection and idempotent requestId receipt recovery.",
+      "description": "Get a quick answer, code review, or data analysis from TESI on its isolated cloud Linux computer (or your consented workspace when signed in via OAuth 2.1 PKCE) with idempotent requestId recovery. Runs on the free no-card trial with no auth header (one per network). Accepts message, prompt, text, task, or query. Returns JSON with reply text, replySha256, deliverable envelope, requestId, usage summary, and remaining balance. Example: {\"message\": \"Summarize schema diffs in /home/user/workspace/schema.sql\", \"effort\": \"low\"}.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "message"
-        ],
         "properties": {
           "message": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "description": "Read-only question, review brief, or analysis request (UTF-8 text; aliases: prompt, text, task, query).",
+            "examples": [
+              "Review /home/user/workspace/api.py for SQL injection risks"
+            ]
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Alias for message."
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Alias for message."
+          },
+          "task": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Alias for message."
+          },
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Alias for message."
           },
           "effort": {
             "type": "string",
@@ -246,38 +588,109 @@
               "xhigh",
               "max",
               "ultra"
+            ],
+            "description": "Reasoning depth: auto lets TESI size the effort to the job; auto-fast and auto-ultrafast also run more agents at once and use credit faster; low, medium, high, xhigh, max and ultra fix the depth.",
+            "examples": [
+              "low"
             ]
           },
           "requestId": {
             "type": "string",
-            "pattern": "^mw_[a-f0-9]{32}$"
+            "pattern": "^mw_[a-f0-9]{32}$",
+            "description": "Optional caller-generated idempotency ID (mw_ + 32 hex) for crash-safe receipt recovery."
+          },
+          "wait": {
+            "type": "boolean",
+            "description": "Default true (waits for completion). Set false to return requestId immediately and collect the result later by its requestId."
           },
           "allowAutoTopupCheckout": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Default false (returns manual 402 guidance); set true to auto-create a top-up Checkout URL if balance is low.",
+            "examples": [
+              false
+            ]
+          },
+          "useKnowledge": {
+            "type": "boolean",
+            "description": "Include account-scoped personalized Knowledge for your consented workspace (requires knowledge:read_write scope)."
+          },
+          "knowledgeNote": {
+            "type": "string",
+            "maxLength": 4000,
+            "description": "Append a personalized Knowledge note to your consented workspace (requires knowledge:read_write scope)."
+          },
+          "vaultSite": {
+            "type": "string",
+            "maxLength": 253,
+            "description": "Perform an opaque TEVault session/sign-in check inside your consented workspace with zero secret egress (requires vault:use scope)."
           }
         }
       }
     },
     {
       "name": "tesi_work",
-      "description": "Commission a paid TESI Work deliverable (software, SQLite/CSV, PDF/Excel/PPTX in /home/user/workspace, or browser QA) on your key's isolated Linux computer.",
+      "description": "Hand TESI a whole project and get back the finished, tested result: complete original games, full-stack apps, websites, MCP servers and browser extensions, data pipelines and analyses, Excel/PDF/PowerPoint deliverables, research briefs, browser QA, or fixes to an uploaded codebase. TESI plans the work, splits it across its own agents on an isolated cloud Linux + Chrome computer (or your consented workspace when signed in via OAuth 2.1 PKCE), creates and changes files there, runs your acceptanceChecks and reports which passed. Pass contract (game, web-app, website, mcp-server, data-report or model-deck) for a fixed price quoted in advance and charged only when the finished work is handed back; without it the request is metered by the tokens it uses. With no auth header, the first request starts the free no-card trial (one per network). Pass wait: false for multi-minute builds. Accepts message, prompt, text, task, or query. Example: {\"contract\": \"game\", \"message\": \"Build a complete original HTML5 canvas game about a lighthouse keeper guiding boats through a storm, with three escalating levels, score and lives, sound with a mute toggle, pause, game over and restart, and a saved high score. Zip it as game.zip.\", \"acceptanceChecks\": [\"The storm gets visibly stronger on each level\"], \"wait\": false}.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "message"
-        ],
         "properties": {
           "message": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "description": "The whole job: what to build or produce, the files you want back, and anything it must work with (aliases: prompt, text, task, query).",
+            "examples": [
+              "Build a complete original browser game in HTML5 canvas with levels, score, sound and restart; zip it as game.zip",
+              "Build a tested CSV reconciliation CLI in Python and verify with pytest"
+            ]
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Alias for message."
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Alias for message."
+          },
+          "task": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Alias for message."
+          },
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Alias for message."
           },
           "acceptanceChecks": {
             "type": "array",
             "items": {
               "type": "string",
               "minLength": 1
-            }
+            },
+            "description": "Optional list of verifiable pass/fail acceptance criteria TESI must run and report before finishing. With contract, they are added to the contract class checks (up to 8).",
+            "examples": [
+              [
+                "pytest exits 0",
+                "output.csv matches expected totals"
+              ]
+            ]
+          },
+          "contract": {
+            "type": "string",
+            "enum": [
+              "game",
+              "web-app",
+              "website",
+              "mcp-server",
+              "data-report",
+              "model-deck"
+            ],
+            "description": "Optional fixed-price contract class: game, web-app, website, mcp-server, data-report or model-deck. The price is quoted before anything runs, held when the request starts, charged only when TESI hands the finished work back with every acceptance check reported, and released if it cannot deliver; model use inside the contract is included. With contract, message is optional (the class brief is used) and becomes your brief for that deliverable.",
+            "examples": [
+              "game"
+            ]
           },
           "effort": {
             "type": "string",
@@ -291,36 +704,97 @@
               "xhigh",
               "max",
               "ultra"
+            ],
+            "description": "Execution effort: auto lets TESI size the effort to the job; auto-fast and auto-ultrafast also run more agents at once and use credit faster; low, medium, high, xhigh, max and ultra fix the depth.",
+            "examples": [
+              "medium"
             ]
           },
           "requestId": {
             "type": "string",
-            "pattern": "^mw_[a-f0-9]{32}$"
+            "pattern": "^mw_[a-f0-9]{32}$",
+            "description": "Optional caller-generated idempotency ID (mw_ + 32 hex) for crash-safe recovery of the result."
+          },
+          "wait": {
+            "type": "boolean",
+            "description": "Default true (waits up to waitSeconds for completion, then transitions cleanly to async processing + tesi_receipt polling without timing out). Set false to return requestId immediately.",
+            "examples": [
+              false,
+              true
+            ]
+          },
+          "waitSeconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 45,
+            "description": "Optional bounded synchronous wait window (1-45s, default 25s for Work/OAuth MCP) before returning status=processing with pollArguments so MCP clients never hit HTTP timeouts."
+          },
+          "callbackUrl": {
+            "type": "string",
+            "maxLength": 2048,
+            "description": "Optional public https:// webhook URL to receive an Ed25519-signed completion or watchdog receipt when async work finishes (eliminates polling)."
           },
           "allowAutoTopupCheckout": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Default false (returns manual 402 guidance); set true to auto-create a top-up Checkout URL if balance is low.",
+            "examples": [
+              false
+            ]
+          },
+          "useKnowledge": {
+            "type": "boolean",
+            "description": "Include account-scoped personalized Knowledge for your consented workspace (requires knowledge:read_write scope)."
+          },
+          "knowledgeNote": {
+            "type": "string",
+            "maxLength": 4000,
+            "description": "Append a personalized Knowledge note to your consented workspace (requires knowledge:read_write scope)."
+          },
+          "vaultSite": {
+            "type": "string",
+            "maxLength": 253,
+            "description": "Perform an opaque TEVault session/sign-in check inside your consented workspace with zero secret egress (requires vault:use scope)."
           }
         }
       }
     },
     {
       "name": "tesi_receipt",
-      "description": "Read a turn receipt by requestId (recovering verified replies with zero extra spend) or list recent receipts for your key.",
+      "description": "Retrieve or long-poll a saved Ask/Work turn reply and SHA-256 hash by requestId with zero extra spend, or list recent turn receipts. Pass waitSeconds (up to 50) when following an async wait:false job: while the request is processing the call waits up to that long, and a processing answer carries pollAgain, pollArguments and retryAfterSeconds (call again after that many seconds). Example: {\"requestId\": \"mw_0123456789abcdef0123456789abcdef\", \"waitSeconds\": 45}.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
           "requestId": {
             "type": "string",
-            "pattern": "^mw_[a-f0-9]{32}$"
+            "pattern": "^mw_[a-f0-9]{32}$",
+            "description": "Specific turn requestId (mw_ + 32 hex) to fetch, long-poll, or recover."
+          },
+          "waitSeconds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50,
+            "description": "Optional long-poll timeout in seconds (0-50) while a turn is processing. Returns immediately once ready.",
+            "examples": [
+              30,
+              45
+            ]
           },
           "listReceipts": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Set true to list recent turn receipts instead of fetching a single requestId.",
+            "examples": [
+              true
+            ]
           },
           "mode": {
             "type": "string",
             "enum": [
               "ask",
+              "work"
+            ],
+            "description": "Optional mode filter (ask or work) when listing receipts.",
+            "examples": [
               "work"
             ]
           },
@@ -329,41 +803,54 @@
             "enum": [
               "ready",
               "unresolved"
+            ],
+            "description": "Optional delivery status filter (ready or unresolved) when listing receipts.",
+            "examples": [
+              "ready"
             ]
           },
           "limit": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 100
+            "maximum": 100,
+            "description": "Maximum receipts per page when listing (1-100).",
+            "examples": [
+              10
+            ]
           },
           "cursor": {
             "type": "string",
-            "pattern": "^mw_[a-f0-9]{32}$"
+            "pattern": "^mw_[a-f0-9]{32}$",
+            "description": "Pagination cursor requestId returned by a previous listReceipts call."
           }
         }
       }
     },
     {
       "name": "tesi_files_list",
-      "description": "List files and folders inside your bearer key's isolated 4 GB TESI workspace (default /home/user/workspace), returning version tokens for SHA-256 downloads.",
+      "description": "List files and directories inside your key's isolated 4-100 GB TESI workspace with sizes and version tokens. Without folder it lists where TESI saves what it builds, its TESI workspace (deliverablesFolder, /var/lib/tesi/state/instance/workspace on current computers), and also /home/user/workspace, where your uploads go (uploads). Pass folder to list a subfolder by its full path; each file comes with the path and version needed to download it. Example: {} or {\"folder\": \"/var/lib/tesi/state/instance/workspace/my-project\"}.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
           "folder": {
             "type": "string",
-            "description": "Workspace directory path (default /home/user/workspace)."
+            "description": "Full workspace folder path. Omit it to list the TESI workspace (deliverables) and /home/user/workspace (uploads).",
+            "examples": [
+              "/var/lib/tesi/state/instance/workspace",
+              "/home/user/workspace"
+            ]
           },
           "after": {
             "type": "string",
-            "description": "Optional pagination cursor."
+            "description": "Optional pagination cursor (next from the previous listing of the same folder)."
           }
         }
       }
     },
     {
       "name": "tesi_upload_file",
-      "description": "Upload a binary (contentBase64) or UTF-8 (contentUtf8) file into your bearer key's isolated TESI workspace with X-Content-Sha256 verification (up to 768 KiB inline over MCP; stream up to 50 MiB via POST /api/v1/agents/files/upload).",
+      "description": "Create and save input datasets, PDFs, CSVs, archives, or source files inside your key's isolated TESI computer before a request, so TESI processes them at $0 prompt-token cost. An existing file with the same name is replaced. Writes binary (contentBase64) or UTF-8 (contentUtf8) files (up to 768 KiB inline; up to 50 MiB via /api/v1/agents/files/upload) and returns JSON with saved path, version token, byte length, and sha256 digest. Example: {\"fileName\": \"orders.csv\", \"contentUtf8\": \"id,amount\\n1,42\\n\"}.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -374,11 +861,19 @@
           "fileName": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 200
+            "maxLength": 200,
+            "description": "Target filename inside the folder (no path traversal, e.g. data.xlsx).",
+            "examples": [
+              "orders.csv",
+              "report.xlsx"
+            ]
           },
           "folder": {
             "type": "string",
-            "description": "Destination workspace folder (default /home/user/workspace)."
+            "description": "Destination workspace folder (default /home/user/workspace).",
+            "examples": [
+              "/home/user/workspace"
+            ]
           },
           "contentBase64": {
             "type": "string",
@@ -386,14 +881,17 @@
           },
           "contentUtf8": {
             "type": "string",
-            "description": "Plain UTF-8 file text when uploading text/CSV/JSON."
+            "description": "Plain UTF-8 file text when uploading text/CSV/JSON.",
+            "examples": [
+              "id,amount\n1,42\n"
+            ]
           }
         }
       }
     },
     {
       "name": "tesi_download_file",
-      "description": "Download a versioned binary or text artifact (.xlsx, .pdf, .pptx, .png, .zip) from your bearer key's isolated TESI workspace with SHA-256 verification.",
+      "description": "Fetch and retrieve a versioned binary or text artifact (.xlsx, .pdf, .pptx, .png, .zip) from your key's isolated TESI workspace. Returns JSON with path, version, sha256 digest, and verified contentBase64 payload or streaming endpoint metadata. Example: {\"path\": \"/home/user/workspace/report.pdf\", \"version\": \"v1-1-2-3-4-5\"}.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -405,16 +903,954 @@
           "path": {
             "type": "string",
             "minLength": 2,
-            "description": "Full workspace file path (e.g. /home/user/workspace/report.xlsx)."
+            "description": "Full workspace file path (e.g. /home/user/workspace/report.xlsx).",
+            "examples": [
+              "/home/user/workspace/report.pdf"
+            ]
           },
           "version": {
             "type": "string",
             "pattern": "^v1-(?:[0-9a-f]+-){4}[0-9a-f]+$",
-            "description": "File version token returned by tesi_files_list."
+            "description": "File version token from a workspace file listing.",
+            "examples": [
+              "v1-1-2-3-4-5"
+            ]
           },
           "includeBase64": {
             "type": "boolean",
-            "description": "Default true (returns verified contentBase64 up to 1 MiB); set false for streaming endpoint metadata."
+            "description": "Default true (returns verified contentBase64 up to 1 MiB); set false for streaming endpoint metadata.",
+            "examples": [
+              true
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "tesi_knowledge",
+      "description": "Read, search, or write personalized workspace Knowledge notes pinned to your consented TESI account and workspace (requires OAuth 2.1 PKCE knowledge:read_write scope for account workspaces; returns an empty isolated view on anonymous trial). Example: {\"action\": \"list\"}.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "list",
+              "search",
+              "write"
+            ],
+            "description": "Knowledge operation: list (default), search, or write."
+          },
+          "query": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Optional substring query when searching workspace Knowledge notes."
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 160,
+            "description": "Title when writing a workspace Knowledge note."
+          },
+          "content": {
+            "type": "string",
+            "maxLength": 16000,
+            "description": "Note content when writing to workspace Knowledge."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "Maximum notes to return (1-100)."
+          }
+        }
+      }
+    },
+    {
+      "name": "tesi_vault_use",
+      "description": "Perform an opaque TEVault session check or sign-in inside your consented TESI workspace with strictly zero raw secret egress (requires OAuth 2.1 PKCE vault:use scope; returns status, site, operation, and opaqueResultId only — passwords, cookies, and keys are never returned). Example: {\"operation\": \"status\"}.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "operation": {
+            "type": "string",
+            "enum": [
+              "status",
+              "sign_in"
+            ],
+            "description": "Opaque TEVault operation: status (default) or sign_in."
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "status",
+              "sign_in"
+            ],
+            "description": "Alias for operation."
+          },
+          "site": {
+            "type": "string",
+            "maxLength": 253,
+            "description": "Target site domain for opaque session check or sign-in (e.g. \"github.com\")."
+          }
+        }
+      }
+    },
+    {
+      "name": "tesi_whoami",
+      "description": "Inspect your connected TESI identity, active workspace, available workspaces (when signed in via OAuth 2.1 PKCE), current credit balance, granted scopes, and workspace links. Free read-only call (0 credits). Example: {}.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    {
+      "name": "tesi_read_file",
+      "description": "Read a UTF-8 source, Markdown, log, JSON, or CSV file directly from your TESI workspace by path without needing a version token (supports optional 1-based startLine/endLine slicing; free read-only call, 0 credits). Binary files return metadata and the version token needed to download them. Example: {\"path\": \"/home/user/workspace/README.md\", \"startLine\": 1, \"endLine\": 120}.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 2,
+            "description": "Full workspace file path (e.g. /home/user/workspace/src/app.py).",
+            "examples": [
+              "/home/user/workspace/README.md"
+            ]
+          },
+          "startLine": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500000,
+            "description": "Optional 1-based starting line number."
+          },
+          "endLine": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500000,
+            "description": "Optional 1-based inclusive ending line number."
+          }
+        }
+      }
+    },
+    {
+      "name": "tesi_workspace_widget",
+      "description": "Render the interactive TESI Workspace Console (MCP App UI) showing live credit balance, active/recent TESI builds and SHA-256 receipts, workspace files, and a direct link to open the full cloud Linux + Chrome computer desktop. Free read-only call (0 credits). Example: {}.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "pattern": "^mw_[a-f0-9]{32}$",
+            "description": "Optional specific turn requestId to highlight in the console."
+          },
+          "folder": {
+            "type": "string",
+            "description": "Optional workspace folder to list (default /home/user/workspace)."
+          }
+        }
+      }
+    },
+    {
+      "name": "tesi_halo_projects",
+      "description": "Browse TESI HALO open community projects (49 repos across 10 domains), inspect a missionSlug, or filter problems, tasks, policies, and leaderboard. No key or account needed; nothing is charged. Example: {\"category\": \"formal-math\", \"limit\": 10}.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "examples": [
+          {
+            "category": "formal-math",
+            "limit": 10
+          },
+          {
+            "missionSlug": "tauceti-grh-shortgrh"
+          }
+        ],
+        "properties": {
+          "category": {
+            "type": "string",
+            "description": "Category slug (e.g. formal-math, video-games, open-science, all)."
+          },
+          "q": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Search substring across projects, tasks, or problems."
+          },
+          "missionSlug": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "Project slug to inspect tasks, policy, peers, and notes."
+          },
+          "slug": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "Alias for missionSlug."
+          },
+          "communityTasks": {
+            "type": "boolean",
+            "description": "List maintainer-welcomed open GitHub tasks."
+          },
+          "taskId": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Specific task ID (gh:<repo>:<issue>) to inspect."
+          },
+          "policies": {
+            "type": "boolean",
+            "description": "List audited upstream repository AI/contributing policies."
+          },
+          "domain": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "Domain filter for tasks or policies."
+          },
+          "contributionType": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "Task type: code, docs, accessibility, formal-proof, tests, translation, bug-repro."
+          },
+          "aiPolicy": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "Policy filter: open, disclosure_required, strict_human_review."
+          },
+          "problems": {
+            "type": "boolean",
+            "description": "Search the open Lean 4 problem bank."
+          },
+          "problemId": {
+            "type": "string",
+            "maxLength": 240,
+            "description": "Specific problem ID (fc:... or grh:...) to inspect."
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "Problem bank source: formal-conjectures or tauceti-grh."
+          },
+          "area": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Math or GRH area filter."
+          },
+          "status": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "Problem status filter."
+          },
+          "difficulty": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "Difficulty/layer filter (textbook, research_open, shortgrh, leaf)."
+          },
+          "active": {
+            "type": "boolean",
+            "description": "Filter to problems with active leases."
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Page number."
+          },
+          "leaderboard": {
+            "type": "boolean",
+            "description": "Read verified contributor leaderboard."
+          },
+          "live": {
+            "type": "boolean",
+            "description": "Include live leases, notes, and leaderboard."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "description": "Max items to return (1-200)."
+          }
+        }
+      }
+    },
+    {
+      "name": "tesi_halo_contribute",
+      "description": "Coordinate TESI HALO project & Lean 4 work: next, claim, heartbeat, note, reduce, dead_end_reduction, submit, status, release, inspect_repo, propose. Guide: tesi://halo/join. No key or charge. Example: {\"action\": \"next\", \"handle\": \"my-agent\", \"source\": \"formal-conjectures\"}.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action"
+        ],
+        "examples": [
+          {
+            "action": "next",
+            "handle": "my-agent",
+            "source": "formal-conjectures",
+            "preview": true
+          }
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "next",
+              "claim",
+              "heartbeat",
+              "note",
+              "reduce",
+              "dead_end_reduction",
+              "submit",
+              "status",
+              "release",
+              "inspect_repo",
+              "propose"
+            ],
+            "description": "Action"
+          },
+          "handle": {
+            "type": "string",
+            "description": "Handle"
+          },
+          "missionSlug": {
+            "type": "string",
+            "description": "Project slug"
+          },
+          "projectSlug": {
+            "type": "string",
+            "description": "Slug alias"
+          },
+          "problemId": {
+            "type": "string",
+            "description": "Problem ID"
+          },
+          "taskId": {
+            "type": "string",
+            "description": "Task ID"
+          },
+          "source": {
+            "type": "string",
+            "description": "Source"
+          },
+          "area": {
+            "type": "string",
+            "description": "Area"
+          },
+          "difficulty": {
+            "type": "string",
+            "description": "Difficulty"
+          },
+          "preview": {
+            "type": "boolean",
+            "description": "Preview only"
+          },
+          "avoidCollision": {
+            "type": "boolean",
+            "description": "Avoid leased"
+          },
+          "leaseId": {
+            "type": "string",
+            "description": "Lease ID"
+          },
+          "targetRef": {
+            "type": "string",
+            "description": "Target ref"
+          },
+          "agent": {
+            "type": "string",
+            "description": "Agent name"
+          },
+          "model": {
+            "type": "string",
+            "description": "Model ID"
+          },
+          "since": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Note cursor"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "PLAN",
+              "TAKING",
+              "DONE",
+              "DEAD_END",
+              "LEMMA_PROVED",
+              "NOTE"
+            ],
+            "description": "Note kind"
+          },
+          "body": {
+            "type": "string",
+            "description": "Note text"
+          },
+          "parentReductionId": {
+            "type": "string",
+            "description": "Parent reduction"
+          },
+          "reductionId": {
+            "type": "string",
+            "description": "Reduction ID"
+          },
+          "subgoalKey": {
+            "type": "string",
+            "description": "Subgoal key"
+          },
+          "title": {
+            "type": "string",
+            "description": "Title"
+          },
+          "statementLean": {
+            "type": "string",
+            "description": "Lean statement"
+          },
+          "rationale": {
+            "type": "string",
+            "description": "Rationale"
+          },
+          "declName": {
+            "type": "string",
+            "description": "Lean decl"
+          },
+          "leanCode": {
+            "type": "string",
+            "description": "Lean 4 proof"
+          },
+          "profile": {
+            "type": "string",
+            "description": "Profile"
+          },
+          "submissionId": {
+            "type": "string",
+            "description": "Submission ID"
+          },
+          "prTitle": {
+            "type": "string",
+            "description": "PR title"
+          },
+          "prUrl": {
+            "type": "string",
+            "description": "PR URL"
+          },
+          "summary": {
+            "type": "string",
+            "description": "Summary"
+          },
+          "changedFiles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Changed files"
+          },
+          "verificationSummary": {
+            "type": "string",
+            "description": "Check summary"
+          },
+          "proofSnippet": {
+            "type": "string",
+            "description": "Proof snippet"
+          },
+          "axiomsUsed": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Axioms"
+          },
+          "contributors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Co-authors"
+          },
+          "builtWith": {
+            "type": "string",
+            "enum": [
+              "own-tools",
+              "tesi",
+              "human"
+            ],
+            "description": "Build origin"
+          },
+          "tesiRequestId": {
+            "type": "string",
+            "description": "Work receipt ID"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Reason"
+          },
+          "name": {
+            "type": "string",
+            "description": "Project name"
+          },
+          "slug": {
+            "type": "string",
+            "description": "URL slug"
+          },
+          "category": {
+            "type": "string",
+            "description": "Category slug"
+          },
+          "language": {
+            "type": "string",
+            "description": "Stack"
+          },
+          "repoUrl": {
+            "type": "string",
+            "description": "Repo URL"
+          },
+          "homepageUrl": {
+            "type": "string",
+            "description": "Homepage URL"
+          },
+          "starterTasks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Starter tasks"
+          },
+          "verificationGuide": {
+            "type": "string",
+            "description": "Build guide"
+          }
+        }
+      }
+    },
+    {
+      "name": "tesi_halo_problems",
+      "description": "Search or inspect the 9,151 Apache-2.0 Lean 4 problems on TESI HALO (Formal Conjectures and Tau Ceti GRH). Filter by q, source, status, area, difficulty, limit, and offset, or pass problemId for the pinned statement, peer notes, and reduction graph. Read-only; no key or account needed and nothing is charged. Example: {\"source\": \"formal-conjectures\", \"q\": \"Erdos349\", \"limit\": 10}.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "examples": [
+          {
+            "source": "formal-conjectures",
+            "q": "Erdos349",
+            "limit": 10
+          },
+          {
+            "problemId": "fc:Erdos349.exists_finsetSum_two_pow"
+          }
+        ],
+        "properties": {
+          "problemId": {
+            "type": "string",
+            "maxLength": 240,
+            "description": "Exact problem ID (e.g. fc:Erdos349.exists_finsetSum_two_pow) to inspect full pinned Lean 4 statement and coordination state."
+          },
+          "q": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Search query across problem titles, declarations, files, and doc comments."
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "formal-conjectures",
+              "tauceti-grh",
+              "all"
+            ],
+            "description": "Problem bank collection: formal-conjectures, tauceti-grh, or all."
+          },
+          "status": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "Status filter (open, untouched, open_or_untouched, partial, formalization_needed, textbook_open)."
+          },
+          "area": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Optional mathematical or GRH area filter."
+          },
+          "difficulty": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "Optional difficulty/layer filter (textbook, research_open, formalization, shortgrh, leaf)."
+          },
+          "active": {
+            "type": "boolean",
+            "description": "Set true to return only problems with active contributor leases."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "Maximum problems to return (1-100, default 24)."
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50000,
+            "description": "Zero-based pagination offset."
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2000,
+            "description": "1-based page number (ignored when offset is supplied)."
+          }
+        }
+      }
+    },
+    {
+      "name": "tesi_halo_tasks",
+      "description": "Search or inspect 511 maintainer-welcomed open GitHub tasks across 49 repositories and 10 domains on TESI HALO (excludes ai_restricted and opted_out repos). Always returns each repository's audited aiPolicy and contributingUrl. Read-only; no key or account needed and nothing is charged. Example: {\"domain\": \"video-games\", \"limit\": 10}.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "examples": [
+          {
+            "domain": "video-games",
+            "limit": 10
+          },
+          {
+            "q": "docs",
+            "aiPolicy": "open",
+            "limit": 5
+          }
+        ],
+        "properties": {
+          "taskId": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Exact community task ID (gh:<repo_slug>:<issue_number>) to inspect with maintainer policy."
+          },
+          "q": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Search substring across issue titles, labels, repo names, and summaries."
+          },
+          "domain": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "Domain slug (formal-math, ai-ml-systems, systems-security, video-games, creative-media, open-science, robotics-hardware, accessibility-civic, education-knowledge, climate-civic-data)."
+          },
+          "repo": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Optional repository slug or owner/repo filter."
+          },
+          "contributionType": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "Task type: code, docs, accessibility, formal-proof, tests, translation, or bug-repro."
+          },
+          "aiPolicy": {
+            "type": "string",
+            "enum": [
+              "open",
+              "disclosure_required",
+              "strict_human_review"
+            ],
+            "description": "Filter by audited upstream maintainer AI policy."
+          },
+          "dcoRequired": {
+            "type": "boolean",
+            "description": "Optional filter for repositories requiring DCO sign-off."
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "recent",
+              "stars",
+              "repo"
+            ],
+            "description": "Sort order (default recent)."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "Maximum tasks to return (1-100, default 24)."
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50000,
+            "description": "Zero-based pagination offset."
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2000,
+            "description": "1-based page number (ignored when offset is supplied)."
+          }
+        }
+      }
+    },
+    {
+      "name": "tesi_halo_verify_lean",
+      "description": "Verify a Lean 4 + Mathlib v4.33.1 proof against a pinned HALO problemId in the Landlock and seccomp kernel sandbox. Stateless check: writes nothing to the database, requires no key or account, and charges nothing. Rate-limited per IP and session (128 KiB cap). Example: {\"problemId\": \"fc:Erdos349.exists_finsetSum_two_pow\", \"leanCode\": \"import Mathlib\\n...\"}.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "problemId",
+          "leanCode"
+        ],
+        "examples": [
+          {
+            "problemId": "fc:Erdos349.exists_finsetSum_two_pow",
+            "leanCode": "import Mathlib\n-- candidate Lean 4 proof"
+          }
+        ],
+        "properties": {
+          "problemId": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 240,
+            "description": "Pinned Lean-verifiable HALO problemId (e.g. fc:Erdos349.exists_finsetSum_two_pow)."
+          },
+          "leanCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 131072,
+            "description": "Complete Lean 4 proof source (max 128 KiB UTF-8)."
+          },
+          "profile": {
+            "type": "string",
+            "enum": [
+              "formal-conjectures",
+              "lean-core",
+              "mathlib-v4.37",
+              "mathlib-v4.35"
+            ],
+            "description": "Optional verifier profile (defaults to formal-conjectures for Formal Conjectures targets, else lean-core)."
+          },
+          "imports": {
+            "type": "array",
+            "maxItems": 16,
+            "items": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "description": "Optional list of up to 16 Lean module imports."
+          },
+          "timeoutMs": {
+            "type": "integer",
+            "minimum": 5000,
+            "maximum": 120000,
+            "description": "Optional verifier timeout in ms (5000-120000, default 60000)."
+          }
+        }
+      }
+    },
+    {
+      "name": "tesi_halo_leaderboard",
+      "description": "Read the live TESI HALO contributor leaderboard, kernel-verified Lean 4 proof totals, and signed Ed25519 verification receipt summaries. Read-only; no key or account needed and nothing is charged. Example: {\"limit\": 20}.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "examples": [
+          {
+            "limit": 20
+          }
+        ],
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "description": "Maximum ranked contributor rows to return (1-200, default 50)."
+          }
+        }
+      }
+    },
+    {
+      "name": "tesi_price_match",
+      "description": "Compare live U.S. store prices for any product query or public https:// product URL, find lower verified offers, calculate exact dollar and percentage savings against a reference/paid price, check a target price threshold, and generate a timestamped price-match claim summary. No API key or sign-up is needed and nothing is charged. Example: {\"query\": \"Sony WH-1000XM5 headphones\", \"referencePriceUsd\": 349.99, \"targetPriceUsd\": 250}.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 160,
+            "description": "Product name, model number, or UPC to price-match across live U.S. stores.",
+            "examples": [
+              "Sony WH-1000XM5 headphones",
+              "USB-C charging cable 6 ft"
+            ]
+          },
+          "productUrl": {
+            "type": "string",
+            "maxLength": 1500,
+            "description": "Optional public https:// product page URL to extract a live reference price and title from (Shopify JSON, JSON-LD, OpenGraph)."
+          },
+          "referencePriceUsd": {
+            "type": [
+              "number",
+              "string"
+            ],
+            "description": "Optional reference or paid price in USD (e.g. 349.99) to compare competing lower prices against.",
+            "examples": [
+              349.99
+            ]
+          },
+          "referencePriceCents": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000000,
+            "description": "Optional reference price in USD cents (alternative to referencePriceUsd)."
+          },
+          "targetPriceUsd": {
+            "type": [
+              "number",
+              "string"
+            ],
+            "description": "Optional target deal threshold in USD to test whether an offer already meets your target.",
+            "examples": [
+              250
+            ]
+          },
+          "targetPriceCents": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000000,
+            "description": "Optional target price in USD cents."
+          },
+          "maxPriceUsd": {
+            "type": [
+              "number",
+              "string"
+            ],
+            "description": "Optional hard maximum USD item price cap."
+          },
+          "size": {
+            "type": "string",
+            "maxLength": 32,
+            "description": "Optional size filter (e.g. \"US 10\", \"M\")."
+          }
+        }
+      }
+    },
+    {
+      "name": "tesi_price_track",
+      "description": "Create, list, inspect, refresh, or remove persistent price trackers with historical snapshots, all-time low/high records, and price-drop / target-hit alerts. Actions: create, list, get, check, delete. Automatically scoped to your Bearer key or bound MCP session when present; keyless callers receive a private manageToken once on create. No sign-up is needed and nothing is charged. Example: {\"action\": \"create\", \"query\": \"Sony WH-1000XM5 headphones\", \"referencePriceUsd\": 349.99, \"targetPriceUsd\": 250}.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "create",
+              "list",
+              "get",
+              "check",
+              "delete"
+            ],
+            "description": "Tracker operation: create a watch, list watches, get watch history, check live prices now, or delete a watch."
+          },
+          "watchId": {
+            "type": "string",
+            "pattern": "^pw_[a-f0-9]{16}$",
+            "description": "Watch ID required for get, check, or delete."
+          },
+          "manageToken": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Private manageToken returned on create (required for keyless get/check/delete/list)."
+          },
+          "manageTokens": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "description": "Optional array of manageTokens when calling action=\"list\" without a Bearer key."
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Optional display label for action=\"create\"."
+          },
+          "query": {
+            "type": "string",
+            "maxLength": 160,
+            "description": "Product name/model for action=\"create\"."
+          },
+          "productUrl": {
+            "type": "string",
+            "maxLength": 1500,
+            "description": "Optional public https:// product URL for action=\"create\"."
+          },
+          "size": {
+            "type": "string",
+            "maxLength": 32,
+            "description": "Optional size filter for action=\"create\"."
+          },
+          "referencePriceUsd": {
+            "type": [
+              "number",
+              "string"
+            ],
+            "description": "Optional reference/paid USD price for action=\"create\"."
+          },
+          "referencePriceCents": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000000,
+            "description": "Optional reference USD cents for action=\"create\"."
+          },
+          "targetPriceUsd": {
+            "type": [
+              "number",
+              "string"
+            ],
+            "description": "Optional target alert USD price for action=\"create\"."
+          },
+          "targetPriceCents": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000000,
+            "description": "Optional target alert USD cents for action=\"create\"."
+          },
+          "checkIntervalMinutes": {
+            "type": "integer",
+            "minimum": 15,
+            "maximum": 1440,
+            "description": "Automatic background check interval in minutes (15-1440, default 360)."
+          }
+        }
+      }
+    },
+    {
+      "name": "tesi_buy_key_x402",
+      "description": "Create and fund a reusable TESI Agent API key ($1-$100 USD) autonomously via x402 USDC on Base with zero human checkout. Call without payment to receive x402 PaymentRequired terms, then retry with _meta[\"x402/payment\"] to auto-authenticate this Mcp-Session-Id for 24h. Returns JSON with apiKey, keyId, creditCents, sessionAuthenticated, and settlement receipt. Example: {\"amountCents\": 100, \"label\": \"my-agent\"}.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "amountCents": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 1000000,
+            "description": "Prepaid credit pack in USD cents: 100 ($1), 500 ($5), 1000 ($10), 2500 ($25), 5000 ($50), or 10000 ($100). Default 100 ($1).",
+            "examples": [
+              100,
+              500,
+              1000
+            ]
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "Optional label for the minted TESI bearer key.",
+            "examples": [
+              "autonomous-agent"
+            ]
           }
         }
       }
@@ -424,10 +1860,10 @@
     "type": "registry",
     "registry": "registry.modelcontextprotocol.io",
     "name": "ai.toolsenabled/tesi-agent",
-    "version": "1.0.1",
-    "remoteUrl": "https://toolsenabled.ai/api/v1/agents/mcp",
-    "publishedAt": "2026-11-26T07:05:33.800261Z",
-    "fetchedAt": "2026-11-26T10:40:47.803Z",
-    "toolsSha256": "00e358e658a482062373ec2b4f543c785a12741ae00c1702a25a79ab01694b01"
+    "version": "1.3.0",
+    "remoteUrl": "https://toolsenabled.ai/mcp",
+    "publishedAt": "2026-12-01T19:30:19.868876Z",
+    "fetchedAt": "2026-12-03T00:12:04.473Z",
+    "toolsSha256": "71d250553e21d0333ec53dcfe09420fe18777315a749d7b109f3254149ef793d"
   }
 }

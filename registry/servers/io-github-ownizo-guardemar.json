@@ -1,0 +1,307 @@
+{
+  "$schema": "../schema.json",
+  "name": "io.github.ownizo/guardemar",
+  "title": "GUARDEMAR — Algarve property care & villa hosting",
+  "category": "Developer Tools & DevOps",
+  "description": "Western Algarve property care and villa holiday-letting: services, owner reports, guest support.",
+  "repository": "https://github.com/ownizo/guardemar_site",
+  "tools": [
+    {
+      "name": "get_guardemar_services",
+      "description": "Describes GUARDEMAR, a private property care company in the Western Algarve (Carvoeiro to Sagres, Portugal): the CARE, CARE+ and COMPLETE property care plans with prices including VAT, GUARDEMAR PRIVATE ESTATE (by proposal), GUARDEMAR HOSTING holiday-letting management for luxury villas and quintas between Lagos and Sagres (by proposal), and optional services. ",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "check_service_area",
+      "description": "Checks whether a town or village in the Algarve is inside the Guardemar property care area (Carvoeiro to Sagres) and the GUARDEMAR HOSTING area (Lagos to Sagres, including the rural interior).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "locality": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120,
+            "description": "Town, village or area where the property is, e.g. \"Praia da Luz\"."
+          }
+        },
+        "required": [
+          "locality"
+        ]
+      }
+    },
+    {
+      "name": "request_proposal",
+      "description": "Sends a proposal or assessment request to Guardemar on behalf of a property owner (property care plan, private estate, holiday-letting management via GUARDEMAR HOSTING, or an optional service). Guardemar replies by email. Requires the owner's name, email and a short description of the need.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "service": {
+            "type": "string",
+            "enum": [
+              "property_care",
+              "private_estate",
+              "hosting",
+              "optional_service",
+              "other"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 200
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email",
+            "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "property_locality": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "property_type": {
+            "type": "string",
+            "enum": [
+              "villa",
+              "quinta",
+              "apartment",
+              "townhouse",
+              "other"
+            ]
+          },
+          "bedrooms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50
+          },
+          "message": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 4000,
+            "description": "What the owner needs, in their words."
+          },
+          "preferred_language": {
+            "type": "string",
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "service",
+          "name",
+          "email",
+          "property_locality",
+          "message"
+        ]
+      }
+    },
+    {
+      "name": "get_request_status",
+      "description": "Returns the status of a request previously sent to Guardemar through an agent, using its reference (GAR-…) and the email address used for it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "reference": {
+            "type": "string",
+            "minLength": 6,
+            "maxLength": 20
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email",
+            "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          }
+        },
+        "required": [
+          "reference",
+          "email"
+        ]
+      }
+    },
+    {
+      "name": "get_guest_stay_link",
+      "description": "For guests staying at, or about to stay at, a villa managed by GUARDEMAR HOSTING. Returns the link to the Guardemar guest stay page, where the guest signs in with the details Guardemar sent them and sees check-in details, the house guide and local recommendations, and can report a problem, request extras or message Guardemar. No booking details are taken or returned by this tool.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "get_emergency_contacts",
+      "description": "Emergency and health contacts in Portugal and how to reach Guardemar. 112 is the number for any danger to life, fire, gas leak or serious injury.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "owner_list_properties",
+      "description": "Lists the owner's properties cared for by Guardemar, with the care plan status and, for holiday-let villas, the GUARDEMAR HOSTING listing status.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "owner_get_visit_reports",
+      "description": "Returns the owner's published Guardemar visit (inspection) reports: date, overall condition (good / attention / urgent) and summary, with a link to the full photo report in the client portal.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "property_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          }
+        }
+      }
+    },
+    {
+      "name": "owner_request_service",
+      "description": "Asks Guardemar for a service at one of the owner's properties: an extra visit, arrival preparation, contractor access, cleaning, key handover or any optional service. Guardemar confirms scope and any cost by email before doing anything.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "property_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "service": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80,
+            "description": "Optional service id from get_guardemar_services, or a short description such as \"extra visit\" or \"arrival preparation\"."
+          },
+          "details": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 4000
+          },
+          "preferred_dates": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "property_id",
+          "service",
+          "details"
+        ]
+      }
+    },
+    {
+      "name": "owner_report_issue",
+      "description": "Reports a problem at one of the owner's properties (e.g. alarm alert, leak seen by a neighbour, storm damage). Urgent issues alert Guardemar immediately by email and WhatsApp. Emergency reports include a reminder that 112 is the number for danger to life.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "property_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 4000
+          },
+          "urgency": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "urgent",
+              "emergency"
+            ]
+          }
+        },
+        "required": [
+          "property_id",
+          "description",
+          "urgency"
+        ]
+      }
+    },
+    {
+      "name": "owner_get_hosting_calendar",
+      "description": "For an owner whose villa is managed by GUARDEMAR HOSTING: bookings (dates, nights, channel, number of guests, stay amount) and blocked dates for a date range. Guest identities are not shared.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "property_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "from": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "to": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "required": [
+          "property_id"
+        ]
+      }
+    },
+    {
+      "name": "owner_block_dates",
+      "description": "Blocks dates on a GUARDEMAR HOSTING villa for the owner's own use. Fails if the dates overlap an existing guest booking. Guardemar is alerted to close the same dates on every booking channel.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "property_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "start_date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "end_date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Departure day (the night before is the last blocked night)."
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "property_id",
+          "start_date",
+          "end_date"
+        ]
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "io.github.ownizo/guardemar",
+    "version": "1.1.0",
+    "remoteUrl": "https://guardemar.com/mcp",
+    "publishedAt": "2026-12-07T11:27:36.838249Z",
+    "fetchedAt": "2026-12-08T13:00:22.341Z",
+    "toolsSha256": "a22d8a9706220af83b5a9e4cc79dddbf2f089b438419fb3ddb1801a18cde5a60"
+  }
+}

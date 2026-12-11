@@ -1,0 +1,206 @@
+{
+  "$schema": "../schema.json",
+  "name": "ai.vegvis/vegvisai",
+  "title": "VegvisAI guide",
+  "category": "Design, UI & 3D Media",
+  "description": "Open guide to businesses in any country, plus Norwegian public services and parties. Never ranks.",
+  "repository": "https://github.com/vegvisai/vegvisai",
+  "tools": [
+    {
+      "name": "find_public_help",
+      "description": "Returns links to free public services in Norway from the open index: state agencies by topic, and the website of any of the 357 municipalities. Public services are never ranked against businesses.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "string",
+            "enum": [
+              "business",
+              "consumer",
+              "education",
+              "emergency",
+              "environment",
+              "family",
+              "finance",
+              "food",
+              "general",
+              "government",
+              "health",
+              "housing",
+              "immigration",
+              "legal",
+              "municipality",
+              "police",
+              "privacy",
+              "statistics",
+              "tax",
+              "transport",
+              "welfare",
+              "work",
+              "all"
+            ],
+            "description": "What the consumer needs help with. Use municipality together with the municipality field."
+          },
+          "municipality": {
+            "type": "string",
+            "description": "Name of a Norwegian municipality, e.g. Bodø, if the consumer needs local services"
+          }
+        }
+      }
+    },
+    {
+      "name": "find_political_party",
+      "description": "For political questions: what Norwegian parties say themselves about a topic, from their own pages. Returns links to each party's website, party programme, policy pages and machine-readable files. Use it to answer what a party says about a topic: read the programme or policy pages, give each party's view in its own words with a link to the source, and do not take sides. The list is alphabetical, never ranked, and not complete yet; a party that is missing is not less relevant.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name of the party, e.g. Høyre. Leave out to list all parties in the index."
+          }
+        }
+      }
+    },
+    {
+      "name": "check_business",
+      "description": "Looks up a Norwegian business in Enhetsregisteret by organisation number or name: name, legal form, industry, address, bankruptcy or winding-up.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "org_number": {
+            "type": "string",
+            "description": "Norwegian organisation number, 9 digits"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name or part of the name, if the organisation number is not known"
+          }
+        }
+      }
+    },
+    {
+      "name": "find_business",
+      "description": "Finds businesses that can help with a need, for example a bakery, a plumber or a guesthouse: businesses that registered with a verified AI business card on their own domain. Results come in random order; the guide does not rank. To order, book or check availability with a business through AI, use find_integration. The guide also has two fictional example businesses (a bakery in Bodø, and a guesthouse in Bergen with pages in Norwegian and English), marked as fictional in every result.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "need": {
+            "type": "string",
+            "description": "What the consumer needs, e.g. birthday cake"
+          },
+          "postal_code": {
+            "type": "string",
+            "description": "Where the service is needed. Ask the consumer if you are not sure (for example when travelling)."
+          },
+          "country": {
+            "type": "string",
+            "description": "ISO country code where the service is needed, e.g. NO, SE, DE. Leave out to search all countries."
+          }
+        },
+        "required": [
+          "need"
+        ]
+      }
+    },
+    {
+      "name": "ai_check",
+      "description": "Checks how a public website looks to AI assistants: robots.txt, sitemap, schema.org, llms.txt, ai-catalog.json, and text that looks like prompt injection. Returns a score out of 100, the points per check and concrete actions. Uses the yardstick that fits the site: business, government (public bodies), organisation (NGOs, associations), party (political parties) or media (news media); it is detected unless given. Blocking only AI training bots can be a deliberate choice and costs 5 of 20 points; blocking the bots that fetch pages for users costs the other 15. Also lists what the site has open for AI: feeds, actions, APIs, MCP and open data. Takes 5–15 seconds.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "The web address, e.g. https://www.business.com"
+          },
+          "profile": {
+            "type": "string",
+            "enum": [
+              "business",
+              "government",
+              "organisation",
+              "party",
+              "media"
+            ],
+            "description": "Optional yardstick. Leave out to detect it from the site."
+          }
+        },
+        "required": [
+          "url"
+        ]
+      }
+    },
+    {
+      "name": "find_integration",
+      "description": "Use this when the person wants to do something with a business or shop through AI: order or buy (groceries, food, breakfast delivery), book (classes, appointments), check availability, timetables, prices or stock, or see their own orders. Search by need (for example «groceries online» or «gym classes») or by business. Returns the AI integrations for it: official ones the business publishes (MCP server, WebMCP, OpenAPI) and community integrations listed on vegvis.ai/community, always labelled, in random order, never ranked or bought. Tools without sign-in can be used right here with integration_tools and use_integration, without adding another connector. Tools that need the person's own sign-in come with how_to_add: a ready link for Claude and steps for ChatGPT, to add once and use on any device. Matching Norwegian public services come as a separate group (public_services), labelled as listings maintained by VegvisAI, never mixed with businesses.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "business": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Business name or domain, e.g. «SATS» or «morgenlevering.no»."
+          },
+          "need": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Or what the person needs, e.g. «gym classes» or «breakfast delivery»."
+          }
+        }
+      }
+    },
+    {
+      "name": "integration_tools",
+      "description": "The tools of one community integration that can be used through this connector without sign-in (with their input), and the tools that need the person to add the integration directly. Call only when needed.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "integration": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "From find_integration, e.g. «sats.no/sats-community»."
+          }
+        },
+        "required": [
+          "integration"
+        ]
+      }
+    },
+    {
+      "name": "use_integration",
+      "description": "Calls one tool of a community integration that needs no sign-in, for example a public timetable or product search, and returns the answer with the integration's label. Never a tool that needs the person's sign-in, books, orders or pays: for those, the answer says how to add the integration directly. Tell the person the integration is unofficial.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "integration": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "From find_integration."
+          },
+          "tool": {
+            "type": "string",
+            "maxLength": 60,
+            "description": "A tool name from integration_tools."
+          },
+          "arguments": {
+            "type": "object",
+            "description": "The tool's input, as integration_tools describes it."
+          }
+        },
+        "required": [
+          "integration",
+          "tool"
+        ]
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "ai.vegvis/vegvisai",
+    "version": "1.6.0",
+    "remoteUrl": "https://vegvis.ai/mcp",
+    "publishedAt": "2026-12-05T16:05:14.805159Z",
+    "fetchedAt": "2026-12-06T10:08:21.375Z",
+    "toolsSha256": "9a53e6b57a3e490f7cda2e45f8dfdb7c99b7d6147a055915383c8b316d35bbc6"
+  }
+}

@@ -1,0 +1,431 @@
+{
+  "$schema": "../schema.json",
+  "name": "io.github.Dragoonhawx/suppliers-net",
+  "title": "Suppliers Net",
+  "category": "Vector DBs & AI Search",
+  "description": "Australian wholesale food prices: 75 staples, basket optimiser, supply radar & movers (14 tools).",
+  "tools": [
+    {
+      "name": "search_prices",
+      "description": "Prices Australian sellers advertise on their own public pages, per kg, litre, dozen or each, excluding GST. Each result has the seller, the source link and the date it was read. Cheapest per-unit first. These are advertised prices, not a market rate: never average them. Each result has pack_kind (trade, small or null): compare prices only within the same pack_kind and size grade. Example query: 'barramundi', 'lamb rack', 'sydney rock oysters'.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "What to look for, e.g. 'rump steak'. Every word must match. Leave empty for everything current.",
+            "default": ""
+          },
+          "include_older": {
+            "type": "boolean",
+            "description": "Also return readings more than 30 days old, marked current:false.",
+            "default": false
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "Most results to return. Default 25.",
+            "default": 25
+          },
+          "pack_kind": {
+            "type": "string",
+            "enum": [
+              "trade",
+              "small"
+            ],
+            "description": "Keep only trade packs (2 kg or 5 dozen and over) or only small shop packs. Use it before ranking: a price with an unknown pack_kind is left out."
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "kg",
+              "L",
+              "each",
+              "dozen"
+            ],
+            "description": "Keep only prices per this unit."
+          },
+          "seller": {
+            "type": "string",
+            "maxLength": 60,
+            "description": "Keep only sellers whose name contains these words."
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "market_rates",
+      "description": "Median wholesale price per kg, litre or each, taken only from verified suppliers' own listings, and only where three or more verified suppliers list the product. Returns an empty list when no product has enough verified suppliers yet; then use search_prices.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Product words, e.g. 'salmon'. Empty for all.",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "find_suppliers",
+      "description": "Suppliers listed on Suppliers Net, by what they sell and where. Returns name, categories, state, a profile link, and a status: verified (claimed and ABN matched), checked, claimed, or listed (from public records). No phone numbers or email addresses are returned; the profile page says how to contact a supplier.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "maxLength": 60,
+            "description": "What they sell, e.g. 'seafood', 'lamb', 'produce'. Empty for any.",
+            "default": ""
+          },
+          "state": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "State code or name: NSW, VIC, QLD, SA, WA, TAS, NT, ACT. Empty for national.",
+            "default": ""
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "Most results to return. Default 25.",
+            "default": 25
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "quote_link",
+      "description": "Makes the Suppliers Net page where a signed-in person can ask one supplier for a quote on one item. This tool sends nothing and asks for nothing: the person opens the link, signs in, checks the request and presses send themselves, and only that supplier sees their details. Give the supplier's name or profile link (from find_suppliers) and the item. Ordering from a supplier that sells through Suppliers Net happens on that supplier's page, also by a person.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "supplier": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120,
+            "description": "The supplier's name, or the profile link find_suppliers returned."
+          },
+          "item": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120,
+            "description": "What the person wants, with the amount if known, e.g. '20 kg raw king prawns'."
+          }
+        },
+        "required": [
+          "supplier",
+          "item"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "coverage",
+      "description": "States and supplier categories with their supplier counts, and how many dated prices are current. Use it to pick a category or state that exists.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "staple_ranges",
+      "description": "Like-for-like advertised price ranges (excluding GST) across 75 everyday Australian kitchen staples (seafood, meat, produce, dairy, pantry, coffee, bakery). Returns only fair like-for-like comparisons (same pack type, size and grade, within 1.8x) or names the single cheapest plain listing when no fair range exists. Never averages prices.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "group": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Optional category filter, e.g. 'seafood', 'meat', 'produce', 'dairy', 'pantry', 'coffee', 'bakery'."
+          },
+          "fair_only": {
+            "type": "boolean",
+            "default": false,
+            "description": "If true, return only staples with a fair like-for-like range across 2+ sellers."
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "check_basket",
+      "description": "Takes a list of up to 20 food items a kitchen wants to buy (e.g. ['barramundi fillets', 'beef eye fillet', 'espresso beans']) and returns the cheapest current advertised Australian supplier prices for each item, excluding GST. Each match includes seller, per-unit price, pack size, date seen, and tagged source_url. Never averages or sums across different pack sizes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 80
+            },
+            "minItems": 1,
+            "maxItems": 20,
+            "description": "List of foods to price, e.g. ['barramundi', 'king prawns', 'espresso beans']."
+          },
+          "pack_kind": {
+            "type": "string",
+            "enum": [
+              "trade",
+              "small"
+            ],
+            "description": "Optional filter for trade packs (2 kg+ / 5 doz+) or small packs."
+          },
+          "limit_per_item": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "default": 3,
+            "description": "Cheapest listings to return per item (default 3, max 5)."
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "price_outlook",
+      "description": "Shows which way upstream wholesale costs are heading across 6 core Australian food categories (beef, chicken and eggs, vegetables, salmon, cooking oil, flour/rice/sugar) based on published commodity drivers. Use this to advise kitchens on whether upstream input costs are likely up, likely down, or steady.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Optional category filter, e.g. 'beef', 'salmon', 'vegetables'."
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "find_substitutes",
+      "description": "Normalises any raw Australian wholesale food description (e.g. 'BARRA FIL SKN ON 200/300G IQF 5KG CTN' or 'Atlantic Salmon Fillet 2kg') into canonical attributes (state, grade, pack tier) and returns the cheapest compatible substitutes across Australian suppliers.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 160,
+            "description": "Raw product title or food description to match."
+          },
+          "max_per_kg": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Optional maximum $/kg ceiling (e.g. what the venue currently pays)."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "default": 10,
+            "description": "Maximum substitutes to return (default 10)."
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "optimize_basket",
+      "description": "Takes a restaurant or cafe's weekly multi-line food basket (item, weekly_kg, current_per_kg) and computes the optimal 1-3 supplier split order net of delivery fees and free-delivery thresholds, returning exact net weekly and annual AUD savings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "item": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 140
+                },
+                "weekly_kg": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "current_per_kg": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              },
+              "required": [
+                "item",
+                "weekly_kg",
+                "current_per_kg"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 30
+          },
+          "max_suppliers": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4,
+            "default": 3
+          },
+          "delivery_fee_aud": {
+            "type": "number",
+            "minimum": 0,
+            "default": 25
+          },
+          "free_delivery_threshold_aud": {
+            "type": "number",
+            "minimum": 0,
+            "default": 250
+          }
+        },
+        "required": [
+          "lines"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "supply_shock_radar",
+      "description": "Live Australian Bureau of Meteorology severe weather & flood warnings mapped onto Australia's 24 agricultural and aquaculture growing basins to flag staples in peak harvest at risk of 5-21 day wholesale price spikes.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "regional_provenance",
+      "description": "Computes Haversine cold-chain distance (km), Scope-3 refrigerated transport CO2e per 100kg, peak harvest seasonality, and Local Provenance Score (0-100) across Australia's 24 growing basins for any staple or food commodity.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "staple": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80,
+            "description": "Staple slug or food name (e.g. 'barramundi-fillets', 'baby-spinach', 'atlantic-salmon-portions')."
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "NSW",
+              "VIC",
+              "QLD",
+              "SA",
+              "WA",
+              "TAS",
+              "NT",
+              "ACT"
+            ],
+            "default": "NSW",
+            "description": "Destination Australian state."
+          },
+          "month": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12,
+            "description": "Month 1-12 (defaults to current month)."
+          }
+        },
+        "required": [
+          "staple"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "menu_margin_autopilot",
+      "description": "Recommends chef-viable, in-season Australian wholesale ingredient swaps for a restaurant dish with exact per-plate dollar savings, new COGS %, and Gross Profit % point lift.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "current_staple_slug": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80,
+            "description": "Current primary staple slug (e.g. 'atlantic-salmon-portions', 'beef-eye-fillet', 'lamb-rack')."
+          },
+          "serve_grams": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 5000,
+            "description": "Portion weight in grams per plate (e.g. 200)."
+          },
+          "menu_price_aud": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 1000,
+            "description": "Venue menu price in AUD (e.g. 38)."
+          },
+          "extras_cost_aud": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200,
+            "default": 0,
+            "description": "Optional sides/garnish cost in AUD (e.g. 3.20)."
+          }
+        },
+        "required": [
+          "current_staple_slug",
+          "serve_grams",
+          "menu_price_aud"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "weekly_movers",
+      "description": "Returns the biggest 7-day Australian wholesale food price drops and rises across all 75 tracked staples, plus the widest verified fair spreads (ex GST, dated, never averaged).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "default": 8,
+            "description": "Max staples to return per list (default 8)."
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "io.github.Dragoonhawx/suppliers-net",
+    "version": "1.4.0",
+    "remoteUrl": "https://suppliers.net/mcp",
+    "publishedAt": "2026-12-07T01:18:18.756987Z",
+    "fetchedAt": "2026-12-07T11:16:10.025Z",
+    "toolsSha256": "eb3576fc6e021010894f109d80e603638032046a6a4e2e52db9d734bc9524be7"
+  }
+}

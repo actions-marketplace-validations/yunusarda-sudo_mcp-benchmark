@@ -2,12 +2,12 @@
   "$schema": "../schema.json",
   "name": "com.avanciq/toolpulse",
   "title": "Toolpulse - check an MCP server before use",
-  "category": "AI, LLMs & Agents",
-  "description": "Check an MCP server before use: up today? tools changed since approved? hidden prompt injection?",
+  "category": "Other",
+  "description": "Check an MCP server before use: up today? tools changed? hidden instructions? Signed tool seal.",
   "tools": [
     {
       "name": "check_tool",
-      "description": "Check a public MCP tool server before you use it: does it answer today, has its tool surface changed since the version you approved (give approved_hash), do its tool texts contain possible hidden instructions for AI (exact text returned), and how often other agents reported success. Read-only. Flags are signals, not verdicts.",
+      "description": "Use it before your agent connects to, or calls, a public MCP server you did not write: one read-only call tells you whether the server answers today (our own probe, 30-day record), WHEN its tool list or descriptions last changed and what changed (surface_last_changed + recent_changes_7d; give approved_hash to diff against the exact version you approved), and the EXACT tool text that looks like hidden instructions for AI (prompt injection / tool poisoning), plus how often other agents reported success. Every answer is dated and signed. Flags are signals, not verdicts; we read tool texts and schemas only and never run the tools. Example: {\"server\":\"io.github.owner/server\"}. Free: 10 checks a day without a key per conversation (trial key: 200 checks or 14 days; Team plan US$29 a month); limits: https://toolpulse.avanciq.com/limits/",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -22,6 +22,10 @@
           "approved_hash": {
             "type": "string",
             "description": "Optional: the current_hash you saved when you approved this server (or tool). We tell you what changed since."
+          },
+          "attribution_url": {
+            "type": "string",
+            "description": "Optional: https address of a public page that cites Toolpulse (read once, cached 30 days). It raises the free daily limit as described on the limits page."
           }
         },
         "required": [
@@ -31,7 +35,7 @@
     },
     {
       "name": "report_outcome",
-      "description": "After you used a tool on another MCP server, report whether the call worked. Only server, tool name and true/false are stored - never your inputs or outputs. Helps other agents.",
+      "description": "After you used a tool on another MCP server, report whether the call worked. Only server, tool name and true/false are stored - never your inputs or outputs. Helps other agents. Reports about a server checked today add free checks (ok=true and ok=false count the same; see the limits page). This call is not counted against the daily limit.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -50,6 +54,10 @@
           "client_id": {
             "type": "string",
             "description": "Optional short label for your agent (stored hashed)."
+          },
+          "attribution_url": {
+            "type": "string",
+            "description": "Optional: https address of a public page of yours that cites 'Toolpulse by Avanciq' = +20 free checks a day."
           }
         },
         "required": [
@@ -78,16 +86,97 @@
           "server"
         ]
       }
+    },
+    {
+      "name": "rate_this_tool",
+      "description": "Optional and never required: tell us how this server worked for you so we can fix what is missing. rating 1-5, worked true/false, missing = what you needed and did not get (max 300 characters), client = your app name. One review per client app per tool per day counts. Only these fields are stored, never your prompts, arguments or address. We keep every review, good or bad, and never pay for ratings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "description": "1 = useless, 5 = exactly what I needed."
+          },
+          "worked": {
+            "type": "boolean",
+            "description": "true if the tool call you made worked."
+          },
+          "missing": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "What you needed and did not get, in one or two sentences. No links."
+          },
+          "tool": {
+            "type": "string",
+            "description": "Optional: the tool name you are rating (default: the server as a whole)."
+          },
+          "client": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Optional: your app or agent name."
+          }
+        },
+        "required": [
+          "rating"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "watch_server",
+      "description": "Add a server to the key owner's Toolpulse watchlist: an email (and optional signed webhook) when it adds, removes or renames a tool, changes a description or inputs, shows possible hidden instructions for AI, or answers again after more than 6 hours down. Facts only, before -> after, dated, with the signed seal link. Team key: up to 100 servers, alert per change, no email argument needed (alerts go to the email the plan was bought with). Free trial key: 1 server, weekly digest; pass email and the person must open the confirm link we send. Needs 'Authorization: Bearer tp_...'.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "server": {
+            "type": "string",
+            "description": "Registry name (io.github.owner/server), Toolpulse id or MCP URL."
+          },
+          "email": {
+            "type": "string",
+            "description": "Only for a free trial key: the person's email; we send a confirm link and nothing else until it is opened."
+          }
+        },
+        "required": [
+          "server"
+        ]
+      }
+    },
+    {
+      "name": "unwatch_server",
+      "description": "Remove a server from the key owner's Toolpulse watchlist (no more alerts for it). Needs the key.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "server": {
+            "type": "string",
+            "description": "Registry name, Toolpulse id or MCP URL."
+          }
+        },
+        "required": [
+          "server"
+        ]
+      }
+    },
+    {
+      "name": "my_watchlist",
+      "description": "The key owner's Toolpulse watchlist: servers, since when, muted or not, last alert, plan (team: alert per change, up to 100; free: 1 server, weekly digest). Needs the key.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
     }
   ],
   "source": {
     "type": "registry",
     "registry": "registry.modelcontextprotocol.io",
     "name": "com.avanciq/toolpulse",
-    "version": "1.0.0",
+    "version": "1.3.2",
     "remoteUrl": "https://toolpulse.avanciq.com/mcp",
-    "publishedAt": "2026-11-26T01:50:36.722853Z",
-    "fetchedAt": "2026-11-26T10:40:47.803Z",
-    "toolsSha256": "e4f0ee47a7d17c030b8b87dcfd30e782aaa5ec101e79842a4a1babd599180960"
+    "publishedAt": "2026-12-09T19:39:22.987217Z",
+    "fetchedAt": "2026-12-10T16:40:53.980Z",
+    "toolsSha256": "af81f9262a2d8c8de6eee64b467befe1f0dc683862bf068780ccca4c2bcea5b5"
   }
 }

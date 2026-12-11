@@ -1,0 +1,1486 @@
+{
+  "$schema": "../schema.json",
+  "name": "dev.call402/call402",
+  "title": "Call402 pay-per-call data tools",
+  "category": "Observability & Analytics",
+  "description": "38 tools: 32 pay-per-call data tools from $0.005, 5 monitoring tools and a starter-credit claim.",
+  "repository": "https://github.com/steadyscrape/call402-mcp",
+  "tools": [
+    {
+      "name": "company_jobs",
+      "description": "List the open jobs at one specific company, like \"what is Acme hiring for right now\". Reads the company's own career board live (Greenhouse, Lever, Ashby, Workday and more) and returns title, department, location, remote flag, employment type, salary when published, posting date and job URL. Use this when you already know the company. Give a board URL (https://job-boards.greenhouse.io/acme) or platform:slug (greenhouse:acme), with optional title keywords, location, remote-only and posted-within-days filters. Not for searching jobs across many companies (use job_search), remote roles by worker location (use remote_jobs) or hiring trends (use hiring_summary). One board per call, up to 25 jobs. Example input: {\"companies\":[\"greenhouse:acme\"],\"keywords\":[\"engineer\"],\"limit\":10} Example output: {\"count\":1,\"jobs\":[{\"title\":\"Backend Engineer\",\"company\":\"Acme\",\"location\":\"Remote - US\",\"remote\":true,\"postedAt\":\"2026-11-20\",\"url\":\"https://job-boards.greenhouse.io/acme/jobs/1\"}]} Price: $0.01 per successful call (x402 USDC on eip155:8453 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp; pay-per-call only: prepaid and pack credit are not accepted for this tool). Failed or empty calls are never charged. Sample output (real call): https://api.call402.dev/v1/samples/company_jobs",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "companies": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 1,
+            "description": "One career board URL or platform:slug (cap: JOBS_MAX_BOARDS)."
+          },
+          "keywords": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "description": "Optional: keep jobs whose title contains any of these."
+          },
+          "locations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "description": "Optional: city, region or country names or ISO codes."
+          },
+          "remote_only": {
+            "type": "boolean"
+          },
+          "posted_within_days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 90
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 25,
+            "description": "Jobs to return (default 20, cap JOBS_MAX_RESULTS)."
+          },
+          "include_descriptions": {
+            "type": "boolean",
+            "description": "Include the first 1,500 characters of each description."
+          }
+        },
+        "required": [
+          "companies"
+        ]
+      }
+    },
+    {
+      "name": "company_profile",
+      "description": "Look up who a company is from its own website, like \"what does example.com do, where are they based, what tech do they use\". Reads the homepage plus about and contact pages and returns company and legal name, description, industry guess, published address, founded year, stated employee count, logo, company social pages and detected website technologies. Use this when you have a company website and want a quick fact sheet. Not for email addresses or phone numbers (never returned), personal data, non-public financials or open jobs (use company_jobs). One website per call. Example input: {\"domain\":\"example.com\"} Example output: {\"count\":1,\"company\":{\"domain\":\"example.com\",\"status\":\"ok\",\"companyName\":\"Example Inc\",\"industry\":\"Software\"}} Price: $0.01 per successful call (x402 USDC on eip155:8453 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp, or prepaid credits). Failed or empty calls are never charged. Sample output (real call): https://api.call402.dev/v1/samples/company_profile",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string",
+            "description": "One company domain or website URL, e.g. example.com."
+          },
+          "pages_per_domain": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "description": "1 = homepage only; 3 = + about and contact (default)."
+          }
+        },
+        "required": [
+          "domain"
+        ]
+      }
+    },
+    {
+      "name": "hiring_summary",
+      "description": "Answer \"is this company hiring, and for what\" with numbers. Reads one company's public career board and returns open roles, roles posted in the last 7, 30 and 90 days, hiring trend, top functions, departments, locations, seniority and remote mix, and the newest roles with links. Use this for sales research, competitor tracking or job-seeker research. Not for the full job list with details (use company_jobs) or searching across companies (use job_search). Give a company name, domain or career board URL. One company per call. Example input: {\"company\":\"example.com\"} Example output: {\"count\":1,\"summary\":{\"company\":\"Example Inc\",\"status\":\"ok\",\"openRoles\":42,\"postedLast30Days\":9,\"trend\":\"growing\"}} Price: $0.02 per successful call (x402 USDC on eip155:8453 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp, or prepaid credits). Failed or empty calls are never charged. Sample output (real call): https://api.call402.dev/v1/samples/hiring_summary",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "company": {
+            "type": "string",
+            "description": "Company name, domain or career board URL."
+          },
+          "recent_roles": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20,
+            "description": "Newest roles to list (default 5)."
+          }
+        },
+        "required": [
+          "company"
+        ]
+      }
+    },
+    {
+      "name": "uk_company",
+      "description": "Look up a UK company on the official Companies House register, like \"is company 00445790 still active and when was it incorporated\". Returns name, number, status, company type, jurisdiction, incorporation and dissolution dates, SIC codes with descriptions, registered office town and postcode district, accounts and confirmation statement dates (and whether they are overdue), insolvency-history and charges flags, and previous names. Use this to verify a UK company or check its status. Not for directors, shareholders or personal details (not returned), financial statements, filings or non-UK companies. Give a company number (00445790, SC123456) or a company name (best match is returned). Billed per company found; no match is free. Example input: {\"company_number\":\"00445790\"} Example output: {\"count\":1,\"company\":{\"companyNumber\":\"00445790\",\"companyName\":\"TESCO PLC\",\"status\":\"Active\",\"companyType\":\"Public limited company\",\"incorporatedOn\":\"1947-11-27\"}} Price: $0.01 per successful call (x402 USDC on eip155:8453 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp, or prepaid credits). Failed or empty calls are never charged. Sample output (real call): https://api.call402.dev/v1/samples/uk_company",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "company_number": {
+            "type": "string",
+            "description": "UK company number, e.g. 00445790 or SC123456."
+          },
+          "name": {
+            "type": "string",
+            "description": "Company name to search; the best match is returned."
+          }
+        }
+      }
+    },
+    {
+      "name": "keyword_suggestions",
+      "description": "Get autocomplete keyword ideas for one seed keyword: the suggestions people see while typing in Google, YouTube, Google Shopping or Amazon. Returns each suggestion with the query that produced it, its position and word count. Use this for long-tail keyword ideas, content topics or product search phrases. The optional a-z expansion tries the seed plus each letter, for up to 200 suggestions. Not for search volume, CPC or ranking data. One seed keyword and one platform per call. Example input: {\"keyword\":\"running shoes\"} Example output: {\"count\":2,\"suggestions\":[{\"suggestion\":\"running shoes for women\",\"query\":\"running shoes\",\"position\":1},{\"suggestion\":\"running shoes nike\",\"query\":\"running shoes n\",\"position\":1}]} Price: $0.01 per successful call (x402 USDC on eip155:8453 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp, or prepaid credits). Failed or empty calls are never charged. Sample output (real call): https://api.call402.dev/v1/samples/keyword_suggestions",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "keyword": {
+            "type": "string",
+            "description": "One seed keyword, e.g. running shoes."
+          },
+          "platform": {
+            "type": "string",
+            "enum": [
+              "google",
+              "youtube",
+              "google-shopping",
+              "amazon"
+            ],
+            "description": "Default google."
+          },
+          "expand": {
+            "type": "boolean",
+            "description": "Also query seed + a..z (default true)."
+          },
+          "country": {
+            "type": "string",
+            "description": "Two-letter country code (default us)."
+          },
+          "language": {
+            "type": "string",
+            "description": "Language code (default en)."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "description": "Suggestions to return (default 100)."
+          }
+        },
+        "required": [
+          "keyword"
+        ]
+      }
+    },
+    {
+      "name": "seo_audit",
+      "description": "Check one web page for technical SEO problems, like \"audit this URL\". Returns HTTP status, redirects, response time, title and meta description, H1, canonical, robots meta and X-Robots-Tag, indexability, hreflang, structured data types and errors, word count, images missing alt text, internal and external links, Open Graph and Twitter cards, and a plain list of issues. Use this for a fast single-page SEO check. Not for crawling a whole site, keyword rankings or backlinks, and not an accessibility test (use wcag_quick_check). One public URL per call. Example input: {\"url\":\"https://example.com/\"} Example output: {\"count\":1,\"page\":{\"url\":\"https://example.com/\",\"statusCode\":200,\"title\":\"Example Domain\",\"indexable\":true,\"issues\":[\"Missing meta description.\"]}} Price: $0.01 per successful call (x402 USDC on eip155:8453 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp, or prepaid credits). Failed or empty calls are never charged. Sample output (real call): https://api.call402.dev/v1/samples/seo_audit",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "One public page URL, e.g. https://example.com/pricing."
+          }
+        },
+        "required": [
+          "url"
+        ]
+      }
+    },
+    {
+      "name": "domain_expiry",
+      "description": "Check whether a domain is registered and when it expires, like \"when does example.com expire and who is the registrar\". Uses the official RDAP registry data and returns registered or not, registration date, expiry date and days left, last change, registrar, status codes, nameservers and DNSSEC. Use this for domain monitoring or due diligence. Not for owner contact details (never returned) or WHOIS history. One domain per call. Billed only for registered domains. Example input: {\"domain\":\"example.com\"} Example output: {\"count\":1,\"domain\":{\"domain\":\"example.com\",\"registered\":true,\"expiresOn\":\"2027-08-13T04:00:00Z\",\"daysToExpiry\":257,\"registrar\":\"Example Registrar\"}} Price: $0.01 per successful call (x402 USDC on eip155:8453 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp, or prepaid credits). Failed or empty calls are never charged. Sample output (real call): https://api.call402.dev/v1/samples/domain_expiry",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string",
+            "description": "One domain, e.g. example.com."
+          }
+        },
+        "required": [
+          "domain"
+        ]
+      }
+    },
+    {
+      "name": "form_d_filings",
+      "description": "Find startup funding rounds reported to the SEC, like \"which companies raised money recently\" or \"has this company filed a Form D\". Reads Regulation D (Form D) filings from SEC EDGAR and returns issuer, industry, state, amount offered and sold, investor count, date of first sale, exemptions and filing link. Give a company SEC CIK for its history, or leave it out for the newest EDGAR business day. Not for public-company filings such as 10-K or 10-Q, not for pooled funds and SPVs (left out), and no related persons or contact details. Up to 10 filings per call. Example input: {\"limit\":10} Example output: {\"count\":1,\"filings\":[{\"issuerName\":\"Sample Robotics, Inc.\",\"formType\":\"D\",\"filedDate\":\"2026-11-27\",\"industryGroup\":\"Other Technology\",\"totalAmountSoldUsd\":2500000}]} Price: $0.02 per successful call (x402 USDC on eip155:8453 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp, or prepaid credits). Failed or empty calls are never charged. Sample output (real call): https://api.call402.dev/v1/samples/form_d_filings",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "cik": {
+            "type": "string",
+            "description": "Optional SEC CIK of one company (up to 10 digits). Omit for the newest filing day."
+          },
+          "include_amendments": {
+            "type": "boolean",
+            "description": "Include D/A amendments (default false)."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "Filings to return (default 10)."
+          }
+        }
+      }
+    },
+    {
+      "name": "job_search",
+      "description": "Search open jobs by title across thousands of company career sites, like \"senior data engineer in Canada\". Covers Greenhouse, Lever, Ashby, Workday and more, with optional country, location, remote and posting-age filters. Returns title, company, department, location, remote flag, employment type, salary when published, posting date and job URL, newest first. Use this when you do not know which company to look at. Not for one known company's whole board (use company_jobs), remote roles by eligible country or timezone (use remote_jobs) or hiring trends (use hiring_summary). Up to 25 jobs per search. Example input: {\"keywords\":[\"data engineer\"],\"limit\":20} Example output: {\"count\":1,\"jobs\":[{\"title\":\"Data Engineer\",\"company\":\"Acme\",\"location\":\"Remote - US\",\"remote\":true,\"postedAt\":\"2026-11-27\",\"url\":\"https://job-boards.greenhouse.io/acme/jobs/1\"}]} Price: $0.02 per successful call (x402 USDC on eip155:8453 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp, or prepaid credits). Failed or empty calls are never charged. Sample output (real call): https://api.call402.dev/v1/samples/job_search",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "keywords": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 5,
+            "description": "Title keywords, e.g. [\"data engineer\"]."
+          },
+          "countries": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "description": "Optional ISO country codes, e.g. [\"US\", \"CA\"]."
+          },
+          "locations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "description": "Optional city or region names."
+          },
+          "remote_only": {
+            "type": "boolean"
+          },
+          "posted_within_days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 90
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 25,
+            "description": "Jobs to return (default 20)."
+          }
+        },
+        "required": [
+          "keywords"
+        ]
+      }
+    },
+    {
+      "name": "pdf_to_markdown",
+      "description": "Turn a text-based PDF into clean markdown or plain text, like \"read this PDF link\". Returns the text plus page count, with headings, lists and paragraphs kept in markdown mode. Use this for digital PDFs such as reports, contracts, papers and manuals at a public URL. Not for scanned or image-only PDFs (those come back empty and are not charged; use pdf_ocr) or PDFs behind a login. Up to 25 MB and 200 pages; returned text is capped at 300,000 characters. One PDF per call. Example input: {\"url\":\"https://www.irs.gov/pub/irs-pdf/fw9.pdf\"} Example output: {\"count\":1,\"pdf\":{\"url\":\"https://www.irs.gov/pub/irs-pdf/fw9.pdf\",\"pageCount\":6,\"format\":\"markdown\",\"content\":\"# Annual report\\n\\n...\"}} Price: $0.01 per successful call (x402 USDC on eip155:8453 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp; pay-per-call only: prepaid and pack credit are not accepted for this tool). Failed or empty calls are never charged. Sample output (real call): https://api.call402.dev/v1/samples/pdf_to_markdown",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Direct public URL of one PDF file."
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "markdown",
+              "text"
+            ],
+            "description": "Default markdown."
+          }
+        },
+        "required": [
+          "url"
+        ]
+      }
+    },
+    {
+      "name": "patent_search",
+      "description": "Search patents or read one patent, like \"patents about solar panel cleaning robots\" or \"details for US9876543B2\". Searches Google Patents by keywords (optional assignee, country, date and status filters) and returns up to 10 patents with number, title, snippet, assignee, dates and PDF link. Given one patent number, returns the abstract, first claim, claim count, legal status, expected expiry, assignees, CPC classes, citation counts and event timeline. Not legal advice or a freedom-to-operate opinion, and not for trademarks. One search or one patent per call. Example input: {\"query\":\"solar panel cleaning robot\"} Example output: {\"count\":1,\"patents\":[{\"publicationNumber\":\"US9876543B2\",\"title\":\"Systems and methods for channel state information exchange\",\"assignee\":\"Example Corp\",\"priorityDate\":\"2016-01-05\"}]} Price: $0.01 per successful call (x402 USDC on eip155:8453 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp, or prepaid credits). Failed or empty calls are never charged. Sample output (real call): https://api.call402.dev/v1/samples/patent_search",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Search keywords, e.g. solar panel cleaning robot."
+          },
+          "patent_number": {
+            "type": "string",
+            "description": "One publication number for details instead of a search, e.g. US9876543B2."
+          },
+          "assignee": {
+            "type": "string",
+            "description": "Optional assignee (company) filter for searches."
+          },
+          "country": {
+            "type": "string",
+            "description": "Optional two-letter patent office, e.g. US, EP, WO."
+          },
+          "after": {
+            "type": "string",
+            "description": "Optional priority date from, YYYY-MM-DD."
+          },
+          "before": {
+            "type": "string",
+            "description": "Optional priority date to, YYYY-MM-DD."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "GRANT",
+              "APPLICATION"
+            ]
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "relevance",
+              "new",
+              "old"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "Search results (default 10)."
+          }
+        }
+      }
+    },
+    {
+      "name": "website_screenshot",
+      "description": "Take a screenshot of a public web page, like \"show me what example.com looks like on a phone\". Returns a PNG as base64 with its SHA-256 hash, final URL, HTTP status and capture time, in a desktop (1280x800) or mobile (390x844) viewport. Use this for visual checks, design review, or a record of how a page looked at a moment in time. Not for pages behind a login or for reading page text (use seo_audit or company_profile). One URL and one viewport per call. Failed or blocked captures are not charged. Example input: {\"url\":\"https://example.com/\"} Example output: {\"count\":1,\"screenshot\":{\"url\":\"https://example.com/\",\"viewport\":\"desktop\",\"width\":1280,\"height\":800,\"sha256\":\"9dab6e63...\",\"contentType\":\"image/png\",\"pngBase64\":\"iVBORw0KGgo...\"}} Price: $0.01 per successful call (x402 USDC on eip155:8453 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp, or prepaid credits). Failed or empty calls are never charged. Sample output (real call): https://api.call402.dev/v1/samples/website_screenshot",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "One public page URL, e.g. https://example.com/."
+          },
+          "viewport": {
+            "type": "string",
+            "enum": [
+              "desktop",
+              "mobile"
+            ],
+            "description": "Default desktop."
+          }
+        },
+        "required": [
+          "url"
+        ]
+      }
+    },
+    {
+      "name": "product_price",
+      "description": "Check the current price and stock of one product page, like \"how much is this and is it in stock\". Reads the store's own product data and returns price, currency, variant price range, in-stock flag and availability, plus title, brand, SKU, GTIN, MPN, rating, review count and image. Use this for price monitoring and competitor price checks. Works best on Shopify, direct-to-consumer and other stores that publish schema.org product data; some large retailers block automated checks and those come back free. Not for searching for products. One product URL per call. Example input: {\"url\":\"https://www.example-store.com/products/sample\"} Example output: {\"count\":1,\"product\":{\"url\":\"https://www.example-store.com/products/sample\",\"title\":\"Sample Shoe\",\"price\":98,\"currency\":\"USD\",\"inStock\":true}} Price: $0.01 per successful call (x402 USDC on eip155:8453 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp, or prepaid credits). Failed or empty calls are never charged. Sample output (real call): https://api.call402.dev/v1/samples/product_price",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "One public product page URL."
+          }
+        },
+        "required": [
+          "url"
+        ]
+      }
+    },
+    {
+      "name": "agent_readiness",
+      "description": "Check whether a website is ready for AI agents, like \"can an agent reach and use example.com\". Reports whether the page is reachable, blocked, rate-limited or login-walled, whether it looks stale, and whether it publishes llms.txt, robots rules for AI crawlers, structured data, OpenAPI or Swagger, MCP or ai-plugin paths, and docs or pricing links. Public pages only; not a way around logins, bot blocks or captchas, and not a full SEO audit (use seo_audit). Blocked and login-walled results are billed; failed, timed-out or invalid addresses are free. One URL per call. Example input: {\"url\":\"https://example.com/\"} Example output: {\"count\":1,\"site\":{\"url\":\"https://example.com/\",\"verdict\":\"partial\",\"accessStatus\":\"ok\",\"staleFlag\":\"active\",\"llmsTxt\":{\"present\":false}}} Price: $0.005 per successful call (x402 USDC on eip155:8453 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp, or prepaid credits). Failed or empty calls are never charged. Sample output (real call): https://api.call402.dev/v1/samples/agent_readiness",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "One public page URL, e.g. https://example.com/."
+          }
+        },
+        "required": [
+          "url"
+        ]
+      }
+    },
+    {
+      "name": "geo_page_changes",
+      "description": "Turn AI-answer results into a page-fix list for a business website (generative engine optimization), like \"ChatGPT never recommends my business, what should I change on my site\". You supply one official business name, one public website URL and the AI answers you already collected (the question, the assistant, the answer, optional citations). It returns up to five public-page changes: the page, what to change, why those answers point there, and how to re-check. It does not ask ChatGPT or any other assistant itself, and it is not a ranking tracker. Public pages only; not a way around logins, bot blocks or captchas. Empty, failed or invalid results are free. One site per call. Example output: {\"count\":1,\"changeCount\":2,\"changes\":[{\"n\":1,\"where\":\"https://example.com/\",\"title\":\"Put the official business name in the title and opening of the cited page\"}]} Price: $0.04 per successful call (x402 USDC on eip155:8453 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp, or prepaid credits). Failed or empty calls are never charged. Sample output (real call): https://api.call402.dev/v1/samples/geo_page_changes",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "businessName": {
+            "type": "string",
+            "description": "Official business name."
+          },
+          "website": {
+            "type": "string",
+            "description": "Public website URL, e.g. https://example.com/."
+          },
+          "city": {
+            "type": "string",
+            "description": "Optional city, used only to phrase suggestions."
+          },
+          "region": {
+            "type": "string",
+            "description": "Optional region or state."
+          },
+          "personAliases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional person names to mask in the change list."
+          },
+          "answers": {
+            "type": "array",
+            "description": "The questions you asked and the answers you received (promptText, surface, answer, optional citations, optional namedBusiness).",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [
+          "businessName",
+          "website",
+          "answers"
+        ]
+      }
+    },
+    {
+      "name": "building_permits",
+      "description": "Find recently issued building permits in Canada, like \"new roof permits in Toronto in the last 30 days\" (leads for contractors, market research). Reads open city data from Toronto, Vancouver, Calgary and Montréal and returns permit number, issue date, work type, description, estimated value, address and the source licence. Optional keywords (e.g. roof, toiture). Up to 2 cities and 10 permits per call, issued in the last 1-90 days. Not for cities outside those four. Calls that find no permits are not charged. Example input: {\"cities\":[\"toronto\"],\"keywords\":[\"roof\"],\"issued_within_days\":30,\"limit\":10} Example output: {\"count\":1,\"permits\":[{\"permitNumber\":\"26 256914 BLD\",\"city\":\"Toronto\",\"province\":\"ON\",\"issuedDate\":\"2026-11-27\",\"workType\":\"Garage\",\"description\":\"Repair of the existing detached garage ...\",\"estimatedValue\":15000,\"currency\":\"CAD\",\"address\":\"32 AUGUSTA AVE, Toronto, ON\",\"sourceUrl\":\"https://open.toronto.ca/dataset/building-permits-active-permits/\",\"licence\":\"Open Government Licence – Toronto\"}]} Price: $0.01 per successful call (x402 USDC on eip155:8453 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp, or prepaid credits). Failed or empty calls are never charged. Sample output (real call): https://api.call402.dev/v1/samples/building_permits",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "cities": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "toronto",
+                "vancouver",
+                "calgary",
+                "montreal"
+              ]
+            },
+            "maxItems": 2,
+            "description": "Up to 2 of toronto, vancouver, calgary, montreal (default toronto)."
+          },
+          "keywords": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "description": "Optional words to match in the permit description or work type."
+          },
+          "issued_within_days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 90,
+            "description": "Look-back window in days (default 14)."
+          },
+          "min_value": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Optional minimum estimated value (CAD)."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "Permits to return (default 10)."
+          }
+        }
+      }
+    },
+    {
+      "name": "public_tenders",
+      "description": "Find government contract and tender notices to bid on, like \"cleaning services tenders in Canada this month\". Reads official feeds from SAM.gov (US), CanadaBuys, TED (EU), SEAO (Québec), City of Toronto and Yukon and returns title, buyer, country, posted date, response deadline, codes (NAICS, UNSPSC, CPV), estimated value and the notice link. Up to 5 keywords and 10 notices per call, posted in the last 1-30 days. Not for company (non-government) RFPs or the tender documents themselves. Calls that find no notices are not charged. Example input: {\"keywords\":[\"software\"],\"posted_within_days\":7,\"limit\":10} Example output: {\"count\":1,\"notices\":[{\"noticeId\":\"835235-2026\",\"source\":\"ted\",\"sourceName\":\"TED (EU)\",\"title\":\"Norway – Framework agreement ...\",\"buyerCountry\":\"NO\",\"postedDate\":\"2026-12-01T00:00:00Z\",\"responseDeadline\":\"2027-02-01Z\",\"url\":\"https://ted.europa.eu/en/notice/-/detail/835235-2026\"}]} Price: $0.01 per successful call (x402 USDC on eip155:8453 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp, or prepaid credits). Failed or empty calls are never charged. Sample output (real call): https://api.call402.dev/v1/samples/public_tenders",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "keywords": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 5,
+            "description": "Words to match in the notice, e.g. [\"software\"]."
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "sam",
+                "canadabuys",
+                "ted",
+                "seao",
+                "toronto",
+                "yukon"
+              ]
+            },
+            "description": "Feeds to search (default all six)."
+          },
+          "posted_within_days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30,
+            "description": "Look-back window in days (default 7)."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "Notices to return (default 10)."
+          }
+        },
+        "required": [
+          "keywords"
+        ]
+      }
+    },
+    {
+      "name": "pdf_ocr",
+      "description": "Read a scanned or image-only PDF with OCR, like \"get the text out of this scanned contract\". Returns markdown or plain text, pages processed, page count and mean OCR confidence. Use this when pdf_to_markdown comes back empty. Reads the first 1-3 pages per call, in up to 2 document languages (English, Spanish, French, German, Portuguese, Italian); pages that already have a text layer are read directly. Not for non-PDF images or long documents in one call. Empty or low-confidence results are not charged. One PDF per call. Example input: {\"url\":\"https://www.archives.gov/files/research/jfk/releases/docid-32112987.pdf\",\"max_pages\":3} Example output: {\"count\":1,\"pdf\":{\"url\":\"https://www.archives.gov/files/research/jfk/releases/docid-32112987.pdf\",\"status\":\"partial\",\"pageCount\":36,\"pagesProcessed\":3,\"meanConfidence\":87,\"format\":\"markdown\",\"content\":\"SECRET ...\"}} Price: $0.02 per successful call (x402 USDC on eip155:8453 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp; pay-per-call only: prepaid and pack credit are not accepted for this tool). Failed or empty calls are never charged. Sample output (real call): https://api.call402.dev/v1/samples/pdf_ocr",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Direct public URL of one PDF file."
+          },
+          "max_pages": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3,
+            "description": "Pages to read from the start (default 3)."
+          },
+          "languages": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "eng",
+                "spa",
+                "fra",
+                "deu",
+                "por",
+                "ita"
+              ]
+            },
+            "maxItems": 2,
+            "description": "Document languages (default [\"eng\"])."
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "markdown",
+              "text"
+            ],
+            "description": "Default markdown."
+          }
+        },
+        "required": [
+          "url"
+        ]
+      }
+    },
+    {
+      "name": "bulk_file_download",
+      "description": "Download several public files at once and get one ZIP with proof, like \"grab these 5 image and PDF links and give me the hashes\". Returns a ZIP (base64) and a per-file manifest with final URL, HTTP status, detected type, size and SHA-256. Use this to archive evidence, collect assets or verify files. Up to 5 URLs, 2 MB per file and 5 MB in total; internal-network and credential URLs are refused. Not for large media, whole websites or files behind a login. Calls that save no file are not charged. Example input: {\"urls\":[\"https://www.w3.org/Icons/w3c_home.png\"]} Example output: {\"count\":1,\"zip\":{\"contentType\":\"application/zip\",\"byteLength\":2010,\"zipBase64\":\"UEsDBBQ...\"},\"files\":[{\"index\":0,\"sourceUrl\":\"https://www.w3.org/Icons/w3c_home.png\",\"status\":\"saved\",\"saved\":true,\"httpStatus\":200,\"detectedMediaType\":\"png\",\"byteLength\":1848,\"sha256\":\"590608bf...\",\"zipEntryName\":\"w3c-72x48.png\"}]} Price: $0.02 per successful call (x402 USDC on eip155:8453 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp, or prepaid credits). Failed or empty calls are never charged. Sample output (real call): https://api.call402.dev/v1/samples/bulk_file_download",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 5,
+            "description": "Direct public http(s) file URLs."
+          }
+        },
+        "required": [
+          "urls"
+        ]
+      }
+    },
+    {
+      "name": "apify_store_tracker",
+      "description": "Look up how Actors are doing on the Apify Store, like \"how many users does this Actor have and what does it charge\". Returns users in the last 7, 30 and 90 days and in total, runs, rating, reviews, categories, pricing model and listed price. Use this for competitor research or tracking listings. Give either one search query (up to 10 Actors, sorted by relevance, popularity, newest or last update) or up to 5 named Actors (user/actor-name, link or id). Not for revenue or account data, and it does not run Actors. Read from Apify's public Store API; lookup only. Calls that find nothing are not charged. Example input: {\"search\":\"google trends\",\"limit\":10} Example output: {\"count\":1,\"actors\":[{\"rank\":1,\"fullName\":\"apify/google-trends-scraper\",\"title\":\"Google Trends Scraper\",\"usersTotal\":21647,\"users30Days\":3831,\"rating\":4.21,\"reviews\":33,\"pricingModel\":\"PAY_PER_EVENT\",\"primaryPriceUsd\":0.006}]} Price: $0.005 per successful call (x402 USDC on eip155:8453 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp, or prepaid credits). Failed or empty calls are never charged. Sample output (real call): https://api.call402.dev/v1/samples/apify_store_tracker",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "search": {
+            "type": "string",
+            "description": "One Store search query, e.g. \"google trends\"."
+          },
+          "actors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "description": "Up to 5 Actors: user/actor-name, apify.com link or Actor id."
+          },
+          "sort_by": {
+            "type": "string",
+            "enum": [
+              "relevance",
+              "popularity",
+              "newest",
+              "lastUpdate"
+            ],
+            "description": "For search only (default relevance)."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "Actors to return for a search (default 10)."
+          }
+        }
+      }
+    },
+    {
+      "name": "wcag_quick_check",
+      "description": "Run a quick accessibility check on one web page, like \"does this page have obvious WCAG problems\". Uses the open-source axe-core rules for WCAG 2.2 level A or AA at desktop and mobile widths and returns failing rules by impact (critical, serious, moderate, minor) with WCAG success criteria, example elements and fix links, plus the rules that need a human review. This is an automated check, not a manual audit: automated tools find only part of WCAG issues, so a clean result does not prove a page is accessible. Not for SEO checks (use seo_audit). One public URL per call. Blocked or failed pages are not charged. Example input: {\"url\":\"https://www.w3.org/WAI/demos/bad/before/home.html\"} Price: $0.01 per successful call (x402 USDC on eip155:8453 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp; pay-per-call only: prepaid and pack credit are not accepted for this tool). Failed or empty calls are never charged. Sample output (real call): https://api.call402.dev/v1/samples/wcag_quick_check",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "One public page URL, e.g. https://example.com/."
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "A",
+              "AA"
+            ],
+            "description": "WCAG level (default AA)."
+          },
+          "viewports": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "desktop",
+                "mobile"
+              ]
+            },
+            "maxItems": 2,
+            "description": "Default both."
+          }
+        },
+        "required": [
+          "url"
+        ]
+      }
+    },
+    {
+      "name": "str_profit_calculator",
+      "description": "Work out vacation-rental profit from your bookings and expenses, like \"what was my net profit and occupancy per property this year\". Send up to 5 properties, platform fee percentages, the year, bookings and expenses. It returns the dashboard the STR Profit Tracker workbook formulas produce: per-property bookings, nights, gross, platform fees, host payout, expenses, net profit, occupancy (nights / 365), ADR and RevPAR, plus the monthly P&L for the year. Pure calculation: no AI, no outside data and no tax advice. It does not pull bookings from Airbnb or VRBO. Caps: 5 properties, 200 bookings, 300 expenses per call. Example output: {\"count\":2,\"properties\":[{\"property\":\"Casa Azul\",\"bookings\":1,\"nights\":4,\"gross\":480,\"platform_fees\":14.4,\"host_payout\":465.6,\"expenses\":45,\"net_profit\":420.6,\"occupancy\":0.010959,\"adr\":120,\"revpar\":1.32}]} Price: $0.01 per successful call (x402 USDC on eip155:8453 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp, or prepaid credits). Failed or empty calls are never charged. Sample output (real call): https://api.call402.dev/v1/samples/str_profit_calculator",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "properties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "description": "Up to 5 property names (Settings)."
+          },
+          "platform_fees": {
+            "type": "object",
+            "description": "Fee as a fraction of gross per platform: Airbnb, Vrbo, Booking.com, Direct, Other. Defaults to the example workbook (0.03, 0.05, 0.15, 0, 0).",
+            "additionalProperties": {
+              "type": "number"
+            }
+          },
+          "year": {
+            "type": "integer",
+            "description": "Year the monthly P&L covers."
+          },
+          "bookings": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "type": "object",
+              "properties": {
+                "check_in": {
+                  "type": "string",
+                  "description": "YYYY-MM-DD"
+                },
+                "check_out": {
+                  "type": "string",
+                  "description": "YYYY-MM-DD"
+                },
+                "property": {
+                  "type": "string"
+                },
+                "platform": {
+                  "type": "string",
+                  "enum": [
+                    "Airbnb",
+                    "Vrbo",
+                    "Booking.com",
+                    "Direct",
+                    "Other"
+                  ]
+                },
+                "guests": {
+                  "type": "integer"
+                },
+                "gross": {
+                  "type": "number",
+                  "description": "Gross booking ($)"
+                },
+                "cleaning_fee": {
+                  "type": "number",
+                  "description": "Cleaning fee charged ($), recorded only (the workbook does not use it in any total)"
+                },
+                "notes": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "check_in",
+                "check_out",
+                "property",
+                "gross"
+              ]
+            }
+          },
+          "expenses": {
+            "type": "array",
+            "maxItems": 300,
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "description": "YYYY-MM-DD"
+                },
+                "property": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string",
+                  "enum": [
+                    "Cleaning",
+                    "Supplies",
+                    "Repairs & Maintenance",
+                    "Utilities",
+                    "Mortgage/Rent",
+                    "Insurance",
+                    "Management",
+                    "Marketing",
+                    "Furnishings",
+                    "Taxes & Licences",
+                    "Other"
+                  ]
+                },
+                "description": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "date",
+                "amount"
+              ]
+            }
+          }
+        },
+        "required": [
+          "properties",
+          "year"
+        ]
+      }
+    },
+    {
+      "name": "guest_message_script",
+      "description": "Get a ready-written message for a vacation-rental guest, like \"write a check-out reminder\" or \"guest asks for early check-in\". Matches your scenario (script number, section or a few words) to a fixed library of 32 scripts in 4 sections (before they book, after they book, during the stay, check-out and after) and returns it with your [bracket] values filled in, such as guest name or check-in time. Unfilled [brackets] stay intact. Fixed library only: no AI writing and no custom messages. No match = empty result, not charged. Example input: {\"situation\":\"early check-in request\",\"placeholders\":{\"Guest first name\":\"Sam\"}} Example output: {\"count\":2,\"scripts\":[{\"number\":11,\"section\":\"AFTER THEY BOOK\",\"name\":\"11. Early check-in request — yes\",\"text\":\"Hi Sam, ...\",\"placeholders_remaining\":[\"[earlier time]\"]}]} Price: $0.01 per successful call (x402 USDC on eip155:8453 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp, or prepaid credits). Failed or empty calls are never charged. Sample output (real call): https://api.call402.dev/v1/samples/guest_message_script",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "situation": {
+            "type": "string",
+            "description": "A few words describing the scenario or a script name, e.g. \"early check-in request\" or \"noise complaint\"."
+          },
+          "script": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 32,
+            "description": "Script number 1-32 (exact pick)."
+          },
+          "section": {
+            "type": "string",
+            "enum": [
+              "BEFORE THEY BOOK",
+              "AFTER THEY BOOK",
+              "DURING THE STAY",
+              "CHECK-OUT & AFTER"
+            ],
+            "description": "Limit to one section, or return a whole section when no situation is given."
+          },
+          "placeholders": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Values for [bracket] placeholders, e.g. {\"Guest first name\": \"Sam\", \"Property name\": \"Casa Azul\"}."
+          },
+          "max_results": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "Most scripts to return (default 3; a whole section returns up to 10)."
+          }
+        }
+      }
+    },
+    {
+      "name": "content_calendar",
+      "description": "Get a 90-day social media plan for a real-estate agent, like \"give me a 90-day content calendar starting Jan 5 for Austin\". Returns a fixed pre-written plan of 65 posts (13 weeks, Mon-Fri pillars Market, Local Love, Listing, Education, Personal) plus 15 caption templates, every post dated from your start date with the [bracket] placeholders swapped for your town or market. Send a start date and optionally your town or market. Not for other industries, AI-generated or new posts, or posting to social accounts. Example input: {\"start_date\":\"2027-01-04\",\"town\":\"Asheville\"} Example output: {\"count\":65,\"start_date\":\"2027-01-04\",\"plan_start\":\"2027-01-04\",\"plan_end\":\"2027-04-02\",\"posts\":[{\"date\":\"2027-01-04\",\"day\":1,\"week\":1,\"weekday\":\"Mon\",\"pillar\":\"Market\",\"format\":\"Reel\",\"topic\":\"Market Monday: the one number\"}]} Price: $0.02 per successful call (x402 USDC on eip155:8453 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp, or prepaid credits). Failed or empty calls are never charged. Sample output (real call): https://api.call402.dev/v1/samples/content_calendar",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "start_date": {
+            "type": "string",
+            "description": "YYYY-MM-DD. Week 1 starts on this date if it is a Monday, otherwise on the next Monday."
+          },
+          "town": {
+            "type": "string",
+            "description": "Your town / market; fills every [town] placeholder."
+          },
+          "market": {
+            "type": "string",
+            "description": "Alias for town."
+          },
+          "business_type": {
+            "type": "string",
+            "description": "Optional. What the business is (e.g. \"real-estate agent\", \"short-term rental host\"). Only used to warn when the fixed Realtor plan does not fit; never blocks."
+          },
+          "prompt": {
+            "type": "string",
+            "description": "Optional. The original request text; only used for the genre-mismatch warning."
+          },
+          "placeholders": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Any other [bracket] values, e.g. {\"coffee spot\": \"Blue Door Café\", \"address\": \"12 Elm St\"}."
+          }
+        },
+        "required": [
+          "start_date"
+        ]
+      }
+    },
+    {
+      "name": "welcome_book",
+      "description": "Get the text for a vacation-rental welcome book (cabin or lake house), like \"fill in my welcome book for Pine Cabin\". Returns the 20 fixed section texts with the template's [bracket] placeholders replaced by your property details (property name, area, host, phone, email, address, Wi-Fi, check-out time, emergency number, plus any other [bracket] via \"placeholders\", using the exact placeholder name). Text only (JSON): no slide or PDF design, no AI-written content, no outside data, and cabin and lake house edition only. Unfilled [brackets] are left intact and listed. Example output: {\"count\":20,\"product\":\"Welcome Book — Cabin & Lake House edition (KeyLedgerDesigns)\",\"sections\":[{\"section\":1,\"texts\":[\"WELCOME TO\",\"Heron Point Cabin\"],\"placeholders_remaining\":[\"[Town, Region]\"]}],\"placeholders_filled\":[\"[Property Name]\"],\"placeholders_remaining\":[\"[Town, Region]\"]} Price: $0.01 per successful call (x402 USDC on eip155:8453 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp, or prepaid credits). Failed or empty calls are never charged. Sample output (real call): https://api.call402.dev/v1/samples/welcome_book",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "property_name": {
+            "type": "string",
+            "description": "Property name; fills [Property Name]."
+          },
+          "area_name": {
+            "type": "string",
+            "description": "Lake or area name; fills [Lake / Area Name]."
+          },
+          "town_region": {
+            "type": "string",
+            "description": "Town, region; fills [Town, Region]."
+          },
+          "host_name": {
+            "type": "string",
+            "description": "Host name(s); fills [Your Name], [Your Name(s)]."
+          },
+          "host_phone": {
+            "type": "string",
+            "description": "Host phone; fills [Phone], [phone]."
+          },
+          "host_email": {
+            "type": "string",
+            "description": "Host email; fills [Email]."
+          },
+          "address": {
+            "type": "string",
+            "description": "Full address; fills [full address], [full address, for deliveries & taxis]."
+          },
+          "wifi_network": {
+            "type": "string",
+            "description": "Wi-Fi network name; fills [network name], [network]."
+          },
+          "wifi_password": {
+            "type": "string",
+            "description": "Wi-Fi password; fills [password]."
+          },
+          "checkout_time": {
+            "type": "string",
+            "description": "Check-out time; fills [time] (check-out lines only)."
+          },
+          "emergency_number": {
+            "type": "string",
+            "description": "Local emergency number; fills [local emergency number]."
+          },
+          "placeholders": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Any other [bracket] values by exact, case-sensitive placeholder name, e.g. {\"Trail name\": \"Heron Loop\", \"code\": \"4821\"}. Overrides the named fields for the same key."
+          }
+        }
+      }
+    },
+    {
+      "name": "prediction_markets",
+      "description": "Check what prediction markets say about an event, like \"what are the odds the Fed cuts rates in December\". Returns current Polymarket odds from the official public market data: question, every outcome with its price (0-1 = implied probability), leading outcome, bid/ask and spread, 24h and 1w price change, volume, liquidity, open interest, status, close date and result. Search by keywords, browse a category, read one event, or look up up to 5 markets by link, slug or id; up to 10 markets per call. Not for placing bets, trading or financial advice. Not affiliated with Polymarket; not for capital-markets firms or data redistribution. Example input: {\"query\":\"fed rates\",\"limit\":5} Example output: {\"count\":1,\"markets\":[{\"question\":\"Will there be no change in Fed interest rates after the December 2026 meeting?\",\"outcomes\":[{\"name\":\"Yes\",\"price\":0.0365},{\"name\":\"No\",\"price\":0.9635}],\"impliedProbability\":0.0365,\"leadingOutcome\":\"No\",\"volume\":18395876.01,\"status\":\"open\",\"closeDate\":\"2026-12-09T23:59:00Z\",\"url\":\"https://polymarket.com/event/fed-decision-in-december-20260729232808632\"}]} Price: $0.01 per successful call (x402 USDC on eip155:8453 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp, or prepaid credits). Failed or empty calls are never charged. Sample output (real call): https://api.call402.dev/v1/samples/prediction_markets",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Keywords to search market questions, e.g. \"fed rates\" or \"bitcoin 150k\"."
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "politics",
+              "elections",
+              "economy",
+              "finance",
+              "companies",
+              "crypto",
+              "sports",
+              "esports",
+              "geopolitics",
+              "tech",
+              "science",
+              "culture",
+              "weather"
+            ],
+            "description": "Browse a category, or narrow a query."
+          },
+          "event": {
+            "type": "string",
+            "description": "One event link or slug, e.g. https://polymarket.com/event/fed-decision-in-december."
+          },
+          "markets": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "description": "Up to 5 market links, slugs, numeric ids or 0x condition ids."
+          },
+          "include_closed": {
+            "type": "boolean",
+            "description": "Also return closed / resolved markets (query or category only)."
+          },
+          "min_volume": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Minimum lifetime volume in USD."
+          },
+          "closing_within_days": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3650
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "volume",
+              "volume24h",
+              "liquidity",
+              "closingSoon",
+              "newest"
+            ],
+            "description": "Default volume."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "Markets to return (default 5)."
+          }
+        }
+      }
+    },
+    {
+      "name": "remote_jobs",
+      "description": "Find remote-only jobs a person can take from where they live, like \"remote data engineer jobs open to Canada\". Reads employer career sites (Greenhouse, Lever, Ashby, Workable and more), matched on 1-2 job-title phrases of at least two words (e.g. \"data engineer\"). Filter by the countries or regions the hire may live in, a worker timezone, seniority, job category, posting age or published salary. Returns title, company, remote type and scope, eligible countries and regions, seniority, category, employment type, salary when published, posting date and job URL. Not for on-site or hybrid roles, or one known company's whole board (use company_jobs). Up to 10 jobs per call. Example input: {\"keywords\":[\"data engineer\"],\"limit\":5} Example output: {\"count\":1,\"jobs\":[{\"title\":\"Senior Data Engineer\",\"company\":\"Clera\",\"remoteType\":\"FULLY_REMOTE\",\"remoteScope\":\"UNSPECIFIED\",\"seniority\":\"SENIOR\",\"jobCategory\":\"Data & AI\",\"employmentType\":\"FULL_TIME\",\"salary\":{\"min\":80000,\"max\":120000,\"currency\":\"USD\",\"interval\":\"YEAR\"},\"postedAt\":\"2026-11-27\",\"url\":\"https://jobs.ashbyhq.com/Clera/b05d842e-f650-4775-9ef4-d3d09d8963ec\"}]} Price: $0.03 per successful call (x402 USDC on eip155:8453 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp, or prepaid credits). Failed or empty calls are never charged. Sample output (real call): https://api.call402.dev/v1/samples/remote_jobs",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "keywords": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 2,
+            "description": "1-2 job-title phrases, each at least two words, e.g. [\"data engineer\"]."
+          },
+          "exclude_keywords": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5
+          },
+          "worker_countries": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "description": "ISO country codes the worker lives in, e.g. [\"US\"], or \"EU\"."
+          },
+          "regions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "North America",
+                "Latin America",
+                "Europe",
+                "Middle East & Africa",
+                "Asia Pacific"
+              ]
+            },
+            "maxItems": 5
+          },
+          "worker_timezone": {
+            "type": "string",
+            "description": "e.g. UTC-5 or Europe/Berlin."
+          },
+          "max_timezone_diff_hours": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 12
+          },
+          "remote_types": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "FULLY_REMOTE",
+                "REMOTE_OPTIONAL",
+                "HYBRID"
+              ]
+            },
+            "description": "Default FULLY_REMOTE and REMOTE_OPTIONAL."
+          },
+          "seniority": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "INTERN",
+                "ENTRY",
+                "MID",
+                "SENIOR",
+                "LEAD",
+                "MANAGER",
+                "DIRECTOR",
+                "EXECUTIVE"
+              ]
+            }
+          },
+          "job_categories": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "Product",
+                "Data & AI",
+                "Engineering",
+                "IT & Security",
+                "Design",
+                "Sales",
+                "Marketing",
+                "Customer Success & Support",
+                "Finance & Accounting",
+                "People & HR",
+                "Legal & Compliance",
+                "Healthcare",
+                "Education",
+                "Operations",
+                "Writing & Content",
+                "Other"
+              ]
+            }
+          },
+          "posted_within_days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 90
+          },
+          "salary_only": {
+            "type": "boolean"
+          },
+          "include_unspecified_eligibility": {
+            "type": "boolean",
+            "description": "With a country/region filter, also keep remote jobs that do not say where the hire may live."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "Jobs to return (default 5)."
+          }
+        },
+        "required": [
+          "keywords"
+        ]
+      }
+    },
+    {
+      "name": "tiktok_top_ads",
+      "description": "See which TikTok ads are performing best, like \"top TikTok ads in fashion in the US over the last 30 days\" (creative research for marketers). Reads TikTok Creative Center's public Top Ads library and returns caption, brand, industry, objective, CTR, likes, budget level, video and cover links, and the Creative Center page. One country and one look-back window (7, 30 or 180 days) per call, up to 10 ads from the first page of results. Public ads only, no login; not for Meta or Google ads. Example input: {\"country\":\"US\",\"period_days\":30,\"limit\":10} Example output: {\"count\":1,\"ads\":[{\"adId\":\"7703599094732980242\",\"caption\":\"Sample campaign\",\"brand\":\"Example\",\"country\":\"US\",\"periodDays\":30,\"industry\":\"Culture & Art\",\"objective\":\"Video Views\",\"ctr\":0.37,\"likes\":171715,\"budgetLevel\":\"low\",\"creativeCenterUrl\":\"https://ads.tiktok.com/business/creativecenter/topads/7703599094732980242/pc/en?countryCode=US&from=001110&period=30\"}]} Price: $0.02 per successful call (x402 USDC on eip155:8453 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp, or prepaid credits). Failed or empty calls are never charged. Sample output (real call): https://api.call402.dev/v1/samples/tiktok_top_ads",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string",
+            "description": "One 2-letter country code covered by Creative Center Top Ads (default US)."
+          },
+          "period_days": {
+            "type": "integer",
+            "enum": [
+              7,
+              30,
+              180
+            ],
+            "description": "Look-back window in days: 7, 30 or 180 (default 30)."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "Ads to return (default 10)."
+          }
+        }
+      }
+    },
+    {
+      "name": "website_clean_text",
+      "description": "Turn one public web page into clean, LLM-ready text, like \"give me the article at this URL as markdown without the menus and ads\". Fetches the page once and returns only the main content (headings, paragraphs, lists, tables, code) as markdown or plain text, plus title, description, author, published date, canonical URL, language, word count and a warning if the page contains hidden \"ignore previous instructions\" style text. Use this when an agent needs to read or quote an article, blog post, docs page or product page. Not for pages that need JavaScript to show their text (returned as js_required, not charged; use website_screenshot to see them), logins or paywalls, PDFs (use pdf_to_markdown), or crawling a whole site. One URL per call; up to 3 MB of HTML read; content capped at 100,000 characters (default 20,000). Billed only when at least 30 words of main text come back. Example input: {\"url\":\"https://example.com/blog/post\",\"format\":\"markdown\"} Example output: {\"count\":1,\"page\":{\"url\":\"https://example.com/blog/post\",\"title\":\"How we cut build times in half\",\"author\":\"Example Team\",\"publishedDate\":\"2026-11-20\",\"language\":\"en\",\"wordCount\":1240,\"content\":\"# How we cut build times in half\\n\\nLast quarter our CI took 22 minutes...\",\"truncated\":false}} Price: $0.005 per successful call (x402 USDC on eip155:8453 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp, or prepaid credits). Failed or empty calls are never charged. Sample output (real call): https://api.call402.dev/v1/samples/website_clean_text",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "One public http(s) page URL."
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "markdown",
+              "text"
+            ],
+            "description": "markdown (default) or plain text."
+          },
+          "include_links": {
+            "type": "boolean",
+            "description": "Keep inline [text](url) links in the markdown and return a links list (default false)."
+          },
+          "max_chars": {
+            "type": "integer",
+            "minimum": 500,
+            "maximum": 100000,
+            "description": "Cap on returned content characters (default 20000)."
+          }
+        },
+        "required": [
+          "url"
+        ]
+      }
+    },
+    {
+      "name": "x402_check",
+      "description": "Check whether a paid API endpoint's x402 payment setup will actually work before you or your agent pays it, like \"is the x402 paywall on this URL set up right?\". Calls the URL once without paying and grades the 402 challenge: 402 status, PAYMENT-REQUIRED header, x402 version, each payment option's network, asset (official USDC or not), amount and price in USD, pay-to address, timeout, the EIP-712 token name and version against the token's real on-chain values, Solana fee payer, and whether public facilitators (or the one you name) settle that scheme and network. Returns pass, warn or fail with a reason for each check. Use this when building or debugging an x402 endpoint, or before an agent pays an unknown one. Not for making payments (it never signs or pays), checking whether the paid result is any good, or non-x402 paywalls. One URL per call; optional JSON body up to 4 KB; no retries. Example input: {\"url\":\"https://api.example.com/v1/weather\"} Example output: {\"count\":1,\"check\":{\"url\":\"https://api.example.com/v1/weather\",\"status\":402,\"x402Version\":2,\"verdict\":\"fail\",\"options\":[{\"scheme\":\"exact\",\"network\":\"eip155:8453\",\"networkName\":\"Base\",\"assetSymbol\":\"USDC\",\"priceUsd\":0.01}],\"checks\":[{\"id\":\"accepts[0].eip712\",\"status\":\"fail\",\"detail\":\"extra.name is 'USDC' but the token's on-chain EIP-712 name is 'USD Coin'...\"}]}} Price: $0.005 per successful call (x402 USDC on eip155:8453 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp, or prepaid credits). Failed or empty calls are never charged. Sample output (real call): https://api.call402.dev/v1/samples/x402_check",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "The x402-protected endpoint URL."
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "GET",
+              "POST"
+            ],
+            "description": "auto (default) tries GET, then POST {} if GET is not 402."
+          },
+          "body": {
+            "type": "object",
+            "description": "Optional JSON body for the unpaid POST (up to 4 KB). Never includes a payment."
+          },
+          "facilitator_url": {
+            "type": "string",
+            "description": "Optional facilitator base URL to check (GET <url>/supported). Default: public PayAI and x402.org facilitators."
+          }
+        },
+        "required": [
+          "url"
+        ]
+      }
+    },
+    {
+      "name": "citation_check",
+      "description": "Check that references are real and correct, like \"do these 5 citations my agent wrote actually exist?\". For each reference it checks the DOI resolves at doi.org and compares the title, authors, year and journal you give with the official Crossref or OpenAlex record, then returns verified, mismatch (for example a real DOI that belongs to a different paper), not_found (likely fabricated or mistyped), with the matched record and retraction flag when known. Send DOIs, structured references, or plain reference strings. Use this when checking AI-written reports, papers, legal or medical drafts for made-up or garbled citations. Not for judging whether a source supports a claim (no AI reading of the paper), full-text access, or books and reports outside Crossref / OpenAlex (they may come back not_found). Up to 10 references per call. Billed only when at least one reference gets a verdict. Example input: {\"references\":[{\"doi\":\"10.1038/nature14539\",\"title\":\"Deep learning\",\"authors\":[\"LeCun\",\"Bengio\",\"Hinton\"],\"year\":2015}]} Example output: {\"count\":1,\"summary\":{\"verified\":1,\"mismatch\":0,\"not_found\":0},\"results\":[{\"verdict\":\"verified\",\"doiResolves\":true,\"fields\":{\"title\":\"match\",\"authors\":\"match\",\"year\":\"match\"},\"record\":{\"doi\":\"10.1038/nature14539\",\"title\":\"Deep learning\",\"year\":2015,\"journal\":\"Nature\",\"source\":\"crossref\"}}]} Price: $0.01 per successful call (x402 USDC on eip155:8453 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp, or prepaid credits). Failed or empty calls are never charged. Sample output (real call): https://api.call402.dev/v1/samples/citation_check",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "references": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 10,
+            "description": "Up to 10 references: a DOI or reference string, or an object.",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "doi": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "authors": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "year": {
+                      "type": "integer"
+                    },
+                    "journal": {
+                      "type": "string"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "references"
+        ]
+      }
+    },
+    {
+      "name": "cloud_price_compare",
+      "description": "Compare the price of the same virtual machine on AWS and Azure, like \"is m6i.large cheaper than the Azure equivalent in us-east-1?\" or \"cheapest 4 vCPU / 16 GiB Linux VM on AWS vs Azure in Frankfurt\". Send an AWS instance type, an Azure size, or a vCPU + memory spec, plus a region and OS; it reads the live public price lists of both clouds and returns the matched machine on each side with hourly and monthly on-demand price, up to 3 cheaper or similar alternatives, which cloud is cheaper and by how much. Billed only when both clouds return a price. Use this when sizing or budgeting a server, or checking a migration. Not for reserved instances, savings plans or spot, disks, bandwidth, databases or other managed services, Google Cloud, or a full bill estimate. One spec and one region pair per call (21 regions, Linux or Windows). Example input: {\"region\":\"us-east-1\",\"vcpu\":2,\"memory_gib\":8} Example output: {\"count\":1,\"comparison\":{\"region\":{\"aws\":\"us-east-1\",\"azure\":\"eastus\"},\"os\":\"linux\",\"aws\":{\"instanceType\":\"m7a.large\",\"vcpu\":2,\"memoryGib\":8,\"hourlyUsd\":0.1159,\"monthlyUsd\":84.61},\"azure\":{\"size\":\"Standard_D2as_v5\",\"vcpu\":2,\"memoryGib\":8,\"hourlyUsd\":0.086,\"monthlyUsd\":62.78},\"cheaper\":\"azure\",\"savingsPct\":25.8}} Price: $0.03 per successful call (x402 USDC on eip155:8453 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp, or prepaid credits). Failed or empty calls are never charged. Sample output (real call): https://api.call402.dev/v1/samples/cloud_price_compare",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "region": {
+            "type": "string",
+            "description": "AWS region code (us-east-1) or Azure region (eastus); the nearest region on the other cloud is used."
+          },
+          "os": {
+            "type": "string",
+            "enum": [
+              "linux",
+              "windows"
+            ],
+            "description": "Default linux."
+          },
+          "aws_instance": {
+            "type": "string",
+            "description": "AWS instance type, e.g. m6i.large."
+          },
+          "azure_size": {
+            "type": "string",
+            "description": "Azure VM size, e.g. Standard_D2s_v5."
+          },
+          "vcpu": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 448,
+            "description": "vCPU count (with memory_gib) when no instance is named."
+          },
+          "memory_gib": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 24576,
+            "description": "Memory in GiB."
+          },
+          "arch": {
+            "type": "string",
+            "enum": [
+              "x86",
+              "arm64"
+            ],
+            "description": "CPU architecture for spec matching (default x86)."
+          },
+          "hours_per_month": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 744,
+            "description": "Default 730."
+          },
+          "include_burstable": {
+            "type": "boolean",
+            "description": "Also match burstable types (AWS t*, Azure B). Default false."
+          }
+        },
+        "required": [
+          "region"
+        ]
+      }
+    },
+    {
+      "name": "watch_create",
+      "description": "Start monitoring something and get told when it changes, like \"tell me when this product's price drops\" or \"alert me when Acme posts new jobs\". Pays the watched tool's normal price once for a baseline snapshot, then registers a daily or weekly watch. Later checks are billed at that same price. Empty or failed checks are not charged. Watchable tools: product_price, company_jobs, company_profile, hiring_summary, job_search, domain_expiry, form_d_filings, uk_company, patent_search, seo_audit, agent_readiness, prediction_markets, remote_jobs, tiktok_top_ads. Not for one-off lookups (call the tool directly). Pay-per-call-only tools (no prepaid credit, e.g. company_jobs) cannot be watched with a prepaid key. Example input: {\"tool\":\"product_price\",\"interval\":\"daily\",\"input\":{\"url\":\"https://example.com/products/widget\"}}. Returns watch_id and watch_token (shown once; keep the token to check or cancel the watch). Sample output (real call): https://api.call402.dev/v1/samples/watch_create",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tool": {
+            "type": "string",
+            "description": "Watchable tool name, e.g. product_price or company_jobs."
+          },
+          "interval": {
+            "type": "string",
+            "enum": [
+              "daily",
+              "weekly"
+            ]
+          },
+          "input": {
+            "type": "object",
+            "description": "Arguments for the watched tool."
+          }
+        },
+        "required": [
+          "tool",
+          "interval",
+          "input"
+        ]
+      }
+    },
+    {
+      "name": "watch_check",
+      "description": "Check a watch right now instead of waiting for its schedule, like \"has anything changed since last time\". Billed at the watched tool's normal price. Returns a signed result of what changed, or that nothing changed. Later checks are billed at that same price. Empty or failed checks are not charged. Example input: {\"watch_id\":\"w_123\",\"watch_token\":\"wt_...\"}. Sample output (real call): https://api.call402.dev/v1/samples/watch_check",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "watch_id": {
+            "type": "string"
+          },
+          "watch_token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "watch_id"
+        ]
+      }
+    },
+    {
+      "name": "watch_get",
+      "description": "Read one watch and its last signed result: status, schedule and what changed at the latest check. Use this to look at a watch without paying for a new check. Free. Requires watch_token or the prepaid X-API-Key that created the watch. Example input: {\"watch_id\":\"w_123\",\"watch_token\":\"wt_...\"}. Sample output (real call): https://api.call402.dev/v1/samples/watch_get",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "watch_id": {
+            "type": "string"
+          },
+          "watch_token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "watch_id"
+        ]
+      }
+    },
+    {
+      "name": "watch_list",
+      "description": "List the watches you have, like \"what am I monitoring\". Free. Pass watch_token to list that watch, or a prepaid X-API-Key to list that account's watches. Not for creating or checking watches.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "watch_token": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "watch_cancel",
+      "description": "Stop a watch so it no longer runs or bills, like \"stop monitoring this\". Free. Stops later checks. Requires watch_token or the prepaid X-API-Key. Unused prepaid balance stays on the key: prepaid balances never expire and are non-refundable.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "watch_id": {
+            "type": "string"
+          },
+          "watch_token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "watch_id"
+        ]
+      }
+    },
+    {
+      "name": "claim_starter_credit",
+      "description": "Use this when a Call402 tool call returned payment-required and you have no key or no balance. Free, once per caller: call with no arguments to get a challenge, solve the proof of work (sha256(challenge + \":\" + nonce) starts with 22 zero bits; the reply includes one-line Python and Node solvers), then call again with {challenge, nonce}. Returns a prepaid key with $1.00 of credit (or credits the key you already send). Send the key as the X-API-Key header or in params._meta[\"call402/api_key\"] on later tools/call. Spend cap $1.00/day until your first paid top-up; charged only on successful calls; not valid for pdf_to_markdown, company_jobs, wcag_quick_check, pdf_ocr. This tool itself is free.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "challenge": {
+            "type": "string",
+            "description": "The challenge from step 1. Omit to get one."
+          },
+          "nonce": {
+            "type": "string",
+            "description": "Decimal nonce that solves the challenge."
+          }
+        }
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "dev.call402/call402",
+    "version": "1.0.6",
+    "remoteUrl": "https://api.call402.dev/mcp",
+    "publishedAt": "2026-12-06T14:22:13.855783Z",
+    "fetchedAt": "2026-12-07T11:16:10.025Z",
+    "toolsSha256": "e47517730056fb5cb1dda6999c64d230ad1ef25e61a30a0517397c2c39759124"
+  }
+}

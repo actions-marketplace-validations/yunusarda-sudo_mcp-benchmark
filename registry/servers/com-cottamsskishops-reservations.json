@@ -1,0 +1,344 @@
+{
+  "$schema": "../schema.json",
+  "name": "com.cottamsskishops/reservations",
+  "title": "Cottam's Ski Shops",
+  "category": "E-Commerce & Retail",
+  "description": "Ski and snowboard rentals in Taos Ski Valley, NM: shops, rates, conditions, reservations.",
+  "repository": "https://github.com/jcottam/cottamsskishops",
+  "tools": [
+    {
+      "name": "list_shops",
+      "description": "Cottam's Ski Shops in Taos Ski Valley, NM: address, phone, hours, season dates, parking, and directions.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "shop": {
+            "type": "string",
+            "enum": [
+              "taos"
+            ],
+            "description": "taos = Taos Ski Valley"
+          }
+        }
+      }
+    },
+    {
+      "name": "get_rental_packages",
+      "description": "Ski and snowboard rental packages (Premium, Standard, Child) with daily prices, season rental prices, add-ons, and rental policies. Same rates online and in the shop.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "shop": {
+            "default": "taos",
+            "type": "string",
+            "enum": [
+              "taos"
+            ],
+            "description": "taos = Taos Ski Valley"
+          }
+        }
+      }
+    },
+    {
+      "name": "check_availability",
+      "description": "Check whether ski days can be reserved online at a shop, with pickup and return times. Needs at least 24 hours' notice and dates within the season.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "shop": {
+            "type": "string",
+            "enum": [
+              "taos"
+            ],
+            "description": "taos = Taos Ski Valley"
+          },
+          "firstDay": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "First ski day, YYYY-MM-DD"
+          },
+          "lastDay": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Last ski day, YYYY-MM-DD"
+          },
+          "partySize": {
+            "description": "Number of renters, if known",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "shop",
+          "firstDay",
+          "lastDay"
+        ]
+      }
+    },
+    {
+      "name": "get_faq",
+      "description": "Answers about reserving and the card on file, sizing, pickup and return, tuning, season rentals, and shop policies.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "shop": {
+            "default": "taos",
+            "type": "string",
+            "enum": [
+              "taos"
+            ],
+            "description": "taos = Taos Ski Valley"
+          },
+          "topic": {
+            "description": "Omit for every topic",
+            "type": "string",
+            "enum": [
+              "reserving",
+              "sizing",
+              "pickup",
+              "tuning",
+              "policies"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "get_conditions",
+      "description": "Forecast, snow, lifts, runs, and grooming, with the time the figures were pulled and the sources to cite.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "create_reservation",
+      "description": "Start a ski or snowboard rental reservation. Returns a secure link where the customer adds a card on file to confirm: secure your reservation, pay at pickup. Nothing is charged. Only call after the customer confirms every detail. Never collect card numbers in chat. Up to 10 renters; for more, or for help, send them to https://cottamsskishops.com/reservations/.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "shop": {
+            "type": "string",
+            "enum": [
+              "taos"
+            ],
+            "description": "taos = Taos Ski Valley"
+          },
+          "firstDay": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "First ski day, YYYY-MM-DD"
+          },
+          "lastDay": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Last ski day, YYYY-MM-DD"
+          },
+          "pickup": {
+            "type": "string",
+            "enum": [
+              "day-before",
+              "same-day"
+            ],
+            "description": "day-before = after 3 PM the day before the first ski day (no extra charge); same-day = the morning of the first ski day"
+          },
+          "firstName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "Reservation holder's first name"
+          },
+          "lastName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "Reservation holder's last name"
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 320,
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+            "description": "Confirmation goes here"
+          },
+          "phone": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 30,
+            "description": "Mobile with area code"
+          },
+          "renters": {
+            "minItems": 1,
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "firstName": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "description": "Renter's first name"
+                },
+                "lastName": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "description": "Renter's last name"
+                },
+                "age": {
+                  "type": "integer",
+                  "minimum": 2,
+                  "maximum": 95,
+                  "description": "Age in years"
+                },
+                "sport": {
+                  "type": "string",
+                  "enum": [
+                    "ski",
+                    "snowboard"
+                  ],
+                  "description": "ski or snowboard"
+                },
+                "package": {
+                  "type": "string",
+                  "enum": [
+                    "premium",
+                    "standard",
+                    "child"
+                  ],
+                  "description": "premium = newest, most advanced gear, all levels; standard = beginner and intermediate; child = 12 and under"
+                },
+                "stance": {
+                  "description": "Snowboard only. regular = left foot forward. Defaults to not-sure.",
+                  "type": "string",
+                  "enum": [
+                    "regular",
+                    "goofy",
+                    "not-sure"
+                  ]
+                },
+                "gender": {
+                  "type": "string",
+                  "enum": [
+                    "male",
+                    "female"
+                  ],
+                  "description": "Used for gear sizing"
+                },
+                "heightInches": {
+                  "type": "number",
+                  "minimum": 36,
+                  "maximum": 96,
+                  "description": "Height in inches"
+                },
+                "weightPounds": {
+                  "type": "number",
+                  "minimum": 25,
+                  "maximum": 500,
+                  "description": "Weight in pounds"
+                },
+                "shoeSizeUs": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 20,
+                  "description": "US street shoe size, e.g. 9.5 or 6 (kids)"
+                },
+                "ability": {
+                  "type": "string",
+                  "enum": [
+                    "beginner",
+                    "intermediate",
+                    "expert"
+                  ],
+                  "description": "beginner = Type I, intermediate = Type II, expert = Type III"
+                },
+                "helmetSize": {
+                  "description": "Only if they want a rental helmet (extra per day)",
+                  "type": "string",
+                  "enum": [
+                    "xs",
+                    "s",
+                    "m",
+                    "l",
+                    "xl"
+                  ]
+                }
+              },
+              "required": [
+                "firstName",
+                "lastName",
+                "age",
+                "sport",
+                "package",
+                "gender",
+                "heightInches",
+                "weightPounds",
+                "shoeSizeUs",
+                "ability"
+              ]
+            },
+            "description": "One entry per person renting gear"
+          },
+          "notes": {
+            "description": "Anything the customer wants the shop to know",
+            "type": "string",
+            "maxLength": 500
+          },
+          "promoCode": {
+            "description": "Promo code, only if the customer gives one",
+            "type": "string",
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "shop",
+          "firstDay",
+          "lastDay",
+          "pickup",
+          "firstName",
+          "lastName",
+          "email",
+          "phone",
+          "renters"
+        ]
+      }
+    },
+    {
+      "name": "get_reservation_status",
+      "description": "Check whether the customer added a card and confirmed a reservation started with create_reservation.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "reservationId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "reservationId returned by create_reservation"
+          }
+        },
+        "required": [
+          "reservationId"
+        ]
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "com.cottamsskishops/reservations",
+    "version": "1.5.9",
+    "remoteUrl": "https://cottamsskishops.com/mcp",
+    "publishedAt": "2026-11-30T13:58:35.765137Z",
+    "fetchedAt": "2026-12-01T18:58:59.288Z",
+    "toolsSha256": "fab913da1d47a4adb0f2e80a21884b545ad63afe601f0edfee31263be9f3c80a"
+  }
+}

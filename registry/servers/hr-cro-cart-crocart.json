@@ -1,0 +1,147 @@
+{
+  "$schema": "../schema.json",
+  "name": "hr.cro-cart/crocart",
+  "title": "CroCart",
+  "category": "E-Commerce & Retail",
+  "description": "Today's grocery prices from 12 Croatian chains: compare baskets and recipes, see verified sales.",
+  "tools": [
+    {
+      "name": "search_prices",
+      "description": "Search Croatian grocery prices across the chains for one product, for example 'šećer', 'kava 500 g' or 'mlijeko'. Returns matching products with each chain's price, sale flag, pack size and best unit price. Croatian product names work best.",
+      "inputSchema": {
+        "properties": {
+          "query": {
+            "description": "One product to look up, in Croatian if possible, optionally with a size, e.g. 'šećer', 'kava 500 g', 'mlijeko 1L'.",
+            "title": "Query",
+            "type": "string"
+          },
+          "chain": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional chain code to search only that chain, e.g. 'lidl', 'konzum', 'spar'. list_chains gives all codes.",
+            "title": "Chain"
+          },
+          "limit": {
+            "default": 8,
+            "description": "How many products to return, 1 to 15.",
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object",
+        "title": "search_pricesArguments"
+      }
+    },
+    {
+      "name": "compare_basket",
+      "description": "Compare a shopping list across chains. Items are short Croatian product names with an optional size, such as 'mlijeko 1L' or 'mljeveno meso 800 g' (up to 30). Returns each chain's total and missing items, the cheapest single store that has everything, and the best split across stores. An optional town prices Konzum, Tommy, Studenac and KTC at the nearest store.",
+      "inputSchema": {
+        "properties": {
+          "items": {
+            "description": "The shopping list, one product per entry, up to 30. Short Croatian names with an optional size or count, e.g. 'mlijeko 1L', 'mljeveno meso 800 g', 'jaja 10 kom', 'pivo 0,5 L x6'.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "town": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional Croatian town or postcode where the user shops, e.g. 'Zagreb', 'Split', '42000'. Prices Konzum, Tommy, Studenac and KTC at the nearest store and limits chains to ones nearby.",
+            "title": "Town"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "title": "compare_basketArguments"
+      }
+    },
+    {
+      "name": "current_sales",
+      "description": "List current grocery sales that were checked against a reference price (the chain's regular price, the legal 30-day low or CroCart's own price history), biggest discount first. Optionally filter by chain code and by a product name. Food and drink only unless food_only is false.",
+      "inputSchema": {
+        "properties": {
+          "chain": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional chain code to list only that chain's sales, e.g. 'lidl', 'kaufland'. list_chains gives all codes.",
+            "title": "Chain"
+          },
+          "query": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional product name to filter by, e.g. 'kava' or 'čokolada'. Diacritics are optional.",
+            "title": "Query"
+          },
+          "limit": {
+            "default": 20,
+            "description": "How many sales to return, 1 to 50.",
+            "title": "Limit",
+            "type": "integer"
+          },
+          "food_only": {
+            "default": true,
+            "description": "True (default) lists food and drink only, false also includes cosmetics, cleaning and household goods.",
+            "title": "Food Only",
+            "type": "boolean"
+          }
+        },
+        "type": "object",
+        "title": "current_salesArguments"
+      }
+    },
+    {
+      "name": "list_chains",
+      "description": "List the grocery and drugstore chains CroCart covers, with their codes, which ones price by store, which are drugstores and the date of each chain's latest price list.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object",
+        "title": "list_chainsArguments"
+      }
+    }
+  ],
+  "source": {
+    "type": "registry",
+    "registry": "registry.modelcontextprotocol.io",
+    "name": "hr.cro-cart/crocart",
+    "version": "1.0.1",
+    "remoteUrl": "https://api.cro-cart.hr/mcp",
+    "publishedAt": "2026-12-08T13:15:40.845079Z",
+    "fetchedAt": "2026-12-09T14:35:04.273Z",
+    "toolsSha256": "5ffff5258dcb7c441e666187e72cc375b9194e8eb5e04d792dd1cce5d116cf40"
+  }
+}
